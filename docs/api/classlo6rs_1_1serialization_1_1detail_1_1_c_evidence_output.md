@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:80`](../../include/lo6rs/serialization/generic_values.hpp#L80)
+Source: [`include/lo6rs/serialization/generic_values.hpp:85`](../../include/lo6rs/serialization/generic_values.hpp#L85)
 
 Bound newly encoded evidence independently of retained opaque input.
 Both inference witnesses and typed edits use the linked allocation provider.
@@ -25,7 +25,7 @@ Both inference witnesses and typed edits use the linked allocation provider.
 int_type lo6rs::serialization::detail::CEvidenceOutput::overflow(int_type ch) override
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:85`](../../include/lo6rs/serialization/generic_values.hpp#L85)
+Source: [`include/lo6rs/serialization/generic_values.hpp:90`](../../include/lo6rs/serialization/generic_values.hpp#L90)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output_1a53d4e916b0fad76208e8f98f64963efe"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:85`](../../include/lo6r
 std::streamsize lo6rs::serialization::detail::CEvidenceOutput::xsputn(const char *data_ptr, std::streamsize n) override
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:93`](../../include/lo6rs/serialization/generic_values.hpp#L93)
+Source: [`include/lo6rs/serialization/generic_values.hpp:98`](../../include/lo6rs/serialization/generic_values.hpp#L98)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output_1a0a74456859ee77b04ba2f1fb2d4db858"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:93`](../../include/lo6r
 lo6rs::serialization::detail::CEvidenceOutput::CEvidenceOutput(std::size_t limit)
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:101`](../../include/lo6rs/serialization/generic_values.hpp#L101)
+Source: [`include/lo6rs/serialization/generic_values.hpp:106`](../../include/lo6rs/serialization/generic_values.hpp#L106)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_evidence_output_1a17cbf1ce1fbfbf2c5094122a9b8947b4"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/lo6rs/serialization/generic_values.hpp:101`](../../include/lo6
 memory::String lo6rs::serialization::detail::CEvidenceOutput::take() &&
 ```
 
-Source: [`include/lo6rs/serialization/generic_values.hpp:102`](../../include/lo6rs/serialization/generic_values.hpp#L102)
+Source: [`include/lo6rs/serialization/generic_values.hpp:107`](../../include/lo6rs/serialization/generic_values.hpp#L107)

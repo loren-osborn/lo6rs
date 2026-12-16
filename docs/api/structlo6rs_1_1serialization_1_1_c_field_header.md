@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:59`](../../include/lo6rs/formats/opaque_data.hpp#L59)
+Source: [`include/lo6rs/formats/opaque_data.hpp:60`](../../include/lo6rs/formats/opaque_data.hpp#L60)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:59`](../../include/lo6rs/formats
 std::string lo6rs::serialization::CFieldHeader::m_key
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:60`](../../include/lo6rs/formats/opaque_data.hpp#L60)
+Source: [`include/lo6rs/formats/opaque_data.hpp:61`](../../include/lo6rs/formats/opaque_data.hpp#L61)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_header_1a874d82a568adb8941fb4401ca123f37f"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:60`](../../include/lo6rs/formats
 std::string lo6rs::serialization::CFieldHeader::m_spelling
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:61`](../../include/lo6rs/formats/opaque_data.hpp#L61)
+Source: [`include/lo6rs/formats/opaque_data.hpp:62`](../../include/lo6rs/formats/opaque_data.hpp#L62)

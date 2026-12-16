@@ -42,13 +42,19 @@ EXTRACT_PRIVATE        = NO
 EXTRACT_STATIC         = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = NO
-# Keep the declaration that matches metadata.hpp's out-of-line definition.
-# LO6RS_DECLARE_CLASS takes the native class and its parent, not one argument.
-PREDEFINED             = "LO6RS_DECLARE_CLASS(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
-                         "LO6RS_DECLARE_CLASS_NO_BRIDGES(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
-                         "LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(x,y)=static const ::lo6rs::CClassInfo& getClassInfo(); static const ::lo6rs::CClassInfo& staticClassInfo();" \
-                         LO6RS_PROPERTY(x,...)= \
-                         LO6RS_METHOD(x,...)=
+# Document the full throwing API, including opt-in propagation conveniences.
+# Use the compiler feature macro so config.hpp derives LO6RS_HAS_EXCEPTIONS.
+# Expand source macros rather than maintaining duplicate C++ declarations.
+ENABLE_PREPROCESSING   = YES
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = include embedded/ilcpl/include
+PREDEFINED             = __cplusplus=202002L __cpp_exceptions=199711L LO6RS_ENABLE_EXCEPTIONS=1
+# Availability is a property of the declaration, not of its base member.
+# Automatic inherited documentation would incorrectly copy these notes onto
+# unconditional derived overrides. Add explicit shared docs where appropriate.
+INHERIT_DOCS           = NO
+ALIASES               += "exceptionsonly=\note Availability: requires compiler exception support (LO6RS_HAS_EXCEPTIONS)."
+ALIASES               += "throwingoptin=\note Availability: requires compiler exception support and LO6RS_ENABLE_EXCEPTIONS=1."
 GENERATE_TREEVIEW      = YES
 SEARCHENGINE           = YES
 # Generate identical reference identifiers on every platform.

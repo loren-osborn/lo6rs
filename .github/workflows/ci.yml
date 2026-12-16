@@ -513,12 +513,14 @@ jobs:
       - name: Check converter and freshness-check contracts
         run: |
           python -B -S tests/documentation/test_doxygen_markdown.py -v
+          python -B -S tests/documentation/test_doxygen_api.py -v
           python -B -S embedded/ilcpl/tests/documentation/test_doxygen_markdown.py -v
           python -B -S tests/ci/test_reference_check.py -v
       - name: Regenerate reference and require exact committed output
         run: |
           doxygen --version
           make doxygen-markdown CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
+          python -B -S tools/scripts/check-doxygen-api.py --source-root . --xml build/ninja-gcc-debug-err_as_val_only-rtti/doxygen/xml --doxygen doxygen
           python -B -S tools/scripts/check-reference.py
           python -B -S tools/scripts/check-reference.py --path embedded/ilcpl/docs/api
       - name: Show reference changes on failure

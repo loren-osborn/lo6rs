@@ -232,11 +232,13 @@ template <std::unsigned_integral U>
     return detail::expect_delimiter_impl(s, expected, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline char readByte(std::istream& s) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::read_byte_impl(s, context);
     return result.value();
 }
+/// @throwingoptin
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool>)
 U readFixed(std::istream& s) {
@@ -244,6 +246,7 @@ U readFixed(std::istream& s) {
     const auto result = detail::read_fixed_impl<U>(s, context);
     return result.value();
 }
+/// @throwingoptin
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool>)
 U readVarint(std::istream& s) {
@@ -251,12 +254,14 @@ U readVarint(std::istream& s) {
     const auto result = detail::read_varint_impl<U>(s, context);
     return result.value();
 }
+/// @throwingoptin
 inline bool readBinaryBoolean(std::istream& s, const BooleanResolver& resolver = {},
                               std::string_view field_name = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::read_binary_boolean_impl(s, resolver, field_name, context);
     return result.value();
 }
+/// @throwingoptin
 inline void expectTextDelimiter(std::istream& s, char expected) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::expect_delimiter_impl(s, expected, context);

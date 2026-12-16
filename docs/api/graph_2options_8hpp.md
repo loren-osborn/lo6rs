@@ -8,11 +8,10 @@ Kind: file
 
 Source: [`include/lo6rs/graph/options.hpp`](../../include/lo6rs/graph/options.hpp)
 
-Validate and resolve the physical graph representation before I/O.
+Legacy graph operation entry points; the plan is result-native.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::CGraphOperationPlan`](structlo6rs_1_1serialization_1_1detail_1_1_c_graph_operation_plan.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

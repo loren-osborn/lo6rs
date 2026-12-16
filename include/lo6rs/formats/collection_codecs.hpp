@@ -15,6 +15,7 @@ namespace lo6rs::serialization {
 template <class T, std::size_t N, class F>
     requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>)
 struct CCodec<std::array<T, N>, F> {
+    /// @exceptionsonly
     static void write(std::ostream& s, const std::array<T, N>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (N > c.limits().m_maxCollection)
@@ -28,6 +29,7 @@ struct CCodec<std::array<T, N>, F> {
         }
         detail::sequence_end<F>(s, c);
     }
+    /// @exceptionsonly
     static std::array<T, N> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
         if (N > c.limits().m_maxCollection)
@@ -53,6 +55,7 @@ template <class T, class A, class F>
              (!std::same_as<T, bool>) && std::default_initializable<A> &&
              (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 struct CCodec<std::vector<T, A>, F> {
+    /// @exceptionsonly
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (v.size() > c.limits().m_maxCollection)
@@ -66,6 +69,7 @@ struct CCodec<std::vector<T, A>, F> {
         }
         detail::sequence_end<F>(s, c);
     }
+    /// @exceptionsonly
     static std::vector<T, A> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, c.limits().m_maxCollection, c);
@@ -88,6 +92,7 @@ struct CCodec<std::vector<T, A>, F> {
 template <class T, class F>
     requires SerializableIn<T, F> && (!detail::NativeResultSequenceElement<T, F>)
 struct CCodec<std::optional<T>, F> {
+    /// @exceptionsonly
     static void write(std::ostream& s, const std::optional<T>& v, const CContext& c) {
         auto child = c.sequenceElement();
         if (v && !c.limits().m_maxCollection)
@@ -100,6 +105,7 @@ struct CCodec<std::optional<T>, F> {
         }
         detail::sequence_end<F>(s, c);
     }
+    /// @exceptionsonly
     static std::optional<T> read(std::istream& s, const CContext& c) {
         auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, c.limits().m_maxCollection ? 1 : 0, c);
@@ -115,6 +121,7 @@ struct CCodec<std::optional<T>, F> {
 };
 namespace detail {
 // Index-based dispatch works even when alternatives repeat the same C++ type.
+/// @exceptionsonly
 template <std::size_t Count, std::size_t I = 0, class F>
 decltype(auto) visit_variant_index(std::size_t index, F&& action) {
     if (index == I)
@@ -134,8 +141,10 @@ template <class F, class... T>
             (!(detail::NativeResultSequenceElement<T, F> && ...))
 struct CCodec<std::variant<T...>, F> {
     using Storage = std::variant<T...>;
+    /// @exceptionsonly
     static constexpr std::size_t COUNT = sizeof...(T);
     static_assert(COUNT <= std::numeric_limits<std::uint32_t>::max());
+    /// @exceptionsonly
     static void write(std::ostream& s, const Storage& value, const CContext& c) {
         if (value.valueless_by_exception() || c.limits().m_maxCollection < 2)
             throw CLegacyException("invalid variant or collection limit exceeded");
@@ -153,6 +162,7 @@ struct CCodec<std::variant<T...>, F> {
         detail::sequence_item_end<F>(s, c);
         detail::sequence_end<F>(s, c);
     }
+    /// @exceptionsonly
     static Storage read(std::istream& s, const CContext& c) {
         if (c.limits().m_maxCollection < 2)
             throw CLegacyException("variant collection limit exceeded");

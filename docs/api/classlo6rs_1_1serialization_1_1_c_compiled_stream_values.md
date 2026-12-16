@@ -6,11 +6,25 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/values.hpp:40`](../../include/lo6rs/stream/values.hpp#L40)
+Source: [`include/lo6rs/stream/values.hpp:67`](../../include/lo6rs/stream/values.hpp#L67)
 
 Immutable validated bindings. Per-document dictionary state is not stored here.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CCompiledStreamValues::CUnchecked`](structlo6rs_1_1serialization_1_1_c_compiled_stream_values_1_1_c_unchecked.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1abf7c965f11e78f0e600ab1c9e16292d7"></a>
+
+### compileImpl
+
+```cpp
+static CResult< CCompiledStreamValues > lo6rs::serialization::CCompiledStreamValues::compileImpl(const CStreamValueConfiguration &c, StreamDocumentKind kind, StreamPoolAvailability pool_available, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/values.hpp:141`](../../include/lo6rs/stream/values.hpp#L141)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1af4c9342604de0abb1dc3983190fb0b75"></a>
 
@@ -20,7 +34,19 @@ Immutable validated bindings. Per-document dictionary state is not stored here.
 lo6rs::serialization::CCompiledStreamValues::CCompiledStreamValues(const CStreamValueConfiguration &c, StreamDocumentKind kind, StreamPoolAvailability pool_available)
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:49`](../../include/lo6rs/stream/values.hpp#L49)
+Source: [`include/lo6rs/stream/values.hpp:153`](../../include/lo6rs/stream/values.hpp#L153)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1a8c6fc260344623a41ca91df607569fa1"></a>
+
+### stringImpl
+
+```cpp
+CResult< const CStreamStringCodec * > lo6rs::serialization::CCompiledStreamValues::stringImpl(StreamStringRole role, CCallStackDebugContext &context) const
+```
+
+Source: [`include/lo6rs/stream/values.hpp:160`](../../include/lo6rs/stream/values.hpp#L160)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1a80086a0378d0b4ddb12d61d9fe963bff"></a>
 
@@ -30,7 +56,9 @@ Source: [`include/lo6rs/stream/values.hpp:49`](../../include/lo6rs/stream/values
 const CStreamStringCodec & lo6rs::serialization::CCompiledStreamValues::string(StreamStringRole role) const
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:94`](../../include/lo6rs/stream/values.hpp#L94)
+Source: [`include/lo6rs/stream/values.hpp:169`](../../include/lo6rs/stream/values.hpp#L169)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1afb743b2a91bc41aa7ce72c67889573bb"></a>
 
@@ -40,7 +68,7 @@ Source: [`include/lo6rs/stream/values.hpp:94`](../../include/lo6rs/stream/values
 const CStreamIntegerCodec & lo6rs::serialization::CCompiledStreamValues::integer() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:100`](../../include/lo6rs/stream/values.hpp#L100)
+Source: [`include/lo6rs/stream/values.hpp:174`](../../include/lo6rs/stream/values.hpp#L174)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1aae5fb67cb7595029620b56ddec2cb508"></a>
 
@@ -50,7 +78,7 @@ Source: [`include/lo6rs/stream/values.hpp:100`](../../include/lo6rs/stream/value
 const CStreamIntegerCodec * lo6rs::serialization::CCompiledStreamValues::floatingBits() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:104`](../../include/lo6rs/stream/values.hpp#L104)
+Source: [`include/lo6rs/stream/values.hpp:178`](../../include/lo6rs/stream/values.hpp#L178)
 
 Null when the grammar's native floating encoding is selected.
 
@@ -62,7 +90,7 @@ Null when the grammar's native floating encoding is selected.
 const CStreamBooleanCodec * lo6rs::serialization::CCompiledStreamValues::boolean() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:108`](../../include/lo6rs/stream/values.hpp#L108)
+Source: [`include/lo6rs/stream/values.hpp:182`](../../include/lo6rs/stream/values.hpp#L182)
 
 Null when the native Boolean encoding is selected.
 
@@ -74,7 +102,17 @@ Null when the native Boolean encoding is selected.
 bool lo6rs::serialization::CCompiledStreamValues::needsPool() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:111`](../../include/lo6rs/stream/values.hpp#L111)
+Source: [`include/lo6rs/stream/values.hpp:185`](../../include/lo6rs/stream/values.hpp#L185)
+
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1ab08dcd3d1f69a767019d46f456b6faf3"></a>
+
+### dependenciesImpl
+
+```cpp
+CResult< const memory::Vector< std::string > * > lo6rs::serialization::CCompiledStreamValues::dependenciesImpl(StreamStringRole role, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/values.hpp:189`](../../include/lo6rs/stream/values.hpp#L189)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_stream_values_1ac8d1b253aa788d1713c3b359623b5e02"></a>
 
@@ -84,4 +122,6 @@ Source: [`include/lo6rs/stream/values.hpp:111`](../../include/lo6rs/stream/value
 const auto & lo6rs::serialization::CCompiledStreamValues::dependencies(StreamStringRole role) const
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:114`](../../include/lo6rs/stream/values.hpp#L114)
+Source: [`include/lo6rs/stream/values.hpp:198`](../../include/lo6rs/stream/values.hpp#L198)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_call.hpp:48`](../../include/ilcpl/native_call.hpp#L48)
+Source: [`include/ilcpl/native_call.hpp:28`](../../include/ilcpl/native_call.hpp#L28)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/ilcpl/native_call.hpp:48`](../../include/ilcpl/native_call.hpp
 CArgumentScore ilcpl::CArgumentMatch::m_score
 ```
 
-Source: [`include/ilcpl/native_call.hpp:49`](../../include/ilcpl/native_call.hpp#L49)
+Source: [`include/ilcpl/native_call.hpp:29`](../../include/ilcpl/native_call.hpp#L29)
 
 <a name="structilcpl_1_1_c_argument_match_1af49822e173fd85e95d08d218b8d09efb"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/ilcpl/native_call.hpp:49`](../../include/ilcpl/native_call.hpp
 ConversionError ilcpl::CArgumentMatch::m_error = ConversionError::NONE
 ```
 
-Source: [`include/ilcpl/native_call.hpp:50`](../../include/ilcpl/native_call.hpp#L50)
+Source: [`include/ilcpl/native_call.hpp:30`](../../include/ilcpl/native_call.hpp#L30)
 
 <a name="structilcpl_1_1_c_argument_match_1aae9f3a1c9a383b47209a3cbd0197efff"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/ilcpl/native_call.hpp:50`](../../include/ilcpl/native_call.hpp
 ilcpl::CArgumentMatch::operator bool() const noexcept
 ```
 
-Source: [`include/ilcpl/native_call.hpp:51`](../../include/ilcpl/native_call.hpp#L51)
+Source: [`include/ilcpl/native_call.hpp:31`](../../include/ilcpl/native_call.hpp#L31)

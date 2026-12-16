@@ -31,24 +31,39 @@ Accessors select private read storage and const write storage. Extent expression
 bool lo6rs::serialization::CStreamRecordLayout< Record >::emptyUnframed() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:215`](../../include/lo6rs/stream/record_layout.hpp#L215)
+Source: [`include/lo6rs/stream/record_layout.hpp:340`](../../include/lo6rs/stream/record_layout.hpp#L340)
 
 True before any framing, field, validation step or suffix is installed.
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a8cc12246643076b4741098bf989d481c"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a5c5515cb67d094c7f15add28b3eec4fb"></a>
 
 ### sequenceFields
 
 ```cpp
 template <class F>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::sequenceFields()
+requires (detail::NativeSequence<F> || bool( 1 ))
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:221`](../../include/lo6rs/stream/record_layout.hpp#L221)
+Source: [`include/lo6rs/stream/record_layout.hpp:348`](../../include/lo6rs/stream/record_layout.hpp#L348)
 
 Frame the ordered physical steps as a fixed-cardinality sequence in F.
 
 Each serialized step is one item; checks consume no items or bytes. Use value codecs appropriate to that grammar.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a900fef57eac8bb793bd7b3e2cd50762b"></a>
+
+### tryTextDelimitedFields
+
+```cpp
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryTextDelimitedFields(char open, char close, char separator)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:358`](../../include/lo6rs/stream/record_layout.hpp#L358)
+
+Fixed-cardinality native Text punctuation framing.
+
+Whitespace is ignored around punctuation. A hyphen separator after a scalar requires whitespace before the hyphen. '+' is reserved for optional metadata suffixes. Value codecs must respect the selected lexical boundaries.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1acc9a4c5aa2f9f4750c70c2b7ba7c666c"></a>
 
@@ -58,11 +73,9 @@ Each serialized step is one item; checks consume no items or bytes. Use value co
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::textDelimitedFields(char open, char close, char separator)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:231`](../../include/lo6rs/stream/record_layout.hpp#L231)
+Source: [`include/lo6rs/stream/record_layout.hpp:371`](../../include/lo6rs/stream/record_layout.hpp#L371)
 
-Fixed-cardinality native Text punctuation framing.
-
-Whitespace is ignored around punctuation. A hyphen separator after a scalar requires whitespace before the hyphen. '+' is reserved for optional metadata suffixes. Value codecs must respect the selected lexical boundaries.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a0920135e54fe262c5ec0204da645994e"></a>
 
@@ -72,7 +85,7 @@ Whitespace is ignored around punctuation. A hyphen separator after a scalar requ
 std::optional< CBinaryTypeLayout > lo6rs::serialization::CStreamRecordLayout< Record >::binaryDescription() const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:244`](../../include/lo6rs/stream/record_layout.hpp#L244)
+Source: [`include/lo6rs/stream/record_layout.hpp:380`](../../include/lo6rs/stream/record_layout.hpp#L380)
 
 Describe exactly the supported standalone physical steps, in wire order.
 
@@ -86,7 +99,7 @@ Unknown callbacks, Text framing, suffixes and derived layouts remain executable 
 std::shared_ptr< const CStreamRecordLayout > lo6rs::serialization::CStreamRecordLayout< Record >::prepare() const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:264`](../../include/lo6rs/stream/record_layout.hpp#L264)
+Source: [`include/lo6rs/stream/record_layout.hpp:400`](../../include/lo6rs/stream/record_layout.hpp#L400)
 
 Copy the field plan into a snapshot with no mutable builder alias.
 
@@ -98,7 +111,7 @@ Copy the field plan into a snapshot with no mutable builder alias.
 CStreamRecordValue< Record > lo6rs::serialization::CStreamRecordLayout< Record >::asValue() const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:268`](../../include/lo6rs/stream/record_layout.hpp#L268)
+Source: [`include/lo6rs/stream/record_layout.hpp:404`](../../include/lo6rs/stream/record_layout.hpp#L404)
 
 Embed a snapshot as a nested record value. Nested records consume depth.
 
@@ -111,7 +124,7 @@ template <class Access, class T>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::suffix(std::string name, Access access, CStreamRecordValue< T > codec)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:281`](../../include/lo6rs/stream/record_layout.hpp#L281)
+Source: [`include/lo6rs/stream/record_layout.hpp:423`](../../include/lo6rs/stream/record_layout.hpp#L423)
 
 Append a value after the complete primary record, outside its sequence framing.
 
@@ -126,9 +139,24 @@ template <class Access, class T>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::value(std::string name, Access access, CStreamRecordValue< T > codec)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:295`](../../include/lo6rs/stream/record_layout.hpp#L295)
+Source: [`include/lo6rs/stream/record_layout.hpp:437`](../../include/lo6rs/stream/record_layout.hpp#L437)
 
 Bind any prepared value representation to native member or accessor storage.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a4f36f2530a57d10c32e77de07bc88ca0"></a>
+
+### tryLocal
+
+```cpp
+template <class T, class Derive>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryLocal(std::string name, CStreamRecordLocal< T > key, CStreamRecordValue< T > codec, Derive derive)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:453`](../../include/lo6rs/stream/record_layout.hpp#L453)
+
+Read physical metadata into a private slot; derive it from the source record on write.
+
+Each key may be declared only once in a layout. The derivation must return T exactly.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a9c4e775ea73af31e7c79e4e4d2366136"></a>
 
@@ -139,11 +167,25 @@ template <class T, class Derive>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::local(std::string name, CStreamRecordLocal< T > key, CStreamRecordValue< T > codec, Derive derive)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:311`](../../include/lo6rs/stream/record_layout.hpp#L311)
+Source: [`include/lo6rs/stream/record_layout.hpp:481`](../../include/lo6rs/stream/record_layout.hpp#L481)
 
-Read physical metadata into a private slot; derive it from the source record on write.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-Each key may be declared only once in a layout. The derivation must return T exactly.
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a57389db26f92a060fc7df82c3dc7deed"></a>
+
+### tryValueAsLocal
+
+```cpp
+template <class Access, class T>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryValueAsLocal(std::string name, Access access, CStreamRecordLocal< T > key, CStreamRecordValue< T > codec)
+requires std::copy_constructible<T>
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:492`](../../include/lo6rs/stream/record_layout.hpp#L492)
+
+Encode a semantic field once and expose its value as a typed local for later physical steps.
+
+The local is a copy, not a view of mutable storage.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a7cb11b213a6a52dd502ed7dd0f07096a"></a>
 
@@ -155,11 +197,22 @@ CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::value
 requires std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:335`](../../include/lo6rs/stream/record_layout.hpp#L335)
+Source: [`include/lo6rs/stream/record_layout.hpp:522`](../../include/lo6rs/stream/record_layout.hpp#L522)
 
-Encode a semantic field once and expose its value as a typed local for later physical steps.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-The local is a copy, not a view of mutable storage.
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a7e36fc635cc6d334a3fb13f756b73742"></a>
+
+### tryValueFrom
+
+```cpp
+template <class Access, class T, class Factory>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryValueFrom(std::string name, Access access, CStreamRecordLocal< T > key, Factory factory)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:531`](../../include/lo6rs/stream/record_layout.hpp#L531)
+
+Bind a value representation selected using an explicitly declared earlier local.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a7f45426e8bc578ecfb4df581b17cd448"></a>
 
@@ -170,9 +223,25 @@ template <class Access, class T, class Factory>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::valueFrom(std::string name, Access access, CStreamRecordLocal< T > key, Factory factory)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:358`](../../include/lo6rs/stream/record_layout.hpp#L358)
+Source: [`include/lo6rs/stream/record_layout.hpp:539`](../../include/lo6rs/stream/record_layout.hpp#L539)
 
-Bind a value representation selected using an explicitly declared earlier local.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1abc1d50a80fb075b7e0edf8503f85a787"></a>
+
+### tryValueFrom
+
+```cpp
+template <class Access, class... T, class Factory>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryValueFrom(std::string name, Access access, std::tuple< CStreamRecordLocal< T >... > keys, Factory factory)
+requires (sizeof...(T) > 0)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:551`](../../include/lo6rs/stream/record_layout.hpp#L551)
+
+Select a representation from multiple typed locals, all declared earlier.
+
+The factory receives the locals in tuple order, not the partially read record. Instance-dependent codecs have no automatic stable Binary description.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1ad66b679ce6fdfcdd04a4a31e350fe530"></a>
 
@@ -184,11 +253,22 @@ CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::value
 requires (sizeof...(T) > 0)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:368`](../../include/lo6rs/stream/record_layout.hpp#L368)
+Source: [`include/lo6rs/stream/record_layout.hpp:590`](../../include/lo6rs/stream/record_layout.hpp#L590)
 
-Select a representation from multiple typed locals, all declared earlier.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-The factory receives the locals in tuple order, not the partially read record. Instance-dependent codecs have no automatic stable Binary description.
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1aad0d02531e0f56b84edcaccc36d5e63e"></a>
+
+### tryInteger
+
+```cpp
+template <class Access>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryInteger(std::string name, Access access, std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:599`](../../include/lo6rs/stream/record_layout.hpp#L599)
+
+Bind a native integral field to an existing physical integer codec.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a921c5771f21814868639497528a7d40b"></a>
 
@@ -199,9 +279,22 @@ template <class Access>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::integer(std::string name, Access access, std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:393`](../../include/lo6rs/stream/record_layout.hpp#L393)
+Source: [`include/lo6rs/stream/record_layout.hpp:610`](../../include/lo6rs/stream/record_layout.hpp#L610)
 
-Bind a native integral field to an existing physical integer codec.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1ab9212cf0b9e82dbc8f5700af08e5c3ea"></a>
+
+### tryConstant
+
+```cpp
+template <std::integral T>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryConstant(std::string name, T expected, std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:619`](../../include/lo6rs/stream/record_layout.hpp#L619)
+
+Emit and verify a format marker without adding semantic storage.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a6b84096f0f838ce719df6c022e3afec3"></a>
 
@@ -212,9 +305,9 @@ template <std::integral T>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::constant(std::string name, T expected, std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:399`](../../include/lo6rs/stream/record_layout.hpp#L399)
+Source: [`include/lo6rs/stream/record_layout.hpp:643`](../../include/lo6rs/stream/record_layout.hpp#L643)
 
-Emit and verify a format marker without adding semantic storage.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1ac6d84cf8e0424bd76dda14de556b30f7"></a>
 
@@ -225,9 +318,22 @@ template <class Access, class Extent>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::bytes(std::string name, Access access, Extent extent)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:416`](../../include/lo6rs/stream/record_layout.hpp#L416)
+Source: [`include/lo6rs/stream/record_layout.hpp:652`](../../include/lo6rs/stream/record_layout.hpp#L652)
 
 Unprefixed bytes whose extent is supplied by prior fields (possibly zero).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a97ed6f2241cf53231ad10543277dcc8d"></a>
+
+### tryString
+
+```cpp
+template <class Access>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryString(std::string name, Access access, std::shared_ptr< const CStreamStringCodec > codec_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:670`](../../include/lo6rs/stream/record_layout.hpp#L670)
+
+Bind a string using a self-delimiting, context-independent string codec.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a18276697e5fb0d46a9b402ab99cf9cf2"></a>
 
@@ -238,9 +344,9 @@ template <class Access>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::string(std::string name, Access access, std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:434`](../../include/lo6rs/stream/record_layout.hpp#L434)
+Source: [`include/lo6rs/stream/record_layout.hpp:681`](../../include/lo6rs/stream/record_layout.hpp#L681)
 
-Bind a string using a self-delimiting, context-independent string codec.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a4db1f58bb9d201776a1876e706550828"></a>
 
@@ -251,9 +357,24 @@ template <class Access, class Count, class T>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::collection(std::string name, Access access, Count count, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:440`](../../include/lo6rs/stream/record_layout.hpp#L440)
+Source: [`include/lo6rs/stream/record_layout.hpp:690`](../../include/lo6rs/stream/record_layout.hpp#L690)
 
 A sequence whose count comes from preceding fields; any value representation may be used.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a4c7f86996372d36770acd18ef0636b0e"></a>
+
+### tryNullableRecords
+
+```cpp
+template <class Access, class Count, class Item>
+Status lo6rs::serialization::CStreamRecordLayout< Record >::tryNullableRecords(std::string name, Access access, Count count, std::shared_ptr< const CStreamRecordLayout< Item > > item_ptr, std::shared_ptr< const CStreamBooleanCodec > presence_ptr)
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:709`](../../include/lo6rs/stream/record_layout.hpp#L709)
+
+Convenience composition: a dependent sequence of optional nested records.
+
+The supplied nested builder is snapshotted when this field is added.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a49be2fabb505933162ed2125f7667e8b"></a>
 
@@ -264,11 +385,9 @@ template <class Access, class Count, class Item>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::nullableRecords(std::string name, Access access, Count count, std::shared_ptr< const CStreamRecordLayout< Item > > item_ptr, std::shared_ptr< const CStreamBooleanCodec > presence_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:461`](../../include/lo6rs/stream/record_layout.hpp#L461)
+Source: [`include/lo6rs/stream/record_layout.hpp:726`](../../include/lo6rs/stream/record_layout.hpp#L726)
 
-Convenience composition: a dependent sequence of optional nested records.
-
-The supplied nested builder is snapshotted when this field is added.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a4f195af27e73dd6a404634096034cde3"></a>
 
@@ -279,9 +398,57 @@ template <class Predicate>
 CStreamRecordLayout & lo6rs::serialization::CStreamRecordLayout< Record >::check(std::string name, Predicate predicate)
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:471`](../../include/lo6rs/stream/record_layout.hpp#L471)
+Source: [`include/lo6rs/stream/record_layout.hpp:735`](../../include/lo6rs/stream/record_layout.hpp#L735)
 
 Validate a record at an explicit point in the layout, without consuming bytes.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1aa7dad41e5eeb57ad866fcbaab628775e"></a>
+
+### tryReadPrefix
+
+```cpp
+CResult< Record > lo6rs::serialization::CStreamRecordLayout< Record >::tryReadPrefix(std::istream &in, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:752`](../../include/lo6rs/stream/record_layout.hpp#L752)
+
+Read a single record from a consecutive stream; leave the next record untouched.
+
+A failed read consumes an unspecified prefix but does not publish partial storage.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a9ce10f9af2853aa2dde74b7a47ebbfc8"></a>
+
+### tryDecode
+
+```cpp
+CResult< Record > lo6rs::serialization::CStreamRecordLayout< Record >::tryDecode(std::string_view data, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:757`](../../include/lo6rs/stream/record_layout.hpp#L757)
+
+Read exactly one record from a complete byte buffer; reject trailing bytes.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1abb1c6819064ae96b4d5c988418254575"></a>
+
+### tryEncode
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStreamRecordLayout< Record >::tryEncode(const Record &record, const CContext &c={}) const
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:770`](../../include/lo6rs/stream/record_layout.hpp#L770)
+
+Encode into private bounded storage. No partial result is returned on failure.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a3cbd27e877ab42bce075b5cff3edd2c1"></a>
+
+### tryEncodeTextIndented
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStreamRecordLayout< Record >::tryEncodeTextIndented(const Record &record, const CContext &c, long text_depth) const
+```
+
+Source: [`include/lo6rs/stream/record_layout.hpp:773`](../../include/lo6rs/stream/record_layout.hpp#L773)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a2ac7e0113a428956a4c6261d08eb9a0e"></a>
 
@@ -291,11 +458,9 @@ Validate a record at an explicit point in the layout, without consuming bytes.
 Record lo6rs::serialization::CStreamRecordLayout< Record >::readPrefix(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:486`](../../include/lo6rs/stream/record_layout.hpp#L486)
+Source: [`include/lo6rs/stream/record_layout.hpp:795`](../../include/lo6rs/stream/record_layout.hpp#L795)
 
-Read a single record from a consecutive stream; leave the next record untouched.
-
-A failed read consumes an unspecified prefix but does not publish partial storage.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a90459d011c61cc4845d97f6307cc9811"></a>
 
@@ -305,9 +470,9 @@ A failed read consumes an unspecified prefix but does not publish partial storag
 Record lo6rs::serialization::CStreamRecordLayout< Record >::decode(std::string_view data, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:490`](../../include/lo6rs/stream/record_layout.hpp#L490)
+Source: [`include/lo6rs/stream/record_layout.hpp:799`](../../include/lo6rs/stream/record_layout.hpp#L799)
 
-Read exactly one record from a complete byte buffer; reject trailing bytes.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1ac82d32bfed2498bb8f9fc2dc5e134455"></a>
 
@@ -317,9 +482,9 @@ Read exactly one record from a complete byte buffer; reject trailing bytes.
 std::string lo6rs::serialization::CStreamRecordLayout< Record >::encode(const Record &record, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:500`](../../include/lo6rs/stream/record_layout.hpp#L500)
+Source: [`include/lo6rs/stream/record_layout.hpp:803`](../../include/lo6rs/stream/record_layout.hpp#L803)
 
-Encode into private bounded storage. No partial result is returned on failure.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_layout_1a049c6128b176d6f6071ac581c6f790b6"></a>
 
@@ -329,6 +494,8 @@ Encode into private bounded storage. No partial result is returned on failure.
 std::string lo6rs::serialization::CStreamRecordLayout< Record >::encodeTextIndented(const Record &record, const CContext &c, long text_depth) const
 ```
 
-Source: [`include/lo6rs/stream/record_layout.hpp:505`](../../include/lo6rs/stream/record_layout.hpp#L505)
+Source: [`include/lo6rs/stream/record_layout.hpp:808`](../../include/lo6rs/stream/record_layout.hpp#L808)
 
-A native Text caller may inherit presentation indentation without sharing mutable stream-formatting state with the staged body.
+Inherit presentation indentation without sharing mutable stream state.
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

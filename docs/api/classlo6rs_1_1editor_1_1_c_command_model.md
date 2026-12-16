@@ -25,7 +25,7 @@ std::string_view lo6rs::editor::CCommandModel::HELP =
 "quit"
 ```
 
-Source: [`include/lo6rs/editor/command_model.hpp:89`](../../include/lo6rs/editor/command_model.hpp#L89)
+Source: [`include/lo6rs/editor/command_model.hpp:69`](../../include/lo6rs/editor/command_model.hpp#L69)
 
 <a name="classlo6rs_1_1editor_1_1_c_command_model_1ab39e60b325cf672e5f89e03b796a74c9"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/editor/command_model.hpp:89`](../../include/lo6rs/editor
 lo6rs::editor::CCommandModel::CCommandModel(CSession &s, CBackend *backend_ptr=nullptr)
 ```
 
-Source: [`include/lo6rs/editor/command_model.hpp:40`](../../include/lo6rs/editor/command_model.hpp#L40)
+Source: [`include/lo6rs/editor/command_model.hpp:21`](../../include/lo6rs/editor/command_model.hpp#L21)
 
 <a name="classlo6rs_1_1editor_1_1_c_command_model_1acf0c92b800596b60569fcd840c1abd08"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/editor/command_model.hpp:40`](../../include/lo6rs/editor
 std::vector< std::string > lo6rs::editor::CCommandModel::rows() const
 ```
 
-Source: [`include/lo6rs/editor/command_model.hpp:42`](../../include/lo6rs/editor/command_model.hpp#L42)
+Source: [`include/lo6rs/editor/command_model.hpp:23`](../../include/lo6rs/editor/command_model.hpp#L23)
 
 <a name="classlo6rs_1_1editor_1_1_c_command_model_1a81f0d664b162f9d0955441a305d64284"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/lo6rs/editor/command_model.hpp:42`](../../include/lo6rs/editor
 CCommandResult lo6rs::editor::CCommandModel::execute(std::string_view line)
 ```
 
-Source: [`include/lo6rs/editor/command_model.hpp:95`](../../include/lo6rs/editor/command_model.hpp#L95)
+Source: [`include/lo6rs/editor/command_model.hpp:197`](../../include/lo6rs/editor/command_model.hpp#L197)

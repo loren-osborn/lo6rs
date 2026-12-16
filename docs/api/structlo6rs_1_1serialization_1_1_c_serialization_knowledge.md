@@ -6,21 +6,21 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/options.hpp:71`](../../include/lo6rs/formats/options.hpp#L71)
+Source: [`include/lo6rs/formats/options.hpp:69`](../../include/lo6rs/formats/options.hpp#L69)
 
 Explicit semantic descriptions; the optional asset environment owns its own knowledge.
 
 ## Members
 
-<a name="structlo6rs_1_1serialization_1_1_c_serialization_knowledge_1a3e0e0884e8d36de6d4aec1a6de1fa282"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_serialization_knowledge_1a2c46b1aec507726a8867f3f90237a58b"></a>
 
 ### m\_profiles
 
 ```cpp
-memory::UnorderedMap<const CClassInfo*, std::string> lo6rs::serialization::CSerializationKnowledge::m_profiles
+memory::UnorderedMap<CClassReference, std::string, CClassReferenceHash> lo6rs::serialization::CSerializationKnowledge::m_profiles
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:72`](../../include/lo6rs/formats/options.hpp#L72)
+Source: [`include/lo6rs/formats/options.hpp:70`](../../include/lo6rs/formats/options.hpp#L70)
 
 <a name="structlo6rs_1_1serialization_1_1_c_serialization_knowledge_1a9efacea74c1b543ffeff36dee1f3886e"></a>
 
@@ -30,6 +30,6 @@ Source: [`include/lo6rs/formats/options.hpp:72`](../../include/lo6rs/formats/opt
 std::shared_ptr<CAssetContext> lo6rs::serialization::CSerializationKnowledge::m_pAssetContext
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:75`](../../include/lo6rs/formats/options.hpp#L75)
+Source: [`include/lo6rs/formats/options.hpp:73`](../../include/lo6rs/formats/options.hpp#L73)
 
 Optional long-lived asset environment. Null uses standalone policies.

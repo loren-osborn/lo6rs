@@ -144,20 +144,24 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for surrounding document services.
+    /// @exceptionsonly
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeStringImpl(out, value, c, role, ctx));
     }
+    /// @exceptionsonly
     std::string readString(std::istream& in, const CContext& c, StreamStringRole role) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readStringImpl(in, c, role, ctx));
     }
+    /// @exceptionsonly
     void writeType(std::ostream& out, const CBinaryTypeLayout& type, const CContext& c,
                    std::size_t depth) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeTypeImpl(out, type, c, depth, ctx));
     }
+    /// @exceptionsonly
     CBinaryTypeLayout readType(std::istream& in, const CContext& c, std::size_t depth) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readTypeImpl(in, c, depth, ctx));

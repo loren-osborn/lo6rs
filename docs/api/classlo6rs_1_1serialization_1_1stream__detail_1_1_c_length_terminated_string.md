@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:111`](../../include/lo6rs/stream/strings.hpp#L111)
+Source: [`include/lo6rs/stream/strings.hpp:199`](../../include/lo6rs/stream/strings.hpp#L199)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/strings.hpp:111`](../../include/lo6rs/stream/stri
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a8a9934c7a11a2100f4f1b57076a1f2fb"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a725554b5bfe67d0ef34c21293d0364c3"></a>
 
-### CLengthTerminatedString
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CLengthTerminatedString::CLengthTerminatedString(std::shared_ptr< const CStreamIndexCodec > length_ptr, EmbeddedNulPolicy policy)
+static CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::stream_detail::CLengthTerminatedString::createImpl(std::shared_ptr< const CStreamIndexCodec > length_ptr, EmbeddedNulPolicy policy, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:127`](../../include/lo6rs/stream/strings.hpp#L127)
+Source: [`include/lo6rs/stream/strings.hpp:226`](../../include/lo6rs/stream/strings.hpp#L226)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a477f9abc9f9e0ad4f6632bcc3afc4773"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/strings.hpp:127`](../../include/lo6rs/stream/stri
 CStreamBoundary lo6rs::serialization::stream_detail::CLengthTerminatedString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:136`](../../include/lo6rs/stream/strings.hpp#L136)
+Source: [`include/lo6rs/stream/strings.hpp:239`](../../include/lo6rs/stream/strings.hpp#L239)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1ab7ced0fd23a460d76f22e76413f8e00d"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/strings.hpp:136`](../../include/lo6rs/stream/stri
 StreamRepresentation lo6rs::serialization::stream_detail::CLengthTerminatedString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:139`](../../include/lo6rs/stream/strings.hpp#L139)
+Source: [`include/lo6rs/stream/strings.hpp:242`](../../include/lo6rs/stream/strings.hpp#L242)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a7f9f3a3b818ff0a89dd4b34e43357423"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a7b8d6d4ae014de00d84fcb86249a8391"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CLengthTerminatedString::write(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &) const override
-```
-
-Source: [`include/lo6rs/stream/strings.hpp:142`](../../include/lo6rs/stream/strings.hpp#L142)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1a0882f4a2b66e33c02c87308ff917ba03"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::string lo6rs::serialization::stream_detail::CLengthTerminatedString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CLengthTerminatedString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:158`](../../include/lo6rs/stream/strings.hpp#L158)
+Source: [`include/lo6rs/stream/strings.hpp:245`](../../include/lo6rs/stream/strings.hpp#L245)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string_1ace1b96a23d9f171dff64086dd2b44039"></a>
+
+### readImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::stream_detail::CLengthTerminatedString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:272`](../../include/lo6rs/stream/strings.hpp#L272)

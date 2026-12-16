@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:75`](../../include/lo6rs/stream/variable_integers.hpp#L75)
+Source: [`include/lo6rs/stream/variable_integers.hpp:40`](../../include/lo6rs/stream/variable_integers.hpp#L40)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:75`](../../include/lo6rs/st
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1a0433cf583fb459324dc9ce09f27204b4"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1a0dd06767324e6e27b6143092f40b5815"></a>
 
-### CBase128Index
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CBase128Index::CBase128Index(StreamByteOrder order)
+static CResult< std::shared_ptr< const CStreamIndexCodec > > lo6rs::serialization::stream_detail::CBase128Index::createImpl(StreamByteOrder order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:79`](../../include/lo6rs/stream/variable_integers.hpp#L79)
+Source: [`include/lo6rs/stream/variable_integers.hpp:46`](../../include/lo6rs/stream/variable_integers.hpp#L46)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1acfe4b80780f7d20a31e3cc653fb4e8aa"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:79`](../../include/lo6rs/st
 StreamRepresentation lo6rs::serialization::stream_detail::CBase128Index::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:80`](../../include/lo6rs/stream/variable_integers.hpp#L80)
+Source: [`include/lo6rs/stream/variable_integers.hpp:53`](../../include/lo6rs/stream/variable_integers.hpp#L53)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1af20fe19d967ce741ef5d1c1e2823746b"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:80`](../../include/lo6rs/st
 CStreamBoundary lo6rs::serialization::stream_detail::CBase128Index::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:83`](../../include/lo6rs/stream/variable_integers.hpp#L83)
+Source: [`include/lo6rs/stream/variable_integers.hpp:56`](../../include/lo6rs/stream/variable_integers.hpp#L56)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1a56fbef718ed0372b749023531ad266f9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1ae7a414dd62e3e14b21aa12031231941c"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CBase128Index::write(std::ostream &out, std::size_t value) const override
-```
-
-Source: [`include/lo6rs/stream/variable_integers.hpp:86`](../../include/lo6rs/stream/variable_integers.hpp#L86)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1a39548c21197583e0abf8c8f2fbfe2c7c"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CBase128Index::read(std::istream &in) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CBase128Index::writeImpl(std::ostream &out, std::size_t value, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:91`](../../include/lo6rs/stream/variable_integers.hpp#L91)
+Source: [`include/lo6rs/stream/variable_integers.hpp:59`](../../include/lo6rs/stream/variable_integers.hpp#L59)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index_1a62875bddfbd1ee9cb7257a534e93fb17"></a>
+
+### readImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CBase128Index::readImpl(std::istream &in, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/variable_integers.hpp:67`](../../include/lo6rs/stream/variable_integers.hpp#L67)

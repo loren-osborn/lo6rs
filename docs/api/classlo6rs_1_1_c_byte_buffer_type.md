@@ -15,12 +15,32 @@ Source: [`include/lo6rs/byte_buffer.hpp:90`](../../include/lo6rs/byte_buffer.hpp
 
 ## Members
 
-<a name="classlo6rs_1_1_c_byte_buffer_type_1a72a3451f6a1c3038e2a90c4a3440a897"></a>
+<a name="classlo6rs_1_1_c_byte_buffer_type_1aaf6f643803921813e46865d66d97d55f"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### Lo6rsNativeCastSelf
 
 ```cpp
-lo6rs::CByteBufferType::LO6RS_DECLARE_NATIVE_CAST(CByteBufferType, CNativeTypeBase< CByteBuffer >)
+using lo6rs::CByteBufferType::Lo6rsNativeCastSelf = CByteBufferType
+```
+
+Source: [`include/lo6rs/byte_buffer.hpp:92`](../../include/lo6rs/byte_buffer.hpp#L92)
+
+<a name="classlo6rs_1_1_c_byte_buffer_type_1aabd1669ce6b8dc7403bbb8be65a2ebc7"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CByteBufferType::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/byte_buffer.hpp:92`](../../include/lo6rs/byte_buffer.hpp#L92)
+
+<a name="classlo6rs_1_1_c_byte_buffer_type_1a0bae06a0eb449acd4c0c63a3b7d30e0a"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CByteBufferType::nativeExactClass() const noexcept override
 ```
 
 Source: [`include/lo6rs/byte_buffer.hpp:92`](../../include/lo6rs/byte_buffer.hpp#L92)

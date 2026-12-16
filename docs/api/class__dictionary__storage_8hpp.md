@@ -13,5 +13,6 @@ Standalone ordered class dictionary storage, independent of native bindings.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CStoredClassDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec.md)
+- Class: [`lo6rs::serialization::CStoredClassDictionaryCodec::CValidated`](structlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1_1_c_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

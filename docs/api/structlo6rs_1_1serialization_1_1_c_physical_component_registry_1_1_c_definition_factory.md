@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:94`](../../include/lo6rs/physical_profiles.hpp#L94)
+Source: [`include/lo6rs/physical_profiles.hpp:103`](../../include/lo6rs/physical_profiles.hpp#L103)
 
 
 ## Members
@@ -19,14 +19,14 @@ Source: [`include/lo6rs/physical_profiles.hpp:94`](../../include/lo6rs/physical_
 std::function<std::vector<std::string>(const CPhysicalComponentDefinition&)> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory::m_dependencies
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:95`](../../include/lo6rs/physical_profiles.hpp#L95)
+Source: [`include/lo6rs/physical_profiles.hpp:104`](../../include/lo6rs/physical_profiles.hpp#L104)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory_1af1c65e52d6263afc8a5d200a051fc0ab"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory_1a72d41f9062229ca3e6edf8323c21f3a7"></a>
 
 ### m\_construct
 
 ```cpp
-std::function<Component(const CPhysicalComponentDefinition&, const CDefinitionDependencies&)> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory::m_construct
+std::function<CResult<Component>(const CPhysicalComponentDefinition&, const CDefinitionDependencies&, CCallStackDebugContext&)> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory::m_construct
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:98`](../../include/lo6rs/physical_profiles.hpp#L98)
+Source: [`include/lo6rs/physical_profiles.hpp:107`](../../include/lo6rs/physical_profiles.hpp#L107)

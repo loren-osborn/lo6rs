@@ -19,3 +19,4 @@ Pluggable byte fingerprints for identification and mismatch detection.
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::checksum_detail`](namespacelo6rs_1_1serialization_1_1checksum__detail.md)
+- Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

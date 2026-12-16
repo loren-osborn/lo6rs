@@ -131,10 +131,12 @@ inline CResult<std::monostate> merge_reference_write_impl(std::ostream& out,
 }
 #if LO6RS_HAS_EXCEPTIONS
 // Transitional adapters for the existing inline graph scanner and descriptor.
+/// @exceptionsonly
 inline CInlineGraphReference merge_reference_read(std::istream& in, const CContext& c) {
     CCallStackDebugContext ctx;
     return legacy_result_value(merge_reference_read_impl(in, c, ctx));
 }
+/// @exceptionsonly
 inline void merge_reference_write(std::ostream& out, const CInlineGraphReference& ref,
                                   const CContext& c) {
     CCallStackDebugContext ctx;

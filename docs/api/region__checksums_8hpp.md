@@ -8,11 +8,9 @@ Kind: file
 
 Source: [`include/lo6rs/stream/region_checksums.hpp`](../../include/lo6rs/stream/region_checksums.hpp)
 
-Bounded digest coverage over explicitly ordered borrowed byte regions.
+Legacy session adapters for bounded ordered region digest evidence.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::CByteDigestRegion`](structlo6rs_1_1serialization_1_1_c_byte_digest_region.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
-- Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

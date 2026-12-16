@@ -47,8 +47,11 @@ public:
     CBitRecordValue(R read, W write)
         : m_read(std::move(read)), m_write(std::move(write)) {}
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     using LegacyReader = std::function<void(CStreamBitReader&, T&, const CContext&)>;
+    /// @exceptionsonly
     using LegacyWriter = std::function<void(CStreamBitWriter&, const T&, const CContext&)>;
+    /// @exceptionsonly
     CBitRecordValue(LegacyReader read, LegacyWriter write) {
         if (!read || !write)
             throw CLegacyException("missing bit record value operation");
@@ -81,10 +84,12 @@ public:
         return m_write(out, value, c, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void read(CStreamBitReader& in, T& value, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)stream_detail::legacy_record_value(readImpl(in, value, c, ctx));
     }
+    /// @exceptionsonly
     void write(CStreamBitWriter& out, const T& value, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)stream_detail::legacy_record_value(writeImpl(out, value, c, ctx));

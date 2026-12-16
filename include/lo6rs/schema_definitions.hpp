@@ -415,6 +415,7 @@ public:
         return registerCodec<T>(std::move(key), std::move(capture), std::move(rebuild), false);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class T, class Capture, class Rebuild>
     void addType(std::string key, Capture capture, Rebuild rebuild) {
         auto result = registerCodec<T>(std::move(key), std::move(capture),
@@ -479,14 +480,17 @@ public:
         return rebuildImpl(type, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CSchemaType capture(const CType& type) const {
         CCallStackDebugContext ctx;
         return serialization::detail::legacy_result_value(captureImpl(type, ctx, true));
     }
+    /// @exceptionsonly
     TypePtr rebuild(const CSchemaType& type) const {
         CCallStackDebugContext ctx;
         return serialization::detail::legacy_result_value(rebuildImpl(type, ctx, true));
     }
+    /// @exceptionsonly
     void addProperty(CRuntimeDefinedClass& cls, const CSchemaProperty& property) const {
         CCallStackDebugContext ctx;
         (void)serialization::detail::legacy_result_value(addPropertyImpl(cls, property, ctx, true));
@@ -547,6 +551,7 @@ CResult<CSchemaDocument> capture_runtime_schema_if_impl(const serialization::CAs
 }
 
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Select>
 CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& context,
                                           const CSchemaRegistry& codecs, Select select) {
@@ -726,6 +731,7 @@ inline CResult<std::monostate> install_runtime_schema_checked(const CSchemaDocum
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void install_runtime_schema_impl(const CSchemaDocument& document,
                                         const serialization::CContext& options,
                                         const CSchemaRegistry& codecs,
@@ -764,6 +770,7 @@ tryCaptureRuntimeSchema(const serialization::CAssetContext& context, const CSche
     return detail::capture_runtime_schema_if_impl(context, codecs, [](const CClassInfo&) { return true; }, ctx, false);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void install_runtime_schema(const CSchemaDocument& document,
                                    const serialization::CContext& options,
                                    const CSchemaRegistry& codecs,

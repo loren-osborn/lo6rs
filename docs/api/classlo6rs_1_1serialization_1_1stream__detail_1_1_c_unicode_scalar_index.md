@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:95`](../../include/lo6rs/stream/variable_integers.hpp#L95)
+Source: [`include/lo6rs/stream/unicode_index.hpp:10`](../../include/lo6rs/stream/unicode_index.hpp#L10)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:95`](../../include/lo6rs/st
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1afd25df0d635e29e73cb3514d7370be8f"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a95eb2c252d3cc1980df80e9f007b4f79"></a>
 
-### CUnicodeScalarIndex
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CUnicodeScalarIndex::CUnicodeScalarIndex(StreamCharacterEncoding encoding)
+static CResult< std::shared_ptr< const CStreamIndexCodec > > lo6rs::serialization::stream_detail::CUnicodeScalarIndex::createImpl(StreamCharacterEncoding encoding, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:99`](../../include/lo6rs/stream/variable_integers.hpp#L99)
+Source: [`include/lo6rs/stream/unicode_index.hpp:16`](../../include/lo6rs/stream/unicode_index.hpp#L16)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a8b9a0d9b8de53a87a712486aad910a44"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:99`](../../include/lo6rs/st
 StreamRepresentation lo6rs::serialization::stream_detail::CUnicodeScalarIndex::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:102`](../../include/lo6rs/stream/variable_integers.hpp#L102)
+Source: [`include/lo6rs/stream/unicode_index.hpp:21`](../../include/lo6rs/stream/unicode_index.hpp#L21)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a285c1aa41b71d4add44689e609322bbc"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:102`](../../include/lo6rs/s
 CStreamBoundary lo6rs::serialization::stream_detail::CUnicodeScalarIndex::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:105`](../../include/lo6rs/stream/variable_integers.hpp#L105)
+Source: [`include/lo6rs/stream/unicode_index.hpp:24`](../../include/lo6rs/stream/unicode_index.hpp#L24)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a19b5a7cf7b7cf0a06fd6b4167b2bf6af"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1af368d9696b6232574bccf31ea2fecaaf"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CUnicodeScalarIndex::write(std::ostream &out, std::size_t value) const override
-```
-
-Source: [`include/lo6rs/stream/variable_integers.hpp:108`](../../include/lo6rs/stream/variable_integers.hpp#L108)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a0abf3121ae7c18d6927e795ee51e39b8"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CUnicodeScalarIndex::read(std::istream &in) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CUnicodeScalarIndex::writeImpl(std::ostream &out, std::size_t value, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:113`](../../include/lo6rs/stream/variable_integers.hpp#L113)
+Source: [`include/lo6rs/stream/unicode_index.hpp:27`](../../include/lo6rs/stream/unicode_index.hpp#L27)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index_1a29bf38df55609d4b41fe34def9222643"></a>
+
+### readImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CUnicodeScalarIndex::readImpl(std::istream &in, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/unicode_index.hpp:34`](../../include/lo6rs/stream/unicode_index.hpp#L34)

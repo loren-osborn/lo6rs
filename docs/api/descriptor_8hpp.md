@@ -12,6 +12,14 @@ Type-erased physical format descriptor and extension hooks.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::CSequenceResultCodec`](structlo6rs_1_1serialization_1_1_c_sequence_result_codec.md)
+- Class: [`lo6rs::serialization::CNamedFieldResultLayoutCodec`](structlo6rs_1_1serialization_1_1_c_named_field_result_layout_codec.md)
+- Class: [`lo6rs::serialization::CFieldResultCodec`](structlo6rs_1_1serialization_1_1_c_field_result_codec.md)
+- Class: [`lo6rs::serialization::CGenericResultCodec`](structlo6rs_1_1serialization_1_1_c_generic_result_codec.md)
+- Class: [`lo6rs::serialization::CInlineGraphResultCodec`](structlo6rs_1_1serialization_1_1_c_inline_graph_result_codec.md)
+- Class: [`lo6rs::serialization::CTreeResultCodec`](structlo6rs_1_1serialization_1_1_c_tree_result_codec.md)
+- Class: [`lo6rs::serialization::CTableCountResultCodec`](structlo6rs_1_1serialization_1_1_c_table_count_result_codec.md)
 - Class: [`lo6rs::serialization::CFormat`](structlo6rs_1_1serialization_1_1_c_format.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/descriptor.hpp:13`](../../include/lo6rs/formats/descriptor.hpp#L13)
+Source: [`include/lo6rs/formats/descriptor.hpp:109`](../../include/lo6rs/formats/descriptor.hpp#L109)
 
 Type-erased physical grammar contract for reflected traversal and native dispatch.
 Required callbacks describe ordinary field/sequence framing; null optional callbacks mean the format does not expose the corresponding capability. Prefer [format&lt;F&gt;()](namespacelo6rs_1_1serialization.md#namespacelo6rs_1_1serialization_1a90c7d2c6c614eef713292a63d1ea1ec8) to construct and validate the descriptor.
@@ -21,7 +21,7 @@ Required callbacks describe ordinary field/sequence framing; null optional callb
 ilcpl::CTypeId lo6rs::serialization::CFormat::m_type
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:14`](../../include/lo6rs/formats/descriptor.hpp#L14)
+Source: [`include/lo6rs/formats/descriptor.hpp:110`](../../include/lo6rs/formats/descriptor.hpp#L110)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1afdc25195c60677bc655b3aba4c9ae9e7"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:14`](../../include/lo6rs/formats/
 std::string_view lo6rs::serialization::CFormat::m_id
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:15`](../../include/lo6rs/formats/descriptor.hpp#L15)
+Source: [`include/lo6rs/formats/descriptor.hpp:111`](../../include/lo6rs/formats/descriptor.hpp#L111)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a2beb812c4c9e291364ec1da88b2c0fa4"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:15`](../../include/lo6rs/formats/
 std::string_view lo6rs::serialization::CFormat::m_label
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:15`](../../include/lo6rs/formats/descriptor.hpp#L15)
+Source: [`include/lo6rs/formats/descriptor.hpp:111`](../../include/lo6rs/formats/descriptor.hpp#L111)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aa69029a4286d98fd89894a471f894ee7"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:15`](../../include/lo6rs/formats/
 bool lo6rs::serialization::CFormat::m_bHumanReadable
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:16`](../../include/lo6rs/formats/descriptor.hpp#L16)
+Source: [`include/lo6rs/formats/descriptor.hpp:112`](../../include/lo6rs/formats/descriptor.hpp#L112)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a96874d086f0e77fd82691a17b20792ff"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:16`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pBeginWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:17`](../../include/lo6rs/formats/descriptor.hpp#L17)
+Source: [`include/lo6rs/formats/descriptor.hpp:113`](../../include/lo6rs/formats/descriptor.hpp#L113)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a6feb499fe3bcfa37786e1ce0ff621eda"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:17`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pEndWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:18`](../../include/lo6rs/formats/descriptor.hpp#L18)
+Source: [`include/lo6rs/formats/descriptor.hpp:114`](../../include/lo6rs/formats/descriptor.hpp#L114)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a4d7eb6a7a49c552109e19e49e36109c3"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:18`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldWrite(std::ostream &, std::string_view)(std::ostream &, std::string_view)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:19`](../../include/lo6rs/formats/descriptor.hpp#L19)
+Source: [`include/lo6rs/formats/descriptor.hpp:115`](../../include/lo6rs/formats/descriptor.hpp#L115)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a92866fa80a34a9cc13ee0174ecc9a0eb"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:19`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldEndWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:20`](../../include/lo6rs/formats/descriptor.hpp#L20)
+Source: [`include/lo6rs/formats/descriptor.hpp:116`](../../include/lo6rs/formats/descriptor.hpp#L116)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a87aa8d580acfcd5871d6e463f2c083d7"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:20`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pBeginRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:21`](../../include/lo6rs/formats/descriptor.hpp#L21)
+Source: [`include/lo6rs/formats/descriptor.hpp:117`](../../include/lo6rs/formats/descriptor.hpp#L117)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ab7a1f9b307b8c6afcf30b47f6511eb89"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:21`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pEndRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:22`](../../include/lo6rs/formats/descriptor.hpp#L22)
+Source: [`include/lo6rs/formats/descriptor.hpp:118`](../../include/lo6rs/formats/descriptor.hpp#L118)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a1abb49f7a54a766451118fb3a46c4b7c"></a>
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:22`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldRead(std::istream &, std::string_view)(std::istream &, std::string_view)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:23`](../../include/lo6rs/formats/descriptor.hpp#L23)
+Source: [`include/lo6rs/formats/descriptor.hpp:119`](../../include/lo6rs/formats/descriptor.hpp#L119)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aea61141df99c492fa0974c647da6d65a"></a>
 
@@ -131,7 +131,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:23`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldEndRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:24`](../../include/lo6rs/formats/descriptor.hpp#L24)
+Source: [`include/lo6rs/formats/descriptor.hpp:120`](../../include/lo6rs/formats/descriptor.hpp#L120)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a166edfd6868ef805a53d9c36e27aef8f"></a>
 
@@ -141,7 +141,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:24`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceBeginWrite(std::ostream &, std::size_t)(std::ostream &, std::size_t)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:25`](../../include/lo6rs/formats/descriptor.hpp#L25)
+Source: [`include/lo6rs/formats/descriptor.hpp:121`](../../include/lo6rs/formats/descriptor.hpp#L121)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a14d5e0ac771ec9aed387ab68be5d7e4b"></a>
 
@@ -151,7 +151,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:25`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceItemWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:26`](../../include/lo6rs/formats/descriptor.hpp#L26)
+Source: [`include/lo6rs/formats/descriptor.hpp:122`](../../include/lo6rs/formats/descriptor.hpp#L122)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ad1b09333ea27a93dea1bab3ac3fceaa1"></a>
 
@@ -161,7 +161,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:26`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceEndWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:27`](../../include/lo6rs/formats/descriptor.hpp#L27)
+Source: [`include/lo6rs/formats/descriptor.hpp:123`](../../include/lo6rs/formats/descriptor.hpp#L123)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a7c94b0dbf066157d135344cf154bb8e9"></a>
 
@@ -171,7 +171,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:27`](../../include/lo6rs/formats/
 std::size_t(*) lo6rs::serialization::CFormat::m_pSequenceBeginRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:28`](../../include/lo6rs/formats/descriptor.hpp#L28)
+Source: [`include/lo6rs/formats/descriptor.hpp:124`](../../include/lo6rs/formats/descriptor.hpp#L124)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a868b69db9313fca7315abb2fcfcfd3f4"></a>
 
@@ -181,7 +181,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:28`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceItemRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:29`](../../include/lo6rs/formats/descriptor.hpp#L29)
+Source: [`include/lo6rs/formats/descriptor.hpp:125`](../../include/lo6rs/formats/descriptor.hpp#L125)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a4de87d70151977e103b2e42a09d770ab"></a>
 
@@ -191,7 +191,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:29`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceEndRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:30`](../../include/lo6rs/formats/descriptor.hpp#L30)
+Source: [`include/lo6rs/formats/descriptor.hpp:126`](../../include/lo6rs/formats/descriptor.hpp#L126)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aa51b972a404b8aa829c0f56b94c7ed59"></a>
 
@@ -201,7 +201,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:30`](../../include/lo6rs/formats/
 std::optional< std::string >(*) lo6rs::serialization::CFormat::m_pNextField(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:30`](../../include/lo6rs/formats/descriptor.hpp#L30)
+Source: [`include/lo6rs/formats/descriptor.hpp:126`](../../include/lo6rs/formats/descriptor.hpp#L126)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1afe85d8e53a3eb52fa2c8c3e30102c651"></a>
 
@@ -211,7 +211,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:30`](../../include/lo6rs/formats/
 CGenericValue(*) lo6rs::serialization::CFormat::m_pReadGeneric(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:32`](../../include/lo6rs/formats/descriptor.hpp#L32)
+Source: [`include/lo6rs/formats/descriptor.hpp:128`](../../include/lo6rs/formats/descriptor.hpp#L128)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a2f10c764b5a09370c7b9d9a289cf1585"></a>
 
@@ -221,7 +221,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:32`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pWriteGeneric(std::ostream &, const CGenericValue &, const CContext &)(std::ostream &, const CGenericValue &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:33`](../../include/lo6rs/formats/descriptor.hpp#L33)
+Source: [`include/lo6rs/formats/descriptor.hpp:129`](../../include/lo6rs/formats/descriptor.hpp#L129)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ae998da1a5db2dd567fe9b107e6fc9607"></a>
 
@@ -231,7 +231,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:33`](../../include/lo6rs/formats/
 std::optional< CFieldHeader >(*) lo6rs::serialization::CFormat::m_pNextFieldHeader(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:33`](../../include/lo6rs/formats/descriptor.hpp#L33)
+Source: [`include/lo6rs/formats/descriptor.hpp:129`](../../include/lo6rs/formats/descriptor.hpp#L129)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a319e31049efc98d7ecf5b8e623ca7313"></a>
 
@@ -241,7 +241,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:33`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pWritePreservedHeader(std::ostream &, std::string_view, std::string_view, const CContext &)(std::ostream &, std::string_view, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:35`](../../include/lo6rs/formats/descriptor.hpp#L35)
+Source: [`include/lo6rs/formats/descriptor.hpp:131`](../../include/lo6rs/formats/descriptor.hpp#L131)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a091fb23e32051f3f324cce4681df99f6"></a>
 
@@ -251,7 +251,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:35`](../../include/lo6rs/formats/
 bool lo6rs::serialization::CFormat::m_bGenericReferenceScan {}
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:37`](../../include/lo6rs/formats/descriptor.hpp#L37)
+Source: [`include/lo6rs/formats/descriptor.hpp:133`](../../include/lo6rs/formats/descriptor.hpp#L133)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a5bba25658f593d2534314023b64d012a"></a>
 
@@ -261,7 +261,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:37`](../../include/lo6rs/formats/
 const CNamedFieldLayoutCodec* lo6rs::serialization::CFormat::m_pFieldLayout {}
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:38`](../../include/lo6rs/formats/descriptor.hpp#L38)
+Source: [`include/lo6rs/formats/descriptor.hpp:134`](../../include/lo6rs/formats/descriptor.hpp#L134)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aaf06dded4278f135e97009ed9767c7d1"></a>
 
@@ -271,7 +271,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:38`](../../include/lo6rs/formats/
 bool(*) lo6rs::serialization::CFormat::m_pCompleteGenericValue(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:41`](../../include/lo6rs/formats/descriptor.hpp#L41)
+Source: [`include/lo6rs/formats/descriptor.hpp:137`](../../include/lo6rs/formats/descriptor.hpp#L137)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ac3901f00c56431e8d116588ccf9eb1cf"></a>
 
@@ -281,7 +281,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:41`](../../include/lo6rs/formats/
 bool(*) lo6rs::serialization::CFormat::m_pSequenceHasItem(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:42`](../../include/lo6rs/formats/descriptor.hpp#L42)
+Source: [`include/lo6rs/formats/descriptor.hpp:138`](../../include/lo6rs/formats/descriptor.hpp#L138)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aa6cf91c6a8c101a876db01256e15a870"></a>
 
@@ -291,7 +291,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:42`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceItemBeginWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:43`](../../include/lo6rs/formats/descriptor.hpp#L43)
+Source: [`include/lo6rs/formats/descriptor.hpp:139`](../../include/lo6rs/formats/descriptor.hpp#L139)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aeb3a9d9f4abb6a212e22672a05f53cb7"></a>
 
@@ -301,7 +301,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:43`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeClassWrite(std::ostream &, std::string_view, const CContext &)(std::ostream &, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:44`](../../include/lo6rs/formats/descriptor.hpp#L44)
+Source: [`include/lo6rs/formats/descriptor.hpp:140`](../../include/lo6rs/formats/descriptor.hpp#L140)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aaae182a387aa0c3a4e116f8ead8eb83d"></a>
 
@@ -311,7 +311,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:44`](../../include/lo6rs/formats/
 std::string(*) lo6rs::serialization::CFormat::m_pTreeClassRead(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:45`](../../include/lo6rs/formats/descriptor.hpp#L45)
+Source: [`include/lo6rs/formats/descriptor.hpp:141`](../../include/lo6rs/formats/descriptor.hpp#L141)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ad15871c77405ea2b63d1e094d1e97e82"></a>
 
@@ -321,7 +321,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:45`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeFinishWrite(std::ostream &)(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:46`](../../include/lo6rs/formats/descriptor.hpp#L46)
+Source: [`include/lo6rs/formats/descriptor.hpp:142`](../../include/lo6rs/formats/descriptor.hpp#L142)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a34c97b49977f87980443fe4cf0f0d15f"></a>
 
@@ -331,7 +331,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:46`](../../include/lo6rs/formats/
 bool lo6rs::serialization::CFormat::m_bNamedEnumerations {}
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:47`](../../include/lo6rs/formats/descriptor.hpp#L47)
+Source: [`include/lo6rs/formats/descriptor.hpp:143`](../../include/lo6rs/formats/descriptor.hpp#L143)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a4ea4e6970d5097ee91b9402da56f0a8a"></a>
 
@@ -341,7 +341,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:47`](../../include/lo6rs/formats/
 const CInlineGraphFraming* lo6rs::serialization::CFormat::m_pInlineGraph {}
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:48`](../../include/lo6rs/formats/descriptor.hpp#L48)
+Source: [`include/lo6rs/formats/descriptor.hpp:144`](../../include/lo6rs/formats/descriptor.hpp#L144)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a986b52c94ab568675cf545eabe7deaaa"></a>
 
@@ -351,7 +351,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:48`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceItemPrefixWrite(std::ostream &, const CContext &, std::size_t)(std::ostream &, const CContext &, std::size_t)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:52`](../../include/lo6rs/formats/descriptor.hpp#L52)
+Source: [`include/lo6rs/formats/descriptor.hpp:148`](../../include/lo6rs/formats/descriptor.hpp#L148)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1abc5452886b11b37cfeacbc696013fb3c"></a>
 
@@ -361,7 +361,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:52`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceItemPrefixRead(std::istream &, const CContext &, std::size_t)(std::istream &, const CContext &, std::size_t)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:53`](../../include/lo6rs/formats/descriptor.hpp#L53)
+Source: [`include/lo6rs/formats/descriptor.hpp:149`](../../include/lo6rs/formats/descriptor.hpp#L149)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a502118490b2bd176bfae1c9c45329749"></a>
 
@@ -371,7 +371,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:53`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeSectionSeparatorRead(std::istream &)(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:55`](../../include/lo6rs/formats/descriptor.hpp#L55)
+Source: [`include/lo6rs/formats/descriptor.hpp:151`](../../include/lo6rs/formats/descriptor.hpp#L151)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1af9b0ec5e7d14ae414852ad64172641e7"></a>
 
@@ -381,7 +381,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:55`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pSequenceBeginContextWrite(std::ostream &, std::size_t, const CContext &)(std::ostream &, std::size_t, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:58`](../../include/lo6rs/formats/descriptor.hpp#L58)
+Source: [`include/lo6rs/formats/descriptor.hpp:154`](../../include/lo6rs/formats/descriptor.hpp#L154)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a7388a192496fa37292a68adeba59804b"></a>
 
@@ -391,7 +391,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:58`](../../include/lo6rs/formats/
 std::size_t(*) lo6rs::serialization::CFormat::m_pSequenceBeginContextRead(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:59`](../../include/lo6rs/formats/descriptor.hpp#L59)
+Source: [`include/lo6rs/formats/descriptor.hpp:155`](../../include/lo6rs/formats/descriptor.hpp#L155)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aee37de1b70427c05079a8211c8e5d79f"></a>
 
@@ -401,7 +401,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:59`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeClassContextWrite(std::ostream &, std::string_view, const CClassInfo *, const CContext &)(std::ostream &, std::string_view, const CClassInfo *, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:62`](../../include/lo6rs/formats/descriptor.hpp#L62)
+Source: [`include/lo6rs/formats/descriptor.hpp:158`](../../include/lo6rs/formats/descriptor.hpp#L158)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a5719ea4c6558f8a3af2c453e2835564b"></a>
 
@@ -411,7 +411,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:62`](../../include/lo6rs/formats/
 std::string(*) lo6rs::serialization::CFormat::m_pTreeClassContextRead(std::istream &, const CClassInfo *, const CContext &)(std::istream &, const CClassInfo *, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:64`](../../include/lo6rs/formats/descriptor.hpp#L64)
+Source: [`include/lo6rs/formats/descriptor.hpp:160`](../../include/lo6rs/formats/descriptor.hpp#L160)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a5cd26fcf2c2256468134116756b665ff"></a>
 
@@ -421,7 +421,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:64`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeParametersWrite(std::ostream &, const CObject &, const CContext &)(std::ostream &, const CObject &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:68`](../../include/lo6rs/formats/descriptor.hpp#L68)
+Source: [`include/lo6rs/formats/descriptor.hpp:164`](../../include/lo6rs/formats/descriptor.hpp#L164)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a6a2fdf925093d1a84f2edd3a88402c45"></a>
 
@@ -431,7 +431,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:68`](../../include/lo6rs/formats/
 std::unique_ptr< CObject >(*) lo6rs::serialization::CFormat::m_pTreeConstructRead(std::istream &, const CClassInfo &, const CContext &)(std::istream &, const CClassInfo &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:68`](../../include/lo6rs/formats/descriptor.hpp#L68)
+Source: [`include/lo6rs/formats/descriptor.hpp:164`](../../include/lo6rs/formats/descriptor.hpp#L164)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a5320d8ed5119470a803f2ba1e2c89998"></a>
 
@@ -441,7 +441,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:68`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeEmbeddedParametersRead(std::istream &, CObject &, const CContext &)(std::istream &, CObject &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:71`](../../include/lo6rs/formats/descriptor.hpp#L71)
+Source: [`include/lo6rs/formats/descriptor.hpp:167`](../../include/lo6rs/formats/descriptor.hpp#L167)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ae7f3f37b5b0298a2eecd9b0a06f67848"></a>
 
@@ -451,7 +451,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:71`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeBodyWrite(std::ostream &, const CObject &, const CContext &, const std::function< void()> &)(std::ostream &, const CObject &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:74`](../../include/lo6rs/formats/descriptor.hpp#L74)
+Source: [`include/lo6rs/formats/descriptor.hpp:170`](../../include/lo6rs/formats/descriptor.hpp#L170)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1af545837d8f9c7435cf35fc462cddaf1d"></a>
 
@@ -461,7 +461,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:74`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pTreeBodyRead(std::istream &, CObject &, const CContext &, const std::function< void()> &)(std::istream &, CObject &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:76`](../../include/lo6rs/formats/descriptor.hpp#L76)
+Source: [`include/lo6rs/formats/descriptor.hpp:172`](../../include/lo6rs/formats/descriptor.hpp#L172)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1acbd58dfd4b46d9c0e8af68aa59988c3d"></a>
 
@@ -471,7 +471,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:76`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pGraphEnvelopeWrite(std::ostream &, std::span< const CInlineGraphRecord >, const CContext &)(std::ostream &, std::span< const CInlineGraphRecord >, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:80`](../../include/lo6rs/formats/descriptor.hpp#L80)
+Source: [`include/lo6rs/formats/descriptor.hpp:176`](../../include/lo6rs/formats/descriptor.hpp#L176)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ac575655e5c3cb518dd855f84dc64e41a"></a>
 
@@ -481,7 +481,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:80`](../../include/lo6rs/formats/
 memory::Vector< CInlineGraphRecord >(*) lo6rs::serialization::CFormat::m_pGraphEnvelopeRead(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:80`](../../include/lo6rs/formats/descriptor.hpp#L80)
+Source: [`include/lo6rs/formats/descriptor.hpp:176`](../../include/lo6rs/formats/descriptor.hpp#L176)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aa82b443c198c231a83f05bd744114121"></a>
 
@@ -491,7 +491,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:80`](../../include/lo6rs/formats/
 std::string(*) lo6rs::serialization::CFormat::m_pGraphAllocateIdentity(const CObject &, std::size_t, const CContext &)(const CObject &, std::size_t, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:83`](../../include/lo6rs/formats/descriptor.hpp#L83)
+Source: [`include/lo6rs/formats/descriptor.hpp:179`](../../include/lo6rs/formats/descriptor.hpp#L179)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a778b3204091a6279d54efd071e245239"></a>
 
@@ -501,7 +501,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:83`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pGraphReferenceWrite(std::ostream &, std::string_view, const CContext &)(std::ostream &, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:84`](../../include/lo6rs/formats/descriptor.hpp#L84)
+Source: [`include/lo6rs/formats/descriptor.hpp:180`](../../include/lo6rs/formats/descriptor.hpp#L180)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a98b76493abae9e7872b80d2b7a7762f1"></a>
 
@@ -511,7 +511,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:84`](../../include/lo6rs/formats/
 std::string(*) lo6rs::serialization::CFormat::m_pGraphReferenceRead(std::istream &, const CContext &)(std::istream &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:85`](../../include/lo6rs/formats/descriptor.hpp#L85)
+Source: [`include/lo6rs/formats/descriptor.hpp:181`](../../include/lo6rs/formats/descriptor.hpp#L181)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1ab5df7de6d1dbac3479430d893ffb0229"></a>
 
@@ -521,7 +521,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:85`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pGraphParametersWrite(std::ostream &, const CObject &, const CContext &)(std::ostream &, const CObject &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:88`](../../include/lo6rs/formats/descriptor.hpp#L88)
+Source: [`include/lo6rs/formats/descriptor.hpp:184`](../../include/lo6rs/formats/descriptor.hpp#L184)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a65b84e4ab41a3cd39767717c555d2e35"></a>
 
@@ -531,7 +531,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:88`](../../include/lo6rs/formats/
 std::unique_ptr< CObject >(*) lo6rs::serialization::CFormat::m_pGraphConstructRead(std::istream &, const CClassInfo &, const CContext &)(std::istream &, const CClassInfo &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:88`](../../include/lo6rs/formats/descriptor.hpp#L88)
+Source: [`include/lo6rs/formats/descriptor.hpp:184`](../../include/lo6rs/formats/descriptor.hpp#L184)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a870f5fdace47d7d82cab5a33ed2c3b73"></a>
 
@@ -541,7 +541,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:88`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pGraphBodyWrite(std::ostream &, const CObject &, const CContext &, const std::function< void()> &)(std::ostream &, const CObject &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:91`](../../include/lo6rs/formats/descriptor.hpp#L91)
+Source: [`include/lo6rs/formats/descriptor.hpp:187`](../../include/lo6rs/formats/descriptor.hpp#L187)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a817ec04a71abe5cc01781aa82231c825"></a>
 
@@ -551,7 +551,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:91`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pGraphBodyRead(std::istream &, CObject &, const CContext &, const std::function< void()> &)(std::istream &, CObject &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:93`](../../include/lo6rs/formats/descriptor.hpp#L93)
+Source: [`include/lo6rs/formats/descriptor.hpp:189`](../../include/lo6rs/formats/descriptor.hpp#L189)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a53b002067425afb6958c40dcad9953eb"></a>
 
@@ -561,7 +561,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:93`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldPayloadWrite(std::ostream &, const CContext &, const std::function< void()> &)(std::ostream &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:97`](../../include/lo6rs/formats/descriptor.hpp#L97)
+Source: [`include/lo6rs/formats/descriptor.hpp:193`](../../include/lo6rs/formats/descriptor.hpp#L193)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1afa65304db9a1dceaab025791f9ad7a97"></a>
 
@@ -571,7 +571,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:97`](../../include/lo6rs/formats/
 void(*) lo6rs::serialization::CFormat::m_pFieldPayloadRead(std::istream &, const CContext &, const std::function< void()> &)(std::istream &, const CContext &, const std::function< void()> &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:98`](../../include/lo6rs/formats/descriptor.hpp#L98)
+Source: [`include/lo6rs/formats/descriptor.hpp:194`](../../include/lo6rs/formats/descriptor.hpp#L194)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1a12e1980d3b330d7ea3ce6cad6f21e1f4"></a>
 
@@ -581,7 +581,7 @@ Source: [`include/lo6rs/formats/descriptor.hpp:98`](../../include/lo6rs/formats/
 std::string(*) lo6rs::serialization::CFormat::m_pOpaqueContextKey(const CContext &)(const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:100`](../../include/lo6rs/formats/descriptor.hpp#L100)
+Source: [`include/lo6rs/formats/descriptor.hpp:196`](../../include/lo6rs/formats/descriptor.hpp#L196)
 
 <a name="structlo6rs_1_1serialization_1_1_c_format_1aea92d88ced47aac84e4ca3459a9e72a8"></a>
 
@@ -591,4 +591,64 @@ Source: [`include/lo6rs/formats/descriptor.hpp:100`](../../include/lo6rs/formats
 bool(*) lo6rs::serialization::CFormat::m_pCandidateValueEquivalent(const CRuntimeValue &, std::string_view, std::string_view, const CContext &)(const CRuntimeValue &, std::string_view, std::string_view, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/descriptor.hpp:104`](../../include/lo6rs/formats/descriptor.hpp#L104)
+Source: [`include/lo6rs/formats/descriptor.hpp:200`](../../include/lo6rs/formats/descriptor.hpp#L200)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1a0dc5074fedf5d0fa5dc935f98f55b242"></a>
+
+### m\_pResultSequence
+
+```cpp
+const CSequenceResultCodec* lo6rs::serialization::CFormat::m_pResultSequence {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:202`](../../include/lo6rs/formats/descriptor.hpp#L202)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1a37b1d76befb10d1c988ab487ca78005f"></a>
+
+### m\_pResultFields
+
+```cpp
+const CFieldResultCodec* lo6rs::serialization::CFormat::m_pResultFields {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:203`](../../include/lo6rs/formats/descriptor.hpp#L203)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1ab37816db3403869a8ab8c7cf6195decc"></a>
+
+### m\_pResultGeneric
+
+```cpp
+const CGenericResultCodec* lo6rs::serialization::CFormat::m_pResultGeneric {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:204`](../../include/lo6rs/formats/descriptor.hpp#L204)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1abf75408a639f52cfc9f65387b32ee085"></a>
+
+### m\_pResultInlineGraph
+
+```cpp
+const CInlineGraphResultCodec* lo6rs::serialization::CFormat::m_pResultInlineGraph {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:205`](../../include/lo6rs/formats/descriptor.hpp#L205)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1a0b1d584296dccaa7fd460f56c34ac889"></a>
+
+### m\_pResultTree
+
+```cpp
+const CTreeResultCodec* lo6rs::serialization::CFormat::m_pResultTree {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:206`](../../include/lo6rs/formats/descriptor.hpp#L206)
+
+<a name="structlo6rs_1_1serialization_1_1_c_format_1a1cad6741b97b96c6da01fd70083d594d"></a>
+
+### m\_pResultTableCount
+
+```cpp
+const CTableCountResultCodec* lo6rs::serialization::CFormat::m_pResultTableCount {}
+```
+
+Source: [`include/lo6rs/formats/descriptor.hpp:207`](../../include/lo6rs/formats/descriptor.hpp#L207)

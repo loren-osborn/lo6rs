@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:95`](../../include/lo6rs/physical/declarations.hpp#L95)
+Source: [`include/lo6rs/physical/declarations.hpp:104`](../../include/lo6rs/physical/declarations.hpp#L104)
 
 Integer encoding wrapped in a named field component.
 
@@ -16,6 +16,36 @@ Integer encoding wrapped in a named field component.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a39ccf4dd127b8698b338a7fb6d5930eb"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedIntegerDefinition::Lo6rsSelf = CPhysicalFramedIntegerDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a3459bbcd9e2246745ae1e6c0e00e310d"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedIntegerDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a0429b1a962ece4cce063968855b4da3c"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedIntegerDefinition::Lo6rsNativeCastSelf = CPhysicalFramedIntegerDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a468a75f6afd7ea2bf3b977ba90ce35dd"></a>
 
 ### m\_integer
@@ -24,7 +54,7 @@ Integer encoding wrapped in a named field component.
 std::string lo6rs::serialization::CPhysicalFramedIntegerDefinition::m_integer
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+Source: [`include/lo6rs/physical/declarations.hpp:105`](../../include/lo6rs/physical/declarations.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a5a3cf328d15d13acb371e49b51ac16f5"></a>
 
@@ -34,9 +64,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physi
 std::string lo6rs::serialization::CPhysicalFramedIntegerDefinition::m_frame
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+Source: [`include/lo6rs/physical/declarations.hpp:105`](../../include/lo6rs/physical/declarations.hpp#L105)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1aab8ec6ce9c71f60ec3fdd553c715f078"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1ac52d6d033e3a9112f57962e322b97afe"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalFramedIntegerDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a0f0c230420bb79bb8a0b4ac32a868263"></a>
 
 ### GetStaticClassInfo
 
@@ -44,14 +84,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physi
 const CClassInfo & lo6rs::serialization::CPhysicalFramedIntegerDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:97`](../../include/lo6rs/physical/declarations.hpp#L97)
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1afe759ab65d3f4672989d5bdb68bf6882"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1ae75695f82bdfaf2c447842ce428dd36a"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedIntegerDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalFramedIntegerDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:97`](../../include/lo6rs/physical/declarations.hpp#L97)
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a9edc88597f727842e04f9bfcec7e18f3"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalFramedIntegerDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a7f056493e0b3da232387efb0310e9ad5"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalFramedIntegerDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1a51454e88920bc7402d8f28299f418987"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalFramedIntegerDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_integer_definition_1ac1b69c07712b51d16984f6a04eca8320"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedIntegerDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)

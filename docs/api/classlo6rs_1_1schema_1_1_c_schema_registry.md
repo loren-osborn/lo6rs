@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/schema_definitions.hpp:157`](../../include/lo6rs/schema_definitions.hpp#L157)
+Source: [`include/lo6rs/schema_definitions.hpp:243`](../../include/lo6rs/schema_definitions.hpp#L243)
 
 Allowlisted descriptor factories.
 A schema may select only a registered codec key. Native callbacks never form part of the persisted document.
@@ -25,9 +25,22 @@ A schema may select only a registered codec key. Native callbacks never form par
 lo6rs::schema::CSchemaRegistry::CSchemaRegistry()
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:206`](../../include/lo6rs/schema_definitions.hpp#L206)
+Source: [`include/lo6rs/schema_definitions.hpp:299`](../../include/lo6rs/schema_definitions.hpp#L299)
 
 Include [lo6rs/self\_reflection.hpp](self__reflection_8hpp.md) and call [initialize\_self\_reflection()](namespacelo6rs.md#namespacelo6rs_1aee377be840e7bf3c38ba37d45d235686) in the application bootstrap before constructing the registry.
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a704f8ab5f573883b2a4e904bd284974b"></a>
+
+### tryAddType
+
+```cpp
+template <class T, class Capture, class Rebuild>
+Status lo6rs::schema::CSchemaRegistry::tryAddType(std::string key, Capture capture, Rebuild rebuild)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:414`](../../include/lo6rs/schema_definitions.hpp#L414)
+
+A checked reconstruction callback returns a typed descriptor result.
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a9e66f666ccde2212ef78c525b6599947"></a>
 
@@ -38,11 +51,9 @@ template <class T, class Capture, class Rebuild>
 void lo6rs::schema::CSchemaRegistry::addType(std::string key, Capture capture, Rebuild rebuild)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:265`](../../include/lo6rs/schema_definitions.hpp#L265)
+Source: [`include/lo6rs/schema_definitions.hpp:420`](../../include/lo6rs/schema_definitions.hpp#L420)
 
-Capture must recognize the exact supported semantic descriptor, or return nullopt.
-
-Rebuild must return a validated typed owned descriptor.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a60e80b43c401103c175ff815a00a6487"></a>
 
@@ -52,9 +63,59 @@ Rebuild must return a validated typed owned descriptor.
 bool lo6rs::schema::CSchemaRegistry::hasCodec(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:289`](../../include/lo6rs/schema_definitions.hpp#L289)
+Source: [`include/lo6rs/schema_definitions.hpp:431`](../../include/lo6rs/schema_definitions.hpp#L431)
 
 Whether a portable type key can be interpreted by this registry.
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a4a21f0c728c8634c50bded93095ad654"></a>
+
+### captureImpl
+
+```cpp
+CResult< CSchemaType > lo6rs::schema::CSchemaRegistry::captureImpl(const CType &type, CCallStackDebugContext &ctx, bool allow_legacy=false) const
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:435`](../../include/lo6rs/schema_definitions.hpp#L435)
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a3276f59302c92bdd6de5d61f374c2137"></a>
+
+### rebuildImpl
+
+```cpp
+CResult< TypePtr > lo6rs::schema::CSchemaRegistry::rebuildImpl(const CSchemaType &type, CCallStackDebugContext &ctx, bool allow_legacy=false) const
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:455`](../../include/lo6rs/schema_definitions.hpp#L455)
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1ade1b4102ddec179e0b3e412321b6df29"></a>
+
+### addPropertyImpl
+
+```cpp
+Status lo6rs::schema::CSchemaRegistry::addPropertyImpl(CRuntimeDefinedClass &cls, const CSchemaProperty &property, CCallStackDebugContext &ctx, bool allow_legacy=false) const
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:463`](../../include/lo6rs/schema_definitions.hpp#L463)
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1ad4b31b4c5f5885ff0ff6f6d0ee364c19"></a>
+
+### tryCapture
+
+```cpp
+CResult< CSchemaType > lo6rs::schema::CSchemaRegistry::tryCapture(const CType &type) const
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:474`](../../include/lo6rs/schema_definitions.hpp#L474)
+
+<a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a48210f73953eb40e671513d5d261cebb"></a>
+
+### tryRebuild
+
+```cpp
+CResult< TypePtr > lo6rs::schema::CSchemaRegistry::tryRebuild(const CSchemaType &type) const
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:478`](../../include/lo6rs/schema_definitions.hpp#L478)
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a1f1371f259eec394bd344f9bc9c0c266"></a>
 
@@ -64,7 +125,9 @@ Whether a portable type key can be interpreted by this registry.
 CSchemaType lo6rs::schema::CSchemaRegistry::capture(const CType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:293`](../../include/lo6rs/schema_definitions.hpp#L293)
+Source: [`include/lo6rs/schema_definitions.hpp:484`](../../include/lo6rs/schema_definitions.hpp#L484)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a78343a0fe1fcfe0e73b68227175dbb29"></a>
 
@@ -74,7 +137,9 @@ Source: [`include/lo6rs/schema_definitions.hpp:293`](../../include/lo6rs/schema_
 TypePtr lo6rs::schema::CSchemaRegistry::rebuild(const CSchemaType &type) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:311`](../../include/lo6rs/schema_definitions.hpp#L311)
+Source: [`include/lo6rs/schema_definitions.hpp:489`](../../include/lo6rs/schema_definitions.hpp#L489)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1schema_1_1_c_schema_registry_1a395fa2c5ef7022339fc12ce22f65d2af"></a>
 
@@ -84,4 +149,6 @@ Source: [`include/lo6rs/schema_definitions.hpp:311`](../../include/lo6rs/schema_
 void lo6rs::schema::CSchemaRegistry::addProperty(CRuntimeDefinedClass &cls, const CSchemaProperty &property) const
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:315`](../../include/lo6rs/schema_definitions.hpp#L315)
+Source: [`include/lo6rs/schema_definitions.hpp:494`](../../include/lo6rs/schema_definitions.hpp#L494)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

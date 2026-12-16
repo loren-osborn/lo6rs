@@ -220,6 +220,7 @@ tryFixedWidthInteger(unsigned bytes, StreamByteOrder order) {
     return stream_detail::CFixedWidthInteger::createImpl(bytes, order, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIntegerCodec> fixed_width_integer(unsigned bytes,
                                                                       StreamByteOrder order) {
     return detail::legacy_result_value(tryFixedWidthInteger(bytes, order));

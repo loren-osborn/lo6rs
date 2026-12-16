@@ -244,12 +244,15 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Existing Binary session callers still use legacy CError exceptions.
+    /// @exceptionsonly
     void installFixed(const memory::Vector<std::string>& entries, const CContext& c) {
         (void)detail::legacy_result_value(tryInstallFixed(entries, c));
     }
+    /// @exceptionsonly
     std::string encodeStrings(const CContext& c) const {
         return detail::legacy_result_value(tryEncodeStrings(c));
     }
+    /// @exceptionsonly
     void decodeStrings(std::string_view bytes, const CContext& c) {
         (void)detail::legacy_result_value(tryDecodeStrings(bytes, c));
     }

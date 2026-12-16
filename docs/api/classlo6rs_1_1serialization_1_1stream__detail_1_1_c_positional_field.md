@@ -6,12 +6,12 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:67`](../../include/lo6rs/stream/fields.hpp#L67)
+Source: [`include/lo6rs/stream/fields.hpp:178`](../../include/lo6rs/stream/fields.hpp#L178)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/fields.hpp:67`](../../include/lo6rs/stream/fields
 StreamRepresentation lo6rs::serialization::stream_detail::CPositionalField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:69`](../../include/lo6rs/stream/fields.hpp#L69)
+Source: [`include/lo6rs/stream/fields.hpp:180`](../../include/lo6rs/stream/fields.hpp#L180)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1ab5b604b4789ac262abea2f2516bebdd8"></a>
 
@@ -33,34 +33,34 @@ Source: [`include/lo6rs/stream/fields.hpp:69`](../../include/lo6rs/stream/fields
 StreamFieldSkipping lo6rs::serialization::stream_detail::CPositionalField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:72`](../../include/lo6rs/stream/fields.hpp#L72)
+Source: [`include/lo6rs/stream/fields.hpp:183`](../../include/lo6rs/stream/fields.hpp#L183)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1a062ed0bbcd23b6e7df5895e8ebde8017"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1ad34788dbcb1952e02d5aa315187e2de4"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CPositionalField::write(std::ostream &out, const CContext &, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/fields.hpp:75`](../../include/lo6rs/stream/fields.hpp#L75)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1a82f27b9d754156e92a4bd83326c7bdec"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CPositionalField::read(std::istream &in, const CContext &, const std::function< void(std::istream &)> &value) const override
+FieldStatus lo6rs::serialization::stream_detail::CPositionalField::writeImpl(std::ostream &out, const CContext &, const FieldWriter &value, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:79`](../../include/lo6rs/stream/fields.hpp#L79)
+Source: [`include/lo6rs/stream/fields.hpp:186`](../../include/lo6rs/stream/fields.hpp#L186)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1aad4c319152a05108962a6cc5d60d9f44"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1a2547583c1fdcc4b3fb1b8c5b44bfc1ab"></a>
 
-### skip
+### readImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CPositionalField::skip(std::istream &, const CContext &) const override
+FieldStatus lo6rs::serialization::stream_detail::CPositionalField::readImpl(std::istream &in, const CContext &, const FieldReader &value, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:83`](../../include/lo6rs/stream/fields.hpp#L83)
+Source: [`include/lo6rs/stream/fields.hpp:190`](../../include/lo6rs/stream/fields.hpp#L190)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_positional_field_1a9f774c3c8b23b9d6f76117156761502e"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CPositionalField::skipImpl(std::istream &, const CContext &, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/fields.hpp:194`](../../include/lo6rs/stream/fields.hpp#L194)

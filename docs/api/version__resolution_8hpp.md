@@ -15,3 +15,4 @@ Application authorization for external Binary version aliases.
 - Class: [`lo6rs::serialization::CBinaryVersionMismatch`](structlo6rs_1_1serialization_1_1_c_binary_version_mismatch.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

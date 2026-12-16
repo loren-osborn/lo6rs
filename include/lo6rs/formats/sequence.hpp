@@ -23,9 +23,13 @@ class CSequenceReader {
     const CStreamCollectionAccess* m_pCollection{};
     bool m_bProbe{};
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     bool (*m_pHasItem)(std::istream&){};
+    /// @exceptionsonly
     void (*m_pItem)(std::istream&){};
+    /// @exceptionsonly
     void (*m_pEnd)(std::istream&){};
+    /// @exceptionsonly
     void (*m_pPrefix)(std::istream&, const CContext&, std::size_t){};
 #endif
     using Status = CResult<std::monostate>;
@@ -62,6 +66,7 @@ public:
         return CSequenceReader(in, limit, count.value(), &c, &policy);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static CResult<CSequenceReader>
     createLegacyImpl(std::istream& in, std::size_t limit, std::size_t count,
                      bool (*has_item_ptr)(std::istream&), void (*item_ptr)(std::istream&),
@@ -147,18 +152,22 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Existing reflected and custom format consumers are migrated separately.
+    /// @exceptionsonly
     bool next() {
         CCallStackDebugContext context;
         return legacy_result_value(nextImpl(context));
     }
+    /// @exceptionsonly
     void beginItem() {
         CCallStackDebugContext context;
         (void)legacy_result_value(beginItemImpl(context));
     }
+    /// @exceptionsonly
     void item() {
         CCallStackDebugContext context;
         (void)legacy_result_value(itemImpl(context));
     }
+    /// @exceptionsonly
     void finish() {
         CCallStackDebugContext context;
         (void)legacy_result_value(finishImpl(context));
@@ -316,6 +325,7 @@ inline CResult<std::monostate> sequence_end_impl(std::ostream& out, const CForma
     LO6RS_FAIL(context, CError("format has no result-native collection grammar"));
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const CContext& c) {
     CCallStackDebugContext context;
     if constexpr (NativeSequence<F>)
@@ -327,6 +337,7 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
     else
         F::sequenceBeginWrite(out, count);
 }
+/// @exceptionsonly
 template <class F> std::size_t sequence_count(std::istream& in, const CContext& c) {
     if constexpr (std::same_as<F, CBinary>)
         if (detail::context_execution(c).m_pBinaryDocument)
@@ -336,6 +347,7 @@ template <class F> std::size_t sequence_count(std::istream& in, const CContext& 
     else
         return F::sequenceBeginRead(in);
 }
+/// @exceptionsonly
 template <class F>
 CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CContext& c) {
     CCallStackDebugContext context;
@@ -357,6 +369,7 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
         in, limit, sequence_count<F>(in, c), has_item_ptr, F::sequenceItemRead, F::sequenceEndRead,
         &c, prefix_ptr, context));
 }
+/// @exceptionsonly
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
     if constexpr (NativeSequence<F>) {
@@ -373,6 +386,7 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
     if constexpr (requires { F::sequenceItemPrefixWrite(out, c, index); })
         F::sequenceItemPrefixWrite(out, c, index);
 }
+/// @exceptionsonly
 template <class F> void sequence_item_end(std::ostream& out, const CContext& c) {
     if constexpr (NativeSequence<F>) {
         CCallStackDebugContext context;
@@ -384,6 +398,7 @@ template <class F> void sequence_item_end(std::ostream& out, const CContext& c) 
     else
         F::sequenceItemWrite(out);
 }
+/// @exceptionsonly
 template <class F> void sequence_end(std::ostream& out, const CContext& c) {
     if constexpr (NativeSequence<F>) {
         CCallStackDebugContext context;
@@ -397,6 +412,7 @@ template <class F> void sequence_end(std::ostream& out, const CContext& c) {
 }
 } // namespace detail
 namespace detail {
+/// @exceptionsonly
 inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::size_t limit,
                                        const CContext& c) {
     CCallStackDebugContext context;
@@ -411,6 +427,7 @@ inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::
         in, limit, count, f.m_pSequenceHasItem, f.m_pSequenceItemRead, f.m_pSequenceEndRead, &c,
         f.m_pSequenceItemPrefixRead, context));
 }
+/// @exceptionsonly
 inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t count,
                            const CContext& c) {
     if (has_result_sequence(f, c)) {
@@ -424,6 +441,7 @@ inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t coun
     else
         f.m_pSequenceBeginWrite(out, count);
 }
+/// @exceptionsonly
 inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CContext& c,
                                 std::size_t index) {
     if (has_result_sequence(f, c)) {
@@ -436,6 +454,7 @@ inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CCont
     if (f.m_pSequenceItemPrefixWrite)
         f.m_pSequenceItemPrefixWrite(out, c, index);
 }
+/// @exceptionsonly
 inline void sequence_item_end(std::ostream& out, const CFormat& f, const CContext& c) {
     if (has_result_sequence(f, c)) {
         CCallStackDebugContext context;
@@ -443,6 +462,7 @@ inline void sequence_item_end(std::ostream& out, const CFormat& f, const CContex
     } else
         f.m_pSequenceItemWrite(out);
 }
+/// @exceptionsonly
 inline void sequence_end(std::ostream& out, const CFormat& f, const CContext& c) {
     if (has_result_sequence(f, c)) {
         CCallStackDebugContext context;

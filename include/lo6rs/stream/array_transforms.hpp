@@ -147,6 +147,7 @@ inline auto tryPlanarByteTransform(CPlanarArrayShape shape) {
     return stream_detail::CPlanarByteTransform::createImpl(std::move(shape), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CByteTransform> planar_byte_transform(CPlanarArrayShape shape) {
     return detail::legacy_result_value(tryPlanarByteTransform(std::move(shape)));
 }

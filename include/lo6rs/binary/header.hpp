@@ -38,14 +38,17 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional dispatch retains existing custom header overrides.
+    /// @exceptionsonly
     virtual std::size_t extent(std::size_t extra_sections) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(extentImpl(extra_sections, ctx));
     }
+    /// @exceptionsonly
     virtual void write(std::ostream& out, const CStreamBinaryHeader& header) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, header, ctx));
     }
+    /// @exceptionsonly
     virtual CStreamBinaryHeader read(std::istream& in, std::size_t extra_sections) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, extra_sections, ctx));

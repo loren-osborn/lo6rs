@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:113`](../../include/lo6rs/serialization/record_layout.hpp#L113)
+Source: [`include/lo6rs/serialization/record_layout.hpp:168`](../../include/lo6rs/serialization/record_layout.hpp#L168)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:113`](../../include/lo6r
 CContext lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::m_context
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:114`](../../include/lo6rs/serialization/record_layout.hpp#L114)
+Source: [`include/lo6rs/serialization/record_layout.hpp:169`](../../include/lo6rs/serialization/record_layout.hpp#L169)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1a5dcc76d7e61460a57777a209e8b6d355"></a>
 
@@ -33,7 +33,17 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:114`](../../include/lo6r
 memory::Vector<CField> lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::m_fields
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:119`](../../include/lo6rs/serialization/record_layout.hpp#L119)
+Source: [`include/lo6rs/serialization/record_layout.hpp:174`](../../include/lo6rs/serialization/record_layout.hpp#L174)
+
+<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1a438135614b2e89f1af1ea3c1350d3b43"></a>
+
+### propertyImpl
+
+```cpp
+CResult< const CProperty * > lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::propertyImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/serialization/record_layout.hpp:176`](../../include/lo6rs/serialization/record_layout.hpp#L176)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1aafa49f24d8953fd9342135e2edb76c6c"></a>
 
@@ -43,14 +53,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:119`](../../include/lo6r
 const CProperty & lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::property(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:121`](../../include/lo6rs/serialization/record_layout.hpp#L121)
-
-<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_field_selection_1a5e067d4818d0361bb2cf5245f223b7b9"></a>
-
-### matches
-
-```cpp
-bool lo6rs::serialization::CReflectedRecordLayout::CFieldSelection::matches(const CClassInfo &cls, const CContext &c) const
-```
-
-Source: [`include/lo6rs/serialization/record_layout.hpp:127`](../../include/lo6rs/serialization/record_layout.hpp#L127)
+Source: [`include/lo6rs/serialization/record_layout.hpp:184`](../../include/lo6rs/serialization/record_layout.hpp#L184)

@@ -13,10 +13,12 @@ Application-linked typed metadata vocabulary and immutable schema.
 ## Related declarations
 
 - Class: [`lo6rs::CName`](structlo6rs_1_1_c_name.md)
+- Class: [`lo6rs::CName::CUnchecked`](structlo6rs_1_1_c_name_1_1_c_unchecked.md)
 - Class: [`lo6rs::CMetadataDefinition`](structlo6rs_1_1_c_metadata_definition.md)
 - Class: [`lo6rs::CMetadataSchema`](classlo6rs_1_1_c_metadata_schema.md)
 - Class: [`lo6rs::CMetadataValue`](structlo6rs_1_1_c_metadata_value.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
 
 ## Members
 
@@ -31,4 +33,4 @@ Application-linked typed metadata vocabulary and immutable schema.
 }
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:121`](../../include/lo6rs/metadata_contract.hpp#L121)
+Source: [`include/lo6rs/metadata_contract.hpp:268`](../../include/lo6rs/metadata_contract.hpp#L268)

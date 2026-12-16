@@ -6,41 +6,41 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:89`](../../include/lo6rs/stream/byte_transforms.hpp#L89)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:176`](../../include/lo6rs/stream/byte_transforms.hpp#L176)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CByteTransform`](classlo6rs_1_1serialization_1_1_c_byte_transform.md)
+- Base class: [`lo6rs::serialization::CNativeByteTransform`](classlo6rs_1_1serialization_1_1_c_native_byte_transform.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1a28ae77769ea1f12a18a1b3a3082dc33f"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1a505fb79928cbe33d031c5cf6d9d2636e"></a>
 
-### CModularByteDelta
-
-```cpp
-lo6rs::serialization::stream_detail::CModularByteDelta::CModularByteDelta(memory::Vector< std::size_t > resets)
-```
-
-Source: [`include/lo6rs/stream/byte_transforms.hpp:111`](../../include/lo6rs/stream/byte_transforms.hpp#L111)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1a336311762b037d85fba916d94a61f5fb"></a>
-
-### encode
+### createImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CModularByteDelta::encode(std::string_view bytes, std::ostream &out) const override
+static CResult< std::shared_ptr< const CByteTransform > > lo6rs::serialization::stream_detail::CModularByteDelta::createImpl(memory::Vector< std::size_t > resets, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:119`](../../include/lo6rs/stream/byte_transforms.hpp#L119)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:205`](../../include/lo6rs/stream/byte_transforms.hpp#L205)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1acc562e2e9ab655cdb912160f551a2a77"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1a2765657b21d75c4f521fa3033c9cd6d9"></a>
 
-### decode
+### encodeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CModularByteDelta::decode(std::string_view bytes, std::ostream &out) const override
+CResult< std::size_t > lo6rs::serialization::stream_detail::CModularByteDelta::encodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:122`](../../include/lo6rs/stream/byte_transforms.hpp#L122)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:215`](../../include/lo6rs/stream/byte_transforms.hpp#L215)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta_1afac79332c21a8dae37308a1a3d661373"></a>
+
+### decodeImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CModularByteDelta::decodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:219`](../../include/lo6rs/stream/byte_transforms.hpp#L219)

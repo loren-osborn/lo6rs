@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/record_locals.hpp:32`](../../include/lo6rs/stream/record_locals.hpp#L32)
+Source: [`include/lo6rs/stream/record_locals.hpp:33`](../../include/lo6rs/stream/record_locals.hpp#L33)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/record_locals.hpp:32`](../../include/lo6rs/stream
 std::shared_ptr<const unsigned char> lo6rs::serialization::stream_detail::CRecordLocals::CEntry::m_identity_ptr
 ```
 
-Source: [`include/lo6rs/stream/record_locals.hpp:33`](../../include/lo6rs/stream/record_locals.hpp#L33)
+Source: [`include/lo6rs/stream/record_locals.hpp:34`](../../include/lo6rs/stream/record_locals.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_locals_1_1_c_entry_1a3ac58ddbe305097a1531ae809ff9a244"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/stream/record_locals.hpp:33`](../../include/lo6rs/stream
 std::shared_ptr<const void> lo6rs::serialization::stream_detail::CRecordLocals::CEntry::m_value_ptr
 ```
 
-Source: [`include/lo6rs/stream/record_locals.hpp:34`](../../include/lo6rs/stream/record_locals.hpp#L34)
+Source: [`include/lo6rs/stream/record_locals.hpp:35`](../../include/lo6rs/stream/record_locals.hpp#L35)

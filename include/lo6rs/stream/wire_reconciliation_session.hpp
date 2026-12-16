@@ -128,6 +128,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationContract(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
                                 CReconciliationLimits limits = {}, SnapshotValidator validator = {})
         : CWireReconciliationContract(detail::legacy_result_value(tryCreate(
@@ -146,6 +147,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CReconciliationSnapshot snapshot(CReconciliationSnapshot::Entries entries) const {
         return detail::legacy_result_value(trySnapshot(std::move(entries)));
     }
@@ -161,6 +163,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const CWireDictionaryToken& token) const {
         (void)detail::legacy_result_value(tryValidate(token));
     }
@@ -175,6 +178,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryToken token(const CReconciliationSnapshot& snapshot) const {
         return detail::legacy_result_value(tryToken(snapshot));
     }
@@ -189,6 +193,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void requireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
         (void)detail::legacy_result_value(tryRequireSame(expected, supplied));
@@ -232,6 +237,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const CWireReconciliationBatch& batch) const {
         (void)detail::legacy_result_value(tryValidate(batch));
     }
@@ -264,6 +270,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const CWireReconciliationReply& reply) const {
         (void)detail::legacy_result_value(tryValidate(reply));
     }
@@ -302,6 +309,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const CWireReconciliationPatch& patch) const {
         (void)detail::legacy_result_value(tryValidate(patch));
     }
@@ -341,6 +349,7 @@ public:
             ::lo6rs::detail::take_fresh_success(std::move(token))));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationAuthority(CWireReconciliationContract contract,
                                  CReconciliationSnapshot::Entries entries)
         : m_contract(std::move(contract)), m_snapshot(m_contract.snapshot(std::move(entries))),
@@ -364,6 +373,7 @@ public:
         return &m_snapshot.entries();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CReconciliationSnapshot::Entries& mapping() const {
         return *detail::legacy_result_value(tryMapping());
     }
@@ -377,6 +387,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryToken offer() {
         return detail::legacy_result_value(tryOffer());
     }
@@ -399,6 +410,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void start(const CWireDictionaryReply& reply) {
         (void)detail::legacy_result_value(tryStart(reply));
     }
@@ -429,6 +441,7 @@ public:
         return batch;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationBatch nextBatch() {
         return detail::legacy_result_value(tryNextBatch());
     }
@@ -487,6 +500,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void receive(const CWireReconciliationReply& reply) {
         (void)detail::legacy_result_value(tryReceive(reply));
     }
@@ -503,6 +517,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationPatch patch() {
         return detail::legacy_result_value(tryPatch());
     }
@@ -518,6 +533,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void confirm(const CWireDictionaryToken& token) {
         (void)detail::legacy_result_value(tryConfirm(token));
     }
@@ -550,6 +566,7 @@ public:
             std::in_place, std::move(contract), ::lo6rs::detail::take_fresh_success(std::move(snapshot))));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationReceiver(CWireReconciliationContract contract,
                                 CReconciliationSnapshot::Entries entries)
         : m_contract(std::move(contract)), m_snapshot(m_contract.snapshot(std::move(entries))) {}
@@ -572,6 +589,7 @@ public:
         return &m_snapshot.entries();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CReconciliationSnapshot::Entries& mapping() const {
         return *detail::legacy_result_value(tryMapping());
     }
@@ -591,6 +609,7 @@ public:
         return reply;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryReply answer(const CWireDictionaryToken& token) {
         return detail::legacy_result_value(tryAnswer(token));
     }
@@ -621,6 +640,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireReconciliationReply answer(const CWireReconciliationBatch& batch) {
         return detail::legacy_result_value(tryAnswer(batch));
     }
@@ -661,6 +681,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryToken accept(const CWireReconciliationPatch& patch) {
         return detail::legacy_result_value(tryAccept(patch));
     }

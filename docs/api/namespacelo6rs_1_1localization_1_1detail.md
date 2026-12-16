@@ -23,7 +23,7 @@ Source: [`include/lo6rs/localization.hpp:11`](../../include/lo6rs/localization.h
 std::optional<std::string> lo6rs::localization::detail::g_origin
 ```
 
-Source: [`include/lo6rs/localization.hpp:125`](../../include/lo6rs/localization.hpp#L125)
+Source: [`include/lo6rs/localization.hpp:132`](../../include/lo6rs/localization.hpp#L132)
 
 <a name="namespacelo6rs_1_1localization_1_1detail_1a44a361443a273061d463af6fde215036"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/localization.hpp:125`](../../include/lo6rs/localization.
 bool lo6rs::localization::detail::g_bSuppressCollection = false
 ```
 
-Source: [`include/lo6rs/localization.hpp:126`](../../include/lo6rs/localization.hpp#L126)
+Source: [`include/lo6rs/localization.hpp:133`](../../include/lo6rs/localization.hpp#L133)
 
 <a name="namespacelo6rs_1_1localization_1_1detail_1a16e509000ddb815f7054b874524f7031"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/localization.hpp:126`](../../include/lo6rs/localization.
 void lo6rs::localization::detail::collect(const CLocalizedString &)
 ```
 
-Source: [`include/lo6rs/localization.hpp:210`](../../include/lo6rs/localization.hpp#L210)
+Source: [`include/lo6rs/localization.hpp:217`](../../include/lo6rs/localization.hpp#L217)

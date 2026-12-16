@@ -13,5 +13,8 @@ Class definitions, inherited fields and methods, publication contracts.
 ## Related declarations
 
 - Class: [`lo6rs::CClassInfo`](classlo6rs_1_1_c_class_info.md)
+- Class: [`lo6rs::CClassInfo::CDeferredParent`](structlo6rs_1_1_c_class_info_1_1_c_deferred_parent.md)
+- Class: [`lo6rs::CClassInfo::CPublicationMetadata`](structlo6rs_1_1_c_class_info_1_1_c_publication_metadata.md)
+- Class: [`lo6rs::CNormalClassInfo`](classlo6rs_1_1_c_normal_class_info.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

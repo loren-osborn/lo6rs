@@ -39,6 +39,7 @@ construct_document_object_impl(std::istream& in, const CClassInfo& cls,
     return object_ptr;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
                                                           ParameterFactory factory_ptr,
                                                           const CContext& c) {
@@ -82,6 +83,7 @@ construct_unknown_object_impl(std::string_view name, const CClassInfo& base, con
     return memory::share(std::move(object_ptr));
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
                                                          const CClassInfo& base, const CFormat& f,
                                                          const CContext& c) {

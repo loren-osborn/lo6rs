@@ -38,6 +38,7 @@ public:
 
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional throwing adapter for existing callers.
+    /// @exceptionsonly
     template <class List> void bind(std::shared_ptr<List> list_ptr) {
         switch (tryBind(std::move(list_ptr))) {
         case BindResult::SUCCESS:

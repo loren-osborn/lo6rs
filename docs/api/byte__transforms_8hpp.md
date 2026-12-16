@@ -13,8 +13,10 @@ Independently bounded, reversible whole-buffer byte transformations.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CByteTransform`](classlo6rs_1_1serialization_1_1_c_byte_transform.md)
+- Class: [`lo6rs::serialization::CNativeByteTransform`](classlo6rs_1_1serialization_1_1_c_native_byte_transform.md)
 - Class: [`lo6rs::serialization::CByteTransformStage`](structlo6rs_1_1serialization_1_1_c_byte_transform_stage.md)
 - Class: [`lo6rs::serialization::CByteTransformPipeline`](classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline.md)
+- Class: [`lo6rs::serialization::CByteTransformPipeline::CChecked`](structlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1_1_c_checked.md)
 - Class: [`lo6rs::serialization::stream_detail::CModularByteDelta`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta.md)
 - Class: [`lo6rs::serialization::stream_detail::CTransformedField`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

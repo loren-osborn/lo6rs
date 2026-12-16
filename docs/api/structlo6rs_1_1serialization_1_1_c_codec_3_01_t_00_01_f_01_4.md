@@ -6,17 +6,28 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:23`](../../include/lo6rs/formats/value_codecs.hpp#L23)
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:25`](../../include/lo6rs/formats/native_scalar_codec.hpp#L25)
 
 ```cpp
-template <class T, class F>
+template <detail::NativeBinaryScalar T, class F>
 struct lo6rs::serialization::CCodec< T, F >
 ```
 
+Native scalar codec; an absent optional physical override selects the native representation, but a failed override never triggers a second attempt.
 
 ## Members
 
 Doxygen reused member IDs on this page. Declarations may belong to different constrained specializations; consult their individual source links for exact constraints. References to a shared ID cannot distinguish these occurrences.
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1ade8dea426d88e7b167f9110873906f78"></a>
+
+### WriteResult
+
+```cpp
+using lo6rs::serialization::CCodec< T, F >::WriteResult = CResult<std::monostate>
+```
+
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:26`](../../include/lo6rs/formats/native_scalar_codec.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a055dcd86bef61b9f2d6fbc85cefd9e85"></a>
 
@@ -26,7 +37,47 @@ Doxygen reused member IDs on this page. Declarations may belong to different con
 using lo6rs::serialization::CCodec< T, F >::U = std::underlying_type_t<T>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:194`](../../include/lo6rs/formats/value_codecs.hpp#L194)
+Source: [`include/lo6rs/formats/value_codecs.hpp:132`](../../include/lo6rs/formats/value_codecs.hpp#L132)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1aa0c88c3ae97688406cfcd375ff8f7af7"></a>
+
+### writeImpl
+
+```cpp
+static WriteResult lo6rs::serialization::CCodec< T, F >::writeImpl(std::ostream &s, const T &v, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:27`](../../include/lo6rs/formats/native_scalar_codec.hpp#L27)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a847d384a41d53802dd7b226cb6b3a517"></a>
+
+### readImpl
+
+```cpp
+static CResult< T > lo6rs::serialization::CCodec< T, F >::readImpl(std::istream &s, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:70`](../../include/lo6rs/formats/native_scalar_codec.hpp#L70)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a5b89a74664388197923b049ce20b0c0e"></a>
+
+### tryWrite
+
+```cpp
+static WriteResult lo6rs::serialization::CCodec< T, F >::tryWrite(std::ostream &s, const T &v, const CContext &c)
+```
+
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:124`](../../include/lo6rs/formats/native_scalar_codec.hpp#L124)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a64526c2da2f09651ca901e709f434ff5"></a>
+
+### tryRead
+
+```cpp
+static CResult< T > lo6rs::serialization::CCodec< T, F >::tryRead(std::istream &s, const CContext &c)
+```
+
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:128`](../../include/lo6rs/formats/native_scalar_codec.hpp#L128)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a"></a>
 
@@ -36,7 +87,9 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:194`](../../include/lo6rs/forma
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:24`](../../include/lo6rs/formats/value_codecs.hpp#L24)
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:135`](../../include/lo6rs/formats/native_scalar_codec.hpp#L135)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725"></a>
 
@@ -46,7 +99,51 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:24`](../../include/lo6rs/format
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:57`](../../include/lo6rs/formats/value_codecs.hpp#L57)
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:139`](../../include/lo6rs/formats/native_scalar_codec.hpp#L139)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abb2836c99a3f497b986649e6dfc69706"></a>
+
+### write
+
+```cpp
+static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &)
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:20`](../../include/lo6rs/formats/value_codecs.hpp#L20)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1ad2205776c86825679077922711a84f69"></a>
+
+### read
+
+```cpp
+static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &)
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:23`](../../include/lo6rs/formats/value_codecs.hpp#L23)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a17e78a5d4d24b4ba450db49e04f941f0"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< T, F >::writeImpl(std::ostream &s, const T &v, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:133`](../../include/lo6rs/formats/value_codecs.hpp#L133)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a5b63399d1f89acbe97a5be98028b99fc"></a>
+
+### readImpl
+
+```cpp
+static CResult< T > lo6rs::serialization::CCodec< T, F >::readImpl(std::istream &s, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:139`](../../include/lo6rs/formats/value_codecs.hpp#L139)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-2"></a>
 
@@ -56,7 +153,9 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:57`](../../include/lo6rs/format
 static void lo6rs::serialization::CCodec< T, F >::write(std::ostream &s, const T &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:195`](../../include/lo6rs/formats/value_codecs.hpp#L195)
+Source: [`include/lo6rs/formats/value_codecs.hpp:150`](../../include/lo6rs/formats/value_codecs.hpp#L150)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1a30087e6f8e27682737509ecbdc612725-2"></a>
 
@@ -66,7 +165,9 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:195`](../../include/lo6rs/forma
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:198`](../../include/lo6rs/formats/value_codecs.hpp#L198)
+Source: [`include/lo6rs/formats/value_codecs.hpp:154`](../../include/lo6rs/formats/value_codecs.hpp#L154)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_00_01_f_01_4_1abfd180d2ba4aa4a24fd2f6c620630e7a-3"></a>
 
@@ -86,4 +187,4 @@ Source: [`include/lo6rs/serialization/inline_objects.hpp:15`](../../include/lo6r
 static T lo6rs::serialization::CCodec< T, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:34`](../../include/lo6rs/serialization/inline_objects.hpp#L34)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:35`](../../include/lo6rs/serialization/inline_objects.hpp#L35)

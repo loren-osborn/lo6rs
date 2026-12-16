@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/resources/index_codec.hpp:10`](../../include/lo6rs/resources/index_codec.hpp#L10)
+Source: [`include/lo6rs/resources/index_codec.hpp:11`](../../include/lo6rs/resources/index_codec.hpp#L11)
 
 ```cpp
 template <auto A, bool N, class O, class F>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >
 using lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::Ref = resources::CResourceIndex<A, N, O>
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:11`](../../include/lo6rs/resources/index_codec.hpp#L11)
+Source: [`include/lo6rs/resources/index_codec.hpp:12`](../../include/lo6rs/resources/index_codec.hpp#L12)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1af064a208c701dd386aa96fe619f5f836"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/resources/index_codec.hpp:11`](../../include/lo6rs/resou
 using lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::Catalog = typename Ref::CatalogType
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:26`](../../include/lo6rs/resources/index_codec.hpp#L26)
+Source: [`include/lo6rs/resources/index_codec.hpp:27`](../../include/lo6rs/resources/index_codec.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1aaad875275f9f4849efe47e74942ab403"></a>
 
@@ -46,7 +46,7 @@ requires(std::ostream& out, const CListBase& list, std::string_view name,
          const CContext& c) { F::resourceNameWrite(out, list, name, c); }
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:12`](../../include/lo6rs/resources/index_codec.hpp#L12)
+Source: [`include/lo6rs/resources/index_codec.hpp:13`](../../include/lo6rs/resources/index_codec.hpp#L13)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a071db2fcace07915d2312cab203dae22"></a>
 
@@ -59,7 +59,21 @@ requires(std::istream& in, const CListBase& list, const CContext& c) {
 }
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:15`](../../include/lo6rs/resources/index_codec.hpp#L15)
+Source: [`include/lo6rs/resources/index_codec.hpp:16`](../../include/lo6rs/resources/index_codec.hpp#L16)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a44624c88722e2c99ade4683d1599dfa3"></a>
+
+### NATIVE\_CATALOG
+
+```cpp
+bool lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::NATIVE_CATALOG = [] {
+    if constexpr (requires { Catalog::RESULT_NATIVE_NAMES_AND_RETENTION; })
+        return Catalog::RESULT_NATIVE_NAMES_AND_RETENTION;
+    return false;
+}()
+```
+
+Source: [`include/lo6rs/resources/index_codec.hpp:28`](../../include/lo6rs/resources/index_codec.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a918c9eb10a7022c5658a0f5d63fc2f59"></a>
 
@@ -69,7 +83,37 @@ Source: [`include/lo6rs/resources/index_codec.hpp:15`](../../include/lo6rs/resou
 static bool lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::useHumanName(const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:20`](../../include/lo6rs/resources/index_codec.hpp#L20)
+Source: [`include/lo6rs/resources/index_codec.hpp:21`](../../include/lo6rs/resources/index_codec.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a2f951e01f80210b9759f363a31d6e620"></a>
+
+### supportsCheckedCodec
+
+```cpp
+static bool lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::supportsCheckedCodec(const CContext &c) noexcept
+```
+
+Source: [`include/lo6rs/resources/index_codec.hpp:33`](../../include/lo6rs/resources/index_codec.hpp#L33)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1abd69f428ab6bf0da38c8f7eeebe00067"></a>
+
+### writeChecked
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::writeChecked(std::ostream &s, const Ref &r, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/index_codec.hpp:44`](../../include/lo6rs/resources/index_codec.hpp#L44)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1aa996923a237b5d61b0c47ea4448b29a5"></a>
+
+### readChecked
+
+```cpp
+static CResult< Ref > lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::readChecked(std::istream &s, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/index_codec.hpp:70`](../../include/lo6rs/resources/index_codec.hpp#L70)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1aa10908df646d6ca3e8f8f31db333309b"></a>
 
@@ -79,7 +123,7 @@ Source: [`include/lo6rs/resources/index_codec.hpp:20`](../../include/lo6rs/resou
 static void lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::write(std::ostream &s, const Ref &r, const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:27`](../../include/lo6rs/resources/index_codec.hpp#L27)
+Source: [`include/lo6rs/resources/index_codec.hpp:98`](../../include/lo6rs/resources/index_codec.hpp#L98)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01resources_1_1_c_resource_index_3_01_a_00_01_n_00_01_o_01_4_00_01_f_01_4_1a5f09bdc2ddd8a6b704e785150763392e"></a>
 
@@ -89,4 +133,4 @@ Source: [`include/lo6rs/resources/index_codec.hpp:27`](../../include/lo6rs/resou
 static Ref lo6rs::serialization::CCodec< resources::CResourceIndex< A, N, O >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/resources/index_codec.hpp:53`](../../include/lo6rs/resources/index_codec.hpp#L53)
+Source: [`include/lo6rs/resources/index_codec.hpp:129`](../../include/lo6rs/resources/index_codec.hpp#L129)

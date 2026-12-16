@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:90`](../../include/lo6rs/physical/declarations.hpp#L90)
+Source: [`include/lo6rs/physical/declarations.hpp:99`](../../include/lo6rs/physical/declarations.hpp#L99)
 
 Base64 transformation around a named outer field component.
 
@@ -16,6 +16,36 @@ Base64 transformation around a named outer field component.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a6d3a2ee02d4830cfe8db60b4e6d13c8a"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBase64FieldDefinition::Lo6rsSelf = CPhysicalBase64FieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a942a7e9d71c050e76cb697053d8095dc"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalBase64FieldDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ad59c467cede2d62c41bbcd3ce447011f"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBase64FieldDefinition::Lo6rsNativeCastSelf = CPhysicalBase64FieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ad525c80dbd79243bd64e052bd11bcef7"></a>
 
 ### m\_outer
@@ -24,9 +54,19 @@ Base64 transformation around a named outer field component.
 std::string lo6rs::serialization::CPhysicalBase64FieldDefinition::m_outer
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:91`](../../include/lo6rs/physical/declarations.hpp#L91)
+Source: [`include/lo6rs/physical/declarations.hpp:100`](../../include/lo6rs/physical/declarations.hpp#L100)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a7a97c28daeafcaf79b46d20d8eee240e"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a110ae5e5953ef618d76dd5a7e6ec8096"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalBase64FieldDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ad3a981e4dd2742d4c565556f9be58216"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:91`](../../include/lo6rs/physi
 const CClassInfo & lo6rs::serialization::CPhysicalBase64FieldDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a8ed495359d0a96f6a551298d24865fe9"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1acca015f49b6b558cd0c3f5cfa5983fd6"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase64FieldDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBase64FieldDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1a9e3a6cf13791c2a7c8677fc4708b3276"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBase64FieldDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ad4ebffb6bdfdee9f235260ced49db50f"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalBase64FieldDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1ae41916be965ca4069e51537799eb152b"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalBase64FieldDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base64_field_definition_1afa9788639efee40cddfe85e0008db744"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase64FieldDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:101`](../../include/lo6rs/physical/declarations.hpp#L101)

@@ -15,6 +15,36 @@ Source: [`include/lo6rs/metadata.hpp:12`](../../include/lo6rs/metadata.hpp#L12)
 
 ## Members
 
+<a name="structlo6rs_1_1metadata_1_1_c_node_1ae2c2a40ec96feb9709fd76cd83ab9b31"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::metadata::CNode::Lo6rsSelf = CNode
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a340db2cc740c8215e1ec8ea757aa3790"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::metadata::CNode::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a8e71459c745ac67d63aa85380fdad780"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::metadata::CNode::Lo6rsNativeCastSelf = CNode
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
 <a name="structlo6rs_1_1metadata_1_1_c_node_1a03be2cb6ddb71e3c7fa844fe5af1c69c"></a>
 
 ### m\_programmatic
@@ -95,7 +125,17 @@ std::optional<CSerializedMetadata> lo6rs::metadata::CNode::m_rawMetadata
 
 Source: [`include/lo6rs/metadata.hpp:18`](../../include/lo6rs/metadata.hpp#L18)
 
-<a name="structlo6rs_1_1metadata_1_1_c_node_1ab3158ebb496f216d2666a556c587af0b"></a>
+<a name="structlo6rs_1_1metadata_1_1_c_node_1adee032821b42b0c332a5911a30da74c6"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::metadata::CNode::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a27b6edc840ffd8507cd7a62f1cfa0583"></a>
 
 ### GetStaticClassInfo
 
@@ -105,12 +145,52 @@ const CClassInfo & lo6rs::metadata::CNode::GetStaticClassInfo()
 
 Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
 
-<a name="structlo6rs_1_1metadata_1_1_c_node_1aa88fa3aaa3a92826217ca7883bd2d08e"></a>
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a8fb4c5e32e5f9b85dea22247ccd9d08e"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::metadata::CNode::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::metadata::CNode::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a833f34c67dd13618dd74750ae8fc7b04"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::metadata::CNode::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1af4c817844feeb5cf1336a9497c779691"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::metadata::CNode::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a70859292b95522c2c09ba15de8f415ce"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::metadata::CNode::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)
+
+<a name="structlo6rs_1_1metadata_1_1_c_node_1a0a7612087da39ecba1546c57d810673f"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::metadata::CNode::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/metadata.hpp:19`](../../include/lo6rs/metadata.hpp#L19)

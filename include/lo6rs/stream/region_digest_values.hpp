@@ -86,6 +86,7 @@ tryVerifyRegionDigest(const CStreamDigest& algorithm, const CDigestEvidence& evi
     return stream_detail::verify_region_digest_impl(algorithm, evidence, regions, limits, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline CDigestEvidence makeRegionDigestEvidence(const CStreamDigest& algorithm,
                                                 std::span<const CByteDigestRegion> regions,
                                                 const CSerializationLimits& limits = {}) {
@@ -93,6 +94,7 @@ inline CDigestEvidence makeRegionDigestEvidence(const CStreamDigest& algorithm,
     return ::lo6rs::detail::take_fresh_success(
         stream_detail::make_region_digest_impl(algorithm, regions, limits, context));
 }
+/// @throwingoptin
 inline DigestVerification verifyRegionDigest(const CStreamDigest& algorithm,
                                              const CDigestEvidence& evidence,
                                              std::span<const CByteDigestRegion> regions,

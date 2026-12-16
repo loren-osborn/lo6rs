@@ -153,6 +153,7 @@ inline auto tryIndentedField(std::string_view indent = "  ") {
     return stream_detail::CIndentedField::createImpl(indent, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec> indented_field(std::string_view indent = "  ") {
     return detail::legacy_result_value(tryIndentedField(indent));
 }

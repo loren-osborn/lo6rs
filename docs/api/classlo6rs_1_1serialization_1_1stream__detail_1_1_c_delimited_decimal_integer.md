@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/integers.hpp:121`](../../include/lo6rs/stream/integers.hpp#L121)
+Source: [`include/lo6rs/stream/integers.hpp:177`](../../include/lo6rs/stream/integers.hpp#L177)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/integers.hpp:121`](../../include/lo6rs/stream/int
 StreamRepresentation lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:123`](../../include/lo6rs/stream/integers.hpp#L123)
+Source: [`include/lo6rs/stream/integers.hpp:179`](../../include/lo6rs/stream/integers.hpp#L179)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer_1a6f44c71c16b86471465195f9864eefd6"></a>
 
@@ -33,24 +33,24 @@ Source: [`include/lo6rs/stream/integers.hpp:123`](../../include/lo6rs/stream/int
 CStreamBoundary lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:126`](../../include/lo6rs/stream/integers.hpp#L126)
+Source: [`include/lo6rs/stream/integers.hpp:182`](../../include/lo6rs/stream/integers.hpp#L182)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer_1aa987026efcfe0745b34eb7bb8a60287e"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer_1a98d3576910ebc5aca1ec67e097877eab"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
-```
-
-Source: [`include/lo6rs/stream/integers.hpp:129`](../../include/lo6rs/stream/integers.hpp#L129)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer_1ad78a4180476841bb7e14ce4cb57eae82"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::uint64_t lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::read(std::istream &in, CStreamIntegerShape shape) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::writeImpl(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:133`](../../include/lo6rs/stream/integers.hpp#L133)
+Source: [`include/lo6rs/stream/integers.hpp:185`](../../include/lo6rs/stream/integers.hpp#L185)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer_1a921cdaee84de4c77c3d077645e7f1788"></a>
+
+### readImpl
+
+```cpp
+CResult< std::uint64_t > lo6rs::serialization::stream_detail::CDelimitedDecimalInteger::readImpl(std::istream &in, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/integers.hpp:194`](../../include/lo6rs/stream/integers.hpp#L194)

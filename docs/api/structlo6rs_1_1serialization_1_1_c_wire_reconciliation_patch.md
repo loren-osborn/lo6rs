@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:22`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L22)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:23`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L23)
 
 Open ranges known to be empty at the authority, and complete changed values.
 
@@ -20,7 +20,7 @@ Open ranges known to be empty at the authority, and complete changed values.
 CWireDictionaryToken lo6rs::serialization::CWireReconciliationPatch::m_token
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:23`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L23)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:24`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_patch_1ab1662d7b6cffb7e87ff46dbbaf22f177"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:23`](../../includ
 std::size_t lo6rs::serialization::CWireReconciliationPatch::m_sequence
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:24`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L24)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:25`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_patch_1a36634ebdd3ae4c6646f5749e4ce8a010"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:24`](../../includ
 std::vector<CReconciliationRange> lo6rs::serialization::CWireReconciliationPatch::m_removals
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:25`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L25)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:26`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_patch_1ab26c6a6f7d9f4a4272d6d3f9e279a2d0"></a>
 
@@ -50,4 +50,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:25`](../../includ
 CReconciliationSnapshot::Entries lo6rs::serialization::CWireReconciliationPatch::m_updates
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:26`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L26)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:27`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L27)

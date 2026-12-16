@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/resources/basic_list.hpp:28`](../../include/lo6rs/resources/basic_list.hpp#L28)
+Source: [`include/lo6rs/resources/basic_list.hpp:29`](../../include/lo6rs/resources/basic_list.hpp#L29)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:28`](../../include/lo6rs/resour
 CName lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_name
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:29`](../../include/lo6rs/resources/basic_list.hpp#L29)
+Source: [`include/lo6rs/resources/basic_list.hpp:30`](../../include/lo6rs/resources/basic_list.hpp#L30)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a382c349720079e326016eee64f773e1c"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:29`](../../include/lo6rs/resour
 std::uint32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_count {}
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:30`](../../include/lo6rs/resources/basic_list.hpp#L30)
+Source: [`include/lo6rs/resources/basic_list.hpp:31`](../../include/lo6rs/resources/basic_list.hpp#L31)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1ad0770bba5ab556992dc568806ce99c7b"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:30`](../../include/lo6rs/resour
 std::unique_ptr<T> lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_pObject
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:31`](../../include/lo6rs/resources/basic_list.hpp#L31)
+Source: [`include/lo6rs/resources/basic_list.hpp:32`](../../include/lo6rs/resources/basic_list.hpp#L32)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a0985641bdeb4b7c134a363bb3968e4ad"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:31`](../../include/lo6rs/resour
 Loader lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_load
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:32`](../../include/lo6rs/resources/basic_list.hpp#L32)
+Source: [`include/lo6rs/resources/basic_list.hpp:33`](../../include/lo6rs/resources/basic_list.hpp#L33)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a6514b415fb1002c338d07eade29cebe8"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:32`](../../include/lo6rs/resour
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_bLoading {}
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:33`](../../include/lo6rs/resources/basic_list.hpp#L33)
+Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resources/basic_list.hpp#L34)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a23292e00319f328d74c1563e3c568d25"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:33`](../../include/lo6rs/resour
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_bPurging {}
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:33`](../../include/lo6rs/resources/basic_list.hpp#L33)
+Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resources/basic_list.hpp#L34)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1ac8194bb3ed0d3fd7cc416777d29c68a8"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:33`](../../include/lo6rs/resour
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_previous = -1
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resources/basic_list.hpp#L34)
+Source: [`include/lo6rs/resources/basic_list.hpp:35`](../../include/lo6rs/resources/basic_list.hpp#L35)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a72462be57099a2e755e2db0be7c0dd65"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resour
 std::int32_t lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_next = -1
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resources/basic_list.hpp#L34)
+Source: [`include/lo6rs/resources/basic_list.hpp:35`](../../include/lo6rs/resources/basic_list.hpp#L35)
 
 <a name="structlo6rs_1_1resources_1_1_c_basic_resource_list_1_1_c_entry_1a3b556ba8243447eff202dd988ddab41f"></a>
 
@@ -99,4 +99,4 @@ Source: [`include/lo6rs/resources/basic_list.hpp:34`](../../include/lo6rs/resour
 bool lo6rs::resources::CBasicResourceList< T, Tag, Dynamic, Order, Permanent >::CEntry::m_bQueued {}
 ```
 
-Source: [`include/lo6rs/resources/basic_list.hpp:35`](../../include/lo6rs/resources/basic_list.hpp#L35)
+Source: [`include/lo6rs/resources/basic_list.hpp:36`](../../include/lo6rs/resources/basic_list.hpp#L36)

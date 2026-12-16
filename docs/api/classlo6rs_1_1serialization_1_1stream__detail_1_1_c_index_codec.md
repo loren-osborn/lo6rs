@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/indices.hpp:24`](../../include/lo6rs/stream/indices.hpp#L24)
+Source: [`include/lo6rs/stream/indices.hpp:80`](../../include/lo6rs/stream/indices.hpp#L80)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/indices.hpp:24`](../../include/lo6rs/stream/indic
 lo6rs::serialization::stream_detail::CIndexCodec::CIndexCodec(IndexMode mode)
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:28`](../../include/lo6rs/stream/indices.hpp#L28)
+Source: [`include/lo6rs/stream/indices.hpp:84`](../../include/lo6rs/stream/indices.hpp#L84)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1a5cbb0216136445bf034c3abd698c0101"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/indices.hpp:28`](../../include/lo6rs/stream/indic
 StreamRepresentation lo6rs::serialization::stream_detail::CIndexCodec::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:29`](../../include/lo6rs/stream/indices.hpp#L29)
+Source: [`include/lo6rs/stream/indices.hpp:85`](../../include/lo6rs/stream/indices.hpp#L85)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1afee2ffb5c58394b31e642cda5a5362fc"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/indices.hpp:29`](../../include/lo6rs/stream/indic
 CStreamBoundary lo6rs::serialization::stream_detail::CIndexCodec::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:33`](../../include/lo6rs/stream/indices.hpp#L33)
+Source: [`include/lo6rs/stream/indices.hpp:89`](../../include/lo6rs/stream/indices.hpp#L89)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1ac20a9ecf5b81786afbdd43219a4a0dde"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1abd49998cba67f5dd7a1f42c4f451a265"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CIndexCodec::write(std::ostream &out, std::size_t n) const override
-```
-
-Source: [`include/lo6rs/stream/indices.hpp:45`](../../include/lo6rs/stream/indices.hpp#L45)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1a4d30f27f5d1d76c5f4165107dd3ad723"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CIndexCodec::read(std::istream &in) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CIndexCodec::writeImpl(std::ostream &out, std::size_t n, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:66`](../../include/lo6rs/stream/indices.hpp#L66)
+Source: [`include/lo6rs/stream/indices.hpp:101`](../../include/lo6rs/stream/indices.hpp#L101)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec_1aac68d7d5f2ced6d9d25958182f990913"></a>
+
+### readImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CIndexCodec::readImpl(std::istream &in, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/indices.hpp:125`](../../include/lo6rs/stream/indices.hpp#L125)

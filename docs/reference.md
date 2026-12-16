@@ -97,7 +97,8 @@ review checked the existing pages and source links and corrected local rendering
 issues. Regression fixtures exercise the converter without requiring Doxygen.
 The final rendering adjustments were applied to the existing pages because the
 original XML and Doxygen executable were unavailable for a fresh extraction.
-Regenerate on a machine with Doxygen to confirm the updated output.
+The December 16 reference repair regenerates from the pinned Doxygen 1.18.0
+XML and tests the real generated API, including macro-generated declarations.
 The source-linked contracts above, [public header map](index.md#public-header-map)
 and [contributor source layout](development/source-layout.md) remain authoritative
 navigation aids.
@@ -147,6 +148,45 @@ The converter contract can be tested without Doxygen:
 python3 -B -S tests/documentation/test_doxygen_markdown.py -v
 ctest --test-dir build -R '^lo6rs_doxygen_markdown_tools$' --output-on-failure
 ```
+
+## Compiler-dependent API availability
+
+The primary reference models a C++20 compiler with exception support and
+`LO6RS_ENABLE_EXCEPTIONS=1` so it can include opt-in throwing APIs as well as
+result APIs. This is a documentation profile, **not** a change to the library's
+default propagation policy or evidence that every native configuration builds.
+The Doxyfile expands the real declaration macros instead of substituting
+separate function signatures.
+
+When adding or changing a conditionally declared function, type, or member,
+place the appropriate Doxygen annotation on the declaration:
+
+- `@exceptionsonly` for entries declared only with `LO6RS_HAS_EXCEPTIONS`.
+- `@throwingoptin` for entries declared only with `LO6RS_ENABLE_EXCEPTIONS`
+  (which also requires compiler exception support).
+
+Neither annotation is appropriate for a declaration available in both modes
+whose implementation alone changes. Use the narrower requirement, and remove
+the annotation when a guard is removed. Doxygen can merge same-named constrained
+specializations in a single compound page; distinguish their conditional
+member declarations rather than claiming the entire merged API is unavailable.
+Automatic inherited documentation is disabled: a conditional base declaration's
+availability must not be copied to an unconditional override. Provide explicit
+shared prose or links where needed.
+
+The API check validates the extracted native macro members and source annotations.
+With the pinned generator, also compare the two restricted XML-only profiles
+(no opt-in propagation and no compiler exception support):
+
+```sh
+python3 -B -S tests/documentation/test_doxygen_api.py -v
+python3 -B -S tools/scripts/check-doxygen-api.py \
+  --source-root . --xml build/ninja-gcc-debug-err_as_val_only-rtti/doxygen/xml \
+  --doxygen doxygen
+```
+
+Adjust the XML path to the selected build directory. This check is part of the
+existing generated-reference CI job; it does not add C++ build matrix lanes.
 
 ## Local HTML
 

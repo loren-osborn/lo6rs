@@ -6,118 +6,202 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:122`](../../include/lo6rs/stream/wire_dictionary.hpp#L122)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:206`](../../include/lo6rs/stream/wire_dictionary.hpp#L206)
 
 ```cpp
-template <class Contract>
+template <class Derived, class Contract>
 class lo6rs::serialization::wire_detail::CDictionaryAuthority
 ```
 
 Authoritative snapshot and fixed match-or-synchronize decision tree.
 A matched reply, or confirmation after transfer, unlocks dependent sends. Invalid messages do not advance state. Only one exchange per instance.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::wire_detail::CDictionaryAuthority::CValidated`](structlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1_1_c_validated.md)
+
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a8a5c2b9f49c329e5cec8db2c9d63d7cc"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a66cb3627f6d32e14e238e7921bafbfd8"></a>
 
 ### CDictionaryAuthority
 
 ```cpp
-lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::CDictionaryAuthority(Contract contract, typename Contract::Mapping mapping)
+lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::CDictionaryAuthority(CValidated, Contract contract, Mapping mapping, CWireDictionaryToken token)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:130`](../../include/lo6rs/stream/wire_dictionary.hpp#L130)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:217`](../../include/lo6rs/stream/wire_dictionary.hpp#L217)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a7b341c365ffd1891396041282326998e"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a7d75e91cd1176ef53ef79d36210e705c"></a>
+
+### createImpl
+
+```cpp
+static CResult< std::shared_ptr< Derived > > lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::createImpl(Contract contract, Mapping mapping, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:222`](../../include/lo6rs/stream/wire_dictionary.hpp#L222)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a4ca6304a47587e24b1769e5841c5d603"></a>
 
 ### CDictionaryAuthority
 
 ```cpp
-lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::CDictionaryAuthority(const CDictionaryAuthority &)=delete
+lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::CDictionaryAuthority(Contract contract, Mapping mapping)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:133`](../../include/lo6rs/stream/wire_dictionary.hpp#L133)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:233`](../../include/lo6rs/stream/wire_dictionary.hpp#L233)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1aa57817b3ece73a674cdc8c2f670750a9"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a1258fe515fab91aaba94ebb9a66007ee"></a>
+
+### CDictionaryAuthority
+
+```cpp
+lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::CDictionaryAuthority(const CDictionaryAuthority &)=delete
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:237`](../../include/lo6rs/stream/wire_dictionary.hpp#L237)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ae605b70c389d8890dff1cbe63e2c3347"></a>
 
 ### operator=
 
 ```cpp
-CDictionaryAuthority & lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::operator=(const CDictionaryAuthority &)=delete
+CDictionaryAuthority & lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::operator=(const CDictionaryAuthority &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:134`](../../include/lo6rs/stream/wire_dictionary.hpp#L134)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:238`](../../include/lo6rs/stream/wire_dictionary.hpp#L238)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a10ad8854a2df640364a023a3373528df"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a330564de321babca5e8fcaeffaeede78"></a>
 
-### offer
+### offerImpl
 
 ```cpp
-CWireDictionaryToken lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::offer()
+CResult< CWireDictionaryToken > lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::offerImpl(CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:135`](../../include/lo6rs/stream/wire_dictionary.hpp#L135)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:239`](../../include/lo6rs/stream/wire_dictionary.hpp#L239)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ac07dfd5319aa80b94c6c8eecffb6a1d3"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a32d62154d0154e8a406b2a577cda6b75"></a>
 
-### respond
+### respondImpl
 
 ```cpp
-std::optional< CWireDictionaryTransfer > lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::respond(const CWireDictionaryReply &reply)
+CResult< std::optional< CWireDictionaryTransfer > > lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::respondImpl(const CWireDictionaryReply &reply, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:143`](../../include/lo6rs/stream/wire_dictionary.hpp#L143)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:247`](../../include/lo6rs/stream/wire_dictionary.hpp#L247)
 
 Nullopt means the matching branch needs no dictionary transfer.
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1aeb8740ababa4d83348726787c4e5288a"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a219f3c1437ac41fb6d1dd3108e348f7b"></a>
 
-### confirm
+### confirmImpl
 
 ```cpp
-void lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::confirm(const CWireDictionaryConfirmation &confirmation)
+Status lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::confirmImpl(const CWireDictionaryConfirmation &confirmation, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:157`](../../include/lo6rs/stream/wire_dictionary.hpp#L157)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:269`](../../include/lo6rs/stream/wire_dictionary.hpp#L269)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a82ff5b174b020c4b8b1e108252d33d9e"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a1fc9b68bda69823d9d01a47befd53a29"></a>
 
 ### scope
 
 ```cpp
-std::string_view lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::scope() const noexcept
+std::string_view lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:163`](../../include/lo6rs/stream/wire_dictionary.hpp#L163)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:279`](../../include/lo6rs/stream/wire_dictionary.hpp#L279)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ae8e0578a6628d36cfb23b62e461f39b1"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a2e207633e2b58e9310728c2b98994fc4"></a>
 
 ### initial
 
 ```cpp
-bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::initial() const noexcept
+bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:166`](../../include/lo6rs/stream/wire_dictionary.hpp#L166)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:282`](../../include/lo6rs/stream/wire_dictionary.hpp#L282)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a0a489b6bf30dc4795210ce990832cf1b"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1adfec8710ef6f825e4fbfa500805daa65"></a>
 
 ### ready
 
 ```cpp
-bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::ready() const noexcept
+bool lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:169`](../../include/lo6rs/stream/wire_dictionary.hpp#L169)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:285`](../../include/lo6rs/stream/wire_dictionary.hpp#L285)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1afb55b99eda7dd6eb9252509b596e5b34"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ac9f4557b65ab31fae77e65e645d8a6e1"></a>
+
+### mappingIfReady
+
+```cpp
+const Mapping * lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::mappingIfReady() const noexcept
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:288`](../../include/lo6rs/stream/wire_dictionary.hpp#L288)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ac21e36780f62d56f5a914122de8ac80c"></a>
+
+### mappingImpl
+
+```cpp
+CResult< const Mapping * > lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::mappingImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:292`](../../include/lo6rs/stream/wire_dictionary.hpp#L292)
+
+The authority must not encode dependent indices before peer agreement.
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a7bf604c02b6b9e90b10b1e86fa8b9fab"></a>
+
+### offer
+
+```cpp
+CWireDictionaryToken lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::offer()
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:299`](../../include/lo6rs/stream/wire_dictionary.hpp#L299)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1ae6838dc9d5a4f5a77e44b07fa0cfa250"></a>
+
+### respond
+
+```cpp
+std::optional< CWireDictionaryTransfer > lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::respond(const CWireDictionaryReply &reply)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:304`](../../include/lo6rs/stream/wire_dictionary.hpp#L304)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1a03c2f34294ac6f28112867dd4c1ebea1"></a>
+
+### confirm
+
+```cpp
+void lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::confirm(const CWireDictionaryConfirmation &confirmation)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:309`](../../include/lo6rs/stream/wire_dictionary.hpp#L309)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority_1af5fb9d0f7f78a93e1524c5bff2b9110a"></a>
 
 ### mapping
 
 ```cpp
-const Contract::Mapping & lo6rs::serialization::wire_detail::CDictionaryAuthority< Contract >::mapping() const
+const Mapping & lo6rs::serialization::wire_detail::CDictionaryAuthority< Derived, Contract >::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:173`](../../include/lo6rs/stream/wire_dictionary.hpp#L173)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:314`](../../include/lo6rs/stream/wire_dictionary.hpp#L314)
 
-The authority must not encode dependent indices before peer agreement.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

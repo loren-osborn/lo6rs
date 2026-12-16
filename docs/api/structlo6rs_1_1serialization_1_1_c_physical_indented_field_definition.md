@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:164`](../../include/lo6rs/physical/declarations.hpp#L164)
+Source: [`include/lo6rs/physical/declarations.hpp:173`](../../include/lo6rs/physical/declarations.hpp#L173)
 
 Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
 
@@ -16,6 +16,36 @@ Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1afca9a015bec812b834ef9a72b321e392"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalIndentedFieldDefinition::Lo6rsSelf = CPhysicalIndentedFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a820a21457c5c7223b20a7ce83ba999ff"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalIndentedFieldDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1ac4e495c1ba5e59ca5b5dbd842693fe92"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalIndentedFieldDefinition::Lo6rsNativeCastSelf = CPhysicalIndentedFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a50615c1be929287c49cc0743c23ff900"></a>
 
 ### m\_indent
@@ -24,9 +54,19 @@ Line enclosure with an exact one-to-sixteen-byte space/tab prefix.
 std::string lo6rs::serialization::CPhysicalIndentedFieldDefinition::m_indent = "  "
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:165`](../../include/lo6rs/physical/declarations.hpp#L165)
+Source: [`include/lo6rs/physical/declarations.hpp:174`](../../include/lo6rs/physical/declarations.hpp#L174)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a4c64055f7e46fa27460b8f7c73101fd6"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a57dd01fee738cbb721824a25f154dfdd"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalIndentedFieldDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1aa95b065ee5e3a73bb041e84bfc60dbd3"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:165`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a692d3a9c1cb1f7822778818f480f5b2a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a9a2db60df6978ae001d59eb9ead6e8cf"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalIndentedFieldDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:166`](../../include/lo6rs/physical/declarations.hpp#L166)
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a64dd781c1017f3af69c149700baad99d"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalIndentedFieldDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a7a25d44b7d7c8f007417a41f2c5003ac"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalIndentedFieldDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1a522df8be02cd54973674e0db2506ce7e"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalIndentedFieldDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indented_field_definition_1adbeff6fa07415da557accff1322b8996"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndentedFieldDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)

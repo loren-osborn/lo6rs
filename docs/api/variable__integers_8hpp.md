@@ -14,7 +14,6 @@ Canonical base-128 integers and Unicode scalar index encodings.
 
 - Class: [`lo6rs::serialization::stream_detail::CBase128Integer`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_integer.md)
 - Class: [`lo6rs::serialization::stream_detail::CBase128Index`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index.md)
-- Class: [`lo6rs::serialization::stream_detail::CUnicodeScalarIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

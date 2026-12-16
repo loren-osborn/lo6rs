@@ -82,6 +82,7 @@ inline CResult<const CClassInfo*> graph_class_impl(std::string_view name, const 
     return result_ptr;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline const CName& graph_class_name(const CClassInfo& cls, const CContext& c) {
     CCallStackDebugContext ctx;
     const auto result = graph_class_name_impl(cls, c, ctx);
@@ -89,6 +90,7 @@ inline const CName& graph_class_name(const CClassInfo& cls, const CContext& c) {
         throw std::out_of_range(result.getError()->what());
     return *result.value();
 }
+/// @exceptionsonly
 inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, const CContext& c) {
     CCallStackDebugContext ctx;
     const auto result = graph_class_impl(name, f, c, ctx);

@@ -6,12 +6,26 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:37`](../../include/lo6rs/stream/byte_transforms.hpp#L37)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:85`](../../include/lo6rs/stream/byte_transforms.hpp#L85)
 
 Prepared reversible pipeline.
 Forward order on encode, reverse on decode. Each representation is bounded independently and additionally by the operation byte limit. At most two adjacent buffers are retained internally. A failure produces no returned output; custom transforms must honor the consumption contract and must not suppress output errors.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CByteTransformPipeline::CChecked`](structlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1_1_c_checked.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1a838e478c34fdda9b77fdc6eb405e09eb"></a>
+
+### createImpl
+
+```cpp
+static CResult< CByteTransformPipeline > lo6rs::serialization::CByteTransformPipeline::createImpl(std::size_t max_decoded_bytes, memory::Vector< CByteTransformStage > stages, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:129`](../../include/lo6rs/stream/byte_transforms.hpp#L129)
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1aaa8802ef176b95c866dc448d302e3a05"></a>
 
@@ -21,7 +35,9 @@ Forward order on encode, reverse on decode. Each representation is bounded indep
 lo6rs::serialization::CByteTransformPipeline::CByteTransformPipeline(std::size_t max_decoded_bytes, memory::Vector< CByteTransformStage > stages)
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:67`](../../include/lo6rs/stream/byte_transforms.hpp#L67)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:139`](../../include/lo6rs/stream/byte_transforms.hpp#L139)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1a23255456c7545eb1c720de9864514de4"></a>
 
@@ -31,7 +47,7 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:67`](../../include/lo6rs/stre
 std::size_t lo6rs::serialization::CByteTransformPipeline::decodedLimit() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:74`](../../include/lo6rs/stream/byte_transforms.hpp#L74)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:147`](../../include/lo6rs/stream/byte_transforms.hpp#L147)
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1a64f9ca695a150eadf26d4485e392df07"></a>
 
@@ -41,7 +57,27 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:74`](../../include/lo6rs/stre
 std::size_t lo6rs::serialization::CByteTransformPipeline::encodedLimit() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:77`](../../include/lo6rs/stream/byte_transforms.hpp#L77)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:150`](../../include/lo6rs/stream/byte_transforms.hpp#L150)
+
+<a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1aec1679bd05e68ddf3455bd65feec9fe6"></a>
+
+### encodeImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::CByteTransformPipeline::encodeImpl(std::string_view bytes, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:153`](../../include/lo6rs/stream/byte_transforms.hpp#L153)
+
+<a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1a9b93d209f44475e79f71197580e80bef"></a>
+
+### decodeImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::CByteTransformPipeline::decodeImpl(std::string_view bytes, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:157`](../../include/lo6rs/stream/byte_transforms.hpp#L157)
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1a4421dc8a152a19617d7ac21197c395c4"></a>
 
@@ -51,7 +87,9 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:77`](../../include/lo6rs/stre
 std::string lo6rs::serialization::CByteTransformPipeline::encode(std::string_view bytes, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:80`](../../include/lo6rs/stream/byte_transforms.hpp#L80)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:163`](../../include/lo6rs/stream/byte_transforms.hpp#L163)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_pipeline_1ab85ca7b3802b87c278f0418230f76059"></a>
 
@@ -61,4 +99,6 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:80`](../../include/lo6rs/stre
 std::string lo6rs::serialization::CByteTransformPipeline::decode(std::string_view bytes, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:83`](../../include/lo6rs/stream/byte_transforms.hpp#L83)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:168`](../../include/lo6rs/stream/byte_transforms.hpp#L168)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

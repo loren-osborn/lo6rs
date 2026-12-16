@@ -69,6 +69,7 @@ enum class CandidateExtent { GENERIC, EXACT_BYTES };
 #if LO6RS_HAS_EXCEPTIONS
 // Unmigrated application descriptors/grammars preserve their old exception
 // categories. This adapter is never called by the native candidate path.
+/// @exceptionsonly
 template <class Decode> std::optional<memory::any> legacy_candidate_decode(Decode&& decode) {
     try {
         return decode();

@@ -41,5 +41,3 @@ std::optional< ilcpl::CTypeId > lo6rs::editor::CTypedBackend< Derived, Base >::e
 ```
 
 Source: [`include/lo6rs/editor/backend.hpp:55`](../../include/lo6rs/editor/backend.hpp#L55)
-
-Backend-specific editor dispatch is opt-in; ordinary backends are generic.

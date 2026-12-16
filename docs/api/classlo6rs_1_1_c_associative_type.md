@@ -28,7 +28,7 @@ class lo6rs::CAssociativeType
 lo6rs::CAssociativeType< M >::CAssociativeType(TypedType< K > key, TypedType< V > mapped)
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:23`](../../include/lo6rs/reflection/associative.hpp#L23)
+Source: [`include/lo6rs/reflection/associative.hpp:73`](../../include/lo6rs/reflection/associative.hpp#L73)
 
 <a name="classlo6rs_1_1_c_associative_type_1af5026568348d776a9adc57a0830a5871"></a>
 
@@ -38,7 +38,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:23`](../../include/lo6rs/refl
 TypeKind lo6rs::CAssociativeType< M >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:31`](../../include/lo6rs/reflection/associative.hpp#L31)
+Source: [`include/lo6rs/reflection/associative.hpp:81`](../../include/lo6rs/reflection/associative.hpp#L81)
 
 <a name="classlo6rs_1_1_c_associative_type_1a7da2e824f032c6e9372e648091b2398c"></a>
 
@@ -48,7 +48,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:31`](../../include/lo6rs/refl
 bool lo6rs::CAssociativeType< M >::capOrderedKeys() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:34`](../../include/lo6rs/reflection/associative.hpp#L34)
+Source: [`include/lo6rs/reflection/associative.hpp:84`](../../include/lo6rs/reflection/associative.hpp#L84)
 
 <a name="classlo6rs_1_1_c_associative_type_1a932bc6b628f748ab40de8edc7b6c7fb7"></a>
 
@@ -58,7 +58,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:34`](../../include/lo6rs/refl
 const CType * lo6rs::CAssociativeType< M >::capKeyType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:37`](../../include/lo6rs/reflection/associative.hpp#L37)
+Source: [`include/lo6rs/reflection/associative.hpp:87`](../../include/lo6rs/reflection/associative.hpp#L87)
 
 <a name="classlo6rs_1_1_c_associative_type_1a0600b4b20904fe1ef55b57cd9e63ac7c"></a>
 
@@ -68,7 +68,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:37`](../../include/lo6rs/refl
 const CType * lo6rs::CAssociativeType< M >::capMappedType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:40`](../../include/lo6rs/reflection/associative.hpp#L40)
+Source: [`include/lo6rs/reflection/associative.hpp:90`](../../include/lo6rs/reflection/associative.hpp#L90)
 
 <a name="classlo6rs_1_1_c_associative_type_1a581c2b871bbf9f99dee107274be64323"></a>
 
@@ -78,7 +78,97 @@ Source: [`include/lo6rs/reflection/associative.hpp:40`](../../include/lo6rs/refl
 bool lo6rs::CAssociativeType< M >::equals(const CType &other) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:43`](../../include/lo6rs/reflection/associative.hpp#L43)
+Source: [`include/lo6rs/reflection/associative.hpp:93`](../../include/lo6rs/reflection/associative.hpp#L93)
+
+<a name="classlo6rs_1_1_c_associative_type_1afe86419bd294c84eac6140c9ca01b054"></a>
+
+### defaultValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CAssociativeType< M >::defaultValueImpl(CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:98`](../../include/lo6rs/reflection/associative.hpp#L98)
+
+<a name="classlo6rs_1_1_c_associative_type_1a4d780afce2212c8b2fcc46459305f6e6"></a>
+
+### supportsResultValueOperations
+
+```cpp
+bool lo6rs::CAssociativeType< M >::supportsResultValueOperations() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:106`](../../include/lo6rs/reflection/associative.hpp#L106)
+
+<a name="classlo6rs_1_1_c_associative_type_1a163324ecc7675653742c329b78e3dafe"></a>
+
+### supportsResultIO
+
+```cpp
+bool lo6rs::CAssociativeType< M >::supportsResultIO(const serialization::CFormat &f, const serialization::CContext &c) const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:110`](../../include/lo6rs/reflection/associative.hpp#L110)
+
+<a name="classlo6rs_1_1_c_associative_type_1ad3b4d18f454c6fc43ded0ab8f8c6210b"></a>
+
+### validateImpl
+
+```cpp
+Status lo6rs::CAssociativeType< M >::validateImpl(const void *ptr, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:116`](../../include/lo6rs/reflection/associative.hpp#L116)
+
+<a name="classlo6rs_1_1_c_associative_type_1a9b594476f7d4fbfc5966691b7d3cc155"></a>
+
+### requireReadReplacementImpl
+
+```cpp
+Status lo6rs::CAssociativeType< M >::requireReadReplacementImpl(const void *ptr, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:119`](../../include/lo6rs/reflection/associative.hpp#L119)
+
+<a name="classlo6rs_1_1_c_associative_type_1a06e0121c166994bfd7249c5a7e5f8e02"></a>
+
+### writeImpl
+
+```cpp
+Status lo6rs::CAssociativeType< M >::writeImpl(std::ostream &out, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:122`](../../include/lo6rs/reflection/associative.hpp#L122)
+
+<a name="classlo6rs_1_1_c_associative_type_1a52d7d9ef8e52081d7f3201ae03da70b1"></a>
+
+### readDefaultImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::readDefaultImpl(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:139`](../../include/lo6rs/reflection/associative.hpp#L139)
+
+<a name="classlo6rs_1_1_c_associative_type_1a233ac621ae4d984eea7f205e5a0859cc"></a>
+
+### readValueImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::readValueImpl(std::istream &in, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:153`](../../include/lo6rs/reflection/associative.hpp#L153)
+
+<a name="classlo6rs_1_1_c_associative_type_1a920da6c8038b831d3f0e93527a31d77b"></a>
+
+### readImpl
+
+```cpp
+Status lo6rs::CAssociativeType< M >::readImpl(std::istream &in, void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:160`](../../include/lo6rs/reflection/associative.hpp#L160)
 
 <a name="classlo6rs_1_1_c_associative_type_1a17e8b934d051c405029f5df3b6ad0231"></a>
 
@@ -88,11 +178,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:43`](../../include/lo6rs/refl
 void lo6rs::CAssociativeType< M >::requireReadReplacement(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:48`](../../include/lo6rs/reflection/associative.hpp#L48)
-
-Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
-
-Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
+Source: [`include/lo6rs/reflection/associative.hpp:179`](../../include/lo6rs/reflection/associative.hpp#L179)
 
 <a name="classlo6rs_1_1_c_associative_type_1ab8a1f648c21c7e648120208f220d4da2"></a>
 
@@ -102,7 +188,7 @@ Independent of ordinary value validation: a read may correct an otherwise invali
 void lo6rs::CAssociativeType< M >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:54`](../../include/lo6rs/reflection/associative.hpp#L54)
+Source: [`include/lo6rs/reflection/associative.hpp:190`](../../include/lo6rs/reflection/associative.hpp#L190)
 
 <a name="classlo6rs_1_1_c_associative_type_1ac089e49bf6182f7da86ef1e749568544"></a>
 
@@ -112,7 +198,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:54`](../../include/lo6rs/refl
 void lo6rs::CAssociativeType< M >::capVisitResourceReferences(const void *ptr, const ResourceReferenceVisitor &visit) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:60`](../../include/lo6rs/reflection/associative.hpp#L60)
+Source: [`include/lo6rs/reflection/associative.hpp:201`](../../include/lo6rs/reflection/associative.hpp#L201)
 
 <a name="classlo6rs_1_1_c_associative_type_1a086e3047cd1b55a6880c476be0bf1bb8"></a>
 
@@ -122,7 +208,57 @@ Source: [`include/lo6rs/reflection/associative.hpp:60`](../../include/lo6rs/refl
 void lo6rs::CAssociativeType< M >::capVisitMappedValues(void *ptr, const std::function< void(void *)> &visit) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:64`](../../include/lo6rs/reflection/associative.hpp#L64)
+Source: [`include/lo6rs/reflection/associative.hpp:205`](../../include/lo6rs/reflection/associative.hpp#L205)
+
+<a name="classlo6rs_1_1_c_associative_type_1af77cffa4e9720b809e6062386bba026e"></a>
+
+### capEntriesImpl
+
+```cpp
+CResult< AssociativeEntries > lo6rs::CAssociativeType< M >::capEntriesImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:209`](../../include/lo6rs/reflection/associative.hpp#L209)
+
+<a name="classlo6rs_1_1_c_associative_type_1a69500032ced43ca6b0d6d916b3c6061c"></a>
+
+### capComposeEntriesImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::capComposeEntriesImpl(const AssociativeEntries &entries, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:232`](../../include/lo6rs/reflection/associative.hpp#L232)
+
+<a name="classlo6rs_1_1_c_associative_type_1ae2de6ef674a9f778ecb2456aacd2f2aa"></a>
+
+### capMapSetImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::capMapSetImpl(const memory::any &current, const memory::any &key, const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:255`](../../include/lo6rs/reflection/associative.hpp#L255)
+
+<a name="classlo6rs_1_1_c_associative_type_1a1fe4ec627c7691ed6103bcdfa8cc865a"></a>
+
+### capMapEraseImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::capMapEraseImpl(const memory::any &current, const memory::any &key, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:278`](../../include/lo6rs/reflection/associative.hpp#L278)
+
+<a name="classlo6rs_1_1_c_associative_type_1a850f613a1842e18f5b213ebbd7e83152"></a>
+
+### capMapRenameImpl
+
+```cpp
+BoxedResult lo6rs::CAssociativeType< M >::capMapRenameImpl(const memory::any &current, const memory::any &old_key, const memory::any &new_key, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/associative.hpp:298`](../../include/lo6rs/reflection/associative.hpp#L298)
 
 <a name="classlo6rs_1_1_c_associative_type_1a5870964ca44316ca0850a62f5f52dd30"></a>
 
@@ -132,7 +268,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:64`](../../include/lo6rs/refl
 AssociativeEntries lo6rs::CAssociativeType< M >::capEntries(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:68`](../../include/lo6rs/reflection/associative.hpp#L68)
+Source: [`include/lo6rs/reflection/associative.hpp:329`](../../include/lo6rs/reflection/associative.hpp#L329)
 
 <a name="classlo6rs_1_1_c_associative_type_1a45036e15df73637fd3c923cadfeb70df"></a>
 
@@ -142,7 +278,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:68`](../../include/lo6rs/refl
 memory::any lo6rs::CAssociativeType< M >::capComposeEntries(const AssociativeEntries &entries) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:77`](../../include/lo6rs/reflection/associative.hpp#L77)
+Source: [`include/lo6rs/reflection/associative.hpp:342`](../../include/lo6rs/reflection/associative.hpp#L342)
 
 <a name="classlo6rs_1_1_c_associative_type_1a43f2c708eff08660d5a2b422be7a6ae6"></a>
 
@@ -152,7 +288,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:77`](../../include/lo6rs/refl
 memory::any lo6rs::CAssociativeType< M >::capMapSet(const memory::any &current, const memory::any &key, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:88`](../../include/lo6rs/reflection/associative.hpp#L88)
+Source: [`include/lo6rs/reflection/associative.hpp:357`](../../include/lo6rs/reflection/associative.hpp#L357)
 
 <a name="classlo6rs_1_1_c_associative_type_1acda414ca20625da7f32b9efd10401389"></a>
 
@@ -162,7 +298,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:88`](../../include/lo6rs/refl
 memory::any lo6rs::CAssociativeType< M >::capMapErase(const memory::any &current, const memory::any &key) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:100`](../../include/lo6rs/reflection/associative.hpp#L100)
+Source: [`include/lo6rs/reflection/associative.hpp:373`](../../include/lo6rs/reflection/associative.hpp#L373)
 
 <a name="classlo6rs_1_1_c_associative_type_1a5f8cd68ccc9debf55ae9db59805340f6"></a>
 
@@ -172,7 +308,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:100`](../../include/lo6rs/ref
 memory::any lo6rs::CAssociativeType< M >::capMapRename(const memory::any &current, const memory::any &old_key, const memory::any &new_key) const
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:108`](../../include/lo6rs/reflection/associative.hpp#L108)
+Source: [`include/lo6rs/reflection/associative.hpp:385`](../../include/lo6rs/reflection/associative.hpp#L385)
 
 <a name="classlo6rs_1_1_c_associative_type_1aa18506bfd6241efed1ef08a059384a31"></a>
 
@@ -182,7 +318,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:108`](../../include/lo6rs/ref
 void lo6rs::CAssociativeType< M >::restoreValue(void *ptr, const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:125`](../../include/lo6rs/reflection/associative.hpp#L125)
+Source: [`include/lo6rs/reflection/associative.hpp:406`](../../include/lo6rs/reflection/associative.hpp#L406)
 
 <a name="classlo6rs_1_1_c_associative_type_1a65510104dab284cd29cd9efd5168e9ba"></a>
 
@@ -192,7 +328,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:125`](../../include/lo6rs/ref
 void lo6rs::CAssociativeType< M >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:130`](../../include/lo6rs/reflection/associative.hpp#L130)
+Source: [`include/lo6rs/reflection/associative.hpp:416`](../../include/lo6rs/reflection/associative.hpp#L416)
 
 <a name="classlo6rs_1_1_c_associative_type_1a8fd4bfafd44bc404f63f427d221626ad"></a>
 
@@ -202,4 +338,4 @@ Source: [`include/lo6rs/reflection/associative.hpp:130`](../../include/lo6rs/ref
 void lo6rs::CAssociativeType< M >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:138`](../../include/lo6rs/reflection/associative.hpp#L138)
+Source: [`include/lo6rs/reflection/associative.hpp:429`](../../include/lo6rs/reflection/associative.hpp#L429)

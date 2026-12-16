@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+Source: [`include/lo6rs/physical/declarations.hpp:189`](../../include/lo6rs/physical/declarations.hpp#L189)
 
 One explicit external class version; names are serialized class identities.
 
@@ -16,6 +16,36 @@ One explicit external class version; names are serialized class identities.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1ab9814c1a24b8d3c4f6bc0bc81e03d16a"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalClassVersion::Lo6rsSelf = CPhysicalClassVersion
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1ab4c1c09dd4b835c484178920e2ae556e"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalClassVersion::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a6cdd32979deb2f6eacde229a42c9ec91"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalClassVersion::Lo6rsNativeCastSelf = CPhysicalClassVersion
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a5278ce192d99ab22e777bb2554b5ebb0"></a>
 
 ### m\_name
@@ -24,7 +54,7 @@ One explicit external class version; names are serialized class identities.
 std::string lo6rs::serialization::CPhysicalClassVersion::m_name
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:181`](../../include/lo6rs/physical/declarations.hpp#L181)
+Source: [`include/lo6rs/physical/declarations.hpp:190`](../../include/lo6rs/physical/declarations.hpp#L190)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1acb353b460f6fcaa3a07fe247df737002"></a>
 
@@ -34,7 +64,17 @@ Source: [`include/lo6rs/physical/declarations.hpp:181`](../../include/lo6rs/phys
 std::uint32_t lo6rs::serialization::CPhysicalClassVersion::m_version = 0
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:182`](../../include/lo6rs/physical/declarations.hpp#L182)
+Source: [`include/lo6rs/physical/declarations.hpp:191`](../../include/lo6rs/physical/declarations.hpp#L191)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1ac9e798e917f4838382f7e982a1a90405"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalClassVersion::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a965d56ac76c6bbc15da8856127a901eb"></a>
 
@@ -44,7 +84,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:182`](../../include/lo6rs/phys
 lo6rs::serialization::CPhysicalClassVersion::CPhysicalClassVersion()=default
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:183`](../../include/lo6rs/physical/declarations.hpp#L183)
+Source: [`include/lo6rs/physical/declarations.hpp:192`](../../include/lo6rs/physical/declarations.hpp#L192)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a780f0d43c2a252fdc9a7472ecef0d02a"></a>
 
@@ -54,9 +94,39 @@ Source: [`include/lo6rs/physical/declarations.hpp:183`](../../include/lo6rs/phys
 lo6rs::serialization::CPhysicalClassVersion::CPhysicalClassVersion(std::string name, std::uint32_t version)
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/physical/declarations.hpp#L184)
+Source: [`include/lo6rs/physical/declarations.hpp:193`](../../include/lo6rs/physical/declarations.hpp#L193)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1aaaefa5cb1177eed312b6fea9d63c5095"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1ae76b8eff890d5f2dab5da0e5738b622c"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalClassVersion::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a6f43416ded1300a9bc5dbdd8a2e69f64"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalClassVersion::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a0f31d25c239f83254701d9521ad7b61d"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalClassVersion::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a892196da6842f242442375b1400185e3"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +134,24 @@ Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalClassVersion::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a92d4abdf83f377fcf7aaa80d963260b3"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1ac2cedc1f885854907613e283da6a3c31"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalClassVersion::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalClassVersion::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_class_version_1a44192614efb64247dce8132cd8956436"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalClassVersion::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)

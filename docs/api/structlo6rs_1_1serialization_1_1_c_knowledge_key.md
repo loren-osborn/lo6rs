@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/knowledge.hpp:30`](../../include/lo6rs/stream/knowledge.hpp#L30)
+Source: [`include/lo6rs/stream/knowledge.hpp:31`](../../include/lo6rs/stream/knowledge.hpp#L31)
 
 Scope identifies the particular schema, catalog, value or service in an agreed format.
 
@@ -20,7 +20,7 @@ Scope identifies the particular schema, catalog, value or service in an agreed f
 KnowledgeKind lo6rs::serialization::CKnowledgeKey::m_kind
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:31`](../../include/lo6rs/stream/knowledge.hpp#L31)
+Source: [`include/lo6rs/stream/knowledge.hpp:32`](../../include/lo6rs/stream/knowledge.hpp#L32)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_key_1abd4dcb84be2a1537f78387991ea599cd"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:31`](../../include/lo6rs/stream/kno
 std::string lo6rs::serialization::CKnowledgeKey::m_scope
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:32`](../../include/lo6rs/stream/knowledge.hpp#L32)
+Source: [`include/lo6rs/stream/knowledge.hpp:33`](../../include/lo6rs/stream/knowledge.hpp#L33)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_key_1a696bbf3660f9ed8de5acc6730c8750fa"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/knowledge.hpp:32`](../../include/lo6rs/stream/kno
 auto lo6rs::serialization::CKnowledgeKey::operator<=>(const CKnowledgeKey &) const =default
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:33`](../../include/lo6rs/stream/knowledge.hpp#L33)
+Source: [`include/lo6rs/stream/knowledge.hpp:34`](../../include/lo6rs/stream/knowledge.hpp#L34)

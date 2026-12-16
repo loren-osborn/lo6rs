@@ -176,7 +176,9 @@ public:
     [[nodiscard]] CValueOrError<std::monostate>
     tryReplaceGenericProperty(serialization::CGenericProperty value);
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     void editGenericProperty(std::string_view key, serialization::CGenericValue value);
+    /// @throwingoptin
     void replaceGenericProperty(serialization::CGenericProperty value);
 #endif
     /// Select a prepared plan for a named request when no application class

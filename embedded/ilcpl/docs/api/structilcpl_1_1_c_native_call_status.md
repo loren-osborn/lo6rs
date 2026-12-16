@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/callables.hpp:285`](../../include/ilcpl/callables.hpp#L285)
+Source: [`include/ilcpl/callables.hpp:321`](../../include/ilcpl/callables.hpp#L321)
 
 
 ## Related declarations
@@ -25,7 +25,7 @@ Source: [`include/ilcpl/callables.hpp:285`](../../include/ilcpl/callables.hpp#L2
 InvocationError ilcpl::CNativeCallStatus::m_error = InvocationError::NONE
 ```
 
-Source: [`include/ilcpl/callables.hpp:286`](../../include/ilcpl/callables.hpp#L286)
+Source: [`include/ilcpl/callables.hpp:322`](../../include/ilcpl/callables.hpp#L322)
 
 <a name="structilcpl_1_1_c_native_call_status_1a73c7080bd47e471e3201e8d147df20b9"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/ilcpl/callables.hpp:286`](../../include/ilcpl/callables.hpp#L2
 std::optional<std::size_t> ilcpl::CNativeCallStatus::m_argumentIndex
 ```
 
-Source: [`include/ilcpl/callables.hpp:287`](../../include/ilcpl/callables.hpp#L287)
+Source: [`include/ilcpl/callables.hpp:323`](../../include/ilcpl/callables.hpp#L323)
 
 <a name="structilcpl_1_1_c_native_call_status_1a4c0d95607b43ee0856e8eda261205ad2"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/ilcpl/callables.hpp:287`](../../include/ilcpl/callables.hpp#L2
 ConversionError ilcpl::CNativeCallStatus::m_conversionError = ConversionError::NONE
 ```
 
-Source: [`include/ilcpl/callables.hpp:288`](../../include/ilcpl/callables.hpp#L288)
+Source: [`include/ilcpl/callables.hpp:324`](../../include/ilcpl/callables.hpp#L324)
 
 <a name="structilcpl_1_1_c_native_call_status_1a243ace81d9577b7aa93a6c51b1b43860"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/ilcpl/callables.hpp:288`](../../include/ilcpl/callables.hpp#L2
 std::optional<std::pmr::string> ilcpl::CNativeCallStatus::m_message
 ```
 
-Source: [`include/ilcpl/callables.hpp:289`](../../include/ilcpl/callables.hpp#L289)
+Source: [`include/ilcpl/callables.hpp:325`](../../include/ilcpl/callables.hpp#L325)
 
 <a name="structilcpl_1_1_c_native_call_status_1aa675fd0d50aa963198b557ec62a2dbf4"></a>
 
@@ -65,4 +65,4 @@ Source: [`include/ilcpl/callables.hpp:289`](../../include/ilcpl/callables.hpp#L2
 ilcpl::CNativeCallStatus::operator bool() const noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:290`](../../include/ilcpl/callables.hpp#L290)
+Source: [`include/ilcpl/callables.hpp:326`](../../include/ilcpl/callables.hpp#L326)

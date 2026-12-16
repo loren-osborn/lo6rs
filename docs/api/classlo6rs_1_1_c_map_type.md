@@ -91,10 +91,6 @@ void lo6rs::CMapType< K, V >::requireReadReplacement(const void *ptr) const over
 
 Source: [`include/lo6rs/maps/map_type.hpp:54`](../../include/lo6rs/maps/map_type.hpp#L54)
 
-Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
-
-Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
-
 <a name="classlo6rs_1_1_c_map_type_1a48797c6e81bad3db990300fd48d62a85"></a>
 
 ### validate

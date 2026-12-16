@@ -285,10 +285,14 @@ namespace serialization {
 /// Not the optional public CException API. Preserve legacy std::runtime_error
 /// catches and retain published diagnostics without slicing. Not final because
 /// std::throw_with_nested is still used by the legacy graph rollback path.
+/// @exceptionsonly
 class CLegacyException : public std::runtime_error {
+    /// @exceptionsonly
     std::shared_ptr<const CError> m_pError;
+    /// @exceptionsonly
     std::shared_ptr<const CErrorContext> m_pContext;
 
+    /// @exceptionsonly
     static const CError& requireError(const std::shared_ptr<const CError>& error_ptr) noexcept {
         if (!error_ptr)
             std::terminate();
@@ -296,48 +300,62 @@ class CLegacyException : public std::runtime_error {
     }
 
 public:
+    /// @exceptionsonly
     explicit CLegacyException(const char* message_ptr)
         : CLegacyException(std::make_shared<CError>(message_ptr)) {}
+    /// @exceptionsonly
     explicit CLegacyException(const std::string& message)
         : CLegacyException(std::make_shared<CError>(message)) {}
+    /// @exceptionsonly
     CLegacyException(ErrorCode code, const char* message_ptr,
                      std::shared_ptr<const CError> cause_ptr = {})
         : CLegacyException(std::make_shared<CError>(code, message_ptr, std::move(cause_ptr))) {}
+    /// @exceptionsonly
     CLegacyException(ErrorCode code, const std::string& message,
                      std::shared_ptr<const CError> cause_ptr = {})
         : CLegacyException(std::make_shared<CError>(code, message, std::move(cause_ptr))) {}
+    /// @exceptionsonly
     explicit CLegacyException(std::shared_ptr<const CError> error_ptr)
         : CLegacyException(error_ptr, requireError(error_ptr).sharedContext()) {}
+    /// @exceptionsonly
     CLegacyException(std::shared_ptr<const CError> error_ptr,
                      std::shared_ptr<const CErrorContext> context_ptr)
         : std::runtime_error(requireError(error_ptr).what()), m_pError(std::move(error_ptr)),
           m_pContext(std::move(context_ptr)) {}
+    /// @exceptionsonly
     [[nodiscard]] const CError& error() const noexcept {
         return *m_pError;
     }
+    /// @exceptionsonly
     [[nodiscard]] std::shared_ptr<const CError> shareError() const noexcept {
         return m_pError;
     }
+    /// @exceptionsonly
     [[nodiscard]] ErrorCode code() const noexcept {
         return m_pError->code();
     }
+    /// @exceptionsonly
     [[nodiscard]] const CErrorContext* context() const noexcept {
         return m_pContext.get();
     }
+    /// @exceptionsonly
     [[nodiscard]] std::string describe() const {
         return m_pError->describe(context());
     }
+    /// @exceptionsonly
     [[nodiscard]] const char* what() const noexcept override {
         return m_pError->what();
     }
     // Existing legacy-only custom integer/index codecs can still throw.
     // Copy their base diagnostic and complete context when translating back
     // to a result. These adapters will disappear with the legacy contract.
+    /// @exceptionsonly
     [[nodiscard]] CError diagnostic() const {
         return m_pError->withContextChain(m_pContext);
     }
 };
 } // namespace serialization
+/// @exceptionsonly
 using CLegacyException = serialization::CLegacyException;
 #endif
 } // namespace lo6rs

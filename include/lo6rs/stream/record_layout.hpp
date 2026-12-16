@@ -367,6 +367,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CStreamRecordLayout& textDelimitedFields(char open, char close, char separator) {
         (void)detail::legacy_result_value(
             tryTextDelimitedFields(open, close, separator));
@@ -475,6 +476,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class T, class Derive>
     CStreamRecordLayout& local(std::string name, CStreamRecordLocal<T> key,
                                CStreamRecordValue<T> codec, Derive derive) {
@@ -514,6 +516,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access, class T>
         requires std::copy_constructible<T>
     CStreamRecordLayout& valueAsLocal(std::string name, Access access, CStreamRecordLocal<T> key,
@@ -531,6 +534,7 @@ public:
                          std::move(factory));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access, class T, class Factory>
     CStreamRecordLayout& valueFrom(std::string name, Access access, CStreamRecordLocal<T> key,
                                    Factory factory) {
@@ -580,6 +584,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access, class... T, class Factory>
         requires(sizeof...(T) > 0)
     CStreamRecordLayout& valueFrom(std::string name, Access access,
@@ -600,6 +605,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access>
     CStreamRecordLayout& integer(std::string name, Access access,
                                  std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
@@ -632,6 +638,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <std::integral T>
     CStreamRecordLayout& constant(std::string name, T expected,
                                   std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
@@ -669,6 +676,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access>
     CStreamRecordLayout& string(std::string name, Access access,
                                 std::shared_ptr<const CStreamStringCodec> codec_ptr) {
@@ -713,6 +721,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Access, class Count, class Item>
     CStreamRecordLayout& nullableRecords(std::string name, Access access, Count count,
                                          std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
@@ -782,16 +791,20 @@ public:
         return std::move(buffer).str();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     Record readPrefix(std::istream& in, const CContext& c = {}) const {
         return stream_detail::legacy_record_value(tryReadPrefix(in, c));
     }
+    /// @exceptionsonly
     Record decode(std::string_view data, const CContext& c = {}) const {
         return stream_detail::legacy_record_value(tryDecode(data, c));
     }
+    /// @exceptionsonly
     std::string encode(const Record& record, const CContext& c = {}) const {
         return stream_detail::legacy_record_value(tryEncode(record, c));
     }
     /// Inherit presentation indentation without sharing mutable stream state.
+    /// @exceptionsonly
     std::string encodeTextIndented(const Record& record, const CContext& c, long text_depth) const {
         return stream_detail::legacy_record_value(tryEncodeTextIndented(record, c, text_depth));
     }

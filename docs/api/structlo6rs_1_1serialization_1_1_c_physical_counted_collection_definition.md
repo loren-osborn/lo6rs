@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:135`](../../include/lo6rs/physical/declarations.hpp#L135)
+Source: [`include/lo6rs/physical/declarations.hpp:144`](../../include/lo6rs/physical/declarations.hpp#L144)
 
 Logical element cardinality framed by a named count codec.
 
@@ -16,6 +16,36 @@ Logical element cardinality framed by a named count codec.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a63a5189b9f0b087d9454151e21d049e6"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalCountedCollectionDefinition::Lo6rsSelf = CPhysicalCountedCollectionDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1abbb92d8b33cdc12ec91c5ebba5bad01a"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalCountedCollectionDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a0b18b976673f972d4dc778882812c906"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalCountedCollectionDefinition::Lo6rsNativeCastSelf = CPhysicalCountedCollectionDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a8128fcc90567e1b9ec48b102cc179647"></a>
 
 ### m\_count
@@ -24,9 +54,19 @@ Logical element cardinality framed by a named count codec.
 std::string lo6rs::serialization::CPhysicalCountedCollectionDefinition::m_count
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:136`](../../include/lo6rs/physical/declarations.hpp#L136)
+Source: [`include/lo6rs/physical/declarations.hpp:145`](../../include/lo6rs/physical/declarations.hpp#L145)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1abe9f650479a053784853c9b89d212a9a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a8729dd732d906973b26265744ef0b1bf"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalCountedCollectionDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a95e96c5b0b3f87b1469349093daf4d91"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:136`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1affd555680afcff0ceeb0019ef81b4751"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a0dac5087a49230d9e2ef4d47002e665e"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalCountedCollectionDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:138`](../../include/lo6rs/physical/declarations.hpp#L138)
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a46b7b153a34c0b5ec67ca49e77ab7996"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalCountedCollectionDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1ab712a853f2f02d226fb997200fc3c794"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalCountedCollectionDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a1dd51686df11fdfa7cf9bc8e26ffab36"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalCountedCollectionDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_counted_collection_definition_1a3d3e3b9176c66d41d75c25575be61764"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalCountedCollectionDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:147`](../../include/lo6rs/physical/declarations.hpp#L147)

@@ -67,6 +67,7 @@ concept RecordInlineAllocator =
     return CClassReference(&cls);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CClassReference retain_serialization_class(const CClassInfo& cls) {
     return legacy_result_value(tryRetainSerializationClass(cls));
 }
@@ -130,6 +131,7 @@ CResult<std::monostate> unpack_named_shared_slots_impl(CNamedRecordSlots<std::sh
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T>
 CNamedRecordSlots<std::shared_ptr<T>>
 pack_named_shared_slots(const std::vector<std::string>& names,
@@ -137,6 +139,7 @@ pack_named_shared_slots(const std::vector<std::string>& names,
     CCallStackDebugContext ctx;
     return legacy_result_value(pack_named_shared_slots_impl(names, objects, c, ctx));
 }
+/// @exceptionsonly
 template <class T>
 void unpack_named_shared_slots(CNamedRecordSlots<std::shared_ptr<T>>& slots,
                                std::vector<std::string>& names,

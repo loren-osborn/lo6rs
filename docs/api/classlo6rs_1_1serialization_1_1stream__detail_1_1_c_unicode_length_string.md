@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/unicode.hpp:140`](../../include/lo6rs/stream/unicode.hpp#L140)
+Source: [`include/lo6rs/stream/unicode.hpp:10`](../../include/lo6rs/stream/unicode.hpp#L10)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/unicode.hpp:140`](../../include/lo6rs/stream/unic
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a9c9ec03cb506c457e690396420b6d819"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1abebd1406badfecde9b0f6cff3e6e8e1c"></a>
 
-### CUnicodeLengthString
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CUnicodeLengthString::CUnicodeLengthString(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit)
+static CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::stream_detail::CUnicodeLengthString::createImpl(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:147`](../../include/lo6rs/stream/unicode.hpp#L147)
+Source: [`include/lo6rs/stream/unicode.hpp:23`](../../include/lo6rs/stream/unicode.hpp#L23)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a4a939f2a9a3c6309b413cacab5d6cf97"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/unicode.hpp:147`](../../include/lo6rs/stream/unic
 StreamRepresentation lo6rs::serialization::stream_detail::CUnicodeLengthString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:159`](../../include/lo6rs/stream/unicode.hpp#L159)
+Source: [`include/lo6rs/stream/unicode.hpp:42`](../../include/lo6rs/stream/unicode.hpp#L42)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1ab84f7aa45a3c2d659460bf9bff79c2be"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/unicode.hpp:159`](../../include/lo6rs/stream/unic
 CStreamBoundary lo6rs::serialization::stream_detail::CUnicodeLengthString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:163`](../../include/lo6rs/stream/unicode.hpp#L163)
+Source: [`include/lo6rs/stream/unicode.hpp:46`](../../include/lo6rs/stream/unicode.hpp#L46)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a00b05c058b7a937bcad0bfc2136972ca"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a04f77177f2b2c549097637dfe2d102f3"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CUnicodeLengthString::write(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &) const override
-```
-
-Source: [`include/lo6rs/stream/unicode.hpp:174`](../../include/lo6rs/stream/unicode.hpp#L174)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1aeea35ba798614c78cf52d3c9332debb3"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::string lo6rs::serialization::stream_detail::CUnicodeLengthString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CUnicodeLengthString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:198`](../../include/lo6rs/stream/unicode.hpp#L198)
+Source: [`include/lo6rs/stream/unicode.hpp:57`](../../include/lo6rs/stream/unicode.hpp#L57)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a343ef3a9682a84394bc8b249a3b2f8b4"></a>
+
+### readImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::stream_detail::CUnicodeLengthString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/unicode.hpp:91`](../../include/lo6rs/stream/unicode.hpp#L91)

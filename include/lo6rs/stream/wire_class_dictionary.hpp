@@ -61,6 +61,7 @@ struct CClassCanonical {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary caller in the reconciliation-dictionary decoder.
+    /// @exceptionsonly
     std::string operator()(const memory::Vector<CBinaryClassLayout>& entries,
                            const CContext& limits) const {
         CCallStackDebugContext ctx;
@@ -109,11 +110,13 @@ negotiated_class_dictionary_provider_impl(std::shared_ptr<const Endpoint> endpoi
     return wire_detail::provider_impl<CBinaryClassLayout>(std::move(endpoint_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CExternalClassDictionaryProvider negotiated_class_dictionary_provider(
     std::shared_ptr<const CWireClassDictionaryAuthority> endpoint_ptr) {
     return wire_detail::provider<CBinaryClassLayout>(std::move(endpoint_ptr));
 }
 /// Bridge ready received layouts; no native class registration occurs here.
+/// @exceptionsonly
 inline CExternalClassDictionaryProvider negotiated_class_dictionary_provider(
     std::shared_ptr<const CWireClassDictionaryReceiver> endpoint_ptr) {
     return wire_detail::provider<CBinaryClassLayout>(std::move(endpoint_ptr));

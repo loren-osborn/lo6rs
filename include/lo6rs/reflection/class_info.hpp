@@ -263,6 +263,7 @@ protected:
         return addRuntimePropertyImpl(std::move(name), std::move(type), presentation, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class T>
     void addRuntimeProperty(CName name, TypedType<T> type,
                             PropertyPresentation presentation = PropertyPresentation::NORMAL) {
@@ -308,6 +309,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void markInspectionOnly() {
         requirePropertyBinding(tryMarkInspectionOnly());
     }
@@ -347,6 +349,7 @@ public:
                                             m_name.m_programmatic, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void addMetadata(std::string_view key, memory::any value) {
         requirePropertyBinding(tryAddMetadata(key, std::move(value)));
     }
@@ -368,6 +371,7 @@ public:
                                    std::string(property) + " metadata: no declared property"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void addPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
         requirePropertyBinding(tryAddPropertyMetadata(property, key, std::move(value)));
     }
@@ -426,6 +430,7 @@ public:
                                : registry.borrowGuarded(const_cast<CObject&>(*exposed.value()), view.lifetimeToken());
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry, CObjectView view) const {
         (void)view.read(); // Preserve the legacy expired-view exception category.
         auto result = tryBorrowNativeObject(registry, view);
@@ -511,6 +516,7 @@ public:
         return createImpl(ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::unique_ptr<CObject> create() const {
         auto result = tryCreate();
         if (result.encounteredError()) {
@@ -520,6 +526,7 @@ public:
         }
         return detail::take_fresh_success(std::move(result));
     }
+    /// @exceptionsonly
     void validateFactoryResult(CObject& object) const {
         CCallStackDebugContext ctx;
         const auto result = validateFactoryResultImpl(object, ctx);
@@ -566,6 +573,7 @@ public:
                    CError(ErrorCode::UNKNOWN_PROPERTY, "unknown property: " + std::string(name)));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CProperty& property(std::string_view name) const {
         CCallStackDebugContext ctx;
         const auto result = propertyImpl(name, ctx);
@@ -616,6 +624,7 @@ public:
         return group.front();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CMethod& method(std::string_view n) const {
         CCallStackDebugContext ctx;
         auto result = methodImpl(n, ctx);
@@ -658,10 +667,12 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_METHOD, "no own method to mark runtime extensible"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void markRuntimeExtensible(std::string_view name, RuntimeOverride policy) {
         requirePropertyBinding(tryMarkRuntimeExtensible(name, policy));
     }
     // Preserve the original direct-registration API for existing consumers.
+    /// @exceptionsonly
     void markRuntimeExtensible(std::string_view name, bool required_bool = false) {
         markRuntimeExtensible(name, required_bool ? RuntimeOverride::REQUIRED
                                                   : RuntimeOverride::FALLBACK_ALLOWED);
@@ -797,6 +808,7 @@ public:
         return addProfileImpl(std::move(profile), ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CCompatibilityProfile& profile(std::string_view name) const {
         CCallStackDebugContext ctx;
         const auto result = profileImpl(name, ctx);
@@ -804,12 +816,14 @@ public:
             throw std::out_of_range(result.getError()->what());
         return *result.value();
     }
+    /// @exceptionsonly
     void validateProfile(const CCompatibilityProfile& profile) const {
         CCallStackDebugContext ctx;
         const auto result = validateProfileImpl(profile, ctx);
         if (result.encounteredError())
             throw std::invalid_argument(result.getError()->what());
     }
+    /// @exceptionsonly
     void addProfile(CName name, std::vector<CSerializedField> fields,
                     std::optional<CName> serialized_class_name = {}) {
         auto result =

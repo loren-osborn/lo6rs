@@ -205,6 +205,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CReconciliationSnapshot(Entries entries, std::shared_ptr<const CStreamDigest> digest_ptr,
                             CReconciliationLimits limits = {})
         : CReconciliationSnapshot(detail::legacy_result_value(
@@ -228,6 +229,7 @@ public:
         return end - begin;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::size_t size(const CReconciliationRange& range) const {
         return detail::legacy_result_value(trySize(range));
     }
@@ -257,6 +259,7 @@ public:
         return digest(input.bytes());
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::string fingerprint(const CReconciliationRange& range) const {
         return detail::legacy_result_value(tryFingerprint(range));
     }
@@ -284,6 +287,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CReconciliationQuery query(const CReconciliationRange& range) const {
         return detail::legacy_result_value(tryQuery(range));
     }
@@ -323,6 +327,7 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CReconciliationAnswer answer(const CReconciliationQuery& query) const {
         return detail::legacy_result_value(tryAnswer(query));
     }

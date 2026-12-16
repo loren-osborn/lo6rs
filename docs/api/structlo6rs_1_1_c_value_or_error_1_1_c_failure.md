@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/result.hpp:39`](../../include/lo6rs/result.hpp#L39)
+Source: [`include/lo6rs/result.hpp:48`](../../include/lo6rs/result.hpp#L48)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/result.hpp:39`](../../include/lo6rs/result.hpp#L39)
 const std::shared_ptr<const Err> lo6rs::CValueOrError< T, Err >::CFailure::m_pError
 ```
 
-Source: [`include/lo6rs/result.hpp:42`](../../include/lo6rs/result.hpp#L42)
+Source: [`include/lo6rs/result.hpp:51`](../../include/lo6rs/result.hpp#L51)
 
 <a name="structlo6rs_1_1_c_value_or_error_1_1_c_failure_1af3d983064e2617e3b1c92b9b0804dcaa"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/result.hpp:42`](../../include/lo6rs/result.hpp#L42)
 const std::shared_ptr<const CErrorContext> lo6rs::CValueOrError< T, Err >::CFailure::m_pContext
 ```
 
-Source: [`include/lo6rs/result.hpp:43`](../../include/lo6rs/result.hpp#L43)
+Source: [`include/lo6rs/result.hpp:52`](../../include/lo6rs/result.hpp#L52)

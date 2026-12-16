@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:245`](../../include/lo6rs/stream/wire_dictionary.hpp#L245)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:444`](../../include/lo6rs/stream/wire_dictionary.hpp#L444)
 
 Receiver of an ordered string dictionary exchange.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryReceiver< CWireStringDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryReceiver< CWireStringDictionaryReceiver, CWireStringDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver.md)

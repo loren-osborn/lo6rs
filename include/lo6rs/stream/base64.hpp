@@ -191,6 +191,7 @@ inline auto tryBase64Field(std::shared_ptr<const CStreamFieldCodec> frame_ptr) {
     return stream_detail::CBase64Field::createImpl(std::move(frame_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec>
 base64_field(std::shared_ptr<const CStreamFieldCodec> frame_ptr) {
     return detail::legacy_result_value(tryBase64Field(std::move(frame_ptr)));

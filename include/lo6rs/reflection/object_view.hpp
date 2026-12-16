@@ -57,12 +57,14 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional adapters preserve the historical exception categories.
+    /// @exceptionsonly
     const CObject& read() const {
         const auto result = tryRead();
         if (result.encounteredError())
             throw std::runtime_error(result.getError()->what());
         return *result.value();
     }
+    /// @exceptionsonly
     CObject& get() const {
         const auto result = tryGet();
         if (result.encounteredError()) {

@@ -46,9 +46,11 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary legacy entry points for unmigrated consumers. They preserve the
     // old CError convention until the surrounding dispatch migrates.
+    /// @exceptionsonly
     virtual void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const {
         (void)detail::legacy_result_value(tryWrite(out, bits, shape));
     }
+    /// @exceptionsonly
     virtual std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const {
         return detail::legacy_result_value(tryRead(in, shape));
     }
@@ -56,6 +58,7 @@ public:
 };
 namespace stream_detail {
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::uint64_t integer_max(CStreamIntegerShape shape) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(integer_max_impl(shape, context));

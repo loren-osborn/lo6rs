@@ -15,5 +15,7 @@ Structured operation failure diagnostics.
 - Class: [`lo6rs::CErrorFrame`](structlo6rs_1_1_c_error_frame.md)
 - Class: [`lo6rs::CErrorContext`](structlo6rs_1_1_c_error_context.md)
 - Class: [`lo6rs::serialization::CError`](structlo6rs_1_1serialization_1_1_c_error.md)
+- Class: [`lo6rs::serialization::CLegacyException`](classlo6rs_1_1serialization_1_1_c_legacy_exception.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

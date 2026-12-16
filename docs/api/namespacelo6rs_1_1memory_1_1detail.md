@@ -6,9 +6,51 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/memory.hpp:51`](../../include/lo6rs/memory.hpp#L51)
+Source: [`include/lo6rs/memory.hpp:55`](../../include/lo6rs/memory.hpp#L55)
 
 
 ## Related declarations
 
 - Class: [`lo6rs::memory::detail::CProviderResource`](classlo6rs_1_1memory_1_1detail_1_1_c_provider_resource.md)
+
+## Members
+
+<a name="namespacelo6rs_1_1memory_1_1detail_1a2030fbb94eb4e534f8ee092f73a9e032"></a>
+
+### ClassDeallocator
+
+```cpp
+using lo6rs::memory::detail::ClassDeallocator = void (*)(void*, std::size_t, std::size_t) noexcept
+```
+
+Source: [`include/lo6rs/memory.hpp:165`](../../include/lo6rs/memory.hpp#L165)
+
+<a name="namespacelo6rs_1_1memory_1_1detail_1a4e7dbb79c648b66bd17696847a8409d8"></a>
+
+### g\_pClassDeallocator
+
+```cpp
+std::atomic<ClassDeallocator> lo6rs::memory::detail::g_pClassDeallocator {nullptr}
+```
+
+Source: [`include/lo6rs/memory.hpp:166`](../../include/lo6rs/memory.hpp#L166)
+
+<a name="namespacelo6rs_1_1memory_1_1detail_1a74a9821d329f9ccfc211c3cf5f6a3ee8"></a>
+
+### bind\_class\_deallocator
+
+```cpp
+void lo6rs::memory::detail::bind_class_deallocator() noexcept
+```
+
+Source: [`include/lo6rs/memory.hpp:167`](../../include/lo6rs/memory.hpp#L167)
+
+<a name="namespacelo6rs_1_1memory_1_1detail_1ade721dc5c0b1dd9f65b790616608ab53"></a>
+
+### deallocate\_class
+
+```cpp
+void lo6rs::memory::detail::deallocate_class(void *ptr, std::size_t bytes, std::size_t alignment) noexcept
+```
+
+Source: [`include/lo6rs/memory.hpp:174`](../../include/lo6rs/memory.hpp#L174)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:84`](../../include/lo6rs/formats/opaque_data.hpp#L84)
+Source: [`include/lo6rs/formats/opaque_data.hpp:85`](../../include/lo6rs/formats/opaque_data.hpp#L85)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:84`](../../include/lo6rs/formats
 memory::String lo6rs::serialization::CFieldLayout::m_prefix
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:85`](../../include/lo6rs/formats/opaque_data.hpp#L85)
+Source: [`include/lo6rs/formats/opaque_data.hpp:86`](../../include/lo6rs/formats/opaque_data.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a8a4738c0b65866bc156a8b7ad24be75f"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:85`](../../include/lo6rs/formats
 memory::String lo6rs::serialization::CFieldLayout::m_header
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:85`](../../include/lo6rs/formats/opaque_data.hpp#L85)
+Source: [`include/lo6rs/formats/opaque_data.hpp:86`](../../include/lo6rs/formats/opaque_data.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a856d6368c35b537d869f5fe08b3f511b"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:85`](../../include/lo6rs/formats
 lo6rs::serialization::CFieldLayout::CFieldLayout()=default
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:86`](../../include/lo6rs/formats/opaque_data.hpp#L86)
+Source: [`include/lo6rs/formats/opaque_data.hpp:87`](../../include/lo6rs/formats/opaque_data.hpp#L87)
 
 <a name="structlo6rs_1_1serialization_1_1_c_field_layout_1a9d0cdcd146bdce2d0f85f8fea8488317"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:86`](../../include/lo6rs/formats
 lo6rs::serialization::CFieldLayout::CFieldLayout(std::string_view p, std::string_view h)
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:87`](../../include/lo6rs/formats/opaque_data.hpp#L87)
+Source: [`include/lo6rs/formats/opaque_data.hpp:88`](../../include/lo6rs/formats/opaque_data.hpp#L88)

@@ -35,10 +35,13 @@ Native object identity, lifetime, and retained dynamic/opaque state.
         return this;                                                                           \
     return PARENT::nativeAddress(type);                                                        \
 }                                                                                              \
+::lo6rs::detail::CNativeClassId nativeExactClass() const noexcept override {                   \
+    return ::lo6rs::detail::native_class_id<CLASS>();                                          \
+}                                                                                              \
 using Lo6rsNativeCastSelf = CLASS
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:261`](../../include/lo6rs/reflection/object_base.hpp#L261)
+Source: [`include/lo6rs/reflection/object_base.hpp:301`](../../include/lo6rs/reflection/object_base.hpp#L301)
 
 Opt in to native casting for a manually defined class.
 

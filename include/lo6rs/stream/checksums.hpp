@@ -93,6 +93,7 @@ inline CResult<CDigestEvidence> make_digest_evidence_impl(const CStreamDigest& a
     return stream_detail::make_digest_evidence_impl(algorithm, bytes, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline CDigestEvidence makeDigestEvidence(const CStreamDigest& algorithm, std::string_view bytes) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(
@@ -100,6 +101,7 @@ inline CDigestEvidence makeDigestEvidence(const CStreamDigest& algorithm, std::s
 }
 #endif
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CDigestEvidence make_digest_evidence(const CStreamDigest& algorithm,
                                             std::string_view bytes) {
     return detail::legacy_result_value(tryMakeDigestEvidence(algorithm, bytes));

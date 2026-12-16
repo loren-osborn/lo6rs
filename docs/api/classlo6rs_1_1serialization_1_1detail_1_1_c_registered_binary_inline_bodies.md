@@ -25,7 +25,7 @@ The prefix belongs to the enclosing inline representation, not the record plan.
 lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::CRegisteredBinaryInlineBodies(const CSerializationRegistry &registry, unsigned int mode, const CFormat &grammar, bool schema_descriptions_bool)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:292`](../../include/lo6rs/serialization/modes.hpp#L292)
+Source: [`include/lo6rs/serialization/modes.hpp:296`](../../include/lo6rs/serialization/modes.hpp#L296)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies_1afd8b3ebc38b23517020daeb9ace2f76b"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:292`](../../include/lo6rs/serial
 const CFormat & lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::grammar() const noexcept override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:296`](../../include/lo6rs/serialization/modes.hpp#L296)
+Source: [`include/lo6rs/serialization/modes.hpp:300`](../../include/lo6rs/serialization/modes.hpp#L300)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies_1a44ed7161a295449086ddea2d7e411dc6"></a>
 
@@ -45,9 +45,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:296`](../../include/lo6rs/serial
 bool lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::usesSchemaDescriptions() const noexcept override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:299`](../../include/lo6rs/serialization/modes.hpp#L299)
-
-Dictionary contexts require stable physical schema evidence.
+Source: [`include/lo6rs/serialization/modes.hpp:303`](../../include/lo6rs/serialization/modes.hpp#L303)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies_1a056a23df4484e205d5f743ee5a9a75be"></a>
 
@@ -57,7 +55,7 @@ Dictionary contexts require stable physical schema evidence.
 std::optional< CBinaryTypeLayout > lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::describeClass(const CClassInfo &cls) const override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:302`](../../include/lo6rs/serialization/modes.hpp#L302)
+Source: [`include/lo6rs/serialization/modes.hpp:306`](../../include/lo6rs/serialization/modes.hpp#L306)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies_1a5dccfd7c25336b55c32ff034102f6e61"></a>
 
@@ -67,7 +65,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:302`](../../include/lo6rs/serial
 bool lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::write(std::ostream &out, const CObject &object, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:317`](../../include/lo6rs/serialization/modes.hpp#L317)
+Source: [`include/lo6rs/serialization/modes.hpp:322`](../../include/lo6rs/serialization/modes.hpp#L322)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_registered_binary_inline_bodies_1a9d4953598e56a5461ae591ae95b97b90"></a>
 
@@ -77,4 +75,4 @@ Source: [`include/lo6rs/serialization/modes.hpp:317`](../../include/lo6rs/serial
 bool lo6rs::serialization::detail::CRegisteredBinaryInlineBodies::read(std::istream &in, CObject &object, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:333`](../../include/lo6rs/serialization/modes.hpp#L333)
+Source: [`include/lo6rs/serialization/modes.hpp:338`](../../include/lo6rs/serialization/modes.hpp#L338)

@@ -139,6 +139,7 @@ tryUnicodeLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
     return stream_detail::CUnicodeLengthString::createImpl(std::move(length_ptr), encoding, unit, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 unicode_length_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                       StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {

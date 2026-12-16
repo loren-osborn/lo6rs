@@ -34,6 +34,7 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional caller adapter.
+    /// @exceptionsonly
     std::size_t append(Key key, std::size_t limit) {
         return detail::legacy_result_value(tryAppend(std::move(key), limit));
     }

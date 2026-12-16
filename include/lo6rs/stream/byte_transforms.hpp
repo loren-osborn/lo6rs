@@ -18,8 +18,11 @@ public:
     virtual ~CByteTransform() = default;
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional adapters for legacy application-defined transforms.
+    /// @exceptionsonly
     virtual std::size_t encode(std::string_view, std::ostream&) const = 0;
+    /// @exceptionsonly
     virtual std::size_t decode(std::string_view, std::ostream&) const = 0;
+    /// @exceptionsonly
     virtual CResult<std::size_t> encodeImpl(std::string_view bytes, std::ostream& out,
                                             CCallStackDebugContext& ctx) const {
         try {
@@ -28,6 +31,7 @@ public:
             LO6RS_FAIL(ctx, error.diagnostic());
         }
     }
+    /// @exceptionsonly
     virtual CResult<std::size_t> decodeImpl(std::string_view bytes, std::ostream& out,
                                             CCallStackDebugContext& ctx) const {
         try {
@@ -51,10 +55,12 @@ public:
     virtual CResult<std::size_t> decodeImpl(std::string_view, std::ostream&,
                                             CCallStackDebugContext&) const override = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::size_t encode(std::string_view bytes, std::ostream& out) const final {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(bytes, out, ctx));
     }
+    /// @exceptionsonly
     std::size_t decode(std::string_view bytes, std::ostream& out) const final {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(decodeImpl(bytes, out, ctx));
@@ -129,6 +135,7 @@ public:
         return CByteTransformPipeline(CChecked{}, max_decoded_bytes, std::move(stages));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CByteTransformPipeline(std::size_t max_decoded_bytes,
                            memory::Vector<CByteTransformStage> stages)
         : CByteTransformPipeline([&] {
@@ -152,10 +159,12 @@ public:
         return apply(bytes, c, false, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::string encode(std::string_view bytes, const CContext& c) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(bytes, c, ctx));
     }
+    /// @exceptionsonly
     std::string decode(std::string_view bytes, const CContext& c) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(decodeImpl(bytes, c, ctx));
@@ -318,6 +327,7 @@ inline auto tryModularByteDelta(memory::Vector<std::size_t> resets = {}) {
     return stream_detail::CModularByteDelta::createImpl(std::move(resets), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CByteTransform>
 modular_byte_delta(memory::Vector<std::size_t> resets = {}) {
     return detail::legacy_result_value(tryModularByteDelta(std::move(resets)));
@@ -334,6 +344,7 @@ inline auto tryTransformedField(CByteTransformPipeline pipeline,
                                                         ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec>
 transformed_field(CByteTransformPipeline pipeline,
                   std::shared_ptr<const CStreamFieldCodec> frame_ptr) {

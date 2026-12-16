@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:45`](../../include/lo6rs/serialization/record_layout.hpp#L45)
+Source: [`include/lo6rs/serialization/record_layout.hpp:77`](../../include/lo6rs/serialization/record_layout.hpp#L77)
 
 ```cpp
 template <class T>
@@ -24,4 +24,4 @@ struct lo6rs::serialization::detail::CRecordInitial
 static T lo6rs::serialization::detail::CRecordInitial< T >::make()
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:46`](../../include/lo6rs/serialization/record_layout.hpp#L46)
+Source: [`include/lo6rs/serialization/record_layout.hpp:78`](../../include/lo6rs/serialization/record_layout.hpp#L78)

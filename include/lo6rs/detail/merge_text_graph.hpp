@@ -1,4 +1,6 @@
 #pragma once
+#include <lo6rs/config.hpp>
+#if LO6RS_HAS_EXCEPTIONS
 #include <lo6rs/formats/text_graph_scan.hpp>
 // Included by formats/text.hpp after Text's framing contract is declared.
 namespace lo6rs::serialization {
@@ -18,3 +20,4 @@ inline void CText::writeGeneric(std::ostream& out, const CGenericValue& value, c
     (void)detail::legacy_result_value(writeGenericImpl(out, value, c, ctx));
 }
 } // namespace lo6rs::serialization
+#endif // LO6RS_HAS_EXCEPTIONS

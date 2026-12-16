@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:109`](../../include/lo6rs/formats/context.hpp#L109)
+Source: [`include/lo6rs/formats/context.hpp:119`](../../include/lo6rs/formats/context.hpp#L119)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/context.hpp:109`](../../include/lo6rs/formats/co
 friend class detail::CAssetReadScope
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:111`](../../include/lo6rs/formats/context.hpp#L111)
+Source: [`include/lo6rs/formats/context.hpp:121`](../../include/lo6rs/formats/context.hpp#L121)
 
 <a name="classlo6rs_1_1serialization_1_1_c_context_1_1_c_asset_read_state_1aba73517a4203172a124d3a70fe675d99"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/context.hpp:111`](../../include/lo6rs/formats/co
 friend class detail::CAssetClassBatch
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:112`](../../include/lo6rs/formats/context.hpp#L112)
+Source: [`include/lo6rs/formats/context.hpp:122`](../../include/lo6rs/formats/context.hpp#L122)
 
 <a name="classlo6rs_1_1serialization_1_1_c_context_1_1_c_asset_read_state_1a7ea347429f95a0d5f25b15e8b56d6569"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/formats/context.hpp:112`](../../include/lo6rs/formats/co
 lo6rs::serialization::CContext::CAssetReadState::CAssetReadState()=default
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:122`](../../include/lo6rs/formats/context.hpp#L122)
+Source: [`include/lo6rs/formats/context.hpp:132`](../../include/lo6rs/formats/context.hpp#L132)

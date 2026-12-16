@@ -49,7 +49,7 @@ Source: [`include/lo6rs/stream/document.hpp:58`](../../include/lo6rs/stream/docu
 static CContext lo6rs::serialization::CCompiledStreamFormat::COperation::bind(const CCompiledStreamFormat &format, const CContext &options, const CStreamValueSession &session, bool mixed=false)
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:79`](../../include/lo6rs/stream/document.hpp#L79)
+Source: [`include/lo6rs/stream/document.hpp:80`](../../include/lo6rs/stream/document.hpp#L80)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a2e826f43c629f30d0646508d2bcc34be"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/stream/document.hpp:79`](../../include/lo6rs/stream/docu
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const CCompiledStreamFormat &format, const CContext &options)
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:97`](../../include/lo6rs/stream/document.hpp#L97)
+Source: [`include/lo6rs/stream/document.hpp:98`](../../include/lo6rs/stream/document.hpp#L98)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1ae534dfb30d81b67475161f6cd713c71d"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/stream/document.hpp:97`](../../include/lo6rs/stream/docu
 lo6rs::serialization::CCompiledStreamFormat::COperation::COperation(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:102`](../../include/lo6rs/stream/document.hpp#L102)
+Source: [`include/lo6rs/stream/document.hpp:103`](../../include/lo6rs/stream/document.hpp#L103)
 
 <a name="structlo6rs_1_1serialization_1_1_c_compiled_stream_format_1_1_c_operation_1a99f15c061ec2668feb01a60f5a19d24e"></a>
 
@@ -79,4 +79,4 @@ Source: [`include/lo6rs/stream/document.hpp:102`](../../include/lo6rs/stream/doc
 COperation & lo6rs::serialization::CCompiledStreamFormat::COperation::operator=(const COperation &)=delete
 ```
 
-Source: [`include/lo6rs/stream/document.hpp:103`](../../include/lo6rs/stream/document.hpp#L103)
+Source: [`include/lo6rs/stream/document.hpp:104`](../../include/lo6rs/stream/document.hpp#L104)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:81`](../../include/lo6rs/reflection/type_capabilities.hpp#L81)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:83`](../../include/lo6rs/reflection/type_capabilities.hpp#L83)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:81`](../../include/lo6r
 std::span< const CBitfieldMember >(*) lo6rs::CBitfieldCapability::m_pBitfieldMembers(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:79`](../../include/lo6rs/reflection/type_capabilities.hpp#L79)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:71`](../../include/lo6rs/reflection/type_capabilities.hpp#L71)
 
 <a name="structlo6rs_1_1_c_bitfield_capability_1a12507f50c6dae740d5a60d296c8b4ccb"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:79`](../../include/lo6r
 memory::any(*) lo6rs::CBitfieldCapability::m_pBitfieldGet(const CType &, const memory::any &, std::string_view)(const CType &, const memory::any &, std::string_view) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:83`](../../include/lo6rs/reflection/type_capabilities.hpp#L83)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:85`](../../include/lo6rs/reflection/type_capabilities.hpp#L85)
 
 <a name="structlo6rs_1_1_c_bitfield_capability_1ae1ab791c10e30d877deaa42cf2125b72"></a>
 
@@ -39,4 +39,24 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:83`](../../include/lo6r
 memory::any(*) lo6rs::CBitfieldCapability::m_pBitfieldSet(const CType &, const memory::any &, std::string_view, const memory::any &)(const CType &, const memory::any &, std::string_view, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:84`](../../include/lo6rs/reflection/type_capabilities.hpp#L84)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:86`](../../include/lo6rs/reflection/type_capabilities.hpp#L86)
+
+<a name="structlo6rs_1_1_c_bitfield_capability_1a87a9e58784a67befa292561b09f56642"></a>
+
+### m\_pBitfieldGetImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CBitfieldCapability::m_pBitfieldGetImpl(const CType &, const memory::any &, std::string_view, CCallStackDebugContext &)(const CType &, const memory::any &, std::string_view, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:86`](../../include/lo6rs/reflection/type_capabilities.hpp#L86)
+
+<a name="structlo6rs_1_1_c_bitfield_capability_1addc3425f4323f8bfcaf55924afb350b1"></a>
+
+### m\_pBitfieldSetImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CBitfieldCapability::m_pBitfieldSetImpl(const CType &, const memory::any &, std::string_view, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, std::string_view, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:86`](../../include/lo6rs/reflection/type_capabilities.hpp#L86)

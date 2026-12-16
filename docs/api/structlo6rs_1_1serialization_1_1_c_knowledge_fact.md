@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/knowledge.hpp:36`](../../include/lo6rs/stream/knowledge.hpp#L36)
+Source: [`include/lo6rs/stream/knowledge.hpp:37`](../../include/lo6rs/stream/knowledge.hpp#L37)
 
 An available (or required) fact with a minimum fidelity.
 
@@ -20,7 +20,7 @@ An available (or required) fact with a minimum fidelity.
 CKnowledgeKey lo6rs::serialization::CKnowledgeFact::m_key
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:37`](../../include/lo6rs/stream/knowledge.hpp#L37)
+Source: [`include/lo6rs/stream/knowledge.hpp:38`](../../include/lo6rs/stream/knowledge.hpp#L38)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_fact_1aa02afa4de345edf86302e84b9f8247a2"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:37`](../../include/lo6rs/stream/kno
 KnowledgeFidelity lo6rs::serialization::CKnowledgeFact::m_fidelity
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:38`](../../include/lo6rs/stream/knowledge.hpp#L38)
+Source: [`include/lo6rs/stream/knowledge.hpp:39`](../../include/lo6rs/stream/knowledge.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_fact_1aaae826d96351512b76ca08808fc4a4e2"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/knowledge.hpp:38`](../../include/lo6rs/stream/kno
 bool lo6rs::serialization::CKnowledgeFact::operator==(const CKnowledgeFact &) const =default
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:39`](../../include/lo6rs/stream/knowledge.hpp#L39)
+Source: [`include/lo6rs/stream/knowledge.hpp:40`](../../include/lo6rs/stream/knowledge.hpp#L40)

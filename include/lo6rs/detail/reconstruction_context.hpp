@@ -15,6 +15,7 @@ inline CResult<std::monostate> graph_context_impl(const CContext& c, CCallStackD
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void graph_context(const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(graph_context_impl(c, ctx));

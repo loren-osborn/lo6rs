@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/metadata_contract.hpp:46`](../../include/lo6rs/metadata_contract.hpp#L46)
+Source: [`include/lo6rs/metadata_contract.hpp:103`](../../include/lo6rs/metadata_contract.hpp#L103)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:46`](../../include/lo6rs/metadata_
 CName lo6rs::CMetadataDefinition::m_name
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:47`](../../include/lo6rs/metadata_contract.hpp#L47)
+Source: [`include/lo6rs/metadata_contract.hpp:104`](../../include/lo6rs/metadata_contract.hpp#L104)
 
 <a name="structlo6rs_1_1_c_metadata_definition_1ac0ecb0f0046d0b316b7006f993ed00ea"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:47`](../../include/lo6rs/metadata_
 MetadataTarget lo6rs::CMetadataDefinition::m_target
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:48`](../../include/lo6rs/metadata_contract.hpp#L48)
+Source: [`include/lo6rs/metadata_contract.hpp:105`](../../include/lo6rs/metadata_contract.hpp#L105)
 
 <a name="structlo6rs_1_1_c_metadata_definition_1a4993bfc80eafe8fd9701ccaed2a38ab2"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:48`](../../include/lo6rs/metadata_
 TypePtr lo6rs::CMetadataDefinition::m_pType
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:49`](../../include/lo6rs/metadata_contract.hpp#L49)
+Source: [`include/lo6rs/metadata_contract.hpp:106`](../../include/lo6rs/metadata_contract.hpp#L106)
 
 <a name="structlo6rs_1_1_c_metadata_definition_1ab02dc31f59ef4138b6c42863ae0acaeb"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/metadata_contract.hpp:49`](../../include/lo6rs/metadata_
 bool lo6rs::CMetadataDefinition::m_bRequired = false
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:50`](../../include/lo6rs/metadata_contract.hpp#L50)
+Source: [`include/lo6rs/metadata_contract.hpp:107`](../../include/lo6rs/metadata_contract.hpp#L107)

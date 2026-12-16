@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:71`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L71)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:89`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L89)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:71`](../../includ
 bool lo6rs::serialization::reconciliation_detail::CKeyLess::operator()(std::string_view a, std::string_view b) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:72`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L72)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:90`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L90)

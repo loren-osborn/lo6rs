@@ -42,6 +42,36 @@ using lo6rs::CPolygon< T >::Vertices = CVariableList<Point>
 
 Source: [`include/lo6rs/polygon.hpp:14`](../../include/lo6rs/polygon.hpp#L14)
 
+<a name="classlo6rs_1_1_c_polygon_1a9d702bce57a00cc0bb0bb5e143119156"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CPolygon< T >::Lo6rsSelf = CPolygon
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
+<a name="classlo6rs_1_1_c_polygon_1adee4625677fff0841370d9e6b19617c4"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CPolygon< T >::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
+<a name="classlo6rs_1_1_c_polygon_1ae5d331be6efb8470663b64058638a84c"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CPolygon< T >::Lo6rsNativeCastSelf = CPolygon
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
 <a name="classlo6rs_1_1_c_polygon_1a1becd7419b5b77400d9e1fa69af1d79c"></a>
 
 ### m\_vertices
@@ -51,6 +81,16 @@ Vertices lo6rs::CPolygon< T >::m_vertices {object_type<Point>()}
 ```
 
 Source: [`include/lo6rs/polygon.hpp:15`](../../include/lo6rs/polygon.hpp#L15)
+
+<a name="classlo6rs_1_1_c_polygon_1a614ff2ca16840db1fe13b9c8e45eb0d5"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CPolygon< T >::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
 
 <a name="classlo6rs_1_1_c_polygon_1a2d76bbae982d1936712bd01c8328354d"></a>
 
@@ -84,6 +124,36 @@ Source: [`include/lo6rs/polygon.hpp:20`](../../include/lo6rs/polygon.hpp#L20)
 
 Compare geometric coordinates, independently of retained object metadata.
 
+<a name="classlo6rs_1_1_c_polygon_1a54dd1184867ced5e1af61265f86d7a9d"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CPolygon< T >::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
+<a name="classlo6rs_1_1_c_polygon_1afa543c6bba06cec2ee3f934362df94e2"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CPolygon< T >::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
+<a name="classlo6rs_1_1_c_polygon_1aae2cceb02d14b214c3b79dcd3a4a5a63"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CPolygon< T >::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
 <a name="classlo6rs_1_1_c_polygon_1afda0282a10a8fd84aca341449de74321"></a>
 
 ### selectSerialization
@@ -94,7 +164,7 @@ serialization::CSerializationRegistry::Plan lo6rs::CPolygon< T >::selectSerializ
 
 Source: [`include/lo6rs/polygon.hpp:25`](../../include/lo6rs/polygon.hpp#L25)
 
-<a name="classlo6rs_1_1_c_polygon_1a1be2450455deb29a1221e3b87246699b"></a>
+<a name="classlo6rs_1_1_c_polygon_1a2565a83a79336546b1a284a77532ed6d"></a>
 
 ### GetStaticClassInfo
 
@@ -104,12 +174,22 @@ const CClassInfo & lo6rs::CPolygon< T >::GetStaticClassInfo()
 
 Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
 
-<a name="classlo6rs_1_1_c_polygon_1a71e77ecbeeed7986b80c28c130b8a4b1"></a>
+<a name="classlo6rs_1_1_c_polygon_1a9d98792bca4f7a4eccf1ffbf4bb60051"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CPolygon< T >::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CPolygon< T >::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)
+
+<a name="classlo6rs_1_1_c_polygon_1a13070f4d541bc309bf5df3adfc546484"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CPolygon< T >::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/polygon.hpp:23`](../../include/lo6rs/polygon.hpp#L23)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/native_type.hpp:28`](../../include/lo6rs/reflection/native_type.hpp#L28)
+Source: [`include/lo6rs/reflection/native_type.hpp:104`](../../include/lo6rs/reflection/native_type.hpp#L104)
 
 ```cpp
 template <class T>

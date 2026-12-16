@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:105`](../../include/lo6rs/physical/declarations.hpp#L105)
+Source: [`include/lo6rs/physical/declarations.hpp:114`](../../include/lo6rs/physical/declarations.hpp#L114)
 
 An explicit decoded-byte to escape-code mapping (both 0–255).
 
@@ -16,6 +16,36 @@ An explicit decoded-byte to escape-code mapping (both 0–255).
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1aee038281d56996c6947434489d334862"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalEscapeMapping::Lo6rsSelf = CPhysicalEscapeMapping
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a7220438d54bcb51d1ed1f463c9b4f89e"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalEscapeMapping::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1aa0a4ffb15beadecc93b23d6437d38f82"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalEscapeMapping::Lo6rsNativeCastSelf = CPhysicalEscapeMapping
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a3bc3701a6314ba25709ce178927fb09a"></a>
 
 ### m\_decoded
@@ -24,7 +54,7 @@ An explicit decoded-byte to escape-code mapping (both 0–255).
 std::uint32_t lo6rs::serialization::CPhysicalEscapeMapping::m_decoded = 0
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+Source: [`include/lo6rs/physical/declarations.hpp:115`](../../include/lo6rs/physical/declarations.hpp#L115)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1aa31811e0bf6751f0101a138ede338b9b"></a>
 
@@ -34,7 +64,17 @@ Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/phys
 std::uint32_t lo6rs::serialization::CPhysicalEscapeMapping::m_code = 0
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/physical/declarations.hpp#L106)
+Source: [`include/lo6rs/physical/declarations.hpp:115`](../../include/lo6rs/physical/declarations.hpp#L115)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a2a15281882721dd8a6a854ab2d01f652"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalEscapeMapping::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ad641c39c6eee0c0e7726cc6bb4f84ae1"></a>
 
@@ -44,7 +84,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:106`](../../include/lo6rs/phys
 lo6rs::serialization::CPhysicalEscapeMapping::CPhysicalEscapeMapping()=default
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:107`](../../include/lo6rs/physical/declarations.hpp#L107)
+Source: [`include/lo6rs/physical/declarations.hpp:116`](../../include/lo6rs/physical/declarations.hpp#L116)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a0ecd53155ed3b0e42545938e680fdb84"></a>
 
@@ -54,9 +94,39 @@ Source: [`include/lo6rs/physical/declarations.hpp:107`](../../include/lo6rs/phys
 lo6rs::serialization::CPhysicalEscapeMapping::CPhysicalEscapeMapping(std::uint32_t decoded, std::uint32_t code)
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:108`](../../include/lo6rs/physical/declarations.hpp#L108)
+Source: [`include/lo6rs/physical/declarations.hpp:117`](../../include/lo6rs/physical/declarations.hpp#L117)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ac4b0edb37038031518558fcff3de07fe"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a69102e01316151cd19f42cc0c9d868e6"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalEscapeMapping::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a76e9d1d8b7d807a1815472b9c8177729"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalEscapeMapping::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a713512a01453ea7649f4ff0ba0df7b43"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalEscapeMapping::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1aa496ad824e4e993778b8006fe5cbeddc"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +134,24 @@ Source: [`include/lo6rs/physical/declarations.hpp:108`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalEscapeMapping::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:110`](../../include/lo6rs/physical/declarations.hpp#L110)
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1abdb0dadac7a4ade8e6e30cb2ae1117bc"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1a1016d435534dc91ceb97339a769524c9"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalEscapeMapping::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalEscapeMapping::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:110`](../../include/lo6rs/physical/declarations.hpp#L110)
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_escape_mapping_1ad0dca5575397001e20961adf04c883c2"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalEscapeMapping::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:119`](../../include/lo6rs/physical/declarations.hpp#L119)

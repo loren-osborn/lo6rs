@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/asset_context.hpp:27`](../../include/lo6rs/formats/asset_context.hpp#L27)
+Source: [`include/lo6rs/formats/asset_context.hpp:29`](../../include/lo6rs/formats/asset_context.hpp#L29)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:27`](../../include/lo6rs/forma
 using lo6rs::serialization::CAssetContext::CState::AlternateTypes = memory::Vector<std::shared_ptr<const CType>>
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:34`](../../include/lo6rs/formats/asset_context.hpp#L34)
+Source: [`include/lo6rs/formats/asset_context.hpp:38`](../../include/lo6rs/formats/asset_context.hpp#L38)
 
 <a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a51b9d3af1782e8080affe84542d22f19"></a>
 
@@ -29,17 +29,17 @@ Source: [`include/lo6rs/formats/asset_context.hpp:34`](../../include/lo6rs/forma
 CompatibilityMode lo6rs::serialization::CAssetContext::CState::m_mode
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:28`](../../include/lo6rs/formats/asset_context.hpp#L28)
+Source: [`include/lo6rs/formats/asset_context.hpp:30`](../../include/lo6rs/formats/asset_context.hpp#L30)
 
-<a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a59e19c7ba189457ba5d8a315b264e16e"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a964cb00c8cb26a0a697e7ed8dddc0d23"></a>
 
 ### m\_profiles
 
 ```cpp
-memory::Map<const CClassInfo*, std::shared_ptr<const CCompatibilityProfile> > lo6rs::serialization::CAssetContext::CState::m_profiles
+memory::Map<CClassReference, std::shared_ptr<const CCompatibilityProfile>, CClassReferenceLess> lo6rs::serialization::CAssetContext::CState::m_profiles
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:29`](../../include/lo6rs/formats/asset_context.hpp#L29)
+Source: [`include/lo6rs/formats/asset_context.hpp:33`](../../include/lo6rs/formats/asset_context.hpp#L33)
 
 <a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1afa6cfed412bd394a2405408b871c0346"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:29`](../../include/lo6rs/forma
 memory::Vector<std::shared_ptr<const CClassInfo> > lo6rs::serialization::CAssetContext::CState::m_classes
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:30`](../../include/lo6rs/formats/asset_context.hpp#L30)
+Source: [`include/lo6rs/formats/asset_context.hpp:34`](../../include/lo6rs/formats/asset_context.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1add3341f599101f1bd2e85b2048f0688b"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:30`](../../include/lo6rs/forma
 memory::Vector<std::shared_ptr<const CUnknownPropertySet> > lo6rs::serialization::CAssetContext::CState::m_observations
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:31`](../../include/lo6rs/formats/asset_context.hpp#L31)
+Source: [`include/lo6rs/formats/asset_context.hpp:35`](../../include/lo6rs/formats/asset_context.hpp#L35)
 
 <a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a8b6ee2c52e1d67c81712f9b3a4abbdaf"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:31`](../../include/lo6rs/forma
 std::size_t lo6rs::serialization::CAssetContext::CState::m_observationCost = 0
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:32`](../../include/lo6rs/formats/asset_context.hpp#L32)
+Source: [`include/lo6rs/formats/asset_context.hpp:36`](../../include/lo6rs/formats/asset_context.hpp#L36)
 
 <a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a36a83e7258f0ff5ff0a463b902145d76"></a>
 
@@ -79,14 +79,14 @@ Source: [`include/lo6rs/formats/asset_context.hpp:32`](../../include/lo6rs/forma
 detail::CCatalogBindings lo6rs::serialization::CAssetContext::CState::m_catalogs
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:33`](../../include/lo6rs/formats/asset_context.hpp#L33)
+Source: [`include/lo6rs/formats/asset_context.hpp:37`](../../include/lo6rs/formats/asset_context.hpp#L37)
 
-<a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a7a019cce7465f134cc792ba8e0aa146d"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state_1a261d20acb27375ce713b3b44a1515749"></a>
 
 ### m\_overrideTypes
 
 ```cpp
-memory::Map<const CClassInfo*, memory::Map<const CProperty*, AlternateTypes> > lo6rs::serialization::CAssetContext::CState::m_overrideTypes
+memory::Map<CClassReference, memory::Map<const CProperty*, AlternateTypes>, CClassReferenceLess> lo6rs::serialization::CAssetContext::CState::m_overrideTypes
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:36`](../../include/lo6rs/formats/asset_context.hpp#L36)
+Source: [`include/lo6rs/formats/asset_context.hpp:41`](../../include/lo6rs/formats/asset_context.hpp#L41)

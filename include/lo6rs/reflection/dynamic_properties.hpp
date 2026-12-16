@@ -15,6 +15,7 @@ struct CDynamicPropertyType {
 namespace detail {
 #if LO6RS_HAS_EXCEPTIONS
 // Preserve the exception categories of the historical dynamic-property API.
+/// @exceptionsonly
 inline void require_dynamic_status(const CError* error_ptr) {
     if (!error_ptr)
         return;
@@ -47,6 +48,7 @@ public:
         return next;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CDynamicPropertySchema(std::initializer_list<CDynamicPropertyType> types) {
         CCallStackDebugContext ctx;
         auto result = createImpl(types, ctx);
@@ -71,6 +73,7 @@ public:
                                "unregistered dynamic property type: " + std::string(tag)));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CDynamicPropertyType& require(std::string_view tag) const {
         CCallStackDebugContext ctx;
         auto result = requireImpl(tag, ctx);
@@ -100,6 +103,7 @@ inline CType::OperationResult configure_dynamic_properties_impl(
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void configure_dynamic_properties(CDynamicPropertySchema schema) {
     CCallStackDebugContext ctx;
     detail::require_dynamic_status(
@@ -213,12 +217,14 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CDynamicProperty& at(std::string_view key) const {
         CCallStackDebugContext ctx;
         auto result = atImpl(key, ctx);
         detail::require_dynamic_status(result.getError());
         return *result.value();
     }
+    /// @exceptionsonly
     void add(std::string_view key, std::string_view tag, const memory::any& value) {
         CCallStackDebugContext ctx;
         auto result = prepareAddImpl(key, tag, ctx);
@@ -227,6 +233,7 @@ public:
         // Custom descriptors may still implement only the legacy lifetime API.
         m_entries.push_back({memory::String(key), type.m_tag, CRuntimeValue(type.m_pType, value)});
     }
+    /// @exceptionsonly
     void set(std::string_view key, const memory::any& value) {
         // Do not cast away constness from the public borrowed lookup.
         CCallStackDebugContext ctx;
@@ -234,10 +241,12 @@ public:
         detail::require_dynamic_status(result.getError());
         result.value()->m_value.assign(value);
     }
+    /// @exceptionsonly
     void erase(std::string_view key) {
         CCallStackDebugContext ctx;
         detail::require_dynamic_status(eraseImpl(key, ctx).getError());
     }
+    /// @exceptionsonly
     void rename(std::string_view key, std::string_view replacement) {
         CCallStackDebugContext ctx;
         detail::require_dynamic_status(renameImpl(key, replacement, ctx).getError());

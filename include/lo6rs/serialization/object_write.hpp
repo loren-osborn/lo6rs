@@ -523,6 +523,7 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                          const CContext& c = {}) {
     CCallStackDebugContext ctx;

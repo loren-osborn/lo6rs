@@ -68,6 +68,16 @@ Source: [`include/lo6rs/stream/values.hpp:20`](../../include/lo6rs/stream/values
 
 Null selects the native Boolean representation.
 
+<a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1ad46c22552c73404b4c33982a242a8e5e"></a>
+
+### bindStringImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamValueConfiguration::bindStringImpl(StreamStringRole role, std::shared_ptr< const CStreamStringCodec > codec_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values.hpp#L21)
+
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a9e1eaa6284f2ae8deb4d90c54dcddb78"></a>
 
 ### bindString
@@ -76,7 +86,9 @@ Null selects the native Boolean representation.
 void lo6rs::serialization::CStreamValueConfiguration::bindString(StreamStringRole role, std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values.hpp#L21)
+Source: [`include/lo6rs/stream/values.hpp:48`](../../include/lo6rs/stream/values.hpp#L48)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1ac30b800faa644926fd47896115153f96"></a>
 
@@ -86,7 +98,27 @@ Source: [`include/lo6rs/stream/values.hpp:21`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::text()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:27`](../../include/lo6rs/stream/values.hpp#L27)
+Source: [`include/lo6rs/stream/values.hpp:31`](../../include/lo6rs/stream/values.hpp#L31)
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1aa4ee2d8d70852bbc80546829c1f24e10"></a>
+
+### packedImpl
+
+```cpp
+static CResult< CStreamValueConfiguration > lo6rs::serialization::CStreamValueConfiguration::packedImpl(CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/values.hpp:34`](../../include/lo6rs/stream/values.hpp#L34)
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1a037b3395005d1da6996cc554839d27e7"></a>
+
+### wireImpl
+
+```cpp
+static CResult< CStreamValueConfiguration > lo6rs::serialization::CStreamValueConfiguration::wireImpl(CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/values.hpp:40`](../../include/lo6rs/stream/values.hpp#L40)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1aa5bd862a9f057577adde5f41a55cc34f"></a>
 
@@ -96,7 +128,9 @@ Source: [`include/lo6rs/stream/values.hpp:27`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::packed()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:30`](../../include/lo6rs/stream/values.hpp#L30)
+Source: [`include/lo6rs/stream/values.hpp:53`](../../include/lo6rs/stream/values.hpp#L53)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_value_configuration_1ab7a402a4d14f2b035a0e2ad47e6369a5"></a>
 
@@ -106,4 +140,6 @@ Source: [`include/lo6rs/stream/values.hpp:30`](../../include/lo6rs/stream/values
 static CStreamValueConfiguration lo6rs::serialization::CStreamValueConfiguration::wire()
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:33`](../../include/lo6rs/stream/values.hpp#L33)
+Source: [`include/lo6rs/stream/values.hpp:58`](../../include/lo6rs/stream/values.hpp#L58)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

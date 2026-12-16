@@ -92,6 +92,7 @@ public:
             return m_registry.tryResolve<Interface>(id);
         }
 #if LO6RS_HAS_EXCEPTIONS
+        /// @exceptionsonly
         template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
             return detail::legacy_result_value(tryGet<Interface>(id));
         }

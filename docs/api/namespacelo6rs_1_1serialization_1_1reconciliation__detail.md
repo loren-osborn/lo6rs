@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:41`](../../include/lo6rs/stream/wire_reconciliation.hpp#L41)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:42`](../../include/lo6rs/stream/wire_reconciliation.hpp#L42)
 
 
 ## Related declarations
@@ -25,19 +25,19 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:41`](../../include/lo6rs/
 bool lo6rs::serialization::reconciliation_detail::less(std::string_view a, std::string_view b)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:43`](../../include/lo6rs/stream/wire_reconciliation.hpp#L43)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:44`](../../include/lo6rs/stream/wire_reconciliation.hpp#L44)
 
 Explicit unsigned-byte order, independent of locale and signed char.
 
-<a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1ac0c4a3c14ecdbe5e9332e7dfa02fab11"></a>
+<a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1ab7253c7fefc2859238800a1e633e7cb3"></a>
 
 ### validateLimits
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::validateLimits(const CReconciliationLimits &limits)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::validateLimits(const CReconciliationLimits &limits)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:73`](../../include/lo6rs/stream/wire_reconciliation.hpp#L73)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:74`](../../include/lo6rs/stream/wire_reconciliation.hpp#L74)
 
 <a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1a48bd73027e5c2edff69fe4052bd01822"></a>
 
@@ -47,7 +47,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:73`](../../include/lo6rs/
 std::vector< CReconciliationRange > lo6rs::serialization::reconciliation_detail::subranges(const CReconciliationQuery &query)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:77`](../../include/lo6rs/stream/wire_reconciliation.hpp#L77)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:80`](../../include/lo6rs/stream/wire_reconciliation.hpp#L80)
 
 <a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1a748ff2cf57484dfb6339fc5d9bceb422"></a>
 
@@ -88,14 +88,14 @@ Source: [`include/lo6rs/stream/wire_reconciliation_dictionaries.hpp:77`](../../i
 bool lo6rs::serialization::reconciliation_detail::rangeLess(const CReconciliationRange &a, const CReconciliationRange &b)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:29`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L29)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:30`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L30)
 
-<a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1ad0d360c61d6ed8654995ca7e13542426"></a>
+<a name="namespacelo6rs_1_1serialization_1_1reconciliation__detail_1a22fa9a8154178eaf6c5bb83cf6d1f4ed"></a>
 
 ### validateRangeOrder
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::validateRangeOrder(const CReconciliationRange &range, const CReconciliationRange *previous_ptr)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::validateRangeOrder(const CReconciliationRange &range, const CReconciliationRange *previous_ptr)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:32`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L32)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:33`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L33)

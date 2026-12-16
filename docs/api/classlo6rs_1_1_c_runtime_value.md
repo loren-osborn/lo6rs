@@ -11,7 +11,91 @@ Source: [`include/lo6rs/runtime_value.hpp:11`](../../include/lo6rs/runtime_value
 Own one actual native value with its descriptor, alignment and lifetime.
 This is not a member of the reflected [CObject](classlo6rs_1_1_c_object.md) and has no member offset. Exposed addresses are borrowed until assignment, move or destruction.
 
+## Related declarations
+
+- Class: [`lo6rs::CRuntimeValue::CUninitialized`](structlo6rs_1_1_c_runtime_value_1_1_c_uninitialized.md)
+
 ## Members
+
+<a name="classlo6rs_1_1_c_runtime_value_1ab144b385ce810dec4162850e26c36d3a"></a>
+
+### createImpl
+
+```cpp
+static CResult< CRuntimeValue > lo6rs::CRuntimeValue::createImpl(TypePtr type, const memory::any &value, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:75`](../../include/lo6rs/runtime_value.hpp#L75)
+
+Create privately and publish only after the descriptor starts a lifetime.
+
+The descriptor must support native results; allocation exhaustion remains governed by the application provider contract.
+
+<a name="classlo6rs_1_1_c_runtime_value_1a164526e1d0f51e7abe9b8154d11bf913"></a>
+
+### createDefaultImpl
+
+```cpp
+static CResult< CRuntimeValue > lo6rs::CRuntimeValue::createDefaultImpl(TypePtr type, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:86`](../../include/lo6rs/runtime_value.hpp#L86)
+
+Construct the descriptor's semantic default (not a zeroed storage value).
+
+<a name="classlo6rs_1_1_c_runtime_value_1a4cf1598a39b162d48fa90c036f49cfc5"></a>
+
+### copyImpl
+
+```cpp
+CResult< CRuntimeValue > lo6rs::CRuntimeValue::copyImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:96`](../../include/lo6rs/runtime_value.hpp#L96)
+
+Copy an owned value using semantic snapshots, not raw byte copies.
+
+<a name="classlo6rs_1_1_c_runtime_value_1a7ea85b60bde6870744c8dc76c80c86d8"></a>
+
+### addressImpl
+
+```cpp
+CResult< const void * > lo6rs::CRuntimeValue::addressImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:108`](../../include/lo6rs/runtime_value.hpp#L108)
+
+<a name="classlo6rs_1_1_c_runtime_value_1a970263cc8b3bc4e7eec88176b5a138b3"></a>
+
+### boxedImpl
+
+```cpp
+CResult< memory::any > lo6rs::CRuntimeValue::boxedImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:113`](../../include/lo6rs/runtime_value.hpp#L113)
+
+<a name="classlo6rs_1_1_c_runtime_value_1a4f139c9b5ff0fab841b3e62ac07cd0cb"></a>
+
+### assignImpl
+
+```cpp
+CType::OperationResult lo6rs::CRuntimeValue::assignImpl(const memory::any &value, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:120`](../../include/lo6rs/runtime_value.hpp#L120)
+
+On failure the original lifetime, descriptor and value are unchanged.
+
+<a name="classlo6rs_1_1_c_runtime_value_1a33d5baefd7d9ce14e37aff796352cad1"></a>
+
+### resetImpl
+
+```cpp
+CType::OperationResult lo6rs::CRuntimeValue::resetImpl(CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:131`](../../include/lo6rs/runtime_value.hpp#L131)
 
 <a name="classlo6rs_1_1_c_runtime_value_1a3bfc66359053b55ef2fd48f233ec186b"></a>
 
@@ -21,7 +105,9 @@ This is not a member of the reflected [CObject](classlo6rs_1_1_c_object.md) and 
 lo6rs::CRuntimeValue::CRuntimeValue(TypePtr type_ptr)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:40`](../../include/lo6rs/runtime_value.hpp#L40)
+Source: [`include/lo6rs/runtime_value.hpp:143`](../../include/lo6rs/runtime_value.hpp#L143)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1afedf460e032b4801e61aa4da5e764880"></a>
 
@@ -31,7 +117,9 @@ Source: [`include/lo6rs/runtime_value.hpp:40`](../../include/lo6rs/runtime_value
 lo6rs::CRuntimeValue::CRuntimeValue(TypePtr type_ptr, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:44`](../../include/lo6rs/runtime_value.hpp#L44)
+Source: [`include/lo6rs/runtime_value.hpp:148`](../../include/lo6rs/runtime_value.hpp#L148)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1a1f50bff05815468f3c5ebd008d695d62"></a>
 
@@ -41,7 +129,9 @@ Source: [`include/lo6rs/runtime_value.hpp:44`](../../include/lo6rs/runtime_value
 lo6rs::CRuntimeValue::CRuntimeValue(const CRuntimeValue &other)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:48`](../../include/lo6rs/runtime_value.hpp#L48)
+Source: [`include/lo6rs/runtime_value.hpp:153`](../../include/lo6rs/runtime_value.hpp#L153)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1afa58011ffb4c04c2ee6a1534f90bcb83"></a>
 
@@ -51,7 +141,7 @@ Source: [`include/lo6rs/runtime_value.hpp:48`](../../include/lo6rs/runtime_value
 lo6rs::CRuntimeValue::CRuntimeValue(CRuntimeValue &&other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:53`](../../include/lo6rs/runtime_value.hpp#L53)
+Source: [`include/lo6rs/runtime_value.hpp:161`](../../include/lo6rs/runtime_value.hpp#L161)
 
 <a name="classlo6rs_1_1_c_runtime_value_1a0def1d35fe015f708c76cfc48640267a"></a>
 
@@ -61,7 +151,7 @@ Source: [`include/lo6rs/runtime_value.hpp:53`](../../include/lo6rs/runtime_value
 lo6rs::CRuntimeValue::~CRuntimeValue()
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:55`](../../include/lo6rs/runtime_value.hpp#L55)
+Source: [`include/lo6rs/runtime_value.hpp:163`](../../include/lo6rs/runtime_value.hpp#L163)
 
 <a name="classlo6rs_1_1_c_runtime_value_1a63df06ed72c802ad8de88cd48684869e"></a>
 
@@ -71,7 +161,7 @@ Source: [`include/lo6rs/runtime_value.hpp:55`](../../include/lo6rs/runtime_value
 void lo6rs::CRuntimeValue::swap(CRuntimeValue &other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:58`](../../include/lo6rs/runtime_value.hpp#L58)
+Source: [`include/lo6rs/runtime_value.hpp:166`](../../include/lo6rs/runtime_value.hpp#L166)
 
 <a name="classlo6rs_1_1_c_runtime_value_1a5a2002cb0ae8083a07795201440ee2c0"></a>
 
@@ -81,7 +171,9 @@ Source: [`include/lo6rs/runtime_value.hpp:58`](../../include/lo6rs/runtime_value
 CRuntimeValue & lo6rs::CRuntimeValue::operator=(const CRuntimeValue &other)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:62`](../../include/lo6rs/runtime_value.hpp#L62)
+Source: [`include/lo6rs/runtime_value.hpp:172`](../../include/lo6rs/runtime_value.hpp#L172)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1a137cfd90d46e0060ea7f39095c2db5c8"></a>
 
@@ -91,7 +183,7 @@ Source: [`include/lo6rs/runtime_value.hpp:62`](../../include/lo6rs/runtime_value
 CRuntimeValue & lo6rs::CRuntimeValue::operator=(CRuntimeValue &&other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:69`](../../include/lo6rs/runtime_value.hpp#L69)
+Source: [`include/lo6rs/runtime_value.hpp:182`](../../include/lo6rs/runtime_value.hpp#L182)
 
 <a name="classlo6rs_1_1_c_runtime_value_1ae03c3e8e3d9050720ae93a27c280533f"></a>
 
@@ -101,17 +193,30 @@ Source: [`include/lo6rs/runtime_value.hpp:69`](../../include/lo6rs/runtime_value
 lo6rs::CRuntimeValue::operator bool() const noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:76`](../../include/lo6rs/runtime_value.hpp#L76)
+Source: [`include/lo6rs/runtime_value.hpp:189`](../../include/lo6rs/runtime_value.hpp#L189)
 
-<a name="classlo6rs_1_1_c_runtime_value_1a06038654271b8405bb7b1fbfc17c23fa"></a>
+<a name="classlo6rs_1_1_c_runtime_value_1a17c3afbf5a8f34acae78108310ed33e7"></a>
 
-### type
+### typeImpl
 
 ```cpp
-const CType & lo6rs::CRuntimeValue::type() const
+CResult< const CType * > lo6rs::CRuntimeValue::typeImpl(CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:79`](../../include/lo6rs/runtime_value.hpp#L79)
+Source: [`include/lo6rs/runtime_value.hpp:193`](../../include/lo6rs/runtime_value.hpp#L193)
+
+Borrow the type or a typed value only while this owner has a live value.
+
+<a name="classlo6rs_1_1_c_runtime_value_1ab1e6027109f995d58c247944685a8472"></a>
+
+### getImpl
+
+```cpp
+template <class T>
+CResult< const T * > lo6rs::CRuntimeValue::getImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:198`](../../include/lo6rs/runtime_value.hpp#L198)
 
 <a name="classlo6rs_1_1_c_runtime_value_1a648fc24ad29a06c0aff73fcc5c5cdfa4"></a>
 
@@ -121,7 +226,19 @@ Source: [`include/lo6rs/runtime_value.hpp:79`](../../include/lo6rs/runtime_value
 TypePtr lo6rs::CRuntimeValue::descriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:84`](../../include/lo6rs/runtime_value.hpp#L84)
+Source: [`include/lo6rs/runtime_value.hpp:207`](../../include/lo6rs/runtime_value.hpp#L207)
+
+<a name="classlo6rs_1_1_c_runtime_value_1a06038654271b8405bb7b1fbfc17c23fa"></a>
+
+### type
+
+```cpp
+const CType & lo6rs::CRuntimeValue::type() const
+```
+
+Source: [`include/lo6rs/runtime_value.hpp:212`](../../include/lo6rs/runtime_value.hpp#L212)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1a56837d489c06e5066ccf8f828bf0025b"></a>
 
@@ -131,7 +248,9 @@ Source: [`include/lo6rs/runtime_value.hpp:84`](../../include/lo6rs/runtime_value
 const void * lo6rs::CRuntimeValue::address() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:87`](../../include/lo6rs/runtime_value.hpp#L87)
+Source: [`include/lo6rs/runtime_value.hpp:218`](../../include/lo6rs/runtime_value.hpp#L218)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1abc4413d16dc331b863b6e86740686d12"></a>
 
@@ -141,7 +260,9 @@ Source: [`include/lo6rs/runtime_value.hpp:87`](../../include/lo6rs/runtime_value
 memory::any lo6rs::CRuntimeValue::boxed() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:91`](../../include/lo6rs/runtime_value.hpp#L91)
+Source: [`include/lo6rs/runtime_value.hpp:223`](../../include/lo6rs/runtime_value.hpp#L223)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1abeb74eb223b98c075452c2a945f31854"></a>
 
@@ -152,7 +273,9 @@ template <class T>
 const T & lo6rs::CRuntimeValue::get() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:94`](../../include/lo6rs/runtime_value.hpp#L94)
+Source: [`include/lo6rs/runtime_value.hpp:227`](../../include/lo6rs/runtime_value.hpp#L227)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1af9dec192f0985e711bb41fd69c37c59b"></a>
 
@@ -162,7 +285,9 @@ Source: [`include/lo6rs/runtime_value.hpp:94`](../../include/lo6rs/runtime_value
 void lo6rs::CRuntimeValue::assign(const memory::any &value)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:99`](../../include/lo6rs/runtime_value.hpp#L99)
+Source: [`include/lo6rs/runtime_value.hpp:233`](../../include/lo6rs/runtime_value.hpp#L233)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_runtime_value_1a7009656c224d992f7575ccbcedfbc2d7"></a>
 
@@ -172,4 +297,6 @@ Source: [`include/lo6rs/runtime_value.hpp:99`](../../include/lo6rs/runtime_value
 void lo6rs::CRuntimeValue::reset()
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:104`](../../include/lo6rs/runtime_value.hpp#L104)
+Source: [`include/lo6rs/runtime_value.hpp:239`](../../include/lo6rs/runtime_value.hpp#L239)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

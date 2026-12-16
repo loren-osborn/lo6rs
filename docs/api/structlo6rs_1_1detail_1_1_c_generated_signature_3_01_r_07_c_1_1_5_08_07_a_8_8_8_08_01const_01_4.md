@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:216`](../../include/lo6rs/detail/runtime_class_impl.hpp#L216)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:241`](../../include/lo6rs/detail/runtime_class_impl.hpp#L241)
 
 ```cpp
 template <class C, class R, class... A>

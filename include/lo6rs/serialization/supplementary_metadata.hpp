@@ -221,18 +221,23 @@ public:
         return result;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void collect(const SupplementaryPath& path, const CObject& object, const CContext& c) {
         CCallStackDebugContext ctx; (void)legacy_result_value(collectImpl(path, object, c, ctx));
     }
+    /// @exceptionsonly
     CDynamicPropertyBag take(const SupplementaryPath& path, const CClassInfo& cls) {
         CCallStackDebugContext ctx; return legacy_result_value(takeImpl(path, cls, ctx));
     }
+    /// @exceptionsonly
     void requireConsumed() const {
         CCallStackDebugContext ctx; (void)legacy_result_value(requireConsumedImpl(ctx));
     }
+    /// @exceptionsonly
     template <class F> std::string encode(const CContext& c, std::size_t budget) const {
         CCallStackDebugContext ctx; return legacy_result_value(encodeImpl<F>(c, budget, ctx));
     }
+    /// @exceptionsonly
     template <class F> static CSupplementaryInventory decode(std::istream& in, std::size_t size, const CContext& c) {
         CCallStackDebugContext ctx; return legacy_result_value(decodeImpl<F>(in, size, c, ctx));
     }

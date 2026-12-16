@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/type.hpp:38`](../../include/lo6rs/reflection/type.hpp#L38)
+Source: [`include/lo6rs/reflection/type.hpp:45`](../../include/lo6rs/reflection/type.hpp#L45)
 
 Type-erased semantic contract for actual native C++ storage.
 Validation, boxed snapshots, owned lifetimes and stream I/O are separate operations. Unsupported optional capabilities must not be inferred from native RTTI alone. Descriptors are shared as immutable values.
@@ -36,6 +36,26 @@ Validation, boxed snapshots, owned lifetimes and stream I/O are separate operati
 
 ## Members
 
+<a name="classlo6rs_1_1_c_type_1af61205291784cb02b5b6edbb97059d50"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CType::Lo6rsNativeCastSelf = CType
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:128`](../../include/lo6rs/reflection/type.hpp#L128)
+
+<a name="classlo6rs_1_1_c_type_1a65874793d4b3f6a317b10a39482162e3"></a>
+
+### OperationResult
+
+```cpp
+using lo6rs::CType::OperationResult = CResult<std::monostate>
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:631`](../../include/lo6rs/reflection/type.hpp#L631)
+
 <a name="classlo6rs_1_1_c_type_1a4ecc3a7fdd69ffcf44d8cdf9787b0712"></a>
 
 ### capabilityTable
@@ -44,7 +64,7 @@ Validation, boxed snapshots, owned lifetimes and stream I/O are separate operati
 virtual const CTypeCapabilities & lo6rs::CType::capabilityTable() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:42`](../../include/lo6rs/reflection/type.hpp#L42)
+Source: [`include/lo6rs/reflection/type.hpp:49`](../../include/lo6rs/reflection/type.hpp#L49)
 
 Default: no specialized operations.
 
@@ -59,7 +79,20 @@ template <class C>
 const C * lo6rs::CType::capability() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:47`](../../include/lo6rs/reflection/type.hpp#L47)
+Source: [`include/lo6rs/reflection/type.hpp:54`](../../include/lo6rs/reflection/type.hpp#L54)
+
+<a name="classlo6rs_1_1_c_type_1ab6309df404954e6bf24979401aef2952"></a>
+
+### legacyOperation
+
+```cpp
+template <class C, class F>
+F lo6rs::CType::legacyOperation(F C::*slot, const char *message) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:63`](../../include/lo6rs/reflection/type.hpp#L63)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a9abb3f16840f67c6b5c8c81c51761616"></a>
 
@@ -69,7 +102,7 @@ Source: [`include/lo6rs/reflection/type.hpp:47`](../../include/lo6rs/reflection/
 lo6rs::CType::CType()
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:52`](../../include/lo6rs/reflection/type.hpp#L52)
+Source: [`include/lo6rs/reflection/type.hpp:72`](../../include/lo6rs/reflection/type.hpp#L72)
 
 <a name="classlo6rs_1_1_c_type_1a0b0dd02e2a1642ebc1694842833ccab8"></a>
 
@@ -80,9 +113,35 @@ template <class C>
 bool lo6rs::CType::hasCapability() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:54`](../../include/lo6rs/reflection/type.hpp#L54)
+Source: [`include/lo6rs/reflection/type.hpp:74`](../../include/lo6rs/reflection/type.hpp#L74)
 
 Runtime discovery for erased descriptors; typed callers use concepts.
+
+<a name="classlo6rs_1_1_c_type_1add1e8752f447090083bf89c4dabc84f5"></a>
+
+### tryCapability
+
+```cpp
+template <class C>
+CResult< const C * > lo6rs::CType::tryCapability() const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:79`](../../include/lo6rs/reflection/type.hpp#L79)
+
+Borrow the immutable table for this descriptor, if provided.
+
+<a name="classlo6rs_1_1_c_type_1add46b612be32ebbe6ff67b2edeb371f6"></a>
+
+### tryOperation
+
+```cpp
+template <class C, class F>
+CResult< F > lo6rs::CType::tryOperation(F C::*slot) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:87`](../../include/lo6rs/reflection/type.hpp#L87)
+
+Resolve a function pointer without invoking a potentially legacy operation.
 
 <a name="classlo6rs_1_1_c_type_1a3f84003dccae644d012ca308c8d4947a"></a>
 
@@ -92,7 +151,7 @@ Runtime discovery for erased descriptors; typed callers use concepts.
 const CFallbackStorageCapability * lo6rs::CType::fallbackStorageCapability() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:59`](../../include/lo6rs/reflection/type.hpp#L59)
+Source: [`include/lo6rs/reflection/type.hpp:99`](../../include/lo6rs/reflection/type.hpp#L99)
 
 Borrow the immutable generated adapters; no registry lookup required.
 
@@ -104,7 +163,7 @@ Borrow the immutable generated adapters; no registry lookup required.
 SemanticKind lo6rs::CType::semanticKind() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:62`](../../include/lo6rs/reflection/type.hpp#L62)
+Source: [`include/lo6rs/reflection/type.hpp:102`](../../include/lo6rs/reflection/type.hpp#L102)
 
 <a name="classlo6rs_1_1_c_type_1a3dfbae70eff3ac4867d7b9ccf04c578f"></a>
 
@@ -114,7 +173,7 @@ Source: [`include/lo6rs/reflection/type.hpp:62`](../../include/lo6rs/reflection/
 void lo6rs::CType::visitResourceReferences(const void *storage_ptr, const ResourceReferenceVisitor &visit) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:70`](../../include/lo6rs/reflection/type.hpp#L70)
+Source: [`include/lo6rs/reflection/type.hpp:110`](../../include/lo6rs/reflection/type.hpp#L110)
 
 <a name="classlo6rs_1_1_c_type_1afc2348a8ac8c8db834041915da3d4aec"></a>
 
@@ -124,19 +183,29 @@ Source: [`include/lo6rs/reflection/type.hpp:70`](../../include/lo6rs/reflection/
 lo6rs::CType::~CType() override=default
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:76`](../../include/lo6rs/reflection/type.hpp#L76)
+Source: [`include/lo6rs/reflection/type.hpp:116`](../../include/lo6rs/reflection/type.hpp#L116)
 
-<a name="classlo6rs_1_1_c_type_1a569702fb01f2d0d5f06874a9db35e292"></a>
+<a name="classlo6rs_1_1_c_type_1a49e79c610974284f104f6d9474de6325"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### nativeAddress
 
 ```cpp
-lo6rs::CType::LO6RS_DECLARE_NATIVE_CAST(CType, CObject)
+const void * lo6rs::CType::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:80`](../../include/lo6rs/reflection/type.hpp#L80)
+Source: [`include/lo6rs/reflection/type.hpp:128`](../../include/lo6rs/reflection/type.hpp#L128)
 
-<a name="classlo6rs_1_1_c_type_1a530275efbca13641b9c353cbb26aff60"></a>
+<a name="classlo6rs_1_1_c_type_1afc5703d556fbd5c9ce3ffa3d36348d54"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CType::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:128`](../../include/lo6rs/reflection/type.hpp#L128)
+
+<a name="classlo6rs_1_1_c_type_1a80f2e18fa382dba28293f29987520410"></a>
 
 ### GetClassInfo
 
@@ -144,7 +213,7 @@ Source: [`include/lo6rs/reflection/type.hpp:80`](../../include/lo6rs/reflection/
 const CClassInfo & lo6rs::CType::GetClassInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:81`](../../include/lo6rs/reflection/type.hpp#L81)
+Source: [`include/lo6rs/reflection/type.hpp:129`](../../include/lo6rs/reflection/type.hpp#L129)
 
 <a name="classlo6rs_1_1_c_type_1a532bb5c8a329002793c55db643a426c2"></a>
 
@@ -154,7 +223,7 @@ Source: [`include/lo6rs/reflection/type.hpp:81`](../../include/lo6rs/reflection/
 std::optional< CNumericBounds > lo6rs::CType::numericBounds() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:84`](../../include/lo6rs/reflection/type.hpp#L84)
+Source: [`include/lo6rs/reflection/type.hpp:132`](../../include/lo6rs/reflection/type.hpp#L132)
 
 <a name="classlo6rs_1_1_c_type_1a2ff45f5070eaa9f0827493929573458d"></a>
 
@@ -164,7 +233,7 @@ Source: [`include/lo6rs/reflection/type.hpp:84`](../../include/lo6rs/reflection/
 std::vector< CName > lo6rs::CType::choices() const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:89`](../../include/lo6rs/reflection/type.hpp#L89)
+Source: [`include/lo6rs/reflection/type.hpp:137`](../../include/lo6rs/reflection/type.hpp#L137)
 
 <a name="classlo6rs_1_1_c_type_1ac716566f2d12535b8ac922658a119b0c"></a>
 
@@ -174,7 +243,37 @@ Source: [`include/lo6rs/reflection/type.hpp:89`](../../include/lo6rs/reflection/
 std::span< const CBitfieldMember > lo6rs::CType::bitfieldMembers() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:94`](../../include/lo6rs/reflection/type.hpp#L94)
+Source: [`include/lo6rs/reflection/type.hpp:142`](../../include/lo6rs/reflection/type.hpp#L142)
+
+<a name="classlo6rs_1_1_c_type_1a8c1e6567c7945a0c085d6e81ee346659"></a>
+
+### bitfieldGetImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::bitfieldGetImpl(const memory::any &value, std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:148`](../../include/lo6rs/reflection/type.hpp#L148)
+
+<a name="classlo6rs_1_1_c_type_1a53eae5f836c1eecb6ac6bebea9c4278a"></a>
+
+### bitfieldSetImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::bitfieldSetImpl(const memory::any &value, std::string_view name, const memory::any &next, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:156`](../../include/lo6rs/reflection/type.hpp#L156)
+
+<a name="classlo6rs_1_1_c_type_1a838ba0669765060469202805ddd65606"></a>
+
+### bitfieldMemberImpl
+
+```cpp
+CResult< const CBitfieldMember * > lo6rs::CType::bitfieldMemberImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:165`](../../include/lo6rs/reflection/type.hpp#L165)
 
 <a name="classlo6rs_1_1_c_type_1af3b67f2a7551eca545976b3590afbd19"></a>
 
@@ -184,7 +283,9 @@ Source: [`include/lo6rs/reflection/type.hpp:94`](../../include/lo6rs/reflection/
 memory::any lo6rs::CType::bitfieldGet(const memory::any &value, std::string_view name) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:100`](../../include/lo6rs/reflection/type.hpp#L100)
+Source: [`include/lo6rs/reflection/type.hpp:174`](../../include/lo6rs/reflection/type.hpp#L174)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a5d342a14418422454413f858b7b68798"></a>
 
@@ -194,7 +295,9 @@ Source: [`include/lo6rs/reflection/type.hpp:100`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::bitfieldSet(const memory::any &value, std::string_view name, const memory::any &next) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:105`](../../include/lo6rs/reflection/type.hpp#L105)
+Source: [`include/lo6rs/reflection/type.hpp:179`](../../include/lo6rs/reflection/type.hpp#L179)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a7f6d37ed794fa236aba4e10736313c4e"></a>
 
@@ -204,7 +307,9 @@ Source: [`include/lo6rs/reflection/type.hpp:105`](../../include/lo6rs/reflection
 const CBitfieldMember & lo6rs::CType::bitfieldMember(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:111`](../../include/lo6rs/reflection/type.hpp#L111)
+Source: [`include/lo6rs/reflection/type.hpp:185`](../../include/lo6rs/reflection/type.hpp#L185)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a28675a582a70e249e2b1a3030f504242"></a>
 
@@ -214,7 +319,7 @@ Source: [`include/lo6rs/reflection/type.hpp:111`](../../include/lo6rs/reflection
 std::optional< serialization::CBinaryTypeLayout > lo6rs::CType::binaryTypeLayout() const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:119`](../../include/lo6rs/reflection/type.hpp#L119)
+Source: [`include/lo6rs/reflection/type.hpp:194`](../../include/lo6rs/reflection/type.hpp#L194)
 
 Explicit physical evidence for the descriptor's own Binary codec.
 
@@ -228,7 +333,7 @@ Not a declaration of compatibility or permission to accept input.
 virtual TypeKind lo6rs::CType::kind() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:125`](../../include/lo6rs/reflection/type.hpp#L125)
+Source: [`include/lo6rs/reflection/type.hpp:200`](../../include/lo6rs/reflection/type.hpp#L200)
 
 <a name="classlo6rs_1_1_c_type_1a7ca1366e7f02df27d89fe38554042eee"></a>
 
@@ -238,7 +343,7 @@ Source: [`include/lo6rs/reflection/type.hpp:125`](../../include/lo6rs/reflection
 ObjectReferenceKind lo6rs::CType::objectReferenceKind() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:128`](../../include/lo6rs/reflection/type.hpp#L128)
+Source: [`include/lo6rs/reflection/type.hpp:203`](../../include/lo6rs/reflection/type.hpp#L203)
 
 <a name="classlo6rs_1_1_c_type_1a3a4cc12102e5596133e6267fb97b4878"></a>
 
@@ -248,7 +353,7 @@ Source: [`include/lo6rs/reflection/type.hpp:128`](../../include/lo6rs/reflection
 std::optional< std::size_t > lo6rs::CType::fixedExtent() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:134`](../../include/lo6rs/reflection/type.hpp#L134)
+Source: [`include/lo6rs/reflection/type.hpp:209`](../../include/lo6rs/reflection/type.hpp#L209)
 
 <a name="classlo6rs_1_1_c_type_1ac90b552f41e0e30fb98635b42355a666"></a>
 
@@ -258,7 +363,7 @@ Source: [`include/lo6rs/reflection/type.hpp:134`](../../include/lo6rs/reflection
 const CType * lo6rs::CType::elementType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:139`](../../include/lo6rs/reflection/type.hpp#L139)
+Source: [`include/lo6rs/reflection/type.hpp:214`](../../include/lo6rs/reflection/type.hpp#L214)
 
 <a name="classlo6rs_1_1_c_type_1a1b9762601cf4d60e0badcde96a5fa0df"></a>
 
@@ -268,7 +373,7 @@ Source: [`include/lo6rs/reflection/type.hpp:139`](../../include/lo6rs/reflection
 const CType * lo6rs::CType::keyType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:145`](../../include/lo6rs/reflection/type.hpp#L145)
+Source: [`include/lo6rs/reflection/type.hpp:220`](../../include/lo6rs/reflection/type.hpp#L220)
 
 <a name="classlo6rs_1_1_c_type_1aa13e087763362992d435222e52bd895d"></a>
 
@@ -278,7 +383,7 @@ Source: [`include/lo6rs/reflection/type.hpp:145`](../../include/lo6rs/reflection
 const CType * lo6rs::CType::mappedType() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:150`](../../include/lo6rs/reflection/type.hpp#L150)
+Source: [`include/lo6rs/reflection/type.hpp:225`](../../include/lo6rs/reflection/type.hpp#L225)
 
 <a name="classlo6rs_1_1_c_type_1a5ded980c0fa147e2f9ef293e7c115594"></a>
 
@@ -288,7 +393,57 @@ Source: [`include/lo6rs/reflection/type.hpp:150`](../../include/lo6rs/reflection
 bool lo6rs::CType::orderedKeys() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:155`](../../include/lo6rs/reflection/type.hpp#L155)
+Source: [`include/lo6rs/reflection/type.hpp:230`](../../include/lo6rs/reflection/type.hpp#L230)
+
+<a name="classlo6rs_1_1_c_type_1aa3df8683caa648ab2e42ff5a0ce5e729"></a>
+
+### entriesImpl
+
+```cpp
+CResult< AssociativeEntries > lo6rs::CType::entriesImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:236`](../../include/lo6rs/reflection/type.hpp#L236)
+
+<a name="classlo6rs_1_1_c_type_1a26a9749e80747c88fd6491280290eb3e"></a>
+
+### composeEntriesImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::composeEntriesImpl(const AssociativeEntries &entries, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:244`](../../include/lo6rs/reflection/type.hpp#L244)
+
+<a name="classlo6rs_1_1_c_type_1adcee476af95905bda05ef31f9b5fecac"></a>
+
+### mapSetImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::mapSetImpl(const memory::any &current, const memory::any &key, const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:252`](../../include/lo6rs/reflection/type.hpp#L252)
+
+<a name="classlo6rs_1_1_c_type_1af0fc178490b1e25b2819af80b01a7a8a"></a>
+
+### mapEraseImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::mapEraseImpl(const memory::any &current, const memory::any &key, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:259`](../../include/lo6rs/reflection/type.hpp#L259)
+
+<a name="classlo6rs_1_1_c_type_1ace22fcda2e6ea65678d197a6e8c4cad2"></a>
+
+### mapRenameImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::mapRenameImpl(const memory::any &current, const memory::any &old_key, const memory::any &new_key, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:267`](../../include/lo6rs/reflection/type.hpp#L267)
 
 <a name="classlo6rs_1_1_c_type_1ab294da6864e7068bfb5241f7a1791a6c"></a>
 
@@ -298,7 +453,9 @@ Source: [`include/lo6rs/reflection/type.hpp:155`](../../include/lo6rs/reflection
 AssociativeEntries lo6rs::CType::entries(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:161`](../../include/lo6rs/reflection/type.hpp#L161)
+Source: [`include/lo6rs/reflection/type.hpp:278`](../../include/lo6rs/reflection/type.hpp#L278)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a7db18488b00f348f4f7ab16913ccb355"></a>
 
@@ -308,7 +465,9 @@ Source: [`include/lo6rs/reflection/type.hpp:161`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::composeEntries(const AssociativeEntries &entries) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:166`](../../include/lo6rs/reflection/type.hpp#L166)
+Source: [`include/lo6rs/reflection/type.hpp:283`](../../include/lo6rs/reflection/type.hpp#L283)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a8747c706e440faa16b9419390a189060"></a>
 
@@ -318,7 +477,9 @@ Source: [`include/lo6rs/reflection/type.hpp:166`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::mapSet(const memory::any &current, const memory::any &key, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:172`](../../include/lo6rs/reflection/type.hpp#L172)
+Source: [`include/lo6rs/reflection/type.hpp:288`](../../include/lo6rs/reflection/type.hpp#L288)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a1c6fae67586b1a3d88c266d645b1891f"></a>
 
@@ -328,7 +489,9 @@ Source: [`include/lo6rs/reflection/type.hpp:172`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::mapErase(const memory::any &current, const memory::any &key) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:178`](../../include/lo6rs/reflection/type.hpp#L178)
+Source: [`include/lo6rs/reflection/type.hpp:294`](../../include/lo6rs/reflection/type.hpp#L294)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1abb1d15f8769b2ef4a916ae19f397238f"></a>
 
@@ -338,7 +501,9 @@ Source: [`include/lo6rs/reflection/type.hpp:178`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::mapRename(const memory::any &current, const memory::any &old_key, const memory::any &new_key) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:183`](../../include/lo6rs/reflection/type.hpp#L183)
+Source: [`include/lo6rs/reflection/type.hpp:299`](../../include/lo6rs/reflection/type.hpp#L299)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1aab36ec60b04f121bc2ce24d98a1dfbc3"></a>
 
@@ -348,7 +513,9 @@ Source: [`include/lo6rs/reflection/type.hpp:183`](../../include/lo6rs/reflection
 void lo6rs::CType::visitMappedValues(void *storage_ptr, const std::function< void(void *)> &visit) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:190`](../../include/lo6rs/reflection/type.hpp#L190)
+Source: [`include/lo6rs/reflection/type.hpp:306`](../../include/lo6rs/reflection/type.hpp#L306)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a5d4f3200c9080efeb068de1e11a614fc"></a>
 
@@ -358,7 +525,7 @@ Source: [`include/lo6rs/reflection/type.hpp:190`](../../include/lo6rs/reflection
 ClassAccessor lo6rs::CType::classAccessor() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:196`](../../include/lo6rs/reflection/type.hpp#L196)
+Source: [`include/lo6rs/reflection/type.hpp:311`](../../include/lo6rs/reflection/type.hpp#L311)
 
 <a name="classlo6rs_1_1_c_type_1a3b1518273e1167fea3629971c222c233"></a>
 
@@ -368,7 +535,7 @@ Source: [`include/lo6rs/reflection/type.hpp:196`](../../include/lo6rs/reflection
 const CClassInfo * lo6rs::CType::referencedClass() const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:201`](../../include/lo6rs/reflection/type.hpp#L201)
+Source: [`include/lo6rs/reflection/type.hpp:316`](../../include/lo6rs/reflection/type.hpp#L316)
 
 <a name="classlo6rs_1_1_c_type_1ac3a957893e41bc3342f57dc6cdedd678"></a>
 
@@ -378,7 +545,7 @@ Source: [`include/lo6rs/reflection/type.hpp:201`](../../include/lo6rs/reflection
 const CListBase * lo6rs::CType::targetList() const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:205`](../../include/lo6rs/reflection/type.hpp#L205)
+Source: [`include/lo6rs/reflection/type.hpp:320`](../../include/lo6rs/reflection/type.hpp#L320)
 
 <a name="classlo6rs_1_1_c_type_1a89869785d5f3b13c1c9491c5d170af67"></a>
 
@@ -388,7 +555,7 @@ Source: [`include/lo6rs/reflection/type.hpp:205`](../../include/lo6rs/reflection
 const CListBase * lo6rs::CType::targetListFor(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:211`](../../include/lo6rs/reflection/type.hpp#L211)
+Source: [`include/lo6rs/reflection/type.hpp:326`](../../include/lo6rs/reflection/type.hpp#L326)
 
 List identity can belong to an individual value or asset environment.
 
@@ -400,7 +567,7 @@ List identity can belong to an individual value or asset environment.
 const CListBase * lo6rs::CType::targetList(const serialization::CContext &context) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:216`](../../include/lo6rs/reflection/type.hpp#L216)
+Source: [`include/lo6rs/reflection/type.hpp:331`](../../include/lo6rs/reflection/type.hpp#L331)
 
 <a name="classlo6rs_1_1_c_type_1aa2622b47e4f05bf9e9d2809f69888a48"></a>
 
@@ -410,7 +577,9 @@ Source: [`include/lo6rs/reflection/type.hpp:216`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::listValueLike(std::int32_t id, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:221`](../../include/lo6rs/reflection/type.hpp#L221)
+Source: [`include/lo6rs/reflection/type.hpp:338`](../../include/lo6rs/reflection/type.hpp#L338)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a73b2632f883e8485d4f70db0b0476fe6"></a>
 
@@ -420,7 +589,9 @@ Source: [`include/lo6rs/reflection/type.hpp:221`](../../include/lo6rs/reflection
 std::int32_t lo6rs::CType::listIndex(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:226`](../../include/lo6rs/reflection/type.hpp#L226)
+Source: [`include/lo6rs/reflection/type.hpp:344`](../../include/lo6rs/reflection/type.hpp#L344)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a14e245f2676522a5c0322666e0eb4064"></a>
 
@@ -430,7 +601,9 @@ Source: [`include/lo6rs/reflection/type.hpp:226`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::listValue(std::int32_t id) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:231`](../../include/lo6rs/reflection/type.hpp#L231)
+Source: [`include/lo6rs/reflection/type.hpp:349`](../../include/lo6rs/reflection/type.hpp#L349)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a24b3b2a98fd7dfd1fb4b4898655b5b07"></a>
 
@@ -440,7 +613,7 @@ Source: [`include/lo6rs/reflection/type.hpp:231`](../../include/lo6rs/reflection
 const CObject * lo6rs::CType::objectTarget(const void *storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:236`](../../include/lo6rs/reflection/type.hpp#L236)
+Source: [`include/lo6rs/reflection/type.hpp:354`](../../include/lo6rs/reflection/type.hpp#L354)
 
 <a name="classlo6rs_1_1_c_type_1a47a93c3a8ba4087ab2861db22db7d2cf"></a>
 
@@ -450,7 +623,31 @@ Source: [`include/lo6rs/reflection/type.hpp:236`](../../include/lo6rs/reflection
 bool lo6rs::CType::canFollowUnboundObject() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:243`](../../include/lo6rs/reflection/type.hpp#L243)
+Source: [`include/lo6rs/reflection/type.hpp:361`](../../include/lo6rs/reflection/type.hpp#L361)
+
+<a name="classlo6rs_1_1_c_type_1a8317b8293a0e3a8ac63ba5ec97911145"></a>
+
+### objectFromValueImpl
+
+```cpp
+CResult< const CObject * > lo6rs::CType::objectFromValueImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:368`](../../include/lo6rs/reflection/type.hpp#L368)
+
+Checked reference inspection; null is a successful null observation.
+
+<a name="classlo6rs_1_1_c_type_1a5e9d99979198c5d323e39c9255f819e8"></a>
+
+### objectValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::objectValueImpl(const CObject *object_ptr, bool read_only_bool, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:377`](../../include/lo6rs/reflection/type.hpp#L377)
+
+Compose a borrowed, shared or weak value without manufacturing ownership.
 
 <a name="classlo6rs_1_1_c_type_1ac77900a561f4569f58f5760f5c7fc896"></a>
 
@@ -460,7 +657,9 @@ Source: [`include/lo6rs/reflection/type.hpp:243`](../../include/lo6rs/reflection
 const CObject * lo6rs::CType::objectFromValue(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:249`](../../include/lo6rs/reflection/type.hpp#L249)
+Source: [`include/lo6rs/reflection/type.hpp:386`](../../include/lo6rs/reflection/type.hpp#L386)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a98a2b3d3781ac23a5d3743efef15983a"></a>
 
@@ -470,7 +669,9 @@ Source: [`include/lo6rs/reflection/type.hpp:249`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::objectValue(const CObject *object_ptr, bool read_only_bool=false) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:254`](../../include/lo6rs/reflection/type.hpp#L254)
+Source: [`include/lo6rs/reflection/type.hpp:391`](../../include/lo6rs/reflection/type.hpp#L391)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a0872e274b386d3a76e518781ed8e20c5"></a>
 
@@ -480,7 +681,7 @@ Source: [`include/lo6rs/reflection/type.hpp:254`](../../include/lo6rs/reflection
 bool lo6rs::CType::pointeeConst() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:259`](../../include/lo6rs/reflection/type.hpp#L259)
+Source: [`include/lo6rs/reflection/type.hpp:396`](../../include/lo6rs/reflection/type.hpp#L396)
 
 <a name="classlo6rs_1_1_c_type_1a8609a1fd3961f10a16755d2bcdffa322"></a>
 
@@ -490,7 +691,7 @@ Source: [`include/lo6rs/reflection/type.hpp:259`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::requireReadReplacement(const void *) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:267`](../../include/lo6rs/reflection/type.hpp#L267)
+Source: [`include/lo6rs/reflection/type.hpp:404`](../../include/lo6rs/reflection/type.hpp#L404)
 
 Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
 
@@ -504,7 +705,9 @@ Independent of ordinary value validation: a read may correct an otherwise invali
 virtual memory::any lo6rs::CType::readDefault(std::istream &, const serialization::CFormat &, const serialization::CContext &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:268`](../../include/lo6rs/reflection/type.hpp#L268)
+Source: [`include/lo6rs/reflection/type.hpp:407`](../../include/lo6rs/reflection/type.hpp#L407)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ad88bb301ce397afc7976a6227bdd94b9"></a>
 
@@ -514,7 +717,9 @@ Source: [`include/lo6rs/reflection/type.hpp:268`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::writeValue(std::ostream &, const memory::any &, const serialization::CFormat &, const serialization::CContext &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:270`](../../include/lo6rs/reflection/type.hpp#L270)
+Source: [`include/lo6rs/reflection/type.hpp:410`](../../include/lo6rs/reflection/type.hpp#L410)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a79915d5b8e15f3c41cb2d7d5b508b8a2"></a>
 
@@ -524,7 +729,9 @@ Source: [`include/lo6rs/reflection/type.hpp:270`](../../include/lo6rs/reflection
 virtual memory::any lo6rs::CType::readValue(std::istream &, const void *, const serialization::CFormat &, const serialization::CContext &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:272`](../../include/lo6rs/reflection/type.hpp#L272)
+Source: [`include/lo6rs/reflection/type.hpp:413`](../../include/lo6rs/reflection/type.hpp#L413)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a3b723fd444c93b214e661a96fb4ceb9f"></a>
 
@@ -534,7 +741,9 @@ Source: [`include/lo6rs/reflection/type.hpp:272`](../../include/lo6rs/reflection
 const void * lo6rs::CType::dereference(const void *storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:274`](../../include/lo6rs/reflection/type.hpp#L274)
+Source: [`include/lo6rs/reflection/type.hpp:416`](../../include/lo6rs/reflection/type.hpp#L416)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1aea16a6c96c9e557100b6cc5e00a079b9"></a>
 
@@ -544,7 +753,57 @@ Source: [`include/lo6rs/reflection/type.hpp:274`](../../include/lo6rs/reflection
 bool lo6rs::CType::nullable() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:279`](../../include/lo6rs/reflection/type.hpp#L279)
+Source: [`include/lo6rs/reflection/type.hpp:421`](../../include/lo6rs/reflection/type.hpp#L421)
+
+<a name="classlo6rs_1_1_c_type_1a1f5d3aaed1e6c3954b147ded0bee1839"></a>
+
+### elementsImpl
+
+```cpp
+CResult< std::vector< memory::any > > lo6rs::CType::elementsImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:427`](../../include/lo6rs/reflection/type.hpp#L427)
+
+<a name="classlo6rs_1_1_c_type_1af7111610efb46e55593811667388d6c9"></a>
+
+### composeImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::composeImpl(const std::vector< memory::any > &values, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:435`](../../include/lo6rs/reflection/type.hpp#L435)
+
+<a name="classlo6rs_1_1_c_type_1ae98264df94d65c27a16179a9810600aa"></a>
+
+### elementCountImpl
+
+```cpp
+CResult< std::size_t > lo6rs::CType::elementCountImpl(const void *storage_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:442`](../../include/lo6rs/reflection/type.hpp#L442)
+
+<a name="classlo6rs_1_1_c_type_1adcf834ce59a78a7e4676bcfa39f6cbd9"></a>
+
+### elementAddressImpl
+
+```cpp
+CResult< const void * > lo6rs::CType::elementAddressImpl(const void *storage_ptr, std::size_t index, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:450`](../../include/lo6rs/reflection/type.hpp#L450)
+
+<a name="classlo6rs_1_1_c_type_1af54cb4f4b7380e220edc3b6aa85042d4"></a>
+
+### elementAddressImpl
+
+```cpp
+CResult< void * > lo6rs::CType::elementAddressImpl(void *storage_ptr, std::size_t index, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:458`](../../include/lo6rs/reflection/type.hpp#L458)
 
 <a name="classlo6rs_1_1_c_type_1aa042933d72cf88a8e7cc7099d448d2cd"></a>
 
@@ -554,7 +813,9 @@ Source: [`include/lo6rs/reflection/type.hpp:279`](../../include/lo6rs/reflection
 std::vector< memory::any > lo6rs::CType::elements(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:285`](../../include/lo6rs/reflection/type.hpp#L285)
+Source: [`include/lo6rs/reflection/type.hpp:468`](../../include/lo6rs/reflection/type.hpp#L468)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ad52524b96e79f7a79ed5bb925a61d12d"></a>
 
@@ -564,7 +825,31 @@ Source: [`include/lo6rs/reflection/type.hpp:285`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::compose(const std::vector< memory::any > &values) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:290`](../../include/lo6rs/reflection/type.hpp#L290)
+Source: [`include/lo6rs/reflection/type.hpp:473`](../../include/lo6rs/reflection/type.hpp#L473)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1_c_type_1aa2bab41969dda83ec0ef6ec8e248d480"></a>
+
+### enumNameImpl
+
+```cpp
+CResult< std::string > lo6rs::CType::enumNameImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:479`](../../include/lo6rs/reflection/type.hpp#L479)
+
+Convert between boxed enum values and canonical programmatic names.
+
+<a name="classlo6rs_1_1_c_type_1adbd8c516efd7588aff670d26ecec3d83"></a>
+
+### enumValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::enumValueImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:485`](../../include/lo6rs/reflection/type.hpp#L485)
 
 <a name="classlo6rs_1_1_c_type_1a2bc5d734735cb7c724983873b1569eaf"></a>
 
@@ -574,7 +859,9 @@ Source: [`include/lo6rs/reflection/type.hpp:290`](../../include/lo6rs/reflection
 std::string lo6rs::CType::enumName(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:295`](../../include/lo6rs/reflection/type.hpp#L295)
+Source: [`include/lo6rs/reflection/type.hpp:494`](../../include/lo6rs/reflection/type.hpp#L494)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ae0a5021e623fd0b566d2214fab631de7"></a>
 
@@ -584,7 +871,9 @@ Source: [`include/lo6rs/reflection/type.hpp:295`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::enumValue(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:300`](../../include/lo6rs/reflection/type.hpp#L300)
+Source: [`include/lo6rs/reflection/type.hpp:507`](../../include/lo6rs/reflection/type.hpp#L507)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ac0b78c22a5865f78fdfa974661cfeb6f"></a>
 
@@ -594,7 +883,9 @@ Source: [`include/lo6rs/reflection/type.hpp:300`](../../include/lo6rs/reflection
 std::size_t lo6rs::CType::elementCount(const void *storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:305`](../../include/lo6rs/reflection/type.hpp#L305)
+Source: [`include/lo6rs/reflection/type.hpp:520`](../../include/lo6rs/reflection/type.hpp#L520)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ab15657682c795ef5483c85c48e35e15e"></a>
 
@@ -604,7 +895,9 @@ Source: [`include/lo6rs/reflection/type.hpp:305`](../../include/lo6rs/reflection
 const void * lo6rs::CType::elementAddress(const void *storage_ptr, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:311`](../../include/lo6rs/reflection/type.hpp#L311)
+Source: [`include/lo6rs/reflection/type.hpp:525`](../../include/lo6rs/reflection/type.hpp#L525)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a42118d86b6ddc0b62ac0186dc22beb5f"></a>
 
@@ -614,7 +907,9 @@ Source: [`include/lo6rs/reflection/type.hpp:311`](../../include/lo6rs/reflection
 void * lo6rs::CType::elementAddress(void *storage_ptr, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:317`](../../include/lo6rs/reflection/type.hpp#L317)
+Source: [`include/lo6rs/reflection/type.hpp:530`](../../include/lo6rs/reflection/type.hpp#L530)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a71a81716cfd33412b1dc2eaf7dacfd94"></a>
 
@@ -624,7 +919,67 @@ Source: [`include/lo6rs/reflection/type.hpp:317`](../../include/lo6rs/reflection
 std::size_t lo6rs::CType::alternativeCount() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:323`](../../include/lo6rs/reflection/type.hpp#L323)
+Source: [`include/lo6rs/reflection/type.hpp:535`](../../include/lo6rs/reflection/type.hpp#L535)
+
+<a name="classlo6rs_1_1_c_type_1a8214278962c7d2b7d9b51c180beb703d"></a>
+
+### alternativeTypeImpl
+
+```cpp
+CResult< const CType * > lo6rs::CType::alternativeTypeImpl(std::size_t index, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:540`](../../include/lo6rs/reflection/type.hpp#L540)
+
+<a name="classlo6rs_1_1_c_type_1ac6e273bdbabc7b89c23bd6010fae3fb0"></a>
+
+### activeAlternativeImpl
+
+```cpp
+CResult< std::size_t > lo6rs::CType::activeAlternativeImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:548`](../../include/lo6rs/reflection/type.hpp#L548)
+
+<a name="classlo6rs_1_1_c_type_1a87127191f66c335d6a2fcb38b0c49ccd"></a>
+
+### alternativeIndexImpl
+
+```cpp
+CResult< std::size_t > lo6rs::CType::alternativeIndexImpl(const void *storage_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:556`](../../include/lo6rs/reflection/type.hpp#L556)
+
+<a name="classlo6rs_1_1_c_type_1a305068f901aaa60823c5cd141911d8cd"></a>
+
+### alternativeValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::alternativeValueImpl(const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:564`](../../include/lo6rs/reflection/type.hpp#L564)
+
+<a name="classlo6rs_1_1_c_type_1a56bd73b2723c412c7ecf52e561cd45f9"></a>
+
+### composeAlternativeImpl
+
+```cpp
+CResult< memory::any > lo6rs::CType::composeAlternativeImpl(std::size_t index, const memory::any &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:572`](../../include/lo6rs/reflection/type.hpp#L572)
+
+<a name="classlo6rs_1_1_c_type_1ad8252be960da650e29a599aa90ed20a8"></a>
+
+### alternativeAddressImpl
+
+```cpp
+CResult< void * > lo6rs::CType::alternativeAddressImpl(void *storage_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:580`](../../include/lo6rs/reflection/type.hpp#L580)
 
 <a name="classlo6rs_1_1_c_type_1a47960a15cf8164a882067e22c57ccb58"></a>
 
@@ -634,7 +989,9 @@ Source: [`include/lo6rs/reflection/type.hpp:323`](../../include/lo6rs/reflection
 const CType * lo6rs::CType::alternativeType(std::size_t index) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:328`](../../include/lo6rs/reflection/type.hpp#L328)
+Source: [`include/lo6rs/reflection/type.hpp:589`](../../include/lo6rs/reflection/type.hpp#L589)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a711d1240fcb74e89237a2a466906bfff"></a>
 
@@ -644,7 +1001,9 @@ Source: [`include/lo6rs/reflection/type.hpp:328`](../../include/lo6rs/reflection
 std::size_t lo6rs::CType::activeAlternative(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:333`](../../include/lo6rs/reflection/type.hpp#L333)
+Source: [`include/lo6rs/reflection/type.hpp:594`](../../include/lo6rs/reflection/type.hpp#L594)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a2816c93d5d04523fdbc2450b48a580d1"></a>
 
@@ -654,7 +1013,9 @@ Source: [`include/lo6rs/reflection/type.hpp:333`](../../include/lo6rs/reflection
 std::size_t lo6rs::CType::alternativeIndex(const void *storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:338`](../../include/lo6rs/reflection/type.hpp#L338)
+Source: [`include/lo6rs/reflection/type.hpp:599`](../../include/lo6rs/reflection/type.hpp#L599)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a2371b2e3ee1c6ffc409f762f338c7de1"></a>
 
@@ -664,7 +1025,9 @@ Source: [`include/lo6rs/reflection/type.hpp:338`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::alternativeValue(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:343`](../../include/lo6rs/reflection/type.hpp#L343)
+Source: [`include/lo6rs/reflection/type.hpp:604`](../../include/lo6rs/reflection/type.hpp#L604)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1aee3619718c1eb308a658baf0c855bf2b"></a>
 
@@ -674,7 +1037,9 @@ Source: [`include/lo6rs/reflection/type.hpp:343`](../../include/lo6rs/reflection
 memory::any lo6rs::CType::composeAlternative(std::size_t index, const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:348`](../../include/lo6rs/reflection/type.hpp#L348)
+Source: [`include/lo6rs/reflection/type.hpp:609`](../../include/lo6rs/reflection/type.hpp#L609)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a6724e1e09a6107ca770b20edb32b5a04"></a>
 
@@ -684,7 +1049,9 @@ Source: [`include/lo6rs/reflection/type.hpp:348`](../../include/lo6rs/reflection
 void * lo6rs::CType::alternativeAddress(void *storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:353`](../../include/lo6rs/reflection/type.hpp#L353)
+Source: [`include/lo6rs/reflection/type.hpp:614`](../../include/lo6rs/reflection/type.hpp#L614)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a40f8909f895dc09925df46466c226b79"></a>
 
@@ -694,7 +1061,7 @@ Source: [`include/lo6rs/reflection/type.hpp:353`](../../include/lo6rs/reflection
 virtual ilcpl::CTypeId lo6rs::CType::nativeType() const noexcept=0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:359`](../../include/lo6rs/reflection/type.hpp#L359)
+Source: [`include/lo6rs/reflection/type.hpp:620`](../../include/lo6rs/reflection/type.hpp#L620)
 
 Native storage identity, ignoring top-level cv/ref qualifiers.
 
@@ -706,7 +1073,7 @@ Native storage identity, ignoring top-level cv/ref qualifiers.
 virtual const ilcpl::CNativeType * lo6rs::CType::nativeDescriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:362`](../../include/lo6rs/reflection/type.hpp#L362)
+Source: [`include/lo6rs/reflection/type.hpp:623`](../../include/lo6rs/reflection/type.hpp#L623)
 
 Optional native identity for custom descriptors.
 
@@ -720,7 +1087,7 @@ Standard native storage descriptors override this; semantic equality and validat
 virtual std::size_t lo6rs::CType::size() const noexcept=0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:365`](../../include/lo6rs/reflection/type.hpp#L365)
+Source: [`include/lo6rs/reflection/type.hpp:626`](../../include/lo6rs/reflection/type.hpp#L626)
 
 <a name="classlo6rs_1_1_c_type_1a771be9c968d5088b1aa8b3fe1c5f8b49"></a>
 
@@ -730,7 +1097,7 @@ Source: [`include/lo6rs/reflection/type.hpp:365`](../../include/lo6rs/reflection
 virtual std::size_t lo6rs::CType::alignment() const noexcept=0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:366`](../../include/lo6rs/reflection/type.hpp#L366)
+Source: [`include/lo6rs/reflection/type.hpp:627`](../../include/lo6rs/reflection/type.hpp#L627)
 
 <a name="classlo6rs_1_1_c_type_1a18ff712e8deb9bab8842ab0af690aa85"></a>
 
@@ -740,7 +1107,193 @@ Source: [`include/lo6rs/reflection/type.hpp:366`](../../include/lo6rs/reflection
 virtual bool lo6rs::CType::equals(const CType &) const noexcept=0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:367`](../../include/lo6rs/reflection/type.hpp#L367)
+Source: [`include/lo6rs/reflection/type.hpp:628`](../../include/lo6rs/reflection/type.hpp#L628)
+
+<a name="classlo6rs_1_1_c_type_1ae98c610d7585e8ea478ba9cb41d8259d"></a>
+
+### supportsResultValueOperations
+
+```cpp
+virtual bool lo6rs::CType::supportsResultValueOperations() const noexcept
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:632`](../../include/lo6rs/reflection/type.hpp#L632)
+
+<a name="classlo6rs_1_1_c_type_1a88dd049b6653fe445bf422ca56092478"></a>
+
+### supportsResultIO
+
+```cpp
+virtual bool lo6rs::CType::supportsResultIO(const serialization::CFormat &, const serialization::CContext &) const noexcept
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:635`](../../include/lo6rs/reflection/type.hpp#L635)
+
+<a name="classlo6rs_1_1_c_type_1ae80c78231468ca906ea43dd23ad3455a"></a>
+
+### validateImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::validateImpl(const void *, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:639`](../../include/lo6rs/reflection/type.hpp#L639)
+
+<a name="classlo6rs_1_1_c_type_1a4c333f1411b1e7e2e6a7c18bac7fe3a2"></a>
+
+### validateBoxedImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::validateBoxedImpl(const memory::any &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:643`](../../include/lo6rs/reflection/type.hpp#L643)
+
+<a name="classlo6rs_1_1_c_type_1ab64f974bca2d442e18cb2e718d1810bb"></a>
+
+### copyValueImpl
+
+```cpp
+virtual CResult< memory::any > lo6rs::CType::copyValueImpl(const void *, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:648`](../../include/lo6rs/reflection/type.hpp#L648)
+
+<a name="classlo6rs_1_1_c_type_1a7406480cde2b252ca614fec7c6b23795"></a>
+
+### copyBoxedImpl
+
+```cpp
+virtual CResult< memory::any > lo6rs::CType::copyBoxedImpl(const memory::any &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:652`](../../include/lo6rs/reflection/type.hpp#L652)
+
+Snapshot a boxed value using the descriptor's allocator/lifetime contract.
+
+<a name="classlo6rs_1_1_c_type_1a01828c95f8bec0442834ad4057cc0231"></a>
+
+### defaultValueImpl
+
+```cpp
+virtual CResult< memory::any > lo6rs::CType::defaultValueImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:659`](../../include/lo6rs/reflection/type.hpp#L659)
+
+A semantic default is explicitly supplied by each migrated descriptor.
+
+Never infer it from native storage identity or a legacy default hook.
+
+<a name="classlo6rs_1_1_c_type_1acbb8158b28e732ff34b86c17fb4526c4"></a>
+
+### resetValueImpl
+
+```cpp
+OperationResult lo6rs::CType::resetValueImpl(void *ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:663`](../../include/lo6rs/reflection/type.hpp#L663)
+
+<a name="classlo6rs_1_1_c_type_1a4a3951d1a61088e1912102f76adb6e3e"></a>
+
+### constructDefaultOwnedValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::constructDefaultOwnedValueImpl(void *ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:669`](../../include/lo6rs/reflection/type.hpp#L669)
+
+<a name="classlo6rs_1_1_c_type_1a1ab71b55eeefe3f8f3b5e922882ec6c6"></a>
+
+### copyConstructOwnedValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::copyConstructOwnedValueImpl(void *destination_ptr, const void *source_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:676`](../../include/lo6rs/reflection/type.hpp#L676)
+
+<a name="classlo6rs_1_1_c_type_1a4d6af83a5442a0ba157bc8fc4605aca1"></a>
+
+### constructOwnedValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::constructOwnedValueImpl(void *, const memory::any &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:684`](../../include/lo6rs/reflection/type.hpp#L684)
+
+<a name="classlo6rs_1_1_c_type_1a0e574e26f76740f17979ec3d2e7aa707"></a>
+
+### assignValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::assignValueImpl(void *, const memory::any &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:689`](../../include/lo6rs/reflection/type.hpp#L689)
+
+<a name="classlo6rs_1_1_c_type_1a073a27dfcb58bbffb183fe21130ed313"></a>
+
+### restoreValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::restoreValueImpl(void *, const memory::any &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:694`](../../include/lo6rs/reflection/type.hpp#L694)
+
+<a name="classlo6rs_1_1_c_type_1ab087ab5114f22cf55747fe6433c5463c"></a>
+
+### readDefaultImpl
+
+```cpp
+virtual CResult< memory::any > lo6rs::CType::readDefaultImpl(std::istream &, const serialization::CFormat &, const serialization::CContext &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:699`](../../include/lo6rs/reflection/type.hpp#L699)
+
+<a name="classlo6rs_1_1_c_type_1af537f2bd49224acbefda279bbfeb937e"></a>
+
+### requireReadReplacementImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::requireReadReplacementImpl(const void *, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:704`](../../include/lo6rs/reflection/type.hpp#L704)
+
+<a name="classlo6rs_1_1_c_type_1a76f4677ed0c670ed8ea0983269339e58"></a>
+
+### readValueImpl
+
+```cpp
+virtual CResult< memory::any > lo6rs::CType::readValueImpl(std::istream &in, const void *current_ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:709`](../../include/lo6rs/reflection/type.hpp#L709)
+
+<a name="classlo6rs_1_1_c_type_1aec862ea2687a1d69c6f6ad07a4e52f37"></a>
+
+### writeImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::writeImpl(std::ostream &, const void *, const serialization::CFormat &, const serialization::CContext &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:718`](../../include/lo6rs/reflection/type.hpp#L718)
+
+<a name="classlo6rs_1_1_c_type_1abf4c6a2c8dccff23520ae481153d6059"></a>
+
+### readImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::readImpl(std::istream &in, void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:723`](../../include/lo6rs/reflection/type.hpp#L723)
 
 <a name="classlo6rs_1_1_c_type_1a645f329abb5af8e8803c4053d693dbd1"></a>
 
@@ -750,7 +1303,9 @@ Source: [`include/lo6rs/reflection/type.hpp:367`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::validate(const void *) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:368`](../../include/lo6rs/reflection/type.hpp#L368)
+Source: [`include/lo6rs/reflection/type.hpp:733`](../../include/lo6rs/reflection/type.hpp#L733)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ae319a5018370b58a07e56328cb401354"></a>
 
@@ -760,7 +1315,9 @@ Source: [`include/lo6rs/reflection/type.hpp:368`](../../include/lo6rs/reflection
 virtual memory::any lo6rs::CType::copyValue(const void *) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:369`](../../include/lo6rs/reflection/type.hpp#L369)
+Source: [`include/lo6rs/reflection/type.hpp:735`](../../include/lo6rs/reflection/type.hpp#L735)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a53f6acd7b3ad9ca2a06ca4aba92f3dbb"></a>
 
@@ -770,7 +1327,9 @@ Source: [`include/lo6rs/reflection/type.hpp:369`](../../include/lo6rs/reflection
 virtual memory::any lo6rs::CType::defaultValue() const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:371`](../../include/lo6rs/reflection/type.hpp#L371)
+Source: [`include/lo6rs/reflection/type.hpp:738`](../../include/lo6rs/reflection/type.hpp#L738)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a07eb59a35594785056e0f6c8eebfd09d"></a>
 
@@ -780,7 +1339,9 @@ Source: [`include/lo6rs/reflection/type.hpp:371`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::validateBoxed(const memory::any &) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:374`](../../include/lo6rs/reflection/type.hpp#L374)
+Source: [`include/lo6rs/reflection/type.hpp:742`](../../include/lo6rs/reflection/type.hpp#L742)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a5613402429315bcba8eabc9e84e3c1d6"></a>
 
@@ -790,7 +1351,9 @@ Source: [`include/lo6rs/reflection/type.hpp:374`](../../include/lo6rs/reflection
 void lo6rs::CType::resetValue(void *initialized_storage_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:377`](../../include/lo6rs/reflection/type.hpp#L377)
+Source: [`include/lo6rs/reflection/type.hpp:746`](../../include/lo6rs/reflection/type.hpp#L746)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a40726113cfe2c999f1976005af79cc75"></a>
 
@@ -800,7 +1363,9 @@ Source: [`include/lo6rs/reflection/type.hpp:377`](../../include/lo6rs/reflection
 virtual memory::any lo6rs::CType::copyBoxed(const memory::any &value) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:382`](../../include/lo6rs/reflection/type.hpp#L382)
+Source: [`include/lo6rs/reflection/type.hpp:752`](../../include/lo6rs/reflection/type.hpp#L752)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1ab199908a9749007b20b946dbe0b9a205"></a>
 
@@ -810,7 +1375,7 @@ Source: [`include/lo6rs/reflection/type.hpp:382`](../../include/lo6rs/reflection
 virtual bool lo6rs::CType::supportsOwnedValue() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:387`](../../include/lo6rs/reflection/type.hpp#L387)
+Source: [`include/lo6rs/reflection/type.hpp:758`](../../include/lo6rs/reflection/type.hpp#L758)
 
 <a name="classlo6rs_1_1_c_type_1a419a916ceca4c9ea09aa67214e53ffea"></a>
 
@@ -820,7 +1385,9 @@ Source: [`include/lo6rs/reflection/type.hpp:387`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::constructOwnedValue(void *, const memory::any &) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:390`](../../include/lo6rs/reflection/type.hpp#L390)
+Source: [`include/lo6rs/reflection/type.hpp:763`](../../include/lo6rs/reflection/type.hpp#L763)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a7012168e4fbbf35278b4b8a04b54143c"></a>
 
@@ -830,7 +1397,9 @@ Source: [`include/lo6rs/reflection/type.hpp:390`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::constructDefaultOwnedValue(void *destination_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:394`](../../include/lo6rs/reflection/type.hpp#L394)
+Source: [`include/lo6rs/reflection/type.hpp:768`](../../include/lo6rs/reflection/type.hpp#L768)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a8fc9ff26293b860db3dc9724a61c771b"></a>
 
@@ -840,7 +1409,9 @@ Source: [`include/lo6rs/reflection/type.hpp:394`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::copyConstructOwnedValue(void *destination_ptr, const void *source_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:399`](../../include/lo6rs/reflection/type.hpp#L399)
+Source: [`include/lo6rs/reflection/type.hpp:774`](../../include/lo6rs/reflection/type.hpp#L774)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1abc03eb31b86cf9567a14e471dd75e44e"></a>
 
@@ -850,7 +1421,7 @@ Source: [`include/lo6rs/reflection/type.hpp:399`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::destroyOwnedValue(void *) const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:402`](../../include/lo6rs/reflection/type.hpp#L402)
+Source: [`include/lo6rs/reflection/type.hpp:778`](../../include/lo6rs/reflection/type.hpp#L778)
 
 <a name="classlo6rs_1_1_c_type_1a4ceebe551911c2720e0dc2f514890af5"></a>
 
@@ -860,7 +1431,9 @@ Source: [`include/lo6rs/reflection/type.hpp:402`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::assignValue(void *, const memory::any &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:405`](../../include/lo6rs/reflection/type.hpp#L405)
+Source: [`include/lo6rs/reflection/type.hpp:783`](../../include/lo6rs/reflection/type.hpp#L783)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1aa8c40280f6fe2b8b18712627d1e377fe"></a>
 
@@ -870,7 +1443,35 @@ Source: [`include/lo6rs/reflection/type.hpp:405`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::restoreValue(void *, const memory::any &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:406`](../../include/lo6rs/reflection/type.hpp#L406)
+Source: [`include/lo6rs/reflection/type.hpp:785`](../../include/lo6rs/reflection/type.hpp#L785)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1_c_type_1ac7cbb78a3572a492e0c2c0afa5a0a83e"></a>
+
+### assignNativeValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::assignNativeValueImpl(void *destination_ptr, const void *source_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:789`](../../include/lo6rs/reflection/type.hpp#L789)
+
+Checked assignment between initialized values of this descriptor.
+
+The default preserves semantic snapshot and validation hooks.
+
+<a name="classlo6rs_1_1_c_type_1a5cfdcb2759985acfb2da9d5cd02e9294"></a>
+
+### restoreNativeValueImpl
+
+```cpp
+virtual OperationResult lo6rs::CType::restoreNativeValueImpl(void *destination_ptr, const void *source_ptr, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:797`](../../include/lo6rs/reflection/type.hpp#L797)
+
+Restore an already captured native value without revalidating its semantics.
 
 <a name="classlo6rs_1_1_c_type_1a15d99f70af27c57cdc5723820418fd88"></a>
 
@@ -880,7 +1481,7 @@ Source: [`include/lo6rs/reflection/type.hpp:406`](../../include/lo6rs/reflection
 virtual bool lo6rs::CType::supportsDirectNativeAssignment() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:408`](../../include/lo6rs/reflection/type.hpp#L408)
+Source: [`include/lo6rs/reflection/type.hpp:805`](../../include/lo6rs/reflection/type.hpp#L805)
 
 <a name="classlo6rs_1_1_c_type_1a2d823eb044a6da24a1cc85f57c0ae9b7"></a>
 
@@ -890,7 +1491,9 @@ Source: [`include/lo6rs/reflection/type.hpp:408`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::assignNativeValue(void *destination_ptr, const void *source_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:411`](../../include/lo6rs/reflection/type.hpp#L411)
+Source: [`include/lo6rs/reflection/type.hpp:810`](../../include/lo6rs/reflection/type.hpp#L810)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1af3e40e0d4ac679766d2e1284d91530a9"></a>
 
@@ -900,7 +1503,9 @@ Source: [`include/lo6rs/reflection/type.hpp:411`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::restoreNativeValue(void *destination_ptr, const void *source_ptr) const
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:414`](../../include/lo6rs/reflection/type.hpp#L414)
+Source: [`include/lo6rs/reflection/type.hpp:814`](../../include/lo6rs/reflection/type.hpp#L814)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1aff28fa9a8c5eadfca03bca155bbb6803"></a>
 
@@ -910,7 +1515,9 @@ Source: [`include/lo6rs/reflection/type.hpp:414`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::write(std::ostream &, const void *, const serialization::CFormat &, const serialization::CContext &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:417`](../../include/lo6rs/reflection/type.hpp#L417)
+Source: [`include/lo6rs/reflection/type.hpp:818`](../../include/lo6rs/reflection/type.hpp#L818)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_type_1a04ba39429a7a6a38dd25b180bb2aecc5"></a>
 
@@ -920,9 +1527,23 @@ Source: [`include/lo6rs/reflection/type.hpp:417`](../../include/lo6rs/reflection
 virtual void lo6rs::CType::read(std::istream &, void *, const serialization::CFormat &, const serialization::CContext &) const =0
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:419`](../../include/lo6rs/reflection/type.hpp#L419)
+Source: [`include/lo6rs/reflection/type.hpp:821`](../../include/lo6rs/reflection/type.hpp#L821)
 
-<a name="classlo6rs_1_1_c_type_1a95198243d4c59a679dc357d9d387ea0d"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1_c_type_1a5086b9210215a3d13ea8066b20bf33d9"></a>
+
+### tryStaticClassInfo
+
+```cpp
+static CResult< const CClassInfo * > lo6rs::CType::tryStaticClassInfo()
+```
+
+Source: [`include/lo6rs/reflection/type.hpp:118`](../../include/lo6rs/reflection/type.hpp#L118)
+
+Check optional descriptor reflection before using the reference API.
+
+<a name="classlo6rs_1_1_c_type_1a7a1a5f012eefd50c6ab591452ace7b70"></a>
 
 ### GetStaticClassInfo
 
@@ -930,4 +1551,4 @@ Source: [`include/lo6rs/reflection/type.hpp:419`](../../include/lo6rs/reflection
 static const CClassInfo & lo6rs::CType::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:77`](../../include/lo6rs/reflection/type.hpp#L77)
+Source: [`include/lo6rs/reflection/type.hpp:125`](../../include/lo6rs/reflection/type.hpp#L125)

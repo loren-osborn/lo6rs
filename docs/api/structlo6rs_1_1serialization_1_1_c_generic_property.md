@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:63`](../../include/lo6rs/formats/opaque_data.hpp#L63)
+Source: [`include/lo6rs/formats/opaque_data.hpp:64`](../../include/lo6rs/formats/opaque_data.hpp#L64)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:63`](../../include/lo6rs/formats
 memory::String lo6rs::serialization::CGenericProperty::m_key
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:64`](../../include/lo6rs/formats/opaque_data.hpp#L64)
+Source: [`include/lo6rs/formats/opaque_data.hpp:65`](../../include/lo6rs/formats/opaque_data.hpp#L65)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a70dbc523ee4679f58c7f7afa3a7a8158"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:64`](../../include/lo6rs/formats
 CGenericValue lo6rs::serialization::CGenericProperty::m_value
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:65`](../../include/lo6rs/formats/opaque_data.hpp#L65)
+Source: [`include/lo6rs/formats/opaque_data.hpp:66`](../../include/lo6rs/formats/opaque_data.hpp#L66)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a11bc17362362a32146231999aa3efbea"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:65`](../../include/lo6rs/formats
 memory::String lo6rs::serialization::CGenericProperty::m_headerSpelling {}
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:66`](../../include/lo6rs/formats/opaque_data.hpp#L66)
+Source: [`include/lo6rs/formats/opaque_data.hpp:67`](../../include/lo6rs/formats/opaque_data.hpp#L67)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a1a1793fce1c60d029608b2921287b358"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:66`](../../include/lo6rs/formats
 std::shared_ptr<const CFallbackValue> lo6rs::serialization::CGenericProperty::m_pPromoted
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:71`](../../include/lo6rs/formats/opaque_data.hpp#L71)
+Source: [`include/lo6rs/formats/opaque_data.hpp:72`](../../include/lo6rs/formats/opaque_data.hpp#L72)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1aa789291a2aa331b5c3511d6cb4a7a1d0"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:71`](../../include/lo6rs/formats
 const CProperty* lo6rs::serialization::CGenericProperty::m_pOverrideNative = nullptr
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:74`](../../include/lo6rs/formats/opaque_data.hpp#L74)
+Source: [`include/lo6rs/formats/opaque_data.hpp:75`](../../include/lo6rs/formats/opaque_data.hpp#L75)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a90932ccd8cdf62aaffb6f907084c626e"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:74`](../../include/lo6rs/formats
 bool lo6rs::serialization::CGenericProperty::m_bTypedBinary = false
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:75`](../../include/lo6rs/formats/opaque_data.hpp#L75)
+Source: [`include/lo6rs/formats/opaque_data.hpp:76`](../../include/lo6rs/formats/opaque_data.hpp#L76)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1ab2c72a4d67fcf182ff4e801ea9dc11a4"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:75`](../../include/lo6rs/formats
 lo6rs::serialization::CGenericProperty::CGenericProperty()=default
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:67`](../../include/lo6rs/formats/opaque_data.hpp#L67)
+Source: [`include/lo6rs/formats/opaque_data.hpp:68`](../../include/lo6rs/formats/opaque_data.hpp#L68)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1a2486b9f24ce9b5b83d6b4eaf10074f40"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:67`](../../include/lo6rs/formats
 lo6rs::serialization::CGenericProperty::CGenericProperty(std::string_view k, CGenericValue v, std::string_view header={})
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:68`](../../include/lo6rs/formats/opaque_data.hpp#L68)
+Source: [`include/lo6rs/formats/opaque_data.hpp:69`](../../include/lo6rs/formats/opaque_data.hpp#L69)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_property_1adb33c7201eb0adb31823d386a51682f0"></a>
 
@@ -99,4 +99,4 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:68`](../../include/lo6rs/formats
 bool lo6rs::serialization::CGenericProperty::operator==(const CGenericProperty &other) const
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:76`](../../include/lo6rs/formats/opaque_data.hpp#L76)
+Source: [`include/lo6rs/formats/opaque_data.hpp:77`](../../include/lo6rs/formats/opaque_data.hpp#L77)

@@ -119,18 +119,21 @@ inline CResult<std::monostate> register_builtin_class_impl(CClassInfo& info,
         false, ctx, false);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void register_builtin_class(CClassInfo& info) {
     CCallStackDebugContext ctx;
     auto result = register_builtin_class_impl(info, ctx);
     if (result.encounteredError())
         throw std::invalid_argument(result.describeError());
 }
+/// @exceptionsonly
 inline void register_class(CClassInfo& info, bool internal_bool) {
     CCallStackDebugContext ctx;
     const auto result = register_class_impl(info, internal_bool, ctx, true);
     if (result.encounteredError())
         throw std::invalid_argument(result.describeError());
 }
+/// @exceptionsonly
 inline void register_native_class(CClassInfo& info, bool internal_bool = false) {
     try {
         register_class(info, internal_bool);
@@ -193,6 +196,7 @@ try_register_runtime_class(std::unique_ptr<CClassInfo> info_ptr, RuntimeClassFac
     return detail::register_runtime_class_impl(std::move(info_ptr), std::move(factory), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info_ptr,
                                                 RuntimeClassFactory factory) {
     CCallStackDebugContext ctx;

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/plan.hpp:41`](../../include/lo6rs/binary/plan.hpp#L41)
+Source: [`include/lo6rs/binary/plan.hpp:55`](../../include/lo6rs/binary/plan.hpp#L55)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/binary/plan.hpp:41`](../../include/lo6rs/binary/plan.hpp
 CStreamSectionPlan lo6rs::serialization::binary_detail::CSectionLayout::m_plan
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:42`](../../include/lo6rs/binary/plan.hpp#L42)
+Source: [`include/lo6rs/binary/plan.hpp:56`](../../include/lo6rs/binary/plan.hpp#L56)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_layout_1a1639dd328335b1c5b1426208b41da541"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/binary/plan.hpp:42`](../../include/lo6rs/binary/plan.hpp
 memory::Vector<std::size_t> lo6rs::serialization::binary_detail::CSectionLayout::m_slots
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:43`](../../include/lo6rs/binary/plan.hpp#L43)
+Source: [`include/lo6rs/binary/plan.hpp:57`](../../include/lo6rs/binary/plan.hpp#L57)
 
 <a name="structlo6rs_1_1serialization_1_1binary__detail_1_1_c_section_layout_1ae8978a275a718444a971ae31cfe80081"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/binary/plan.hpp:43`](../../include/lo6rs/binary/plan.hpp
 memory::Vector<std::string> lo6rs::serialization::binary_detail::CSectionLayout::m_extraNames
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:44`](../../include/lo6rs/binary/plan.hpp#L44)
+Source: [`include/lo6rs/binary/plan.hpp:58`](../../include/lo6rs/binary/plan.hpp#L58)

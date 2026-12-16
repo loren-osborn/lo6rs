@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:142`](../../include/lo6rs/formats/context.hpp#L142)
+Source: [`include/lo6rs/formats/context.hpp:152`](../../include/lo6rs/formats/context.hpp#L152)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/formats/context.hpp:142`](../../include/lo6rs/formats/co
 friend class stream_detail::CRecordTreeWriteScope
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:144`](../../include/lo6rs/formats/context.hpp#L144)
+Source: [`include/lo6rs/formats/context.hpp:154`](../../include/lo6rs/formats/context.hpp#L154)

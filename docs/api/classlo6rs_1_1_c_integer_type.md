@@ -17,8 +17,19 @@ class lo6rs::CIntegerType
 ## Related declarations
 
 - Base class: [`lo6rs::CCapabilityType< CIntegerType< T >, CNativeTypeBase< T > >`](classlo6rs_1_1_c_capability_type.md)
+- Class: [`lo6rs::CIntegerType::CValidated`](classlo6rs_1_1_c_integer_type_1_1_c_validated.md)
 
 ## Members
+
+<a name="classlo6rs_1_1_c_integer_type_1ae8fe7d7140c8adbef26f3d60a41d6168"></a>
+
+### CIntegerType
+
+```cpp
+lo6rs::CIntegerType< T >::CIntegerType(CValidated, T min, T max, T initial)
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/reflection/scalar_types.hpp#L23)
 
 <a name="classlo6rs_1_1_c_integer_type_1a4c9f282f37d2aafed6529ebdbe7f6918"></a>
 
@@ -28,7 +39,9 @@ class lo6rs::CIntegerType
 lo6rs::CIntegerType< T >::CIntegerType(T min, T max, std::optional< T > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:15`](../../include/lo6rs/reflection/scalar_types.hpp#L15)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:37`](../../include/lo6rs/reflection/scalar_types.hpp#L37)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_integer_type_1a67bdbea1dcb0ef72e333be3abc13126f"></a>
 
@@ -38,7 +51,19 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:15`](../../include/lo6rs/ref
 memory::any lo6rs::CIntegerType< T >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/reflection/scalar_types.hpp#L23)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:46`](../../include/lo6rs/reflection/scalar_types.hpp#L46)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1_c_integer_type_1abba8b9fcde89622b8c1fd6e3981287f2"></a>
+
+### defaultValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CIntegerType< T >::defaultValueImpl(CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:50`](../../include/lo6rs/reflection/scalar_types.hpp#L50)
 
 <a name="classlo6rs_1_1_c_integer_type_1afca0c343312460f715608349133e383e"></a>
 
@@ -48,7 +73,9 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/ref
 void lo6rs::CIntegerType< T >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:57`](../../include/lo6rs/reflection/scalar_types.hpp#L57)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_integer_type_1a9c2652894c1ffb43493914f8be2a28e9"></a>
 
@@ -58,7 +85,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/ref
 bool lo6rs::CIntegerType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/reflection/scalar_types.hpp#L29)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:61`](../../include/lo6rs/reflection/scalar_types.hpp#L61)
 
 <a name="classlo6rs_1_1_c_integer_type_1ac368c751c7ae05df20d6e5e2b72044cf"></a>
 
@@ -68,7 +95,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/ref
 TypeKind lo6rs::CIntegerType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/reflection/scalar_types.hpp#L32)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:64`](../../include/lo6rs/reflection/scalar_types.hpp#L64)
 
 <a name="classlo6rs_1_1_c_integer_type_1aeee8445215ee947069f411ef8e5026d3"></a>
 
@@ -78,7 +105,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/ref
 std::optional< CNumericBounds > lo6rs::CIntegerType< T >::capNumericBounds() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/reflection/scalar_types.hpp#L35)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:67`](../../include/lo6rs/reflection/scalar_types.hpp#L67)
 
 <a name="classlo6rs_1_1_c_integer_type_1a6d63c239978c3d60eac2d99c4628be3f"></a>
 
@@ -88,7 +115,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/ref
 T lo6rs::CIntegerType< T >::minimum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:38`](../../include/lo6rs/reflection/scalar_types.hpp#L38)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:70`](../../include/lo6rs/reflection/scalar_types.hpp#L70)
 
 <a name="classlo6rs_1_1_c_integer_type_1a200a43f348c19b106e6f2ef365e58bec"></a>
 
@@ -98,7 +125,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:38`](../../include/lo6rs/ref
 T lo6rs::CIntegerType< T >::maximum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:41`](../../include/lo6rs/reflection/scalar_types.hpp#L41)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:73`](../../include/lo6rs/reflection/scalar_types.hpp#L73)
 
 <a name="classlo6rs_1_1_c_integer_type_1af0977a7d109e0d084a2ee56b9733145d"></a>
 
@@ -108,7 +135,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:41`](../../include/lo6rs/ref
 T lo6rs::CIntegerType< T >::initialValue() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/reflection/scalar_types.hpp#L44)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:76`](../../include/lo6rs/reflection/scalar_types.hpp#L76)
 
 <a name="classlo6rs_1_1_c_integer_type_1a6e26bc9da7aa3b162bfa8252fef966e3"></a>
 
@@ -118,7 +145,27 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/ref
 bool lo6rs::CIntegerType< T >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:47`](../../include/lo6rs/reflection/scalar_types.hpp#L47)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:79`](../../include/lo6rs/reflection/scalar_types.hpp#L79)
+
+<a name="classlo6rs_1_1_c_integer_type_1adc5b7175c607ab433e4270ca2d66e70b"></a>
+
+### supportsResultValueOperations
+
+```cpp
+bool lo6rs::CIntegerType< T >::supportsResultValueOperations() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:83`](../../include/lo6rs/reflection/scalar_types.hpp#L83)
+
+<a name="classlo6rs_1_1_c_integer_type_1aba8b55b742195a6c33168b1c83af7b9a"></a>
+
+### validateImpl
+
+```cpp
+CType::OperationResult lo6rs::CIntegerType< T >::validateImpl(const void *value_ptr, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:86`](../../include/lo6rs/reflection/scalar_types.hpp#L86)
 
 <a name="classlo6rs_1_1_c_integer_type_1afb04ee61c5521488cb572a32557614af"></a>
 
@@ -128,4 +175,16 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:47`](../../include/lo6rs/ref
 void lo6rs::CIntegerType< T >::validate(const void *value_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:51`](../../include/lo6rs/reflection/scalar_types.hpp#L51)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:98`](../../include/lo6rs/reflection/scalar_types.hpp#L98)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1_c_integer_type_1abcbf5f8414e8b9741c01cefae4078447"></a>
+
+### tryCreate
+
+```cpp
+static CResult< TypedType< T > > lo6rs::CIntegerType< T >::tryCreate(T min, T max, std::optional< T > initial)
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)

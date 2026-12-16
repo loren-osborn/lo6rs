@@ -15,6 +15,7 @@ Implementations declare their external section dependencies and must honor the s
 
 - Derived class: [`lo6rs::serialization::stream_detail::CFramedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CHexString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_hex_string.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CLegacyStringCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_legacy_string_codec.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CLengthTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_terminated_string.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CPooledString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_pooled_string.md)
@@ -74,22 +75,66 @@ virtual memory::Vector< std::string > lo6rs::serialization::CStreamStringCodec::
 
 Source: [`include/lo6rs/stream/strings.hpp:30`](../../include/lo6rs/stream/strings.hpp#L30)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1aa2e384ccb8ae2707a57e3c34fa4f742a"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1ac027c0b4de04b4c77fef191eca6112e3"></a>
 
-### write
+### writeImpl
 
 ```cpp
-virtual void lo6rs::serialization::CStreamStringCodec::write(std::ostream &, std::string_view, const CContext &, const CStreamStringServices &) const =0
+virtual CResult< std::monostate > lo6rs::serialization::CStreamStringCodec::writeImpl(std::ostream &, std::string_view, const CContext &, const CStreamStringServices &, CCallStackDebugContext &) const =0
 ```
 
 Source: [`include/lo6rs/stream/strings.hpp:33`](../../include/lo6rs/stream/strings.hpp#L33)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1abcaab7121987d87c592cd23bb7d89b04"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a0e4d38eb1651bdd064cef378c9ed6a3e"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< std::string > lo6rs::serialization::CStreamStringCodec::readImpl(std::istream &, const CContext &, const CStreamStringServices &, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:36`](../../include/lo6rs/stream/strings.hpp#L36)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a1d25be9ae7593d7cdbd4b0f8a5563f85"></a>
+
+### tryWrite
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamStringCodec::tryWrite(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &services={}) const
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:40`](../../include/lo6rs/stream/strings.hpp#L40)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a97017b118927e32d04b1e26701fad864"></a>
+
+### tryRead
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStreamStringCodec::tryRead(std::istream &in, const CContext &c, const CStreamStringServices &services={}) const
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:45`](../../include/lo6rs/stream/strings.hpp#L45)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a7451bb02eaae4715542364f76f0fbc77"></a>
+
+### write
+
+```cpp
+virtual void lo6rs::serialization::CStreamStringCodec::write(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &services) const
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:52`](../../include/lo6rs/stream/strings.hpp#L52)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_codec_1a6197b2838c366e9f7e1c4f0b1565e6e0"></a>
 
 ### read
 
 ```cpp
-virtual std::string lo6rs::serialization::CStreamStringCodec::read(std::istream &, const CContext &, const CStreamStringServices &) const =0
+virtual std::string lo6rs::serialization::CStreamStringCodec::read(std::istream &in, const CContext &c, const CStreamStringServices &services) const
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:35`](../../include/lo6rs/stream/strings.hpp#L35)
+Source: [`include/lo6rs/stream/strings.hpp:57`](../../include/lo6rs/stream/strings.hpp#L57)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

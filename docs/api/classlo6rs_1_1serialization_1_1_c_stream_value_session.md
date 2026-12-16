@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/values.hpp:123`](../../include/lo6rs/stream/values.hpp#L123)
+Source: [`include/lo6rs/stream/values.hpp:206`](../../include/lo6rs/stream/values.hpp#L206)
 
 Document-local dispatch over a borrowed compiled plan and borrowed services.
 The plan and service owners must outlive this session.
@@ -15,8 +15,19 @@ The plan and service owners must outlive this session.
 
 - Base class: [`lo6rs::serialization::CStreamValueAccess`](classlo6rs_1_1serialization_1_1_c_stream_value_access.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CMixedObjectValues`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values.md)
+- Class: [`lo6rs::serialization::CStreamValueSession::CValidated`](structlo6rs_1_1serialization_1_1_c_stream_value_session_1_1_c_validated.md)
 
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1ab5d030209fddbe629449ae934b9cf315"></a>
+
+### createImpl
+
+```cpp
+static CResult< CStreamValueSession > lo6rs::serialization::CStreamValueSession::createImpl(const CCompiledStreamValues &values, CStreamStringServices services, StreamOpaquePolicy opaque, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/values.hpp:225`](../../include/lo6rs/stream/values.hpp#L225)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a1336eb36f18556df867bfc973c355576"></a>
 
@@ -26,7 +37,9 @@ The plan and service owners must outlive this session.
 lo6rs::serialization::CStreamValueSession::CStreamValueSession(const CCompiledStreamValues &values, CStreamStringServices services={}, StreamOpaquePolicy opaque=StreamOpaquePolicy::REJECT)
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:129`](../../include/lo6rs/stream/values.hpp#L129)
+Source: [`include/lo6rs/stream/values.hpp:236`](../../include/lo6rs/stream/values.hpp#L236)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1afb219b0c985efffb2c8a451cb390fa43"></a>
 
@@ -36,7 +49,7 @@ Source: [`include/lo6rs/stream/values.hpp:129`](../../include/lo6rs/stream/value
 const CStreamStringServices & lo6rs::serialization::CStreamValueSession::services() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:135`](../../include/lo6rs/stream/values.hpp#L135)
+Source: [`include/lo6rs/stream/values.hpp:243`](../../include/lo6rs/stream/values.hpp#L243)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1aa3e0d7215eec35e0f572f28b3588caa8"></a>
 
@@ -46,90 +59,84 @@ Source: [`include/lo6rs/stream/values.hpp:135`](../../include/lo6rs/stream/value
 bool lo6rs::serialization::CStreamValueSession::preservesOpaqueValues() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:138`](../../include/lo6rs/stream/values.hpp#L138)
+Source: [`include/lo6rs/stream/values.hpp:246`](../../include/lo6rs/stream/values.hpp#L246)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a1ec8dc5a38981bc6f562df4071b8ca81"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a6294b7ad06a04f081115c3ea7816bea3"></a>
 
-### writeInteger
-
-```cpp
-void lo6rs::serialization::CStreamValueSession::writeInteger(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
-```
-
-Source: [`include/lo6rs/stream/values.hpp:141`](../../include/lo6rs/stream/values.hpp#L141)
-
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1aa446fbd11c2df790870d743b37f726ba"></a>
-
-### readInteger
+### writeIntegerImpl
 
 ```cpp
-std::uint64_t lo6rs::serialization::CStreamValueSession::readInteger(std::istream &in, CStreamIntegerShape shape) const override
+CResult< std::monostate > lo6rs::serialization::CStreamValueSession::writeIntegerImpl(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:149`](../../include/lo6rs/stream/values.hpp#L149)
+Source: [`include/lo6rs/stream/values.hpp:249`](../../include/lo6rs/stream/values.hpp#L249)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a216bc443d10dba17e22555b20faa9c8c"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a4b862c873f9fc86f1efe0f633cdd21c3"></a>
 
-### writeFloatingBits
+### readIntegerImpl
 
 ```cpp
-bool lo6rs::serialization::CStreamValueSession::writeFloatingBits(std::ostream &out, std::uint64_t bits, unsigned bytes) const override
+CResult< std::uint64_t > lo6rs::serialization::CStreamValueSession::readIntegerImpl(std::istream &in, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:156`](../../include/lo6rs/stream/values.hpp#L156)
+Source: [`include/lo6rs/stream/values.hpp:266`](../../include/lo6rs/stream/values.hpp#L266)
 
-Optional IEEE bit-pattern encoding.
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1aa3ec1879ddd266dbadbe10cd7fa59dc3"></a>
 
-False/nullopt leaves the stream untouched and selects the native format's floating representation.
-
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1adffe6e7851be4dfa2bcee8ebe4a137dc"></a>
-
-### readFloatingBits
+### writeFloatingBitsImpl
 
 ```cpp
-std::optional< std::uint64_t > lo6rs::serialization::CStreamValueSession::readFloatingBits(std::istream &in, unsigned bytes) const override
+CResult< bool > lo6rs::serialization::CStreamValueSession::writeFloatingBitsImpl(std::ostream &out, std::uint64_t bits, unsigned bytes, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:170`](../../include/lo6rs/stream/values.hpp#L170)
+Source: [`include/lo6rs/stream/values.hpp:279`](../../include/lo6rs/stream/values.hpp#L279)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1aec76af40f259e7d35d4396d7d1cfa85d"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a9417594cf15f1478fc2d9e972789a7fc"></a>
 
-### writeBoolean
+### readFloatingBitsImpl
 
 ```cpp
-bool lo6rs::serialization::CStreamValueSession::writeBoolean(std::ostream &out, bool value) const override
+CResult< std::optional< std::uint64_t > > lo6rs::serialization::CStreamValueSession::readFloatingBitsImpl(std::istream &in, unsigned bytes, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:182`](../../include/lo6rs/stream/values.hpp#L182)
+Source: [`include/lo6rs/stream/values.hpp:303`](../../include/lo6rs/stream/values.hpp#L303)
 
-Optional Boolean binding; absent hooks leave the stream untouched.
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1afd74cde8d4b9ab3bb7e6f854ed4d1667"></a>
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a6132bece0741bae4c98dc49a2cc54cee"></a>
-
-### readBoolean
+### writeBooleanImpl
 
 ```cpp
-std::optional< bool > lo6rs::serialization::CStreamValueSession::readBoolean(std::istream &in) const override
+CResult< bool > lo6rs::serialization::CStreamValueSession::writeBooleanImpl(std::ostream &out, bool value, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:191`](../../include/lo6rs/stream/values.hpp#L191)
+Source: [`include/lo6rs/stream/values.hpp:323`](../../include/lo6rs/stream/values.hpp#L323)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1af2a45db1156759cf8dafbedeeba62b3c"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a569c3e7aa7c9fbd30cc93642aa15273a"></a>
 
-### writeString
+### readBooleanImpl
 
 ```cpp
-void lo6rs::serialization::CStreamValueSession::writeString(std::ostream &out, std::string_view value, const CContext &c, StreamStringRole role=StreamStringRole::VALUE) const override
+CResult< std::optional< bool > > lo6rs::serialization::CStreamValueSession::readBooleanImpl(std::istream &in, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:200`](../../include/lo6rs/stream/values.hpp#L200)
+Source: [`include/lo6rs/stream/values.hpp:336`](../../include/lo6rs/stream/values.hpp#L336)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a96db124338bc881522c73bdbe70e5573"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1aabafad594436551f778efb3254504e54"></a>
 
-### readString
+### writeStringImpl
 
 ```cpp
-std::string lo6rs::serialization::CStreamValueSession::readString(std::istream &in, const CContext &c, StreamStringRole role=StreamStringRole::VALUE) const override
+CResult< std::monostate > lo6rs::serialization::CStreamValueSession::writeStringImpl(std::ostream &out, std::string_view value, const CContext &c, CCallStackDebugContext &context, StreamStringRole role=StreamStringRole::VALUE) const override
 ```
 
-Source: [`include/lo6rs/stream/values.hpp:208`](../../include/lo6rs/stream/values.hpp#L208)
+Source: [`include/lo6rs/stream/values.hpp:350`](../../include/lo6rs/stream/values.hpp#L350)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_value_session_1a22c1a6c353c01de69acda1e61efc829a"></a>
+
+### readStringImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStreamValueSession::readStringImpl(std::istream &in, const CContext &c, CCallStackDebugContext &context, StreamStringRole role=StreamStringRole::VALUE) const override
+```
+
+Source: [`include/lo6rs/stream/values.hpp:369`](../../include/lo6rs/stream/values.hpp#L369)

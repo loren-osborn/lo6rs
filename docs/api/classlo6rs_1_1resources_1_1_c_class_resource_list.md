@@ -23,7 +23,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:17`](../../include/lo6rs/res
 using lo6rs::resources::CClassResourceList::TagType = CClassListTag
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:48`](../../include/lo6rs/resources/class_catalog.hpp#L48)
+Source: [`include/lo6rs/resources/class_catalog.hpp:54`](../../include/lo6rs/resources/class_catalog.hpp#L54)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1af6f5424c2c3b14e6112784efb08fa514"></a>
 
@@ -33,7 +33,17 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:48`](../../include/lo6rs/res
 using lo6rs::resources::CClassResourceList::PayloadType = const CClassInfo
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:49`](../../include/lo6rs/resources/class_catalog.hpp#L49)
+Source: [`include/lo6rs/resources/class_catalog.hpp:55`](../../include/lo6rs/resources/class_catalog.hpp#L55)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1af74d276dee28b70ab6de781a4a193250"></a>
+
+### RESULT\_NATIVE\_NAMES\_AND\_RETENTION
+
+```cpp
+bool lo6rs::resources::CClassResourceList::RESULT_NATIVE_NAMES_AND_RETENTION = true
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:56`](../../include/lo6rs/resources/class_catalog.hpp#L56)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a2919539e4affda45fffb3c49ccb04ace"></a>
 
@@ -43,7 +53,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:49`](../../include/lo6rs/res
 lo6rs::resources::CClassResourceList::CClassResourceList()
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:50`](../../include/lo6rs/resources/class_catalog.hpp#L50)
+Source: [`include/lo6rs/resources/class_catalog.hpp:57`](../../include/lo6rs/resources/class_catalog.hpp#L57)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a94e3d77416d7ca313a9781efe4312fde"></a>
 
@@ -53,7 +63,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:50`](../../include/lo6rs/res
 ilcpl::CTypeId lo6rs::resources::CClassResourceList::tagType() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:51`](../../include/lo6rs/resources/class_catalog.hpp#L51)
+Source: [`include/lo6rs/resources/class_catalog.hpp:58`](../../include/lo6rs/resources/class_catalog.hpp#L58)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1acdfcc3cfe30e2c05b6ad9bf9f286429d"></a>
 
@@ -63,7 +73,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:51`](../../include/lo6rs/res
 bool lo6rs::resources::CClassResourceList::permits(ilcpl::CTypeId t) const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:54`](../../include/lo6rs/resources/class_catalog.hpp#L54)
+Source: [`include/lo6rs/resources/class_catalog.hpp:61`](../../include/lo6rs/resources/class_catalog.hpp#L61)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1aa17af7fe75be8f0fdd0b35b76b48db9a"></a>
 
@@ -73,7 +83,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:54`](../../include/lo6rs/res
 std::size_t lo6rs::resources::CClassResourceList::size() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:57`](../../include/lo6rs/resources/class_catalog.hpp#L57)
+Source: [`include/lo6rs/resources/class_catalog.hpp:64`](../../include/lo6rs/resources/class_catalog.hpp#L64)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a755234dcde8219d8aa55c55029d31dae"></a>
 
@@ -83,7 +93,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:57`](../../include/lo6rs/res
 std::size_t lo6rs::resources::CClassResourceList::extent() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:60`](../../include/lo6rs/resources/class_catalog.hpp#L60)
+Source: [`include/lo6rs/resources/class_catalog.hpp:67`](../../include/lo6rs/resources/class_catalog.hpp#L67)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1ab830187e20b12be2c7320ddd374af10d"></a>
 
@@ -93,7 +103,17 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:60`](../../include/lo6rs/res
 bool lo6rs::resources::CClassResourceList::validId(std::int32_t i) const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:63`](../../include/lo6rs/resources/class_catalog.hpp#L63)
+Source: [`include/lo6rs/resources/class_catalog.hpp:70`](../../include/lo6rs/resources/class_catalog.hpp#L70)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1ad5a395a4539943391bf6d7ad2d403d72"></a>
+
+### itemNameImpl
+
+```cpp
+CResult< const CName * > lo6rs::resources::CClassResourceList::itemNameImpl(std::int32_t i, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:73`](../../include/lo6rs/resources/class_catalog.hpp#L73)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a1d724b488084702995730c90e8b72e00"></a>
 
@@ -103,7 +123,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:63`](../../include/lo6rs/res
 const CName & lo6rs::resources::CClassResourceList::itemName(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:66`](../../include/lo6rs/resources/class_catalog.hpp#L66)
+Source: [`include/lo6rs/resources/class_catalog.hpp:78`](../../include/lo6rs/resources/class_catalog.hpp#L78)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a9d63cd1389041708f06b3a5d5142525b"></a>
 
@@ -113,7 +133,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:66`](../../include/lo6rs/res
 const void * lo6rs::resources::CClassResourceList::itemAddress(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:70`](../../include/lo6rs/resources/class_catalog.hpp#L70)
+Source: [`include/lo6rs/resources/class_catalog.hpp:82`](../../include/lo6rs/resources/class_catalog.hpp#L82)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1ae8f7ccb2aee0fc29cd3508b026983bcc"></a>
 
@@ -123,7 +143,17 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:70`](../../include/lo6rs/res
 const CType & lo6rs::resources::CClassResourceList::elementType() const noexcept override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:74`](../../include/lo6rs/resources/class_catalog.hpp#L74)
+Source: [`include/lo6rs/resources/class_catalog.hpp:86`](../../include/lo6rs/resources/class_catalog.hpp#L86)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a7be690c0cb8a4cdadb8c126e2267b350"></a>
+
+### findIdImpl
+
+```cpp
+CResult< std::int32_t > lo6rs::resources::CClassResourceList::findIdImpl(std::string_view key, bool human_bool, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:89`](../../include/lo6rs/resources/class_catalog.hpp#L89)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a5570c4b4de8c3ea850582d80162ba54d"></a>
 
@@ -133,7 +163,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:74`](../../include/lo6rs/res
 std::int32_t lo6rs::resources::CClassResourceList::findId(std::string_view key, bool human_bool=false) const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:77`](../../include/lo6rs/resources/class_catalog.hpp#L77)
+Source: [`include/lo6rs/resources/class_catalog.hpp:100`](../../include/lo6rs/resources/class_catalog.hpp#L100)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1aeb6e6789368af9c2374c2b7c5d9990e8"></a>
 
@@ -143,7 +173,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:77`](../../include/lo6rs/res
 const std::vector< std::int32_t > & lo6rs::resources::CClassResourceList::orderedIds() const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:85`](../../include/lo6rs/resources/class_catalog.hpp#L85)
+Source: [`include/lo6rs/resources/class_catalog.hpp:104`](../../include/lo6rs/resources/class_catalog.hpp#L104)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a4311a02845b5e6a2d998557da0f8b0d8"></a>
 
@@ -153,7 +183,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:85`](../../include/lo6rs/res
 std::uint32_t lo6rs::resources::CClassResourceList::count(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:89`](../../include/lo6rs/resources/class_catalog.hpp#L89)
+Source: [`include/lo6rs/resources/class_catalog.hpp:108`](../../include/lo6rs/resources/class_catalog.hpp#L108)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a30434d5b69d1b64fb5812d0739cb57e3"></a>
 
@@ -163,7 +193,37 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:89`](../../include/lo6rs/res
 bool lo6rs::resources::CClassResourceList::resident(std::int32_t i) const override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:93`](../../include/lo6rs/resources/class_catalog.hpp#L93)
+Source: [`include/lo6rs/resources/class_catalog.hpp:112`](../../include/lo6rs/resources/class_catalog.hpp#L112)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1abef02caf162b4a34f86f13619cb334b7"></a>
+
+### supportsResultRetention
+
+```cpp
+bool lo6rs::resources::CClassResourceList::supportsResultRetention() const noexcept override
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:116`](../../include/lo6rs/resources/class_catalog.hpp#L116)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1aa0bc80e12f978efafc9e8835a178afdf"></a>
+
+### retainImpl
+
+```cpp
+CResult< std::monostate > lo6rs::resources::CClassResourceList::retainImpl(std::int32_t i, CCallStackDebugContext &ctx) override
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:119`](../../include/lo6rs/resources/class_catalog.hpp#L119)
+
+<a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a25673123f14642436552a4d83baffcc4"></a>
+
+### releaseImpl
+
+```cpp
+CResult< std::monostate > lo6rs::resources::CClassResourceList::releaseImpl(std::int32_t i, CCallStackDebugContext &ctx) override
+```
+
+Source: [`include/lo6rs/resources/class_catalog.hpp:133`](../../include/lo6rs/resources/class_catalog.hpp#L133)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a61b958e070011a52c7dad548b6fd16f8"></a>
 
@@ -173,7 +233,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:93`](../../include/lo6rs/res
 void lo6rs::resources::CClassResourceList::retain(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:97`](../../include/lo6rs/resources/class_catalog.hpp#L97)
+Source: [`include/lo6rs/resources/class_catalog.hpp:142`](../../include/lo6rs/resources/class_catalog.hpp#L142)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1af335e431a9beb4b597685c5de0529f26"></a>
 
@@ -183,7 +243,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:97`](../../include/lo6rs/res
 void lo6rs::resources::CClassResourceList::release(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:105`](../../include/lo6rs/resources/class_catalog.hpp#L105)
+Source: [`include/lo6rs/resources/class_catalog.hpp:146`](../../include/lo6rs/resources/class_catalog.hpp#L146)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1aa467976aaebe58e5994dc42186763cc2"></a>
 
@@ -193,7 +253,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:105`](../../include/lo6rs/re
 const CClassInfo & lo6rs::resources::CClassResourceList::get(std::int32_t i) const
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:109`](../../include/lo6rs/resources/class_catalog.hpp#L109)
+Source: [`include/lo6rs/resources/class_catalog.hpp:150`](../../include/lo6rs/resources/class_catalog.hpp#L150)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1a9c5ddfde4fa51a5b5829c028eac053b1"></a>
 
@@ -203,7 +263,7 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:109`](../../include/lo6rs/re
 void lo6rs::resources::CClassResourceList::preload(std::int32_t i) override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:114`](../../include/lo6rs/resources/class_catalog.hpp#L114)
+Source: [`include/lo6rs/resources/class_catalog.hpp:155`](../../include/lo6rs/resources/class_catalog.hpp#L155)
 
 <a name="classlo6rs_1_1resources_1_1_c_class_resource_list_1ac1455923c00cc7dc8fd713de1d00c340"></a>
 
@@ -213,4 +273,4 @@ Source: [`include/lo6rs/resources/class_catalog.hpp:114`](../../include/lo6rs/re
 std::size_t lo6rs::resources::CClassResourceList::purge() override
 ```
 
-Source: [`include/lo6rs/resources/class_catalog.hpp:117`](../../include/lo6rs/resources/class_catalog.hpp#L117)
+Source: [`include/lo6rs/resources/class_catalog.hpp:158`](../../include/lo6rs/resources/class_catalog.hpp#L158)

@@ -15,3 +15,105 @@ Derived events declare their own reflected class and payload properties. Reconst
 
 - Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 - Derived class: [`lo6rs::serialization::CTextClassLayoutMismatch`](structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch.md)
+
+## Members
+
+<a name="classlo6rs_1_1_c_event_1aa5d4577aded88da452a024cf664bbfa3"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CEvent::Lo6rsSelf = CEvent
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1ae7fcfedd7406bba1faa6cc3d00dd6bba"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CEvent::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a166b4376f3d48826ad402ef3732b8f55"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CEvent::Lo6rsNativeCastSelf = CEvent
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a47585c90398f61c22d1e2d0798b76bd3"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CEvent::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1ab9774e6c6baba8c6dfaee87ee9816417"></a>
+
+### GetStaticClassInfo
+
+```cpp
+const CClassInfo & lo6rs::CEvent::GetStaticClassInfo()
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a77aee59d3b2e7b7a91e2f790a3d50575"></a>
+
+### lo6rsMakeCustomUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CEvent::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a8479a2060e718f10cfc0016a8535c171"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CEvent::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a7113366d562fe0286f99983a2215b87f"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CEvent::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1a70b8d80369fd7b4d832dc4e545270204"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CEvent::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)
+
+<a name="classlo6rs_1_1_c_event_1ac68a8b611b72cb441b924c7172afc694"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CEvent::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/event.hpp:14`](../../include/lo6rs/event.hpp#L14)

@@ -21,8 +21,12 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CBitfieldType`](classlo6rs_1_1_c_bitfield_type.md)
 - Class: [`lo6rs::CByteBuffer`](structlo6rs_1_1_c_byte_buffer.md)
 - Class: [`lo6rs::CByteBufferType`](classlo6rs_1_1_c_byte_buffer_type.md)
+- Class: [`lo6rs::CCallStackDebugContext`](classlo6rs_1_1_c_call_stack_debug_context.md)
 - Class: [`lo6rs::CCapabilityType`](classlo6rs_1_1_c_capability_type.md)
 - Class: [`lo6rs::CClassInfo`](classlo6rs_1_1_c_class_info.md)
+- Class: [`lo6rs::CClassReference`](classlo6rs_1_1_c_class_reference.md)
+- Class: [`lo6rs::CClassReferenceHash`](structlo6rs_1_1_c_class_reference_hash.md)
+- Class: [`lo6rs::CClassReferenceLess`](structlo6rs_1_1_c_class_reference_less.md)
 - Class: [`lo6rs::CClassTranslation`](structlo6rs_1_1_c_class_translation.md)
 - Class: [`lo6rs::CCollectionCapability`](structlo6rs_1_1_c_collection_capability.md)
 - Class: [`lo6rs::CColor`](classlo6rs_1_1_c_color.md)
@@ -41,6 +45,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CErrorFrame`](structlo6rs_1_1_c_error_frame.md)
 - Class: [`lo6rs::CEvent`](classlo6rs_1_1_c_event.md)
 - Class: [`lo6rs::CEventListener`](classlo6rs_1_1_c_event_listener.md)
+- Class: [`lo6rs::CException`](classlo6rs_1_1_c_exception.md)
 - Class: [`lo6rs::CFallbackObject`](classlo6rs_1_1_c_fallback_object.md)
 - Class: [`lo6rs::CFallbackStorageCapability`](structlo6rs_1_1_c_fallback_storage_capability.md)
 - Class: [`lo6rs::CFallbackValue`](classlo6rs_1_1_c_fallback_value.md)
@@ -69,6 +74,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CNativeType< void >`](classlo6rs_1_1_c_native_type_3_01void_01_4.md)
 - Class: [`lo6rs::CNativeTypeBase`](classlo6rs_1_1_c_native_type_base.md)
 - Class: [`lo6rs::CNativeTypeBase< void >`](classlo6rs_1_1_c_native_type_base_3_01void_01_4.md)
+- Class: [`lo6rs::CNormalClassInfo`](classlo6rs_1_1_c_normal_class_info.md)
 - Class: [`lo6rs::CNullableCapability`](structlo6rs_1_1_c_nullable_capability.md)
 - Class: [`lo6rs::CNumericBounds`](structlo6rs_1_1_c_numeric_bounds.md)
 - Class: [`lo6rs::CNumericCapability`](structlo6rs_1_1_c_numeric_capability.md)
@@ -103,6 +109,7 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 - Class: [`lo6rs::CSerializedField`](structlo6rs_1_1_c_serialized_field.md)
 - Class: [`lo6rs::CSerializedMetadata`](structlo6rs_1_1_c_serialized_metadata.md)
 - Class: [`lo6rs::CSmartObjectType`](classlo6rs_1_1_c_smart_object_type.md)
+- Class: [`lo6rs::CSpecificException`](classlo6rs_1_1_c_specific_exception.md)
 - Class: [`lo6rs::CStaticEnumLabels`](classlo6rs_1_1_c_static_enum_labels.md)
 - Class: [`lo6rs::CString`](classlo6rs_1_1_c_string.md)
 - Class: [`lo6rs::CStringType`](classlo6rs_1_1_c_string_type.md)
@@ -128,15 +135,37 @@ Source: [`include/lo6rs/backends/imgui.hpp:3`](../../include/lo6rs/backends/imgu
 
 ## Members
 
+<a name="namespacelo6rs_1ab409380e9bcb9b2ed86a586326df1dde"></a>
+
+### ErrorPropagation
+
+```cpp
+enum class ErrorPropagation { RETURN_ERROR, THROW_EXCEPTION }
+```
+
+Source: [`include/lo6rs/call_stack_debug_context.hpp:14`](../../include/lo6rs/call_stack_debug_context.hpp#L14)
+
+The public entry point selects the initial reporting policy.
+
+<a name="namespacelo6rs_1ab409380e9bcb9b2ed86a586326df1ddea9ab2c189d1aa8b5f0944408bf36c7263"></a>
+
+**`RETURN_ERROR`**
+
+
+<a name="namespacelo6rs_1ab409380e9bcb9b2ed86a586326df1ddea5c2e82fadad4dae10ff499facac4ab02"></a>
+
+**`THROW_EXCEPTION`**
+
+
 <a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44e"></a>
 
 ### ErrorCode
 
 ```cpp
-enum class ErrorCode { UNSPECIFIED, UNEXPECTED_END_OF_INPUT, INPUT_FAILURE, INVALID_STREAM_CONFIGURATION, INVALID_BOOLEAN, VARINT_OVERFLOW, NONCANONICAL_VARINT, BINARY_VERSION_OUT_OF_RANGE, BINARY_VERSION_MISMATCH, STRING_LIMIT_EXCEEDED, INVALID_TEXT_DELIMITER, INVALID_TEXT_ESCAPE, UNESCAPED_CONTROL_CHARACTER, TEXT_TOKEN_LIMIT_EXCEEDED, MISSING_TEXT_TOKEN, INVALID_TEXT_NUMBER, OUTPUT_FAILURE, OUTPUT_SIZE_EXCEEDED, OPAQUE_CONTEXT_RESTRICTED, NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT, UNKNOWN_PROPERTY, TEXT_NUMBER_OUTPUT_FAILED }
+enum class ErrorCode { UNSPECIFIED, UNEXPECTED_END_OF_INPUT, INPUT_FAILURE, INVALID_STREAM_CONFIGURATION, INVALID_BOOLEAN, VARINT_OVERFLOW, NONCANONICAL_VARINT, BINARY_VERSION_OUT_OF_RANGE, BINARY_VERSION_MISMATCH, STRING_LIMIT_EXCEEDED, INVALID_TEXT_DELIMITER, INVALID_TEXT_ESCAPE, UNESCAPED_CONTROL_CHARACTER, TEXT_TOKEN_LIMIT_EXCEEDED, MISSING_TEXT_TOKEN, INVALID_TEXT_NUMBER, OUTPUT_FAILURE, OUTPUT_SIZE_EXCEEDED, OPAQUE_CONTEXT_RESTRICTED, NATIVE_OVERRIDE_REQUIRES_TYPED_EDIT, UNKNOWN_PROPERTY, TEXT_NUMBER_OUTPUT_FAILED, INVALID_TEXT_NAME, MISSING_TEXT_NAME, INVALID_OBJECT_IDENTITY, INVALID_INTEGER_SHAPE, INVALID_INTEGER_REPRESENTATION, INTEGER_WIDTH_EXCEEDED, INVALID_REFLECTION_NAME, INVALID_METADATA_DEFINITION, DUPLICATE_METADATA_DEFINITION, MISSING_METADATA_VALUE, INVALID_METADATA_KEY, INVALID_EXACT_NUMERIC_EVIDENCE, INVALID_BYTE_REGION, DIGEST_REGION_LIMIT, INVALID_DIGEST_ALGORITHM, INVALID_UNKNOWN_CLASS_DEFINITION, METADATA_CAPTURE_LIMIT, UNSUPPORTED_PROPERTY_OPERATION, INVALID_PROPERTY_STORAGE, INVALID_BOXED_PROPERTY_TYPE, PROPERTY_RANGE_VIOLATION, DUPLICATE_ASSOCIATIVE_KEY, INVALID_COMPATIBILITY_PROFILE, UNKNOWN_COMPATIBILITY_PROFILE, CLASS_DEFINITION_PUBLISHED, UNKNOWN_METHOD, AMBIGUOUS_METHOD, INVALID_RUNTIME_DEFINITION, DUPLICATE_CLASS_NAME, RESOURCE_RETENTION_OVERFLOW, INVALID_RESOURCE_OPERATION, CYCLIC_DIAGNOSTIC_CHAIN, INVALID_GRAPH_ENVELOPE, UNKNOWN_GRAPH_CLASS, REJECTED_GRAPH_CLASS, INVALID_OBJECT_FACTORY_RESULT, INVALID_DOCUMENT_CONSTRUCTION, NATIVE_INVOCATION_FAILED, EXPIRED_SCRIPT_OBJECT }
 ```
 
-Source: [`include/lo6rs/error.hpp:14`](../../include/lo6rs/error.hpp#L14)
+Source: [`include/lo6rs/error.hpp:19`](../../include/lo6rs/error.hpp#L19)
 
 Stable categories for migrated operations; legacy diagnostics may be unspecified.
 
@@ -250,6 +279,201 @@ Stable categories for migrated operations; legacy diagnostics may be unspecified
 **`TEXT_NUMBER_OUTPUT_FAILED`**
 
 
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea81419c11f8ffb5a8f26dacda26b62b59"></a>
+
+**`INVALID_TEXT_NAME`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eab6635b1d98af393ad7aaefad6ba937b3"></a>
+
+**`MISSING_TEXT_NAME`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea1547ca4291293c8840f7c7c7fc0f50cc"></a>
+
+**`INVALID_OBJECT_IDENTITY`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea38cf44f26db6d2a893bfb7c03e6e7ed6"></a>
+
+**`INVALID_INTEGER_SHAPE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea90d8c6e558acf10e3f5efa6492a712e6"></a>
+
+**`INVALID_INTEGER_REPRESENTATION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea3a4feaf80e59c0ba689dc3cbee5374d1"></a>
+
+**`INTEGER_WIDTH_EXCEEDED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea795fd97ea144cb44ac24853467ecf80a"></a>
+
+**`INVALID_REFLECTION_NAME`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eafd2a31b310611ffb6ca1ee52289b0091"></a>
+
+**`INVALID_METADATA_DEFINITION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea3c88c8b0d3d7849f4c927038fee463b8"></a>
+
+**`DUPLICATE_METADATA_DEFINITION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eababc0729903980b31bfe33654d79707f"></a>
+
+**`MISSING_METADATA_VALUE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea1aac6006d55ae13293d91c14248a860f"></a>
+
+**`INVALID_METADATA_KEY`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea66fd30ffbf1d331b7ed591efbd259f7e"></a>
+
+**`INVALID_EXACT_NUMERIC_EVIDENCE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eaba663a94f46e345557b43536d336289d"></a>
+
+**`INVALID_BYTE_REGION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eac1aff7fb2d1595796cbc6b2bc971e981"></a>
+
+**`DIGEST_REGION_LIMIT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea4871ba7513ef3fdf2315988efb867e95"></a>
+
+**`INVALID_DIGEST_ALGORITHM`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea9aed5e24420ea459da4fa8fabdf71836"></a>
+
+**`INVALID_UNKNOWN_CLASS_DEFINITION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eae8b8c9b1600ac51dd25c8c95b2e96476"></a>
+
+**`METADATA_CAPTURE_LIMIT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea5e9de43361747fdfad2f9bf1d4ed6a7e"></a>
+
+**`UNSUPPORTED_PROPERTY_OPERATION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea1858cfec594b92e8a9d03792a4459f8c"></a>
+
+**`INVALID_PROPERTY_STORAGE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea225da919f33b1fa14dfd61e3be9dd2b5"></a>
+
+**`INVALID_BOXED_PROPERTY_TYPE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eac0d3d8db5f4cee0f51b25b867ef5ab4f"></a>
+
+**`PROPERTY_RANGE_VIOLATION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eaed09d9ee3d48647d3564b293813f3c74"></a>
+
+**`DUPLICATE_ASSOCIATIVE_KEY`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eab51c09f493e89ff9ddb53c1721096c68"></a>
+
+**`INVALID_COMPATIBILITY_PROFILE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ead9dea49ce9a0a3d95dc9d912f1c6ff12"></a>
+
+**`UNKNOWN_COMPATIBILITY_PROFILE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea8c30e28ad54ecc475be8fb159de1d115"></a>
+
+**`CLASS_DEFINITION_PUBLISHED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea0f3bca47e8ed8ca0aa6450fb0acac11a"></a>
+
+**`UNKNOWN_METHOD`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eafd7cfcf2184a469b32a63efe27f80143"></a>
+
+**`AMBIGUOUS_METHOD`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea60a70acbefe7bb48f8462c024d04d113"></a>
+
+**`INVALID_RUNTIME_DEFINITION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea6941e082907c638a37c4e55543027a94"></a>
+
+**`DUPLICATE_CLASS_NAME`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea562193d206fba6524d4b9654faaa6ccf"></a>
+
+**`RESOURCE_RETENTION_OVERFLOW`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea30fb53fbdf0e35844799bdec292ee6cf"></a>
+
+**`INVALID_RESOURCE_OPERATION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea5cd1dce21ce7fc440c5f8958d9f101ff"></a>
+
+**`CYCLIC_DIAGNOSTIC_CHAIN`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44eaa6f1961208d1d5df7890d1faeebe59fd"></a>
+
+**`INVALID_GRAPH_ENVELOPE`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea79241cb1a73ed50098afbdc1331bb800"></a>
+
+**`UNKNOWN_GRAPH_CLASS`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea144d30da29092613af37611cd0964a39"></a>
+
+**`REJECTED_GRAPH_CLASS`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea69e5aa317718e786dc009f16e8e6f599"></a>
+
+**`INVALID_OBJECT_FACTORY_RESULT`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea17e1f9783055aeedda9eb9e5a66c3271"></a>
+
+**`INVALID_DOCUMENT_CONSTRUCTION`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea834f3e19cfd33fae5ed4b976150ef6d9"></a>
+
+**`NATIVE_INVOCATION_FAILED`**
+
+
+<a name="namespacelo6rs_1a58176e392f85a696d7ffd8feae4dd44ea6dd9d0abf885c939edb0ce95f9763238"></a>
+
+**`EXPIRED_SCRIPT_OBJECT`**
+
+
 <a name="namespacelo6rs_1ab7fb93efd614cef6832011567a27781f"></a>
 
 ### ListRegistration
@@ -302,7 +526,7 @@ Positional IDs may shift; stable slots are not renumbered by deletion.
 enum class MetadataTarget { CLASS_DEFINITION, PROPERTY, BOTH }
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:42`](../../include/lo6rs/metadata_contract.hpp#L42)
+Source: [`include/lo6rs/metadata_contract.hpp:99`](../../include/lo6rs/metadata_contract.hpp#L99)
 
 <a name="namespacelo6rs_1adccc9db59c26057b64604ee2f650e432aaf48ed322cfba9109f2eea7471666450"></a>
 
@@ -575,7 +799,7 @@ Semantic presentation identity, independent of structural kind and wire shape.
 enum class RecoveredMetadataStatus { VALID, UNKNOWN_KEY, DUPLICATE_KEY, INVALID_VALUE, UNSUPPORTED_ENCODING }
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:20`](../../include/lo6rs/unknown_definitions.hpp#L20)
+Source: [`include/lo6rs/unknown_definitions.hpp:67`](../../include/lo6rs/unknown_definitions.hpp#L67)
 
 <a name="namespacelo6rs_1a4ecebbf830f8fb5ff2b382df0936aba5ac9f1a6384b1c466d4612f513bd8e13ea"></a>
 
@@ -620,7 +844,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:7`](../../include/lo6rs/de
 using lo6rs::CRuntimeDefinedObject = CRuntimeDefined<CObject>
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:205`](../../include/lo6rs/detail/runtime_class_impl.hpp#L205)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:230`](../../include/lo6rs/detail/runtime_class_impl.hpp#L230)
 
 <a name="namespacelo6rs_1ae75a656a18dcc2c6edabbc5de5f288f7"></a>
 
@@ -630,7 +854,19 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:205`](../../include/lo6rs/
 using lo6rs::CError = serialization::CError
 ```
 
-Source: [`include/lo6rs/error.hpp:118`](../../include/lo6rs/error.hpp#L118)
+Source: [`include/lo6rs/error.hpp:281`](../../include/lo6rs/error.hpp#L281)
+
+<a name="namespacelo6rs_1aa23fa79801527ca5baec1c89f23cec3e"></a>
+
+### CLegacyException
+
+```cpp
+using lo6rs::CLegacyException = serialization::CLegacyException
+```
+
+Source: [`include/lo6rs/error.hpp:359`](../../include/lo6rs/error.hpp#L359)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1a025926e6dfaa7a539e7024e7d4293d70"></a>
 
@@ -675,7 +911,7 @@ Source: [`include/lo6rs/lists/positional_list.hpp:160`](../../include/lo6rs/list
 using lo6rs::TypePtr = std::shared_ptr<const CType>
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:41`](../../include/lo6rs/metadata_contract.hpp#L41)
+Source: [`include/lo6rs/metadata_contract.hpp:98`](../../include/lo6rs/metadata_contract.hpp#L98)
 
 <a name="namespacelo6rs_1af53802b32d83dded0b92e4d419ae04f4"></a>
 
@@ -685,7 +921,17 @@ Source: [`include/lo6rs/metadata_contract.hpp:41`](../../include/lo6rs/metadata_
 using lo6rs::MetadataValues = memory::Vector<CMetadataValue>
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:99`](../../include/lo6rs/metadata_contract.hpp#L99)
+Source: [`include/lo6rs/metadata_contract.hpp:191`](../../include/lo6rs/metadata_contract.hpp#L191)
+
+<a name="namespacelo6rs_1a8f4c074fd23e597a6c0f9cda3905bbb5"></a>
+
+### ClassAccessor
+
+```cpp
+using lo6rs::ClassAccessor = const CClassInfo& (*)()
+```
+
+Source: [`include/lo6rs/reflection/class_reference.hpp:12`](../../include/lo6rs/reflection/class_reference.hpp#L12)
 
 <a name="namespacelo6rs_1a42b0accc07ca969eb1126249f06260b6"></a>
 
@@ -706,7 +952,7 @@ template <EnumerationStorage T>
 using lo6rs::CEnumType = CEnumeratedType<T>
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:119`](../../include/lo6rs/reflection/enumeration.hpp#L119)
+Source: [`include/lo6rs/reflection/enumeration.hpp:191`](../../include/lo6rs/reflection/enumeration.hpp#L191)
 
 <a name="namespacelo6rs_1a384b0bd3ca4a8405261f4efb1b29cfde"></a>
 
@@ -717,17 +963,7 @@ template <class T>
 using lo6rs::TypedType = std::shared_ptr<const CNativeTypeBase<T>>
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:387`](../../include/lo6rs/reflection/native_type.hpp#L387)
-
-<a name="namespacelo6rs_1a8f4c074fd23e597a6c0f9cda3905bbb5"></a>
-
-### ClassAccessor
-
-```cpp
-using lo6rs::ClassAccessor = const CClassInfo& (*)()
-```
-
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:30`](../../include/lo6rs/reflection/type_capabilities.hpp#L30)
+Source: [`include/lo6rs/reflection/native_type.hpp:815`](../../include/lo6rs/reflection/native_type.hpp#L815)
 
 <a name="namespacelo6rs_1a8568b0892d0e3d73f3337014fe96af5b"></a>
 
@@ -762,7 +998,7 @@ using lo6rs::CTypeCapabilities = std::tuple<
    const CVariantCapability*, const CFallbackStorageCapability*, const CBinaryLayoutCapability*>
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:167`](../../include/lo6rs/reflection/type_capabilities.hpp#L167)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:210`](../../include/lo6rs/reflection/type_capabilities.hpp#L210)
 
 Fixed tuple slots are resolved by C++ type at compile time.
 
@@ -787,7 +1023,7 @@ Source: [`include/lo6rs/result_fwd.hpp:19`](../../include/lo6rs/result_fwd.hpp#L
 using lo6rs::RecoveredMetadata = memory::Vector<CRecoveredMetadata>
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:32`](../../include/lo6rs/unknown_definitions.hpp#L32)
+Source: [`include/lo6rs/unknown_definitions.hpp:79`](../../include/lo6rs/unknown_definitions.hpp#L79)
 
 <a name="namespacelo6rs_1aa1cd1153e22a24b9fd5a9c7b000eca93"></a>
 
@@ -797,7 +1033,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:32`](../../include/lo6rs/unknown
 std::string_view lo6rs::DYNAMIC_SECTION_NAME = "Dynamic Properties"
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:59`](../../include/lo6rs/reflection/dynamic_properties.hpp#L59)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:113`](../../include/lo6rs/reflection/dynamic_properties.hpp#L113)
 
 <a name="namespacelo6rs_1aaf0d44208429ad90d386c28f0146dd0a"></a>
 
@@ -819,7 +1055,7 @@ TypedType< U > lo6rs::bitfield_type(std::vector< CBitfieldField > fields)
 requires (!std::same_as<U, bool> && sizeof(U) <= 8)
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:250`](../../include/lo6rs/bitfield.hpp#L250)
+Source: [`include/lo6rs/bitfield.hpp:545`](../../include/lo6rs/bitfield.hpp#L545)
 
 <a name="namespacelo6rs_1a78bad6bb9bfce486137eaf6ed252a13c"></a>
 
@@ -849,7 +1085,7 @@ Source: [`include/lo6rs/cstring.hpp:81`](../../include/lo6rs/cstring.hpp#L81)
 memory::any lo6rs::dispatch_runtime_method(CObjectView receiver, std::string_view name, const std::vector< memory::any > &arguments={})
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:89`](../../include/lo6rs/detail/runtime_class_impl.hpp#L89)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:108`](../../include/lo6rs/detail/runtime_class_impl.hpp#L108)
 
 <a name="namespacelo6rs_1acbcc306791f5dc7be4ce8b2ce3130355"></a>
 
@@ -859,7 +1095,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:89`](../../include/lo6rs/d
 const CClassInfo & lo6rs::register_runtime_class(std::unique_ptr< CClassInfo > info_ptr)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:351`](../../include/lo6rs/detail/runtime_class_impl.hpp#L351)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:384`](../../include/lo6rs/detail/runtime_class_impl.hpp#L384)
 
 <a name="namespacelo6rs_1a7b1dbd7484ffd991722d3abfb2879781"></a>
 
@@ -934,7 +1170,7 @@ template <class T, class Tag>
 TypedType< CListIndex< Tag > > lo6rs::list_item_type(CList< T, Tag > &(*accessor_ptr)(), bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:134`](../../include/lo6rs/lists/item_type.hpp#L134)
+Source: [`include/lo6rs/lists/item_type.hpp:270`](../../include/lo6rs/lists/item_type.hpp#L270)
 
 <a name="namespacelo6rs_1a8e46d846047e5f1fa5a1ffa6b057ed00"></a>
 
@@ -945,7 +1181,7 @@ template <class T, class Tag>
 TypedType< CContextListIndex< Tag > > lo6rs::contextual_list_item_type(CList< T, Tag > &(*accessor_ptr)(), bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:139`](../../include/lo6rs/lists/item_type.hpp#L139)
+Source: [`include/lo6rs/lists/item_type.hpp:275`](../../include/lo6rs/lists/item_type.hpp#L275)
 
 <a name="namespacelo6rs_1a7c1b750e1e3ce5040199360646b36f9a"></a>
 
@@ -1008,7 +1244,7 @@ Source: [`include/lo6rs/maps/map_type.hpp:111`](../../include/lo6rs/maps/map_typ
 bool lo6rs::metadata_applies(MetadataTarget declared, MetadataTarget target) noexcept
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:43`](../../include/lo6rs/metadata_contract.hpp#L43)
+Source: [`include/lo6rs/metadata_contract.hpp:100`](../../include/lo6rs/metadata_contract.hpp#L100)
 
 <a name="namespacelo6rs_1a46d00ed6bd3f2bb85a8b4bd0ff3e3344"></a>
 
@@ -1018,7 +1254,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:43`](../../include/lo6rs/metadata_
 const CMetadataSchema & lo6rs::application_metadata_schema()
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:89`](../../include/lo6rs/metadata_contract.hpp#L89)
+Source: [`include/lo6rs/metadata_contract.hpp:181`](../../include/lo6rs/metadata_contract.hpp#L181)
 
 Exactly one definition supplied by the final application.
 
@@ -1032,7 +1268,7 @@ It must return an immutable, first-use schema with a lifetime spanning class reg
 const CMetadataSchema & lo6rs::metadata_schema()
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:90`](../../include/lo6rs/metadata_contract.hpp#L90)
+Source: [`include/lo6rs/metadata_contract.hpp:182`](../../include/lo6rs/metadata_contract.hpp#L182)
 
 <a name="namespacelo6rs_1a85d970d9e556e1d1636e4b35d48e96b3"></a>
 
@@ -1042,7 +1278,55 @@ Source: [`include/lo6rs/metadata_contract.hpp:90`](../../include/lo6rs/metadata_
 const CMetadataValue * lo6rs::find_metadata_value(const MetadataValues &values, std::string_view key) noexcept
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:100`](../../include/lo6rs/metadata_contract.hpp#L100)
+Source: [`include/lo6rs/metadata_contract.hpp:192`](../../include/lo6rs/metadata_contract.hpp#L192)
+
+<a name="namespacelo6rs_1ab090ea8d5f671608b34b1f4dc0d6da7b"></a>
+
+### tryRequireMetadataValue
+
+```cpp
+CResult< const CMetadataValue * > lo6rs::tryRequireMetadataValue(const MetadataValues &values, std::string_view key)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:222`](../../include/lo6rs/metadata_contract.hpp#L222)
+
+Missing keys produce a failure, never a null successful value.
+
+Borrowed values have the same lifetime/invalidation rules as the underlying vector.
+
+<a name="namespacelo6rs_1a76adeb09c4cab375553a933abf864f17"></a>
+
+### tryAppendMetadata
+
+```cpp
+CResult< std::monostate > lo6rs::tryAppendMetadata(MetadataValues &values, std::string_view key, memory::any value, std::string_view owner)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:226`](../../include/lo6rs/metadata_contract.hpp#L226)
+
+<a name="namespacelo6rs_1af333dab69c8ad236e1d90d5ba594d417"></a>
+
+### requireMetadataValue
+
+```cpp
+const CMetadataValue & lo6rs::requireMetadataValue(const MetadataValues &values, std::string_view key)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:235`](../../include/lo6rs/metadata_contract.hpp#L235)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
+
+<a name="namespacelo6rs_1a2bdfe1622f68cfe95bca2a87a764c288"></a>
+
+### appendMetadata
+
+```cpp
+void lo6rs::appendMetadata(MetadataValues &values, std::string_view key, memory::any value, std::string_view owner)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:241`](../../include/lo6rs/metadata_contract.hpp#L241)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
 
 <a name="namespacelo6rs_1a37308c08d3e6f8b4a6aa7cb8f4388221"></a>
 
@@ -1052,7 +1336,9 @@ Source: [`include/lo6rs/metadata_contract.hpp:100`](../../include/lo6rs/metadata
 const CMetadataValue & lo6rs::require_metadata_value(const MetadataValues &values, std::string_view key)
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:107`](../../include/lo6rs/metadata_contract.hpp#L107)
+Source: [`include/lo6rs/metadata_contract.hpp:252`](../../include/lo6rs/metadata_contract.hpp#L252)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1a12a80ee29b51fca7393584b05807572b"></a>
 
@@ -1062,7 +1348,9 @@ Source: [`include/lo6rs/metadata_contract.hpp:107`](../../include/lo6rs/metadata
 void lo6rs::append_metadata(MetadataValues &values, std::string_view key, memory::any value, std::string_view owner)
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:113`](../../include/lo6rs/metadata_contract.hpp#L113)
+Source: [`include/lo6rs/metadata_contract.hpp:260`](../../include/lo6rs/metadata_contract.hpp#L260)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1a348aa29d271fd7d57d4d94828beeacda"></a>
 
@@ -1072,7 +1360,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:113`](../../include/lo6rs/metadata
 std::vector< CReflectedPropertyView > lo6rs::reflected_properties(CObjectView view)
 ```
 
-Source: [`include/lo6rs/property_view.hpp:247`](../../include/lo6rs/property_view.hpp#L247)
+Source: [`include/lo6rs/property_view.hpp:243`](../../include/lo6rs/property_view.hpp#L243)
 
 <a name="namespacelo6rs_1a491306dcc9feac0a30e67d15acd8a057"></a>
 
@@ -1082,7 +1370,7 @@ Source: [`include/lo6rs/property_view.hpp:247`](../../include/lo6rs/property_vie
 CReflectedPropertyView lo6rs::reflected_property(CObjectView view, std::string_view name)
 ```
 
-Source: [`include/lo6rs/property_view.hpp:271`](../../include/lo6rs/property_view.hpp#L271)
+Source: [`include/lo6rs/property_view.hpp:267`](../../include/lo6rs/property_view.hpp#L267)
 
 <a name="namespacelo6rs_1a4b26ee97310323a7e1bcc7d27c37afa4"></a>
 
@@ -1092,7 +1380,7 @@ Source: [`include/lo6rs/property_view.hpp:271`](../../include/lo6rs/property_vie
 std::vector< CReflectedPropertyView > lo6rs::reflected_properties(CObjectView view, const serialization::CContext &context)
 ```
 
-Source: [`include/lo6rs/property_view.hpp:298`](../../include/lo6rs/property_view.hpp#L298)
+Source: [`include/lo6rs/property_view.hpp:294`](../../include/lo6rs/property_view.hpp#L294)
 
 Resolve the same effective fields used by persistence.
 
@@ -1106,7 +1394,7 @@ Ordinary native reflection is intentionally unaffected. Adapter projections are 
 CReflectedPropertyView lo6rs::reflected_property(CObjectView view, std::string_view name, const serialization::CContext &context)
 ```
 
-Source: [`include/lo6rs/property_view.hpp:339`](../../include/lo6rs/property_view.hpp#L339)
+Source: [`include/lo6rs/property_view.hpp:337`](../../include/lo6rs/property_view.hpp#L337)
 
 <a name="namespacelo6rs_1a7591e005d400aa97d67d1ba3a2fa8392"></a>
 
@@ -1117,7 +1405,7 @@ template <class T, std::size_t N>
 TypedType< std::array< T, N > > lo6rs::array_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:171`](../../include/lo6rs/reflection/array.hpp#L171)
+Source: [`include/lo6rs/reflection/array.hpp:370`](../../include/lo6rs/reflection/array.hpp#L370)
 
 <a name="namespacelo6rs_1a42fc2441a1556f5c52d0a795aa7c9709"></a>
 
@@ -1129,7 +1417,7 @@ TypedType< std::map< K, V, C, A > > lo6rs::map_type(TypedType< K > key, TypedTyp
 requires serialization::FullySerializable<std::map<K, V, C, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:158`](../../include/lo6rs/reflection/associative.hpp#L158)
+Source: [`include/lo6rs/reflection/associative.hpp:454`](../../include/lo6rs/reflection/associative.hpp#L454)
 
 <a name="namespacelo6rs_1a553fd68c649b569920ea74dbef6659eb"></a>
 
@@ -1141,17 +1429,7 @@ TypedType< std::unordered_map< K, V, H, E, A > > lo6rs::unordered_map_type(Typed
 requires serialization::FullySerializable<std::unordered_map<K, V, H, E, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:164`](../../include/lo6rs/reflection/associative.hpp#L164)
-
-<a name="namespacelo6rs_1adc8412521ab4ece90e0198c93cd95266"></a>
-
-### validate\_metadata
-
-```cpp
-void lo6rs::validate_metadata(MetadataValues &values, MetadataTarget target, std::string_view owner, bool require_keys_bool=true)
-```
-
-Source: [`include/lo6rs/reflection/class_info.hpp:14`](../../include/lo6rs/reflection/class_info.hpp#L14)
+Source: [`include/lo6rs/reflection/associative.hpp:460`](../../include/lo6rs/reflection/associative.hpp#L460)
 
 <a name="namespacelo6rs_1a36a66b020ec9781902912e767e9b5089"></a>
 
@@ -1161,7 +1439,7 @@ Source: [`include/lo6rs/reflection/class_info.hpp:14`](../../include/lo6rs/refle
 void lo6rs::visit_owned_resource_references(const CObject &obj, const ResourceReferenceVisitor &visit)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:593`](../../include/lo6rs/reflection/class_info.hpp#L593)
+Source: [`include/lo6rs/reflection/class_info.hpp:1130`](../../include/lo6rs/reflection/class_info.hpp#L1130)
 
 <a name="namespacelo6rs_1a82286f13ce68ba140f994aea1c76243d"></a>
 
@@ -1186,7 +1464,19 @@ Unregistered descriptors never authorize a downcast merely because they share th
 const CDynamicPropertySchema * lo6rs::dynamic_property_schema() noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:49`](../../include/lo6rs/reflection/dynamic_properties.hpp#L49)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:91`](../../include/lo6rs/reflection/dynamic_properties.hpp#L91)
+
+<a name="namespacelo6rs_1a44b3650876594831a4bd4f7e4d0caf90"></a>
+
+### configure\_dynamic\_properties\_impl
+
+```cpp
+CType::OperationResult lo6rs::configure_dynamic_properties_impl(CDynamicPropertySchema schema, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:96`](../../include/lo6rs/reflection/dynamic_properties.hpp#L96)
+
+Install once; rejection never replaces the previous vocabulary.
 
 <a name="namespacelo6rs_1a2ac7af71f71027dc8c5c4cdd310410b1"></a>
 
@@ -1196,7 +1486,9 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:49`](../../include/lo6
 void lo6rs::configure_dynamic_properties(CDynamicPropertySchema schema)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:53`](../../include/lo6rs/reflection/dynamic_properties.hpp#L53)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:107`](../../include/lo6rs/reflection/dynamic_properties.hpp#L107)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1ae01c37e7cdd03d2b87b8be5b204792db"></a>
 
@@ -1207,7 +1499,33 @@ template <EnumerationStorage T>
 TypedType< T > lo6rs::enum_type(std::vector< std::pair< T, CName > > values, std::type_identity_t< std::optional< T > > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:121`](../../include/lo6rs/reflection/enumeration.hpp#L121)
+Source: [`include/lo6rs/reflection/enumeration.hpp:193`](../../include/lo6rs/reflection/enumeration.hpp#L193)
+
+<a name="namespacelo6rs_1a74b2322a39c126c79425459a05a343cf"></a>
+
+### enable\_error\_reflection
+
+```cpp
+void lo6rs::enable_error_reflection() noexcept
+```
+
+Source: [`include/lo6rs/reflection/error_classes.hpp:226`](../../include/lo6rs/reflection/error_classes.hpp#L226)
+
+Transitional hook installation, also performed by this header's startup registrar.
+
+Kept for source compatibility while narrow diagnostic linkage is separated.
+
+<a name="namespacelo6rs_1a27b5b3a2e1912b703ef0ee4ebb96cee4"></a>
+
+### initialize\_error\_reflection
+
+```cpp
+void lo6rs::initialize_error_reflection()
+```
+
+Source: [`include/lo6rs/reflection/error_classes.hpp:234`](../../include/lo6rs/reflection/error_classes.hpp#L234)
+
+Register all built-in diagnostic classes for reconstruction of persisted errors, even if no error of the relevant type has yet been inspected.
 
 <a name="namespacelo6rs_1ae10245429e03a352b65c979c7d7dc791"></a>
 
@@ -1265,6 +1583,17 @@ requires ((std::is_object_v<T> || std::is_void_v<T>) && !std::is_volatile_v<T>)
 
 Source: [`include/lo6rs/reflection/native_pointer.hpp:50`](../../include/lo6rs/reflection/native_pointer.hpp#L50)
 
+<a name="namespacelo6rs_1a68b7e4cf4e8f93b433167f3a3966209a"></a>
+
+### tryCanonicalType
+
+```cpp
+template <class T>
+CResult< TypedType< T > > lo6rs::tryCanonicalType(TypedType< T > candidate)
+```
+
+Source: [`include/lo6rs/reflection/native_type.hpp:834`](../../include/lo6rs/reflection/native_type.hpp#L834)
+
 <a name="namespacelo6rs_1a1ac23ecc3c14bb4977f7de480e6b0c0d"></a>
 
 ### canonical\_type
@@ -1274,7 +1603,9 @@ template <class T>
 TypedType< T > lo6rs::canonical_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:389`](../../include/lo6rs/reflection/native_type.hpp#L389)
+Source: [`include/lo6rs/reflection/native_type.hpp:843`](../../include/lo6rs/reflection/native_type.hpp#L843)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1afe0b2f73aecd06193ac7c2416a5151ad"></a>
 
@@ -1285,7 +1616,7 @@ template <class D, class... A>
 auto lo6rs::make_type(A &&... args)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:406`](../../include/lo6rs/reflection/native_type.hpp#L406)
+Source: [`include/lo6rs/reflection/native_type.hpp:850`](../../include/lo6rs/reflection/native_type.hpp#L850)
 
 <a name="namespacelo6rs_1a55df29d46bd78bc6c01e782b60bcdd70"></a>
 
@@ -1296,7 +1627,7 @@ template <class T>
 TypedType< T > lo6rs::value_type()
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:409`](../../include/lo6rs/reflection/native_type.hpp#L409)
+Source: [`include/lo6rs/reflection/native_type.hpp:853`](../../include/lo6rs/reflection/native_type.hpp#L853)
 
 <a name="namespacelo6rs_1a1fd64ec3f6ee8cc4822f808443f52c44"></a>
 
@@ -1308,7 +1639,7 @@ const T * lo6rs::object_cast(const CObject *ptr) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:222`](../../include/lo6rs/reflection/object_base.hpp#L222)
+Source: [`include/lo6rs/reflection/object_base.hpp:248`](../../include/lo6rs/reflection/object_base.hpp#L248)
 
 Query the declared native inheritance chain, without consulting GetClassInfo().
 
@@ -1324,7 +1655,7 @@ T * lo6rs::object_cast(CObject *ptr) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:227`](../../include/lo6rs/reflection/object_base.hpp#L227)
+Source: [`include/lo6rs/reflection/object_base.hpp:253`](../../include/lo6rs/reflection/object_base.hpp#L253)
 
 <a name="namespacelo6rs_1a69750a8f08f3c1fa878a9af4da289bfd"></a>
 
@@ -1336,7 +1667,7 @@ T * lo6rs::object_cast(std::nullptr_t) noexcept
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:232`](../../include/lo6rs/reflection/object_base.hpp#L232)
+Source: [`include/lo6rs/reflection/object_base.hpp:258`](../../include/lo6rs/reflection/object_base.hpp#L258)
 
 <a name="namespacelo6rs_1ac4b3ca46ab596b57933e948eceead8c6"></a>
 
@@ -1348,7 +1679,7 @@ std::shared_ptr< std::conditional_t< std::is_const_v< S >, const T, T > > lo6rs:
 requires std::derived_from<std::remove_const_t<T>, CObject> && std::derived_from<std::remove_const_t<S>, CObject> && (!std::is_volatile_v<T> && !std::is_volatile_v<S>)
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:241`](../../include/lo6rs/reflection/object_base.hpp#L241)
+Source: [`include/lo6rs/reflection/object_base.hpp:267`](../../include/lo6rs/reflection/object_base.hpp#L267)
 
 Alias the existing ownership block on success.
 
@@ -1364,7 +1695,7 @@ TypedType< T * > lo6rs::object_pointer_type(bool nullable_bool=true)
 requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:68`](../../include/lo6rs/reflection/object_references.hpp#L68)
+Source: [`include/lo6rs/reflection/object_references.hpp:110`](../../include/lo6rs/reflection/object_references.hpp#L110)
 
 <a name="namespacelo6rs_1a483a503b8003fae031f2521f4e170c44"></a>
 
@@ -1375,7 +1706,7 @@ template <class T>
 TypedType< std::shared_ptr< T > > lo6rs::shared_object_type(bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:169`](../../include/lo6rs/reflection/object_references.hpp#L169)
+Source: [`include/lo6rs/reflection/object_references.hpp:256`](../../include/lo6rs/reflection/object_references.hpp#L256)
 
 <a name="namespacelo6rs_1a344b7c32adbd199f64d2e1147a94db6f"></a>
 
@@ -1386,7 +1717,7 @@ template <class T>
 TypedType< std::weak_ptr< T > > lo6rs::weak_object_type(bool nullable_bool=true)
 ```
 
-Source: [`include/lo6rs/reflection/object_references.hpp:172`](../../include/lo6rs/reflection/object_references.hpp#L172)
+Source: [`include/lo6rs/reflection/object_references.hpp:259`](../../include/lo6rs/reflection/object_references.hpp#L259)
 
 <a name="namespacelo6rs_1ad975c1f216900b41effd8677b678cdb4"></a>
 
@@ -1397,7 +1728,21 @@ template <class T>
 TypedType< std::optional< T > > lo6rs::optional_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/optional.hpp:139`](../../include/lo6rs/reflection/optional.hpp#L139)
+Source: [`include/lo6rs/reflection/optional.hpp:300`](../../include/lo6rs/reflection/optional.hpp#L300)
+
+<a name="namespacelo6rs_1a7e89fcfab9aea8ac7ca728486e0cc76c"></a>
+
+### try\_register\_runtime\_class
+
+```cpp
+CResult< const CClassInfo * > lo6rs::try_register_runtime_class(std::unique_ptr< CClassInfo > info_ptr, RuntimeClassFactory factory)
+```
+
+Source: [`include/lo6rs/reflection/registry.hpp:194`](../../include/lo6rs/reflection/registry.hpp#L194)
+
+Transfer an unpublished runtime class to the permanent registry.
+
+The supplied factory is retained, not called until an instance is requested.
 
 <a name="namespacelo6rs_1ad6a7b893954857a0ed0641ea041f1ca1"></a>
 
@@ -1407,21 +1752,31 @@ Source: [`include/lo6rs/reflection/optional.hpp:139`](../../include/lo6rs/reflec
 const CClassInfo & lo6rs::register_runtime_class(std::unique_ptr< CClassInfo > info_ptr, RuntimeClassFactory factory)
 ```
 
-Source: [`include/lo6rs/reflection/registry.hpp:45`](../../include/lo6rs/reflection/registry.hpp#L45)
+Source: [`include/lo6rs/reflection/registry.hpp:200`](../../include/lo6rs/reflection/registry.hpp#L200)
 
-Transfer ownership of a fully built descriptor to the permanent class registry.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-Native bridge code is responsible for implementing its declared C++ base. Registration is append-only and, like other registry operations, single-threaded.
-
-<a name="namespacelo6rs_1a924867dda21bfb574c1cc1b6d1c6adc4"></a>
+<a name="namespacelo6rs_1a77aa567ea45c79260187ec620c25082f"></a>
 
 ### class\_registry
 
 ```cpp
-const memory::Vector< const CClassInfo * > & lo6rs::class_registry()
+const auto & lo6rs::class_registry()
 ```
 
-Source: [`include/lo6rs/reflection/registry.hpp:74`](../../include/lo6rs/reflection/registry.hpp#L74)
+Source: [`include/lo6rs/reflection/registry.hpp:214`](../../include/lo6rs/reflection/registry.hpp#L214)
+
+<a name="namespacelo6rs_1a58abb4edfdc9cec758005684d52afeed"></a>
+
+### tryIntegerType
+
+```cpp
+template <std::integral T>
+CResult< TypedType< T > > lo6rs::tryIntegerType(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
+requires (!std::same_as<T, bool>)
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:108`](../../include/lo6rs/reflection/scalar_types.hpp#L108)
 
 <a name="namespacelo6rs_1aa0dfae36cbef3ba1e2eef919829e38b9"></a>
 
@@ -1433,7 +1788,9 @@ TypedType< T > lo6rs::integer_type(T min=std::numeric_limits< T >::lowest(), T m
 requires (!std::same_as<T, bool>)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:59`](../../include/lo6rs/reflection/scalar_types.hpp#L59)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:117`](../../include/lo6rs/reflection/scalar_types.hpp#L117)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1acf4d282432ca59042c8fbbf3ef828adb"></a>
 
@@ -1443,7 +1800,18 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:59`](../../include/lo6rs/ref
 TypedType< std::string > lo6rs::string_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:64`](../../include/lo6rs/reflection/scalar_types.hpp#L64)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:123`](../../include/lo6rs/reflection/scalar_types.hpp#L123)
+
+<a name="namespacelo6rs_1a6716aabb2de2c30b4f390990e577ae17"></a>
+
+### tryFloatType
+
+```cpp
+template <std::floating_point T>
+CResult< TypedType< T > > lo6rs::tryFloatType(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:223`](../../include/lo6rs/reflection/scalar_types.hpp#L223)
 
 <a name="namespacelo6rs_1a470e3540aea4e6da7bed8192e3246097"></a>
 
@@ -1454,7 +1822,9 @@ template <std::floating_point T>
 TypedType< T > lo6rs::float_type(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:115`](../../include/lo6rs/reflection/scalar_types.hpp#L115)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:231`](../../include/lo6rs/reflection/scalar_types.hpp#L231)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1a566ce27516b60f189b6d1f00edfd66ca"></a>
 
@@ -1464,7 +1834,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:115`](../../include/lo6rs/re
 TypedType< void > lo6rs::void_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:120`](../../include/lo6rs/reflection/scalar_types.hpp#L120)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:237`](../../include/lo6rs/reflection/scalar_types.hpp#L237)
 
 <a name="namespacelo6rs_1a68e4e36b8f17772798eb38e705880c99"></a>
 
@@ -1476,7 +1846,7 @@ TypedType< T > lo6rs::value_type(T initial)
 requires std::copy_constructible<T> && std::equality_comparable<T>
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:162`](../../include/lo6rs/reflection/scalar_types.hpp#L162)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:296`](../../include/lo6rs/reflection/scalar_types.hpp#L296)
 
 <a name="namespacelo6rs_1a2a15a70c778c7bd57bbf471f112919bc"></a>
 
@@ -1486,7 +1856,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:162`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:165`](../../include/lo6rs/reflection/scalar_types.hpp#L165)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:299`](../../include/lo6rs/reflection/scalar_types.hpp#L299)
 
 <a name="namespacelo6rs_1a6699c8037064a0d977053dd3c96b1b9a"></a>
 
@@ -1496,7 +1866,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:165`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type(bool initial_bool)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:168`](../../include/lo6rs/reflection/scalar_types.hpp#L168)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:302`](../../include/lo6rs/reflection/scalar_types.hpp#L302)
 
 <a name="namespacelo6rs_1ac5e2cbf2a1a32642708949a65abd3f8b"></a>
 
@@ -1508,7 +1878,7 @@ TypedType< std::vector< T, A > > lo6rs::sequence_type(TypedType< T > e)
 requires (!std::same_as<T, bool>) && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 ```
 
-Source: [`include/lo6rs/reflection/sequence.hpp:119`](../../include/lo6rs/reflection/sequence.hpp#L119)
+Source: [`include/lo6rs/reflection/sequence.hpp:295`](../../include/lo6rs/reflection/sequence.hpp#L295)
 
 <a name="namespacelo6rs_1a1920141c0cc166fc49b5af7ebf617941"></a>
 
@@ -1520,7 +1890,25 @@ TypedType< std::variant< T... > > lo6rs::variant_type(TypedType< T >... types)
 requires VariantStorage<T...>
 ```
 
-Source: [`include/lo6rs/reflection/variant.hpp:186`](../../include/lo6rs/reflection/variant.hpp#L186)
+Source: [`include/lo6rs/reflection/variant.hpp:562`](../../include/lo6rs/reflection/variant.hpp#L562)
+
+<a name="namespacelo6rs_1a3aa35cfead7e58d4c568ae98a9ee1f32"></a>
+
+### valueOrThrow
+
+```cpp
+template <class T, class Err>
+T lo6rs::valueOrThrow(const CResult< T, Err > &result)
+requires std::copy_constructible<T>
+```
+
+Source: [`include/lo6rs/result.hpp:191`](../../include/lo6rs/result.hpp#L191)
+
+Explicit adapter for an already completed result.
+
+This cannot recreate the original live failure stack; prefer the operation's throwing entry point. Share the original typed diagnostic and its full result context. Move-only successful values are inspectable but cannot be extracted here.
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
 
 <a name="namespacelo6rs_1a71c3ac6d887a304969d2c7af827e13c0"></a>
 
@@ -1531,11 +1919,7 @@ template <SelfReflectableDescriptor D, class Configure>
 const CClassInfo & lo6rs::register_type_descriptor_class(CName name, Configure configure)
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:228`](../../include/lo6rs/self_reflection.hpp#L228)
-
-Publish one explicitly named, read-only concrete metaclass.
-
-A repeat with the same name returns the published class without reconfiguring it. Names are chosen by the application, not derived from RTTI or ABI names.
+Source: [`include/lo6rs/self_reflection.hpp:291`](../../include/lo6rs/self_reflection.hpp#L291)
 
 <a name="namespacelo6rs_1aee377be840e7bf3c38ba37d45d235686"></a>
 
@@ -1545,11 +1929,11 @@ A repeat with the same name returns the published class without reconfiguring it
 void lo6rs::initialize_self_reflection()
 ```
 
-Source: [`include/lo6rs/self_reflection.hpp:262`](../../include/lo6rs/self_reflection.hpp#L262)
+Source: [`include/lo6rs/self_reflection.hpp:313`](../../include/lo6rs/self_reflection.hpp#L313)
 
 Publish the five base metaclasses and the standard fixed-width numeric metaclasses.
 
-Repeated calls are idempotent. Call during the single-threaded bootstrap, before inspecting descriptor views or reading documents.
+The startup registrar calls this automatically; repeated calls are retained for migration compatibility.
 
 <a name="namespacelo6rs_1ad483e591f51245ab1dc03837e64ed7a8"></a>
 
@@ -1561,7 +1945,7 @@ TypedType< T > lo6rs::object_type()
 requires std::derived_from<T, CObject>
 ```
 
-Source: [`include/lo6rs/serialization/inline_objects.hpp:109`](../../include/lo6rs/serialization/inline_objects.hpp#L109)
+Source: [`include/lo6rs/serialization/inline_objects.hpp:110`](../../include/lo6rs/serialization/inline_objects.hpp#L110)
 
 <a name="namespacelo6rs_1a24e044e1b102068e217b1e9604a42c87"></a>
 
@@ -1574,6 +1958,30 @@ TypedType< E > lo6rs::enum_type(const CStaticEnumLabels< E, N > &labels, std::ty
 
 Source: [`include/lo6rs/static_enum.hpp:9`](../../include/lo6rs/static_enum.hpp#L9)
 
+<a name="namespacelo6rs_1a9de8a7e9c1a1029207191981e37c3142"></a>
+
+### tryCheckMetadataCaptureBudget
+
+```cpp
+CResult< std::size_t > lo6rs::tryCheckMetadataCaptureBudget(std::span< const CSerializedMetadata > values, const serialization::CSerializationLimits &limits, std::size_t remaining)
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:51`](../../include/lo6rs/unknown_definitions.hpp#L51)
+
+Return the remaining byte budget only after all captured entries pass.
+
+<a name="namespacelo6rs_1a4cdb244777bde607fa4392eec687b713"></a>
+
+### checkMetadataCaptureBudget
+
+```cpp
+std::size_t lo6rs::checkMetadataCaptureBudget(std::span< const CSerializedMetadata > values, const serialization::CSerializationLimits &limits, std::size_t remaining)
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:59`](../../include/lo6rs/unknown_definitions.hpp#L59)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
+
 <a name="namespacelo6rs_1abf054e0a401b579da5ae107e1a77a5ab"></a>
 
 ### find\_recovered\_metadata
@@ -1582,4 +1990,4 @@ Source: [`include/lo6rs/static_enum.hpp:9`](../../include/lo6rs/static_enum.hpp#
 const CMetadataValue * lo6rs::find_recovered_metadata(const RecoveredMetadata &entries, std::string_view key) noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:33`](../../include/lo6rs/unknown_definitions.hpp#L33)
+Source: [`include/lo6rs/unknown_definitions.hpp:80`](../../include/lo6rs/unknown_definitions.hpp#L80)

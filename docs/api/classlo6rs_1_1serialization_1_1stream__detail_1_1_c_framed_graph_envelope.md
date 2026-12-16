@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:42`](../../include/lo6rs/stream/graph_envelopes.hpp#L42)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:64`](../../include/lo6rs/stream/graph_envelopes.hpp#L64)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:42`](../../include/lo6rs/stre
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1ab591d4bcc4c9b037805114e6bcc60ed9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1ac1e2f2f2e382f8b5e6e8e84e9cafd51b"></a>
 
-### CFramedGraphEnvelope
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CFramedGraphEnvelope::CFramedGraphEnvelope(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamFieldCodec > body_ptr)
+static CResult< std::shared_ptr< const CStreamGraphEnvelopeCodec > > lo6rs::serialization::stream_detail::CFramedGraphEnvelope::createImpl(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamFieldCodec > body_ptr, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:47`](../../include/lo6rs/stream/graph_envelopes.hpp#L47)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:74`](../../include/lo6rs/stream/graph_envelopes.hpp#L74)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1a58424424707ee91cf55506855be623e0"></a>
 
@@ -33,7 +33,27 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:47`](../../include/lo6rs/stre
 StreamRepresentation lo6rs::serialization::stream_detail::CFramedGraphEnvelope::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:57`](../../include/lo6rs/stream/graph_envelopes.hpp#L57)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:91`](../../include/lo6rs/stream/graph_envelopes.hpp#L91)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1afe0d91588733f5155fc81b59a02714c6"></a>
+
+### supportsResultRead
+
+```cpp
+bool lo6rs::serialization::stream_detail::CFramedGraphEnvelope::supportsResultRead(const CFormat &f, const CContext &c) const noexcept override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:94`](../../include/lo6rs/stream/graph_envelopes.hpp#L94)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1a2699fff2f0b1c1fb41c05fa22e966b00"></a>
+
+### readImpl
+
+```cpp
+CResult< memory::Vector< CInlineGraphRecord > > lo6rs::serialization::stream_detail::CFramedGraphEnvelope::readImpl(std::istream &in, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:106`](../../include/lo6rs/stream/graph_envelopes.hpp#L106)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1a47d0cb4ece9979ad9b8f19933346a22d"></a>
 
@@ -43,7 +63,9 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:57`](../../include/lo6rs/stre
 void lo6rs::serialization::stream_detail::CFramedGraphEnvelope::write(std::ostream &out, std::span< const CInlineGraphRecord > records, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:60`](../../include/lo6rs/stream/graph_envelopes.hpp#L60)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:180`](../../include/lo6rs/stream/graph_envelopes.hpp#L180)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_graph_envelope_1a982d4c6da624507815c76249f321b1b3"></a>
 
@@ -53,4 +75,6 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:60`](../../include/lo6rs/stre
 memory::Vector< CInlineGraphRecord > lo6rs::serialization::stream_detail::CFramedGraphEnvelope::read(std::istream &in, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:77`](../../include/lo6rs/stream/graph_envelopes.hpp#L77)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:198`](../../include/lo6rs/stream/graph_envelopes.hpp#L198)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

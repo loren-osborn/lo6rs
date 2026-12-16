@@ -17,6 +17,36 @@ Decode this record with an independently selected bootstrap plan. The host inspe
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a01f3d6db8d344e029fad327c8bd62e28"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CTextSchemaConfiguration::Lo6rsSelf = CTextSchemaConfiguration
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1ab36e7e7a5b19d473dbd380dc3ee8a810"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CTextSchemaConfiguration::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a590fbb25a8307e4dcac0ba3a16002038"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CTextSchemaConfiguration::Lo6rsNativeCastSelf = CTextSchemaConfiguration
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
 <a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a79238f653b291b5b7ec77eca6f4db4f3"></a>
 
 ### m\_version
@@ -67,7 +97,17 @@ TextClassLayoutMismatchPolicy lo6rs::serialization::CTextSchemaConfiguration::m_
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:20`](../../include/lo6rs/text_schema_configuration.hpp#L20)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1ad079d291fa4d8c3d3fc5aceaa4892377"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a6c50f224c9ad2e7ea21799b86136c14e"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CTextSchemaConfiguration::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a32bf2b4b046b604cee75f6bb1d8167fd"></a>
 
 ### GetStaticClassInfo
 
@@ -77,12 +117,52 @@ const CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::GetStaticClas
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1afc08e65ba29355cb9464e0f97d24d94f"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1ae2878f1629e204b83b2e10964186d285"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CTextSchemaConfiguration::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1af8120347db429963f4e749e8ab2dfdef"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CTextSchemaConfiguration::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a04f7e4bce499bc9d11ccfce2baefb78f"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CTextSchemaConfiguration::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1abebb4856d80c6f2c9eb961ce0188c13f"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CTextSchemaConfiguration::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_schema_configuration_1a122f8d265022ef06dde4bb5edf9f4012"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CTextSchemaConfiguration::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/text_schema_configuration.hpp:21`](../../include/lo6rs/text_schema_configuration.hpp#L21)

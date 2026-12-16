@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/metadata_contract.hpp:53`](../../include/lo6rs/metadata_contract.hpp#L53)
+Source: [`include/lo6rs/metadata_contract.hpp:110`](../../include/lo6rs/metadata_contract.hpp#L110)
 
 Definition-level metadata vocabulary; validates names, types and target domains.
 
@@ -20,7 +20,7 @@ Definition-level metadata vocabulary; validates names, types and target domains.
 lo6rs::CMetadataSchema::CMetadataSchema()=default
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:57`](../../include/lo6rs/metadata_contract.hpp#L57)
+Source: [`include/lo6rs/metadata_contract.hpp:142`](../../include/lo6rs/metadata_contract.hpp#L142)
 
 <a name="classlo6rs_1_1_c_metadata_schema_1aff695e670f56af46c188ad43f200eacc"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:57`](../../include/lo6rs/metadata_
 lo6rs::CMetadataSchema::CMetadataSchema(std::initializer_list< CMetadataDefinition > definitions)
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:58`](../../include/lo6rs/metadata_contract.hpp#L58)
+Source: [`include/lo6rs/metadata_contract.hpp:157`](../../include/lo6rs/metadata_contract.hpp#L157)
 
 <a name="classlo6rs_1_1_c_metadata_schema_1aa5a35eb0264718286bb1a43a6b1b9425"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:58`](../../include/lo6rs/metadata_
 const auto & lo6rs::CMetadataSchema::definitions() const noexcept
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:76`](../../include/lo6rs/metadata_contract.hpp#L76)
+Source: [`include/lo6rs/metadata_contract.hpp:168`](../../include/lo6rs/metadata_contract.hpp#L168)
 
 <a name="classlo6rs_1_1_c_metadata_schema_1a35ff09b1f52d2a9375972985ebc4182b"></a>
 
@@ -50,4 +50,26 @@ Source: [`include/lo6rs/metadata_contract.hpp:76`](../../include/lo6rs/metadata_
 const CMetadataDefinition * lo6rs::CMetadataSchema::find(std::string_view key, MetadataTarget target) const noexcept
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:79`](../../include/lo6rs/metadata_contract.hpp#L79)
+Source: [`include/lo6rs/metadata_contract.hpp:171`](../../include/lo6rs/metadata_contract.hpp#L171)
+
+<a name="classlo6rs_1_1_c_metadata_schema_1a2cdcd9db35727d3f5bfd4643ae707919"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CMetadataSchema > lo6rs::CMetadataSchema::tryCreate(std::initializer_list< CMetadataDefinition > definitions)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:144`](../../include/lo6rs/metadata_contract.hpp#L144)
+
+<a name="classlo6rs_1_1_c_metadata_schema_1a62a89dd5a1bcb50e9305c200c1d99855"></a>
+
+### create
+
+```cpp
+static CMetadataSchema lo6rs::CMetadataSchema::create(std::initializer_list< CMetadataDefinition > definitions)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:151`](../../include/lo6rs/metadata_contract.hpp#L151)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.

@@ -34,6 +34,34 @@ using lo6rs::scripting::Array = std::vector<CValue>
 
 Source: [`include/lo6rs/scripting/value.hpp:29`](../../include/lo6rs/scripting/value.hpp#L29)
 
+<a name="namespacelo6rs_1_1scripting_1adbdd8d9b5000dd0f92d077e8cb1387e9"></a>
+
+### try\_to\_native\_boundary
+
+```cpp
+CResult< ilcpl::BoundaryValue > lo6rs::scripting::try_to_native_boundary(const CSession &session, const CValue &value, std::pmr::memory_resource *resource_ptr=memory::resource())
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:14`](../../include/lo6rs/scripting/native_boundary.hpp#L14)
+
+Project a legacy value onto the common neutral subset.
+
+The result retains the existing guarded object identity, not a new borrowed or owning entry. Arrays and list tokens have no neutral equivalent; do not flatten them.
+
+<a name="namespacelo6rs_1_1scripting_1ae50c9bd1b2477ecc27828b3eef98f44e"></a>
+
+### try\_from\_native\_boundary
+
+```cpp
+CResult< CValue > lo6rs::scripting::try_from_native_boundary(const CSession &session, const ilcpl::BoundaryValue &value)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:41`](../../include/lo6rs/scripting/native_boundary.hpp#L41)
+
+Explicitly project a neutral value into the legacy protocol.
+
+Numeric category/width preferences are not represented there. Reject nonfinite, out-of-safe-range integer and inexact floating results instead of silently rounding them. Enum and callable identities require their own explicit API.
+
 <a name="namespacelo6rs_1_1scripting_1a17c3a6b43f8412fa49c8763021cf0537"></a>
 
 ### to\_native\_boundary
@@ -42,11 +70,9 @@ Source: [`include/lo6rs/scripting/value.hpp:29`](../../include/lo6rs/scripting/v
 ilcpl::BoundaryValue lo6rs::scripting::to_native_boundary(const CSession &session, const CValue &value, std::pmr::memory_resource *resource_ptr=memory::resource())
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:14`](../../include/lo6rs/scripting/native_boundary.hpp#L14)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:99`](../../include/lo6rs/scripting/native_boundary.hpp#L99)
 
-Project a legacy value onto the common neutral subset.
-
-The result retains the existing guarded object identity, not a new borrowed or owning entry. Arrays and list tokens have no neutral equivalent; do not flatten them.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1scripting_1a0d2d806b5a401a13eb8116c8dad0d6da"></a>
 
@@ -56,11 +82,23 @@ The result retains the existing guarded object identity, not a new borrowed or o
 CValue lo6rs::scripting::from_native_boundary(const CSession &session, const ilcpl::BoundaryValue &value)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:36`](../../include/lo6rs/scripting/native_boundary.hpp#L36)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:104`](../../include/lo6rs/scripting/native_boundary.hpp#L104)
 
-Explicitly project a neutral value into the legacy protocol.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-Numeric category/width preferences are not represented there. Reject nonfinite, out-of-safe-range integer and inexact floating results instead of silently rounding them. Enum and callable identities require their own explicit API.
+<a name="namespacelo6rs_1_1scripting_1ac7d54d42398820a6155da0e56cf95a42"></a>
+
+### try\_invoke\_native
+
+```cpp
+CResult< CValue > lo6rs::scripting::try_invoke_native(CSession &session, const ilcpl::CCallableHandle &handle, const Array &arguments)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:111`](../../include/lo6rs/scripting/native_boundary.hpp#L111)
+
+Invoke a retained neutral target with script arguments.
+
+No callback runs after failed argument conversion. An empty return maps to script null.
 
 <a name="namespacelo6rs_1_1scripting_1aee05f1fd930dfa08426b5d75fefcd27d"></a>
 
@@ -70,7 +108,7 @@ Numeric category/width preferences are not represented there. Reject nonfinite, 
 ilcpl::CCallableHandle lo6rs::scripting::export_native_callable(const std::shared_ptr< CSession > &session_ptr, CSession::Callable callable)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:75`](../../include/lo6rs/scripting/native_boundary.hpp#L75)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:141`](../../include/lo6rs/scripting/native_boundary.hpp#L141)
 
 Export a script callable to an ordinary neutral ILCPL callable.
 
@@ -84,7 +122,7 @@ The session is weakly retained; the original engine lease remains owned by the c
 CSession::Callable lo6rs::scripting::import_native_callable(const std::shared_ptr< CSession > &session_ptr, ilcpl::CCallableHandle handle)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:136`](../../include/lo6rs/scripting/native_boundary.hpp#L136)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:198`](../../include/lo6rs/scripting/native_boundary.hpp#L198)
 
 Import a neutral callable into a legacy engine host function.
 

@@ -40,6 +40,16 @@ memory::any lo6rs::CEnumeratedType< T >::defaultValue() const override
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:37`](../../include/lo6rs/reflection/enumeration.hpp#L37)
 
+<a name="classlo6rs_1_1_c_enumerated_type_1aad49a008456f45ff0469bb9c304094a3"></a>
+
+### defaultValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CEnumeratedType< T >::defaultValueImpl(CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:40`](../../include/lo6rs/reflection/enumeration.hpp#L40)
+
 <a name="classlo6rs_1_1_c_enumerated_type_1a656b9c50384f94f824701af1e46c3501"></a>
 
 ### kind
@@ -48,7 +58,7 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:37`](../../include/lo6rs/refl
 TypeKind lo6rs::CEnumeratedType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:40`](../../include/lo6rs/reflection/enumeration.hpp#L40)
+Source: [`include/lo6rs/reflection/enumeration.hpp:45`](../../include/lo6rs/reflection/enumeration.hpp#L45)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1ac391504c7bc238a2d9fc3a14febe3b27"></a>
 
@@ -58,27 +68,27 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:40`](../../include/lo6rs/refl
 std::vector< CName > lo6rs::CEnumeratedType< T >::capChoices() const
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:43`](../../include/lo6rs/reflection/enumeration.hpp#L43)
+Source: [`include/lo6rs/reflection/enumeration.hpp:48`](../../include/lo6rs/reflection/enumeration.hpp#L48)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a7d1be4fc09b91ad6687a3b9060268135"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1a2406fc70e808c16fbd8f894bfbfd6b44"></a>
 
-### capEnumName
-
-```cpp
-std::string lo6rs::CEnumeratedType< T >::capEnumName(const memory::any &a) const
-```
-
-Source: [`include/lo6rs/reflection/enumeration.hpp:49`](../../include/lo6rs/reflection/enumeration.hpp#L49)
-
-<a name="classlo6rs_1_1_c_enumerated_type_1a1ac0cddced2fc00b84aaec1bcbc5f712"></a>
-
-### capEnumValue
+### capEnumNameImpl
 
 ```cpp
-memory::any lo6rs::CEnumeratedType< T >::capEnumValue(std::string_view n) const
+CResult< std::string > lo6rs::CEnumeratedType< T >::capEnumNameImpl(const memory::any &a, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:52`](../../include/lo6rs/reflection/enumeration.hpp#L52)
+Source: [`include/lo6rs/reflection/enumeration.hpp:54`](../../include/lo6rs/reflection/enumeration.hpp#L54)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1a077b3823036d143e8cc5eda42034536d"></a>
+
+### capEnumValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CEnumeratedType< T >::capEnumValueImpl(std::string_view n, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:64`](../../include/lo6rs/reflection/enumeration.hpp#L64)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1adb907d111880fd7609887d1e4390a2e0"></a>
 
@@ -89,7 +99,7 @@ std::uint64_t lo6rs::CEnumeratedType< T >::capFallbackWord(const memory::any &va
 requires (sizeof(T) <= sizeof(std::uint64_t))
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:61`](../../include/lo6rs/reflection/enumeration.hpp#L61)
+Source: [`include/lo6rs/reflection/enumeration.hpp:73`](../../include/lo6rs/reflection/enumeration.hpp#L73)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1a8792cee39d1f00f550ced121665f504a"></a>
 
@@ -100,7 +110,7 @@ memory::any lo6rs::CEnumeratedType< T >::capFallbackFromWord(std::uint64_t bits)
 requires (sizeof(T) <= sizeof(std::uint64_t))
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:68`](../../include/lo6rs/reflection/enumeration.hpp#L68)
+Source: [`include/lo6rs/reflection/enumeration.hpp:80`](../../include/lo6rs/reflection/enumeration.hpp#L80)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1aa8b357f9f56982dd3640b4ca3718a4fb"></a>
 
@@ -110,7 +120,57 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:68`](../../include/lo6rs/refl
 bool lo6rs::CEnumeratedType< T >::equals(const CType &r) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:76`](../../include/lo6rs/reflection/enumeration.hpp#L76)
+Source: [`include/lo6rs/reflection/enumeration.hpp:88`](../../include/lo6rs/reflection/enumeration.hpp#L88)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1ad36f788cc70362b7ae3924f4f2b767b2"></a>
+
+### supportsResultValueOperations
+
+```cpp
+bool lo6rs::CEnumeratedType< T >::supportsResultValueOperations() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:92`](../../include/lo6rs/reflection/enumeration.hpp#L92)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1a6e7c9b194419e7726ffb1c2dae6be3e8"></a>
+
+### supportsResultIO
+
+```cpp
+bool lo6rs::CEnumeratedType< T >::supportsResultIO(const serialization::CFormat &f, const serialization::CContext &c) const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:95`](../../include/lo6rs/reflection/enumeration.hpp#L95)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1a5b1aa19c45c89ef9b1b4c6a234f71826"></a>
+
+### validateImpl
+
+```cpp
+CType::OperationResult lo6rs::CEnumeratedType< T >::validateImpl(const void *ptr, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:101`](../../include/lo6rs/reflection/enumeration.hpp#L101)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1a10e507c3bd9667e559f32329b0f2a776"></a>
+
+### readDefaultImpl
+
+```cpp
+CResult< memory::any > lo6rs::CEnumeratedType< T >::readDefaultImpl(std::istream &in, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:111`](../../include/lo6rs/reflection/enumeration.hpp#L111)
+
+<a name="classlo6rs_1_1_c_enumerated_type_1a7965d41454d585d9ae8d6ced43554a45"></a>
+
+### writeImpl
+
+```cpp
+CType::OperationResult lo6rs::CEnumeratedType< T >::writeImpl(std::ostream &out, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/reflection/enumeration.hpp:126`](../../include/lo6rs/reflection/enumeration.hpp#L126)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1a5bff764cb8ef31055e91e4363e5d95a8"></a>
 
@@ -120,7 +180,7 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:76`](../../include/lo6rs/refl
 void lo6rs::CEnumeratedType< T >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:80`](../../include/lo6rs/reflection/enumeration.hpp#L80)
+Source: [`include/lo6rs/reflection/enumeration.hpp:142`](../../include/lo6rs/reflection/enumeration.hpp#L142)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1abe9d749f6a043e5041dee2ee64a85036"></a>
 
@@ -130,7 +190,7 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:80`](../../include/lo6rs/refl
 void lo6rs::CEnumeratedType< T >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:83`](../../include/lo6rs/reflection/enumeration.hpp#L83)
+Source: [`include/lo6rs/reflection/enumeration.hpp:145`](../../include/lo6rs/reflection/enumeration.hpp#L145)
 
 <a name="classlo6rs_1_1_c_enumerated_type_1a2e640a1ec865d550a2312c5c55d531bd"></a>
 
@@ -140,4 +200,4 @@ Source: [`include/lo6rs/reflection/enumeration.hpp:83`](../../include/lo6rs/refl
 void lo6rs::CEnumeratedType< T >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/reflection/enumeration.hpp:98`](../../include/lo6rs/reflection/enumeration.hpp#L98)
+Source: [`include/lo6rs/reflection/enumeration.hpp:165`](../../include/lo6rs/reflection/enumeration.hpp#L165)

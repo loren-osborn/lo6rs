@@ -58,6 +58,7 @@ protected:
 #if LO6RS_HAS_EXCEPTIONS
     // Only the original throwing facade needs the historical logic_error.
     // A table may implement only some operations, so check the slot as well.
+    /// @exceptionsonly
     template <class C, class F>
     F legacyOperation(F C::* slot, const char* message) const {
         const auto operation = tryOperation(slot);
@@ -169,15 +170,18 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown bitfield member"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     memory::any bitfieldGet(const memory::any& value, std::string_view name) const {
         return legacyOperation(&CBitfieldCapability::m_pBitfieldGet, "not a bitfield")(
             *this, value, name);
     }
+    /// @exceptionsonly
     memory::any bitfieldSet(const memory::any& value, std::string_view name,
                             const memory::any& next) const {
         return legacyOperation(&CBitfieldCapability::m_pBitfieldSet, "not a bitfield")(
             *this, value, name, next);
     }
+    /// @exceptionsonly
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
         for (auto& member : bitfieldMembers())
             if (member.m_name.m_programmatic == name)
@@ -270,29 +274,35 @@ public:
                                "no result-native associative operation"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     AssociativeEntries entries(const memory::any& value) const {
         return legacyOperation(&CAssociativeCapability::m_pEntries, "not an associative collection")(
             *this, value);
     }
+    /// @exceptionsonly
     memory::any composeEntries(const AssociativeEntries& entries) const {
         return legacyOperation(&CAssociativeCapability::m_pComposeEntries, "not an associative collection")(
             *this, entries);
     }
+    /// @exceptionsonly
     memory::any mapSet(const memory::any& current, const memory::any& key,
                        const memory::any& value) const {
         return legacyOperation(&CAssociativeCapability::m_pMapSet, "not an associative collection")(
             *this, current, key, value);
     }
+    /// @exceptionsonly
     memory::any mapErase(const memory::any& current, const memory::any& key) const {
         return legacyOperation(&CAssociativeCapability::m_pMapErase, "not an associative collection")(
             *this, current, key);
     }
+    /// @exceptionsonly
     memory::any mapRename(const memory::any& current, const memory::any& old_key,
                           const memory::any& new_key) const {
         return legacyOperation(&CAssociativeCapability::m_pMapRename, "not an associative collection")(
             *this, current, old_key, new_key);
     }
     // Visit only mutable mapped storage, never immutable native keys.
+    /// @exceptionsonly
     void visitMappedValues(void* storage_ptr, const std::function<void(void*)>& visit) const {
         return legacyOperation(&CAssociativeCapability::m_pVisitMappedValues, "not an associative collection")(
             *this, storage_ptr, visit);
@@ -324,15 +334,18 @@ public:
         return targetList();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     memory::any listValueLike(std::int32_t id, const memory::any& value) const {
         if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pListValueLike)
             return ops_ptr->m_pListValueLike(*this, id, value);
         return listValue(id);
     }
+    /// @exceptionsonly
     std::int32_t listIndex(const memory::any& value) const {
         return legacyOperation(&CListCapability::m_pListIndex, "not a list item type")(
             *this, value);
     }
+    /// @exceptionsonly
     memory::any listValue(std::int32_t id) const {
         return legacyOperation(&CListCapability::m_pListValue, "not a list item type")(
             *this, id);
@@ -369,10 +382,12 @@ public:
                                "no result-native object reference composition"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CObject* objectFromValue(const memory::any& value) const {
         return legacyOperation(&CObjectCapability::m_pObjectFromValue, "not an object pointer type")(
             *this, value);
     }
+    /// @exceptionsonly
     memory::any objectValue(const CObject* object_ptr, bool read_only_bool = false) const {
         return legacyOperation(&CObjectCapability::m_pObjectValue, "not an object pointer type")(
             *this, object_ptr, read_only_bool);
@@ -388,12 +403,16 @@ public:
     /// may correct an otherwise invalid scalar value. The address is non-null.
     virtual void requireReadReplacement(const void*) const {}
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
                                     const serialization::CContext&) const = 0;
+    /// @exceptionsonly
     virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
                             const serialization::CContext&) const = 0;
+    /// @exceptionsonly
     virtual memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
                                   const serialization::CContext&) const = 0;
+    /// @exceptionsonly
     const void* dereference(const void* storage_ptr) const {
         return legacyOperation(&CReferenceCapability::m_pDereference, "not dereferenceable")(
             *this, storage_ptr);
@@ -445,10 +464,12 @@ public:
                                "no result-native collection operation"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::vector<memory::any> elements(const memory::any& value) const {
         return legacyOperation(&CCollectionCapability::m_pElements, "not a collection")(
             *this, value);
     }
+    /// @exceptionsonly
     memory::any compose(const std::vector<memory::any>& values) const {
         return legacyOperation(&CCollectionCapability::m_pCompose, "not a collection")(
             *this, values);
@@ -469,6 +490,7 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary source-compatible adapters for legacy layout/editor/script consumers.
+    /// @exceptionsonly
     std::string enumName(const memory::any& value) const {
         CCallStackDebugContext ctx;
         auto result = enumNameImpl(value, ctx);
@@ -481,6 +503,7 @@ public:
         }
         return result.value();
     }
+    /// @exceptionsonly
     memory::any enumValue(std::string_view name) const {
         CCallStackDebugContext ctx;
         auto result = enumValueImpl(name, ctx);
@@ -493,14 +516,17 @@ public:
     }
 #endif
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::size_t elementCount(const void* storage_ptr) const {
         return legacyOperation(&CCollectionCapability::m_pElementCount, "not a collection")(
             *this, storage_ptr);
     }
+    /// @exceptionsonly
     const void* elementAddress(const void* storage_ptr, std::size_t index) const {
         return legacyOperation(&CCollectionCapability::m_pConstElementAddress, "not a collection")(
             *this, storage_ptr, index);
     }
+    /// @exceptionsonly
     void* elementAddress(void* storage_ptr, std::size_t index) const {
         return legacyOperation(&CCollectionCapability::m_pMutableElementAddress, "not a collection")(
             *this, storage_ptr, index);
@@ -559,26 +585,32 @@ public:
                                "no result-native variant operation"));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CType* alternativeType(std::size_t index) const {
         return legacyOperation(&CVariantCapability::m_pAlternativeType, "not a variant type")(
             *this, index);
     }
+    /// @exceptionsonly
     std::size_t activeAlternative(const memory::any& value) const {
         return legacyOperation(&CVariantCapability::m_pActiveAlternative, "not a variant type")(
             *this, value);
     }
+    /// @exceptionsonly
     std::size_t alternativeIndex(const void* storage_ptr) const {
         return legacyOperation(&CVariantCapability::m_pAlternativeIndex, "not a variant type")(
             *this, storage_ptr);
     }
+    /// @exceptionsonly
     memory::any alternativeValue(const memory::any& value) const {
         return legacyOperation(&CVariantCapability::m_pAlternativeValue, "not a variant type")(
             *this, value);
     }
+    /// @exceptionsonly
     memory::any composeAlternative(std::size_t index, const memory::any& value) const {
         return legacyOperation(&CVariantCapability::m_pComposeAlternative, "not a variant type")(
             *this, index, value);
     }
+    /// @exceptionsonly
     void* alternativeAddress(void* storage_ptr) const {
         return legacyOperation(&CVariantCapability::m_pAlternativeAddress, "not a variant type")(
             *this, storage_ptr);
@@ -697,20 +729,26 @@ public:
         return assignValueImpl(ptr, value.value(), ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual void validate(const void*) const = 0;
+    /// @exceptionsonly
     virtual memory::any copyValue(const void*) const = 0;
     // A semantic default is distinct from an unvalidated deserialization scratch value.
+    /// @exceptionsonly
     virtual memory::any defaultValue() const {
         throw std::logic_error("type has no context-independent default");
     }
+    /// @exceptionsonly
     virtual void validateBoxed(const memory::any&) const {
         throw std::logic_error("type has no boxed validation");
     }
+    /// @exceptionsonly
     void resetValue(void* initialized_storage_ptr) const {
         assignValue(initialized_storage_ptr, defaultValue());
     }
     // Type-directed copying of a boxed value lets stateful standard PMR
     // types retain provider-backed snapshots, rather than memory::any's default copy.
+    /// @exceptionsonly
     virtual memory::any copyBoxed(const memory::any& value) const {
         return value;
     }
@@ -721,15 +759,18 @@ public:
         return false;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual void constructOwnedValue(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
     // Construct the semantic default; custom descriptors retain their boxed hooks.
+    /// @exceptionsonly
     virtual void constructDefaultOwnedValue(void* destination_ptr) const {
         constructOwnedValue(destination_ptr, defaultValue());
     }
     // Copy from initialized native storage into a new, independent lifetime.
     // The default preserves existing custom boxed-copy and construction hooks.
+    /// @exceptionsonly
     virtual void copyConstructOwnedValue(void* destination_ptr, const void* source_ptr) const {
         constructOwnedValue(destination_ptr, copyValue(source_ptr));
     }
@@ -738,7 +779,9 @@ public:
         std::terminate();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual void assignValue(void*, const memory::any&) const = 0;
+    /// @exceptionsonly
     virtual void restoreValue(void*, const memory::any&) const = 0;
 #endif
     /// Checked assignment between initialized values of this descriptor.
@@ -763,14 +806,18 @@ public:
         return false;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual void assignNativeValue(void* destination_ptr, const void* source_ptr) const {
         assignValue(destination_ptr, copyValue(source_ptr));
     }
+    /// @exceptionsonly
     virtual void restoreNativeValue(void* destination_ptr, const void* source_ptr) const {
         restoreValue(destination_ptr, copyValue(source_ptr));
     }
+    /// @exceptionsonly
     virtual void write(std::ostream&, const void*, const serialization::CFormat&,
                        const serialization::CContext&) const = 0;
+    /// @exceptionsonly
     virtual void read(std::istream&, void*, const serialization::CFormat&,
                       const serialization::CContext&) const = 0;
 #endif

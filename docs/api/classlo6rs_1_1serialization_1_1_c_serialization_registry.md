@@ -35,7 +35,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:15`](../../include/lo6rs/seriali
 lo6rs::serialization::CSerializationRegistry::CSerializationRegistry()
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:49`](../../include/lo6rs/serialization/modes.hpp#L49)
+Source: [`include/lo6rs/serialization/modes.hpp:47`](../../include/lo6rs/serialization/modes.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_registry_1acc591fb6a308376321e9b4f762a2086b"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/serialization/modes.hpp:49`](../../include/lo6rs/seriali
 void lo6rs::serialization::CSerializationRegistry::registerMode(unsigned int mode, CDocumentConfiguration configuration)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:56`](../../include/lo6rs/serialization/modes.hpp#L56)
+Source: [`include/lo6rs/serialization/modes.hpp:54`](../../include/lo6rs/serialization/modes.hpp#L54)
 
 Register a new ID; existing IDs (including reserved ones) reject.
 
@@ -57,7 +57,7 @@ Register a new ID; existing IDs (including reserved ones) reject.
 void lo6rs::serialization::CSerializationRegistry::replaceMode(unsigned int mode, CDocumentConfiguration configuration)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:63`](../../include/lo6rs/serialization/modes.hpp#L63)
+Source: [`include/lo6rs/serialization/modes.hpp:61`](../../include/lo6rs/serialization/modes.hpp#L61)
 
 Deliberately change an existing mapping, including a standard mode.
 
@@ -71,7 +71,7 @@ A failed preparation leaves the old plan installed.
 Plan lo6rs::serialization::CSerializationRegistry::lookup(unsigned int mode) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:70`](../../include/lo6rs/serialization/modes.hpp#L70)
+Source: [`include/lo6rs/serialization/modes.hpp:68`](../../include/lo6rs/serialization/modes.hpp#L68)
 
 Return an owning snapshot, valid even after explicit replacement.
 
@@ -83,7 +83,7 @@ Return an owning snapshot, valid even after explicit replacement.
 Plan lo6rs::serialization::CSerializationRegistry::lookupClassOverride(unsigned int mode, const CClassInfo &cls) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:80`](../../include/lo6rs/serialization/modes.hpp#L80)
+Source: [`include/lo6rs/serialization/modes.hpp:78`](../../include/lo6rs/serialization/modes.hpp#L78)
 
 Resolve an application override by exact descriptor identity, without constructing an object.
 
@@ -97,7 +97,7 @@ Null means no override, not rejection.
 void lo6rs::serialization::CSerializationRegistry::registerClassDocument(unsigned int mode, const CClassInfo &cls, CDocumentConfiguration configuration)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:90`](../../include/lo6rs/serialization/modes.hpp#L90)
+Source: [`include/lo6rs/serialization/modes.hpp:88`](../../include/lo6rs/serialization/modes.hpp#L88)
 
 Install an independent compiled document configuration for this class.
 
@@ -109,7 +109,7 @@ Install an independent compiled document configuration for this class.
 void lo6rs::serialization::CSerializationRegistry::registerClassLayout(unsigned int mode, const CReflectedRecordLayout &layout)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:97`](../../include/lo6rs/serialization/modes.hpp#L97)
+Source: [`include/lo6rs/serialization/modes.hpp:95`](../../include/lo6rs/serialization/modes.hpp#L95)
 
 Install a direct structural body for its exact target class.
 
@@ -121,7 +121,7 @@ Install a direct structural body for its exact target class.
 void lo6rs::serialization::CSerializationRegistry::registerOrdinaryClassMode(unsigned int mode, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:105`](../../include/lo6rs/serialization/modes.hpp#L105)
+Source: [`include/lo6rs/serialization/modes.hpp:103`](../../include/lo6rs/serialization/modes.hpp#L103)
 
 Bypass the class's virtual policy using the current ordinary mode snapshot.
 
@@ -135,7 +135,7 @@ Subsequent replacement of the ordinary mode does not change this override.
 void lo6rs::serialization::CSerializationRegistry::replaceClassLayout(unsigned int mode, const CReflectedRecordLayout &layout)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:109`](../../include/lo6rs/serialization/modes.hpp#L109)
+Source: [`include/lo6rs/serialization/modes.hpp:107`](../../include/lo6rs/serialization/modes.hpp#L107)
 
 Replace an existing override with a new structural snapshot.
 
@@ -147,7 +147,7 @@ Replace an existing override with a new structural snapshot.
 void lo6rs::serialization::CSerializationRegistry::replaceClassDocument(unsigned int mode, const CClassInfo &cls, CDocumentConfiguration configuration)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:114`](../../include/lo6rs/serialization/modes.hpp#L114)
+Source: [`include/lo6rs/serialization/modes.hpp:112`](../../include/lo6rs/serialization/modes.hpp#L112)
 
 Replace an existing override with an independent whole-document plan.
 
@@ -159,7 +159,7 @@ Replace an existing override with an independent whole-document plan.
 void lo6rs::serialization::CSerializationRegistry::replaceOrdinaryClassMode(unsigned int mode, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:120`](../../include/lo6rs/serialization/modes.hpp#L120)
+Source: [`include/lo6rs/serialization/modes.hpp:118`](../../include/lo6rs/serialization/modes.hpp#L118)
 
 Replace an existing override with the current ordinary mode snapshot.
 
@@ -171,7 +171,7 @@ Replace an existing override with the current ordinary mode snapshot.
 void lo6rs::serialization::CSerializationRegistry::removeClassMode(unsigned int mode, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:125`](../../include/lo6rs/serialization/modes.hpp#L125)
+Source: [`include/lo6rs/serialization/modes.hpp:123`](../../include/lo6rs/serialization/modes.hpp#L123)
 
 Restore normal virtual selection for this class and mode.
 
@@ -183,7 +183,7 @@ Restore normal virtual selection for this class and mode.
 Plan lo6rs::serialization::CSerializationRegistry::select(const CObject &object, unsigned int mode) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:136`](../../include/lo6rs/serialization/modes.hpp#L136)
+Source: [`include/lo6rs/serialization/modes.hpp:134`](../../include/lo6rs/serialization/modes.hpp#L134)
 
 Resolve an application override first, then the root object's virtual policy.
 
@@ -197,7 +197,7 @@ A null selection rejects before any document I/O takes place.
 std::shared_ptr< const CReflectedRecordLayout > lo6rs::serialization::CSerializationRegistry::selectInlineLayout(const CObject &prototype, unsigned int mode) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:147`](../../include/lo6rs/serialization/modes.hpp#L147)
+Source: [`include/lo6rs/serialization/modes.hpp:145`](../../include/lo6rs/serialization/modes.hpp#L145)
 
 Freeze a structural class body for an enclosing layout, using the same application-before-class precedence.
 
@@ -211,7 +211,7 @@ Supply a prototype independent of unread field values. Whole-document selections
 CContext lo6rs::serialization::CSerializationRegistry::textDocumentContext(unsigned int mode, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:156`](../../include/lo6rs/serialization/modes.hpp#L156)
+Source: [`include/lo6rs/serialization/modes.hpp:154`](../../include/lo6rs/serialization/modes.hpp#L154)
 
 Opt into ordinary native Text document body selection.
 
@@ -225,7 +225,7 @@ Owns an immutable registry snapshot; the same policy is required on the reader a
 CContext lo6rs::serialization::CSerializationRegistry::binaryInlineContext(unsigned int mode, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/serialization/modes.hpp:159`](../../include/lo6rs/serialization/modes.hpp#L159)
+Source: [`include/lo6rs/serialization/modes.hpp:157`](../../include/lo6rs/serialization/modes.hpp#L157)
 
 Opt into length-delimited selected embedded bodies in eligible Binary or byte-oriented Wire documents.
 

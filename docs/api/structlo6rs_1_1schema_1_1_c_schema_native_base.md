@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/schema_definitions.hpp:386`](../../include/lo6rs/schema_definitions.hpp#L386)
+Source: [`include/lo6rs/schema_definitions.hpp:576`](../../include/lo6rs/schema_definitions.hpp#L576)
 
 A trusted native bridge for a particular published native base.
 The file supplies only its stable programmatic name, never a callable or address.
@@ -21,7 +21,7 @@ The file supplies only its stable programmatic name, never a callable or address
 const CClassInfo* lo6rs::schema::CSchemaNativeBase::m_pClass
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:387`](../../include/lo6rs/schema_definitions.hpp#L387)
+Source: [`include/lo6rs/schema_definitions.hpp:577`](../../include/lo6rs/schema_definitions.hpp#L577)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_native_base_1aac8118730f706a563c8021b8002f8e4a"></a>
 
@@ -31,4 +31,4 @@ Source: [`include/lo6rs/schema_definitions.hpp:387`](../../include/lo6rs/schema_
 RuntimeClassFactory lo6rs::schema::CSchemaNativeBase::m_factory
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:388`](../../include/lo6rs/schema_definitions.hpp#L388)
+Source: [`include/lo6rs/schema_definitions.hpp:578`](../../include/lo6rs/schema_definitions.hpp#L578)

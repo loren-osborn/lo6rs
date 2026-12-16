@@ -29,7 +29,7 @@ A persistent ordinary list reference, written by name rather than local index.
 lo6rs::CListItemType< T, Tag, Index >::CListItemType(List &(*accessor_ptr)(), bool nullable_bool)
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:38`](../../include/lo6rs/lists/item_type.hpp#L38)
+Source: [`include/lo6rs/lists/item_type.hpp:47`](../../include/lo6rs/lists/item_type.hpp#L47)
 
 <a name="classlo6rs_1_1_c_list_item_type_1aa1f296ed77e7ef79afbc09cf2bbf24ec"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:38`](../../include/lo6rs/lists/item_
 TypeKind lo6rs::CListItemType< T, Tag, Index >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:43`](../../include/lo6rs/lists/item_type.hpp#L43)
+Source: [`include/lo6rs/lists/item_type.hpp:52`](../../include/lo6rs/lists/item_type.hpp#L52)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a0f5bd0d9e3ed3d44c946be9874433e87"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:43`](../../include/lo6rs/lists/item_
 bool lo6rs::CListItemType< T, Tag, Index >::capNullable() const noexcept
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:46`](../../include/lo6rs/lists/item_type.hpp#L46)
+Source: [`include/lo6rs/lists/item_type.hpp:55`](../../include/lo6rs/lists/item_type.hpp#L55)
 
 <a name="classlo6rs_1_1_c_list_item_type_1addba064049e37ffe7c879d7967a8f7d9"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:46`](../../include/lo6rs/lists/item_
 const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetList() const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:49`](../../include/lo6rs/lists/item_type.hpp#L49)
+Source: [`include/lo6rs/lists/item_type.hpp:58`](../../include/lo6rs/lists/item_type.hpp#L58)
 
 <a name="classlo6rs_1_1_c_list_item_type_1ad4f3580335f12808a5f47aa470ee8080"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:49`](../../include/lo6rs/lists/item_
 const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetListFor(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:52`](../../include/lo6rs/lists/item_type.hpp#L52)
+Source: [`include/lo6rs/lists/item_type.hpp:61`](../../include/lo6rs/lists/item_type.hpp#L61)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a4ba895d3030c39f17c91e3077bedc13a"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:52`](../../include/lo6rs/lists/item_
 const CListBase * lo6rs::CListItemType< T, Tag, Index >::capTargetList(const serialization::CContext &c) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:55`](../../include/lo6rs/lists/item_type.hpp#L55)
+Source: [`include/lo6rs/lists/item_type.hpp:64`](../../include/lo6rs/lists/item_type.hpp#L64)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a0eb1660ccf61cf0c374c9549e250023a"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:55`](../../include/lo6rs/lists/item_
 memory::any lo6rs::CListItemType< T, Tag, Index >::capListValueLike(std::int32_t id, const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:62`](../../include/lo6rs/lists/item_type.hpp#L62)
+Source: [`include/lo6rs/lists/item_type.hpp:72`](../../include/lo6rs/lists/item_type.hpp#L72)
 
 <a name="classlo6rs_1_1_c_list_item_type_1ad81b52bfabcdf8700c6e7a238fad3950"></a>
 
@@ -99,7 +99,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:62`](../../include/lo6rs/lists/item_
 std::int32_t lo6rs::CListItemType< T, Tag, Index >::capListIndex(const memory::any &a) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:71`](../../include/lo6rs/lists/item_type.hpp#L71)
+Source: [`include/lo6rs/lists/item_type.hpp:81`](../../include/lo6rs/lists/item_type.hpp#L81)
 
 <a name="classlo6rs_1_1_c_list_item_type_1aa9e3b5e604cdfe907e35da790643c2cd"></a>
 
@@ -109,7 +109,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:71`](../../include/lo6rs/lists/item_
 memory::any lo6rs::CListItemType< T, Tag, Index >::capListValue(std::int32_t id) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:76`](../../include/lo6rs/lists/item_type.hpp#L76)
+Source: [`include/lo6rs/lists/item_type.hpp:86`](../../include/lo6rs/lists/item_type.hpp#L86)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a6b5cc5466ed2f8a0104ce3cd10ea7f79"></a>
 
@@ -119,7 +119,47 @@ Source: [`include/lo6rs/lists/item_type.hpp:76`](../../include/lo6rs/lists/item_
 bool lo6rs::CListItemType< T, Tag, Index >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:81`](../../include/lo6rs/lists/item_type.hpp#L81)
+Source: [`include/lo6rs/lists/item_type.hpp:91`](../../include/lo6rs/lists/item_type.hpp#L91)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a35526e47d5c99b3ea3bcdcfe56fae20a"></a>
+
+### supportsResultValueOperations
+
+```cpp
+bool lo6rs::CListItemType< T, Tag, Index >::supportsResultValueOperations() const noexcept override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:95`](../../include/lo6rs/lists/item_type.hpp#L95)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a5590cf8f9703f29b736dbf3656a18e92"></a>
+
+### supportsResultIO
+
+```cpp
+bool lo6rs::CListItemType< T, Tag, Index >::supportsResultIO(const serialization::CFormat &f, const serialization::CContext &c) const noexcept override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:98`](../../include/lo6rs/lists/item_type.hpp#L98)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a57cf20551bade704031302612956aef4"></a>
+
+### validateImpl
+
+```cpp
+CType::OperationResult lo6rs::CListItemType< T, Tag, Index >::validateImpl(const void *ptr, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:106`](../../include/lo6rs/lists/item_type.hpp#L106)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a62f4e463ec21c3cf0a0b86d46348b742"></a>
+
+### defaultValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::CListItemType< T, Tag, Index >::defaultValueImpl(CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:120`](../../include/lo6rs/lists/item_type.hpp#L120)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a5d70a6fcb59dd5e67861e3e7d569246d"></a>
 
@@ -129,7 +169,27 @@ Source: [`include/lo6rs/lists/item_type.hpp:81`](../../include/lo6rs/lists/item_
 void lo6rs::CListItemType< T, Tag, Index >::validate(const void *ptr) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:85`](../../include/lo6rs/lists/item_type.hpp#L85)
+Source: [`include/lo6rs/lists/item_type.hpp:127`](../../include/lo6rs/lists/item_type.hpp#L127)
+
+<a name="classlo6rs_1_1_c_list_item_type_1abadf4ea57de39b2ae24c218b38a65154"></a>
+
+### writeImpl
+
+```cpp
+CType::OperationResult lo6rs::CListItemType< T, Tag, Index >::writeImpl(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:135`](../../include/lo6rs/lists/item_type.hpp#L135)
+
+<a name="classlo6rs_1_1_c_list_item_type_1a40bc5ba7dc971fd5718c893c4b8ffe2d"></a>
+
+### readDefaultImpl
+
+```cpp
+CResult< memory::any > lo6rs::CListItemType< T, Tag, Index >::readDefaultImpl(std::istream &s, const serialization::CFormat &f, const serialization::CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/lists/item_type.hpp:178`](../../include/lo6rs/lists/item_type.hpp#L178)
 
 <a name="classlo6rs_1_1_c_list_item_type_1ab97f55b49c2d2a592654ba49407e34e7"></a>
 
@@ -139,7 +199,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:85`](../../include/lo6rs/lists/item_
 const void * lo6rs::CListItemType< T, Tag, Index >::capDereference(const void *ptr) const
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:92`](../../include/lo6rs/lists/item_type.hpp#L92)
+Source: [`include/lo6rs/lists/item_type.hpp:218`](../../include/lo6rs/lists/item_type.hpp#L218)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a45fab52ee4c0261b32e452d093b0b4b4"></a>
 
@@ -149,7 +209,7 @@ Source: [`include/lo6rs/lists/item_type.hpp:92`](../../include/lo6rs/lists/item_
 void lo6rs::CListItemType< T, Tag, Index >::write(std::ostream &s, const void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:97`](../../include/lo6rs/lists/item_type.hpp#L97)
+Source: [`include/lo6rs/lists/item_type.hpp:223`](../../include/lo6rs/lists/item_type.hpp#L223)
 
 <a name="classlo6rs_1_1_c_list_item_type_1a3878b317ba894c69937016022191e219"></a>
 
@@ -159,4 +219,4 @@ Source: [`include/lo6rs/lists/item_type.hpp:97`](../../include/lo6rs/lists/item_
 void lo6rs::CListItemType< T, Tag, Index >::read(std::istream &s, void *ptr, const serialization::CFormat &f, const serialization::CContext &c) const override
 ```
 
-Source: [`include/lo6rs/lists/item_type.hpp:117`](../../include/lo6rs/lists/item_type.hpp#L117)
+Source: [`include/lo6rs/lists/item_type.hpp:248`](../../include/lo6rs/lists/item_type.hpp#L248)

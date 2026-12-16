@@ -6,24 +6,25 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/collections.hpp:22`](../../include/lo6rs/stream/collections.hpp#L22)
+Source: [`include/lo6rs/stream/collections.hpp:26`](../../include/lo6rs/stream/collections.hpp#L26)
 
 
 ## Related declarations
 
 - Base class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CCountedCollection::Validated`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1_1_validated.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1ae5edce1face79e5b1b369b28fe9b9748"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a0d079c838bf5ea266e9d659268fcebe0"></a>
 
 ### CCountedCollection
 
 ```cpp
-lo6rs::serialization::stream_detail::CCountedCollection::CCountedCollection(std::shared_ptr< const CStreamIndexCodec > count_ptr)
+lo6rs::serialization::stream_detail::CCountedCollection::CCountedCollection(Validated, std::shared_ptr< const CStreamIndexCodec > count_ptr)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:26`](../../include/lo6rs/stream/collections.hpp#L26)
+Source: [`include/lo6rs/stream/collections.hpp:31`](../../include/lo6rs/stream/collections.hpp#L31)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a813ef9f4d1cbfeeef4442818c5578d4a"></a>
 
@@ -33,9 +34,7 @@ Source: [`include/lo6rs/stream/collections.hpp:26`](../../include/lo6rs/stream/c
 std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::stream_detail::CCountedCollection::countCodec() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:32`](../../include/lo6rs/stream/collections.hpp#L32)
-
-Non-null only for a plain count prefix with no additional item framing.
+Source: [`include/lo6rs/stream/collections.hpp:43`](../../include/lo6rs/stream/collections.hpp#L43)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a58a885ea2cc944aad7c028bad0c7acee"></a>
 
@@ -45,7 +44,7 @@ Non-null only for a plain count prefix with no additional item framing.
 StreamRepresentation lo6rs::serialization::stream_detail::CCountedCollection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:35`](../../include/lo6rs/stream/collections.hpp#L35)
+Source: [`include/lo6rs/stream/collections.hpp:46`](../../include/lo6rs/stream/collections.hpp#L46)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a26a54affde10637251f4061b896c3578"></a>
 
@@ -55,94 +54,104 @@ Source: [`include/lo6rs/stream/collections.hpp:35`](../../include/lo6rs/stream/c
 CStreamBoundary lo6rs::serialization::stream_detail::CCountedCollection::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:38`](../../include/lo6rs/stream/collections.hpp#L38)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a2c646bff7def30478c2a348454d00e10"></a>
-
-### beginWrite
-
-```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::beginWrite(std::ostream &out, std::size_t n, const CContext &c) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:41`](../../include/lo6rs/stream/collections.hpp#L41)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a15305fa8e46682da2f0b474ba35b16c0"></a>
-
-### itemBeginWrite
-
-```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::itemBeginWrite(std::ostream &, const CContext &, std::size_t) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:46`](../../include/lo6rs/stream/collections.hpp#L46)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1ad27b3132547338056b5183d06bf89a8c"></a>
-
-### itemEndWrite
-
-```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::itemEndWrite(std::ostream &, const CContext &) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:47`](../../include/lo6rs/stream/collections.hpp#L47)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1aebfe10048779e10f6e10ea6a92987028"></a>
-
-### endWrite
-
-```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::endWrite(std::ostream &, const CContext &) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:48`](../../include/lo6rs/stream/collections.hpp#L48)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a1570b97a3ecca2bd8e729a1887bf16d9"></a>
-
-### beginRead
-
-```cpp
-std::optional< std::size_t > lo6rs::serialization::stream_detail::CCountedCollection::beginRead(std::istream &in, const CContext &) const override
-```
-
 Source: [`include/lo6rs/stream/collections.hpp:49`](../../include/lo6rs/stream/collections.hpp#L49)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a3d8d50e2985c346ccb68b037775e2a37"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a301e1a2daea6a1158a407c68a82a8b5b"></a>
 
-### hasItem
+### beginWriteImpl
 
 ```cpp
-bool lo6rs::serialization::stream_detail::CCountedCollection::hasItem(std::istream &, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::beginWriteImpl(std::ostream &out, std::size_t n, const CContext &c, CCallStackDebugContext &context) const override
 ```
 
 Source: [`include/lo6rs/stream/collections.hpp:52`](../../include/lo6rs/stream/collections.hpp#L52)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a276351f11da1ba160cffde73e0934c46"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1ac4db5df8add40bb379f11a0396914224"></a>
 
-### itemBeginRead
-
-```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::itemBeginRead(std::istream &, const CContext &, std::size_t) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:55`](../../include/lo6rs/stream/collections.hpp#L55)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a32d27c1f7cf9365ee1102ae3d09b80bc"></a>
-
-### itemEndRead
+### itemBeginWriteImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::itemEndRead(std::istream &, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::itemBeginWriteImpl(std::ostream &, const CContext &, std::size_t, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:56`](../../include/lo6rs/stream/collections.hpp#L56)
+Source: [`include/lo6rs/stream/collections.hpp:58`](../../include/lo6rs/stream/collections.hpp#L58)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a1ca6cd22fd654b9670d64d49d33987c9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a194c9908d92a6c33ee385f866682d801"></a>
 
-### endRead
+### itemEndWriteImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CCountedCollection::endRead(std::istream &, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::itemEndWriteImpl(std::ostream &, const CContext &, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:57`](../../include/lo6rs/stream/collections.hpp#L57)
+Source: [`include/lo6rs/stream/collections.hpp:62`](../../include/lo6rs/stream/collections.hpp#L62)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a82ec99154d10f347994cb41cd7080008"></a>
+
+### endWriteImpl
+
+```cpp
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::endWriteImpl(std::ostream &, const CContext &, CCallStackDebugContext &) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:66`](../../include/lo6rs/stream/collections.hpp#L66)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1ab935bc19f9a9a4bd2853a38859919e38"></a>
+
+### beginReadImpl
+
+```cpp
+CollectionCount lo6rs::serialization::stream_detail::CCountedCollection::beginReadImpl(std::istream &in, const CContext &c, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:70`](../../include/lo6rs/stream/collections.hpp#L70)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a2a0c356ee7e6f53bf2f317b61cf244a9"></a>
+
+### hasItemImpl
+
+```cpp
+CResult< bool > lo6rs::serialization::stream_detail::CCountedCollection::hasItemImpl(std::istream &, const CContext &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:79`](../../include/lo6rs/stream/collections.hpp#L79)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a36012867885ca27c7e6d36901ab743bb"></a>
+
+### itemBeginReadImpl
+
+```cpp
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::itemBeginReadImpl(std::istream &, const CContext &, std::size_t, CCallStackDebugContext &) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:83`](../../include/lo6rs/stream/collections.hpp#L83)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a69d4235b8c60bc4db5def47ee7051432"></a>
+
+### itemEndReadImpl
+
+```cpp
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::itemEndReadImpl(std::istream &, const CContext &, CCallStackDebugContext &) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:87`](../../include/lo6rs/stream/collections.hpp#L87)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1ae47d02b30024234967d01685449f0bd5"></a>
+
+### endReadImpl
+
+```cpp
+CollectionStatus lo6rs::serialization::stream_detail::CCountedCollection::endReadImpl(std::istream &, const CContext &, CCallStackDebugContext &) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:91`](../../include/lo6rs/stream/collections.hpp#L91)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1a9be277c2472c42322b67847748fb2453"></a>
+
+### createImpl
+
+```cpp
+static CollectionCodecResult lo6rs::serialization::stream_detail::CCountedCollection::createImpl(std::shared_ptr< const CStreamIndexCodec > count_ptr, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:33`](../../include/lo6rs/stream/collections.hpp#L33)

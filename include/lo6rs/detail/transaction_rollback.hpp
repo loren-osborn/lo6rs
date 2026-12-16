@@ -21,7 +21,9 @@ struct CCompoundPublicationFailure {
     }
 };
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 struct CLegacyNestedPublicationFailure {
+    /// @exceptionsonly
     CResult<std::monostate> operator()(const CResult<std::monostate>& primary,
                                        const CResult<std::monostate>& restoration,
                                        CCallStackDebugContext&, std::string_view message) const {

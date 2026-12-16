@@ -26,17 +26,17 @@ virtual lo6rs::serialization::CStreamBinaryHeaderCodec::~CStreamBinaryHeaderCode
 
 Source: [`include/lo6rs/binary/header.hpp:25`](../../include/lo6rs/binary/header.hpp#L25)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1afe6823235678ac3fe2199949a6dd45e0"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1a6007a145b2ea69d5e624bac919821a0c"></a>
 
-### extent
+### extentImpl
 
 ```cpp
-virtual std::size_t lo6rs::serialization::CStreamBinaryHeaderCodec::extent(std::size_t extra_sections) const =0
+virtual CResult< std::size_t > lo6rs::serialization::CStreamBinaryHeaderCodec::extentImpl(std::size_t, CCallStackDebugContext &ctx) const
 ```
 
 Source: [`include/lo6rs/binary/header.hpp:27`](../../include/lo6rs/binary/header.hpp#L27)
 
-Encoded byte extent for the agreed number of auxiliary sections.
+Native result contract; custom legacy codecs must migrate explicitly.
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1a22891411b96358932493b530a54b8abf"></a>
 
@@ -46,28 +46,60 @@ Encoded byte extent for the agreed number of auxiliary sections.
 virtual StreamRepresentation lo6rs::serialization::CStreamBinaryHeaderCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:28`](../../include/lo6rs/binary/header.hpp#L28)
+Source: [`include/lo6rs/binary/header.hpp:30`](../../include/lo6rs/binary/header.hpp#L30)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1aaecf068ad11818a645a2bc03c0510b60"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1a1980254a897961aafa2d332d8011a6ca"></a>
+
+### writeImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamBinaryHeaderCodec::writeImpl(std::ostream &, const CStreamBinaryHeader &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/header.hpp:31`](../../include/lo6rs/binary/header.hpp#L31)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1a8761fc4ecc034ed731ec7d1d1ba155f1"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< CStreamBinaryHeader > lo6rs::serialization::CStreamBinaryHeaderCodec::readImpl(std::istream &, std::size_t, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/header.hpp:35`](../../include/lo6rs/binary/header.hpp#L35)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1a56b12a0a8296dc7a4b4e9f329cb88d0d"></a>
+
+### extent
+
+```cpp
+virtual std::size_t lo6rs::serialization::CStreamBinaryHeaderCodec::extent(std::size_t extra_sections) const
+```
+
+Source: [`include/lo6rs/binary/header.hpp:42`](../../include/lo6rs/binary/header.hpp#L42)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1aca0d0360aa0ddf63c04351ba6ce89c14"></a>
 
 ### write
 
 ```cpp
-virtual void lo6rs::serialization::CStreamBinaryHeaderCodec::write(std::ostream &, const CStreamBinaryHeader &) const =0
+virtual void lo6rs::serialization::CStreamBinaryHeaderCodec::write(std::ostream &out, const CStreamBinaryHeader &header) const
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:30`](../../include/lo6rs/binary/header.hpp#L30)
+Source: [`include/lo6rs/binary/header.hpp:47`](../../include/lo6rs/binary/header.hpp#L47)
 
-Write only the header; offsets and flags are computed by the document transport.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1af927d10a7f0c1b8f67748317320b604b"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_binary_header_codec_1afd09862b039456a4ca19a8e9a71490a3"></a>
 
 ### read
 
 ```cpp
-virtual CStreamBinaryHeader lo6rs::serialization::CStreamBinaryHeaderCodec::read(std::istream &, std::size_t extra_sections) const =0
+virtual CStreamBinaryHeader lo6rs::serialization::CStreamBinaryHeaderCodec::read(std::istream &in, std::size_t extra_sections) const
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:32`](../../include/lo6rs/binary/header.hpp#L32)
+Source: [`include/lo6rs/binary/header.hpp:52`](../../include/lo6rs/binary/header.hpp#L52)
 
-Decode exactly extent(extra\_sections) bytes. Common validation follows decoding.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

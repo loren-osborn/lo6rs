@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:39`](../../include/lo6rs/stream/strings.hpp#L39)
+Source: [`include/lo6rs/stream/strings.hpp:98`](../../include/lo6rs/stream/strings.hpp#L98)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/strings.hpp:39`](../../include/lo6rs/stream/strin
 CStreamBoundary lo6rs::serialization::stream_detail::CQuotedString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:41`](../../include/lo6rs/stream/strings.hpp#L41)
+Source: [`include/lo6rs/stream/strings.hpp:100`](../../include/lo6rs/stream/strings.hpp#L100)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1a34dd305f0bea91aa0ed1c3a32a22a3d3"></a>
 
@@ -33,24 +33,24 @@ Source: [`include/lo6rs/stream/strings.hpp:41`](../../include/lo6rs/stream/strin
 StreamRepresentation lo6rs::serialization::stream_detail::CQuotedString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:44`](../../include/lo6rs/stream/strings.hpp#L44)
+Source: [`include/lo6rs/stream/strings.hpp:103`](../../include/lo6rs/stream/strings.hpp#L103)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1a71c130779139316e753a34bd3cfc168a"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1ab15be5cdd3dcc39c2c9403ba01ad608e"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CQuotedString::write(std::ostream &out, std::string_view value, const CContext &, const CStreamStringServices &) const override
-```
-
-Source: [`include/lo6rs/stream/strings.hpp:47`](../../include/lo6rs/stream/strings.hpp#L47)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1adba446d9b2ddb30dfd8905d8f994a35b"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::string lo6rs::serialization::stream_detail::CQuotedString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CQuotedString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:51`](../../include/lo6rs/stream/strings.hpp#L51)
+Source: [`include/lo6rs/stream/strings.hpp:106`](../../include/lo6rs/stream/strings.hpp#L106)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string_1a59264bf05a7c683616b883ae84e1a924"></a>
+
+### readImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::stream_detail::CQuotedString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:114`](../../include/lo6rs/stream/strings.hpp#L114)

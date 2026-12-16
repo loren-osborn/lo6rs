@@ -117,6 +117,6 @@ Repeated graph nodes are references; repeated tree nodes are errors. The limit c
 void lo6rs::serialization::detail::CObjectWriteTraversal::rememberEmbedded(const CObject &object, EmbeddedEncounter repeated)
 ```
 
-Source: [`include/lo6rs/detail/object_traversal.hpp:110`](../../include/lo6rs/detail/object_traversal.hpp#L110)
+Source: [`include/lo6rs/detail/object_traversal.hpp:111`](../../include/lo6rs/detail/object_traversal.hpp#L111)
 
 Embedded graph values and independently addressable nodes must never alias.

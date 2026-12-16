@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:90`](../../include/lo6rs/reflection/type_capabilities.hpp#L90)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:97`](../../include/lo6rs/reflection/type_capabilities.hpp#L97)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:90`](../../include/lo6r
 std::optional< std::size_t >(*) lo6rs::CCollectionCapability::m_pFixedExtent(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:88`](../../include/lo6rs/reflection/type_capabilities.hpp#L88)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)
 
 <a name="structlo6rs_1_1_c_collection_capability_1a988d753d7ae47704d7e927bee0852686"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:88`](../../include/lo6r
 std::vector< memory::any >(*) lo6rs::CCollectionCapability::m_pElements(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:88`](../../include/lo6rs/reflection/type_capabilities.hpp#L88)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)
 
 <a name="structlo6rs_1_1_c_collection_capability_1a5dfae57e8b126e451b3ab61477b30c0e"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:88`](../../include/lo6r
 memory::any(*) lo6rs::CCollectionCapability::m_pCompose(const CType &, const std::vector< memory::any > &)(const CType &, const std::vector< memory::any > &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:93`](../../include/lo6rs/reflection/type_capabilities.hpp#L93)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:100`](../../include/lo6rs/reflection/type_capabilities.hpp#L100)
 
 <a name="structlo6rs_1_1_c_collection_capability_1ac081e0d41bceb62ed0e6854e8bc838f6"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:93`](../../include/lo6r
 std::size_t(*) lo6rs::CCollectionCapability::m_pElementCount(const CType &, const void *)(const CType &, const void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:94`](../../include/lo6rs/reflection/type_capabilities.hpp#L94)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:101`](../../include/lo6rs/reflection/type_capabilities.hpp#L101)
 
 <a name="structlo6rs_1_1_c_collection_capability_1adb37976ca2f391a3c33774369e8d0241"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:94`](../../include/lo6r
 const void *(*) lo6rs::CCollectionCapability::m_pConstElementAddress(const CType &, const void *, std::size_t)(const CType &, const void *, std::size_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:102`](../../include/lo6rs/reflection/type_capabilities.hpp#L102)
 
 <a name="structlo6rs_1_1_c_collection_capability_1abdc23938f69fd01f78eb4d5e585ceca9"></a>
 
@@ -69,4 +69,54 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6r
 void *(*) lo6rs::CCollectionCapability::m_pMutableElementAddress(const CType &, void *, std::size_t)(const CType &, void *, std::size_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:96`](../../include/lo6rs/reflection/type_capabilities.hpp#L96)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+
+<a name="structlo6rs_1_1_c_collection_capability_1a3ad5aba1e234fac933e4fc04056ad8c7"></a>
+
+### m\_pElementsImpl
+
+```cpp
+CResult< std::vector< memory::any > >(*) lo6rs::CCollectionCapability::m_pElementsImpl(const CType &, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+
+<a name="structlo6rs_1_1_c_collection_capability_1a4194636e5d20377b218a2864542f442d"></a>
+
+### m\_pComposeImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CCollectionCapability::m_pComposeImpl(const CType &, const std::vector< memory::any > &, CCallStackDebugContext &)(const CType &, const std::vector< memory::any > &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+
+<a name="structlo6rs_1_1_c_collection_capability_1a023a52ef7f66b44e4db77ed5ab7f9a6e"></a>
+
+### m\_pElementCountImpl
+
+```cpp
+CResult< std::size_t >(*) lo6rs::CCollectionCapability::m_pElementCountImpl(const CType &, const void *, CCallStackDebugContext &)(const CType &, const void *, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+
+<a name="structlo6rs_1_1_c_collection_capability_1a0f7ebfb63f571cac607b09bcb3a1a576"></a>
+
+### m\_pConstElementAddressImpl
+
+```cpp
+CResult< const void * >(*) lo6rs::CCollectionCapability::m_pConstElementAddressImpl(const CType &, const void *, std::size_t, CCallStackDebugContext &)(const CType &, const void *, std::size_t, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)
+
+<a name="structlo6rs_1_1_c_collection_capability_1a1d2857be4ce7b750bc18669d62da5b45"></a>
+
+### m\_pMutableElementAddressImpl
+
+```cpp
+CResult< void * >(*) lo6rs::CCollectionCapability::m_pMutableElementAddressImpl(const CType &, void *, std::size_t, CCallStackDebugContext &)(const CType &, void *, std::size_t, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:103`](../../include/lo6rs/reflection/type_capabilities.hpp#L103)

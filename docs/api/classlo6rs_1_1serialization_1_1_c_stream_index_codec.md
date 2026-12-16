@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/indices.hpp:12`](../../include/lo6rs/stream/indices.hpp#L12)
+Source: [`include/lo6rs/stream/indices.hpp:13`](../../include/lo6rs/stream/indices.hpp#L13)
 
 Immutable encoding of nonnegative indices and counts.
 A codec must supply an independent scalar boundary and reject out-of-range values.
@@ -16,6 +16,7 @@ A codec must supply an independent scalar boundary and reject out-of-range value
 - Derived class: [`lo6rs::serialization::stream_detail::CBase128Index`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_index.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFramedIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CIndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_index_codec.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CLegacyIndexCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_legacy_index_codec.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CUnicodeScalarIndex`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_scalar_index.md)
 
 ## Members
@@ -28,7 +29,7 @@ A codec must supply an independent scalar boundary and reject out-of-range value
 virtual lo6rs::serialization::CStreamIndexCodec::~CStreamIndexCodec()=default
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:14`](../../include/lo6rs/stream/indices.hpp#L14)
+Source: [`include/lo6rs/stream/indices.hpp:15`](../../include/lo6rs/stream/indices.hpp#L15)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1acb7ce250e2fcc078bcd5fcc47687cfd6"></a>
 
@@ -38,27 +39,75 @@ Source: [`include/lo6rs/stream/indices.hpp:14`](../../include/lo6rs/stream/indic
 virtual StreamRepresentation lo6rs::serialization::CStreamIndexCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:15`](../../include/lo6rs/stream/indices.hpp#L15)
+Source: [`include/lo6rs/stream/indices.hpp:16`](../../include/lo6rs/stream/indices.hpp#L16)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1afab36c3e30486aca3bd9c88476658001"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1abe14b3a9150137e775ecd820e24fa7b3"></a>
+
+### writeImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamIndexCodec::writeImpl(std::ostream &, std::size_t, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/indices.hpp:19`](../../include/lo6rs/stream/indices.hpp#L19)
+
+Shared virtual result contract.
+
+Implementations propagate the active diagnostics all the way to the source of a failure.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1a63366688f343cd8d358a4b422bfb278c"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< std::size_t > lo6rs::serialization::CStreamIndexCodec::readImpl(std::istream &, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/indices.hpp:21`](../../include/lo6rs/stream/indices.hpp#L21)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1ac5ef140a70c7f9e11ef77283453c3b5d"></a>
 
 ### write
 
 ```cpp
-virtual void lo6rs::serialization::CStreamIndexCodec::write(std::ostream &, std::size_t) const =0
+virtual void lo6rs::serialization::CStreamIndexCodec::write(std::ostream &out, std::size_t value) const
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:16`](../../include/lo6rs/stream/indices.hpp#L16)
+Source: [`include/lo6rs/stream/indices.hpp:25`](../../include/lo6rs/stream/indices.hpp#L25)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1ace717389206e450c66f4b2d086292e58"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1a28112d632672ce4f4dade57d70b5b5db"></a>
 
 ### read
 
 ```cpp
-virtual std::size_t lo6rs::serialization::CStreamIndexCodec::read(std::istream &) const =0
+virtual std::size_t lo6rs::serialization::CStreamIndexCodec::read(std::istream &in) const
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:17`](../../include/lo6rs/stream/indices.hpp#L17)
+Source: [`include/lo6rs/stream/indices.hpp:29`](../../include/lo6rs/stream/indices.hpp#L29)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1a5ae4ddf1bc9cde02a031845618a0f319"></a>
+
+### tryWrite
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamIndexCodec::tryWrite(std::ostream &out, std::size_t value) const
+```
+
+Source: [`include/lo6rs/stream/indices.hpp:33`](../../include/lo6rs/stream/indices.hpp#L33)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1a9dc8064dbcbef096965ec3f4e02e97a2"></a>
+
+### tryRead
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CStreamIndexCodec::tryRead(std::istream &in) const
+```
+
+Source: [`include/lo6rs/stream/indices.hpp:37`](../../include/lo6rs/stream/indices.hpp#L37)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_index_codec_1a55df3e3a8563c255d2432e9530b5a0c4"></a>
 
@@ -68,4 +117,4 @@ Source: [`include/lo6rs/stream/indices.hpp:17`](../../include/lo6rs/stream/indic
 virtual CStreamBoundary lo6rs::serialization::CStreamIndexCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/indices.hpp:18`](../../include/lo6rs/stream/indices.hpp#L18)
+Source: [`include/lo6rs/stream/indices.hpp:41`](../../include/lo6rs/stream/indices.hpp#L41)

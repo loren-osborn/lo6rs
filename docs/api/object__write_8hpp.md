@@ -12,5 +12,7 @@ Reflected object emission with retained field ordering and layout.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::detail::CWriteOrderEntry`](structlo6rs_1_1serialization_1_1detail_1_1_c_write_order_entry.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

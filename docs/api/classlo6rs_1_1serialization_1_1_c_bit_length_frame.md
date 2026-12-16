@@ -11,19 +11,33 @@ Source: [`include/lo6rs/stream/bit_frames.hpp:22`](../../include/lo6rs/stream/bi
 A byte-stream envelope carrying a meaningful bit count and packed octets.
 The index codec encodes the count, not the rounded byte length. Packing and final padding are independently configured; internal alignment is part of the meaningful extent. The payload limit is CContext::m\_maxGraphBytes, excluding the prefix. This frame is binary-only even with a textual count. It can be nested in an ordinary byte frame or transformation such as Base64. The configuration is fixed for the operation and no seeking is required.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CBitLengthFrame::CUnchecked`](structlo6rs_1_1serialization_1_1_c_bit_length_frame_1_1_c_unchecked.md)
+
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a8ef3721077fe3eea755a997d06b91f3c"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a78926af3739c5a61f618277f3a15a01e"></a>
 
-### CBitLengthFrame
+### createImpl
 
 ```cpp
-lo6rs::serialization::CBitLengthFrame::CBitLengthFrame(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamBitOrder order, StreamPaddingBit padding)
+static CResult< CBitLengthFrame > lo6rs::serialization::CBitLengthFrame::createImpl(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamBitOrder order, StreamPaddingBit padding, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:51`](../../include/lo6rs/stream/bit_frames.hpp#L51)
+Source: [`include/lo6rs/stream/bit_frames.hpp:71`](../../include/lo6rs/stream/bit_frames.hpp#L71)
 
 The prefix must be an independently delimited byte-stream index codec.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1af00e2fd045f694c4423c7048b64a87ed"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CBitLengthFrame > lo6rs::serialization::CBitLengthFrame::tryCreate(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamBitOrder order, StreamPaddingBit padding)
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:92`](../../include/lo6rs/stream/bit_frames.hpp#L92)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a0f4c5fabfc66452bc5b133f260e8be8f"></a>
 
@@ -33,7 +47,7 @@ The prefix must be an independently delimited byte-stream index codec.
 StreamRepresentation lo6rs::serialization::CBitLengthFrame::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:64`](../../include/lo6rs/stream/bit_frames.hpp#L64)
+Source: [`include/lo6rs/stream/bit_frames.hpp:97`](../../include/lo6rs/stream/bit_frames.hpp#L97)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a07fea93a7636f344a2c17403f1dda5e0"></a>
 
@@ -43,7 +57,87 @@ Source: [`include/lo6rs/stream/bit_frames.hpp:64`](../../include/lo6rs/stream/bi
 CStreamBoundary lo6rs::serialization::CBitLengthFrame::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:67`](../../include/lo6rs/stream/bit_frames.hpp#L67)
+Source: [`include/lo6rs/stream/bit_frames.hpp:100`](../../include/lo6rs/stream/bit_frames.hpp#L100)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a68e7c41a31bbce1341e48936913fb865"></a>
+
+### writeImpl
+
+```cpp
+FieldStatus lo6rs::serialization::CBitLengthFrame::writeImpl(std::ostream &out, const CContext &c, std::size_t bits, const std::function< FieldStatus(CBitWriter &)> &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:108`](../../include/lo6rs/stream/bit_frames.hpp#L108)
+
+Stage the prefix and exactly bits meaningful payload bits before output.
+
+The continuation checks cursor results and never finalizes or retains the cursor. Validation and callback failure emit nothing; transport failure after publication begins may be partial.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a029057be3eb52ce1d2b18e1be6211697"></a>
+
+### readImpl
+
+```cpp
+FieldStatus lo6rs::serialization::CBitLengthFrame::readImpl(std::istream &in, const CContext &c, const std::function< FieldStatus(CBitReader &)> &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:143`](../../include/lo6rs/stream/bit_frames.hpp#L143)
+
+Validate the complete physical payload before invoking the reader.
+
+The outer stream is not rewound; semantic effects require their own transaction.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a104b4598b3e6929495c8e12d8cfe2384"></a>
+
+### writeStreamingImpl
+
+```cpp
+FieldStatus lo6rs::serialization::CBitLengthFrame::writeStreamingImpl(std::ostream &out, const CContext &c, std::size_t bits, const std::function< FieldStatus(CStreamBitWriter &)> &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:173`](../../include/lo6rs/stream/bit_frames.hpp#L173)
+
+Publish a known-length frame without allocating a payload-sized buffer.
+
+The prefix and completed octets may already be emitted on failure.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1adc448c6956a9626b6eb3cbb8415e3191"></a>
+
+### readStreamingImpl
+
+```cpp
+FieldStatus lo6rs::serialization::CBitLengthFrame::readStreamingImpl(std::istream &in, const CContext &c, const std::function< FieldStatus(CStreamBitReader &)> &value, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:197`](../../include/lo6rs/stream/bit_frames.hpp#L197)
+
+Decode directly from a bounded stream and validate padding afterward.
+
+Failed reads are not rewound/drained. Stage callback effects until success.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a90aa56875d2d78fec9ec1654087a453e"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::CBitLengthFrame::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:216`](../../include/lo6rs/stream/bit_frames.hpp#L216)
+
+Skip with bounded scratch space, checking length, truncation and padding.
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a8ef3721077fe3eea755a997d06b91f3c"></a>
+
+### CBitLengthFrame
+
+```cpp
+lo6rs::serialization::CBitLengthFrame::CBitLengthFrame(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamBitOrder order, StreamPaddingBit padding)
+```
+
+Source: [`include/lo6rs/stream/bit_frames.hpp:236`](../../include/lo6rs/stream/bit_frames.hpp#L236)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a13a1e493e6dd214763a75365f14bd2d6"></a>
 
@@ -53,11 +147,9 @@ Source: [`include/lo6rs/stream/bit_frames.hpp:67`](../../include/lo6rs/stream/bi
 void lo6rs::serialization::CBitLengthFrame::write(std::ostream &out, const CContext &c, std::size_t bits, const std::function< void(CBitWriter &)> &value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:75`](../../include/lo6rs/stream/bit_frames.hpp#L75)
+Source: [`include/lo6rs/stream/bit_frames.hpp:242`](../../include/lo6rs/stream/bit_frames.hpp#L242)
 
-Stage the prefix and exactly bits meaningful payload bits before output.
-
-The continuation must check cursor operation results, not finalize the cursor, and not retain it. On validation or continuation failure no bytes are emitted; once publication starts, transport failure may be partial.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a40b606899b05fabadc7d03ec5e1c7ba4"></a>
 
@@ -67,11 +159,9 @@ The continuation must check cursor operation results, not finalize the cursor, a
 void lo6rs::serialization::CBitLengthFrame::read(std::istream &in, const CContext &c, const std::function< void(CBitReader &)> &value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:100`](../../include/lo6rs/stream/bit_frames.hpp#L100)
+Source: [`include/lo6rs/stream/bit_frames.hpp:254`](../../include/lo6rs/stream/bit_frames.hpp#L254)
 
-Validate the complete physical payload before invoking the reader.
-
-The continuation must consume all meaningful bits, check cursor results, and not retain the cursor. The outer stream is not rewound on failure; arbitrary semantic callback effects require their own transaction.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a3077bab5f006e167fefbc8e2bd44871c"></a>
 
@@ -81,11 +171,9 @@ The continuation must consume all meaningful bits, check cursor results, and not
 void lo6rs::serialization::CBitLengthFrame::writeStreaming(std::ostream &out, const CContext &c, std::size_t bits, const std::function< void(CStreamBitWriter &)> &value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:123`](../../include/lo6rs/stream/bit_frames.hpp#L123)
+Source: [`include/lo6rs/stream/bit_frames.hpp:266`](../../include/lo6rs/stream/bit_frames.hpp#L266)
 
-Publish a known-length bit frame without allocating a payload-sized buffer.
-
-The prefix and completed octets may already be emitted on failure. The continuation checks operation results, consumes exactly bits, and never finalizes or retains the cursor. Use [write()](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md#classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a13a1e493e6dd214763a75365f14bd2d6) for staged publication.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1abf3e80fdcaf192edabb1d3b375c5a3e4"></a>
 
@@ -95,11 +183,9 @@ The prefix and completed octets may already be emitted on failure. The continuat
 void lo6rs::serialization::CBitLengthFrame::readStreaming(std::istream &in, const CContext &c, const std::function< void(CStreamBitReader &)> &value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:141`](../../include/lo6rs/stream/bit_frames.hpp#L141)
+Source: [`include/lo6rs/stream/bit_frames.hpp:278`](../../include/lo6rs/stream/bit_frames.hpp#L278)
 
-Decode directly from the bounded stream, checking final padding after the callback.
-
-Unlike [read()](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md#classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a40b606899b05fabadc7d03ec5e1c7ba4), malformed payloads may invoke the callback; its semantic effects must remain staged until this function succeeds. Failed reads are not rewound or drained automatically.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_length_frame_1a073c3af20d65aa2793a210e01b88bca1"></a>
 
@@ -109,8 +195,6 @@ Unlike [read()](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md#classlo6rs
 void lo6rs::serialization::CBitLengthFrame::skip(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_frames.hpp:152`](../../include/lo6rs/stream/bit_frames.hpp#L152)
+Source: [`include/lo6rs/stream/bit_frames.hpp:290`](../../include/lo6rs/stream/bit_frames.hpp#L290)
 
-Skip the frame, validating its length, truncation and final padding.
-
-No semantic decoder, seeking or payload-sized allocation is needed.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

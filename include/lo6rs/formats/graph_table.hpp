@@ -127,13 +127,16 @@ inline CResult<std::monostate> finish_graph_table_impl(std::istream& in, const C
     return f.m_pResultFields->m_pEndRead(in, c, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void graph_string(std::ostream& s, const std::string& str, const CFormat& f,
                          const CContext& c) {
     write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, s, str, c);
 }
+/// @exceptionsonly
 inline std::string graph_string(std::istream& s, const CFormat& f, const CContext& c) {
     return read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, s, c);
 }
+/// @exceptionsonly
 inline void graph_identity_write(std::ostream& s, const std::string& id, const CFormat& f,
                                  const CContext& c) {
     if (c.identityEncoding() == ObjectIdentityEncoding::ADDRESS32)
@@ -141,6 +144,7 @@ inline void graph_identity_write(std::ostream& s, const std::string& id, const C
     else
         graph_string(s, id, f, c);
 }
+/// @exceptionsonly
 inline std::string graph_identity_read(std::istream& s, const CFormat& f, const CContext& c) {
     if (detail::context_execution(c).m_readGraphReference)
         return detail::context_execution(c).m_readGraphReference(s, c);
@@ -154,6 +158,7 @@ inline std::string graph_identity_read(std::istream& s, const CFormat& f, const 
 }
 // The positional table envelope is shared by the legacy and composed
 // profiles. Bodies are consumed by the reflected engine, not guessed here.
+/// @exceptionsonly
 inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRecord> records,
                               const CFormat& f, const CContext& c) {
     f.m_pBeginWrite(out);
@@ -191,6 +196,7 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
 }
 /// Read record headers only, leaving the stream at the first reflected body.
 /// The caller consumes every body and its item delimiter, then finishes the table.
+/// @exceptionsonly
 inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, const CFormat& f,
                                                            const CContext& c) {
     if (supports_result_graph_table(f, c)) {
@@ -230,6 +236,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
         throw CLegacyException("graph body count mismatch");
     return records;
 }
+/// @exceptionsonly
 inline void finish_graph_table_body(std::istream& in, const CFormat& f, const CContext& c) {
     if (supports_result_graph_table(f, c)) {
         CCallStackDebugContext ctx;
@@ -237,6 +244,7 @@ inline void finish_graph_table_body(std::istream& in, const CFormat& f, const CC
     } else
         f.m_pSequenceItemRead(in);
 }
+/// @exceptionsonly
 inline void finish_graph_table(std::istream& in, const CFormat& f, const CContext& c) {
     if (supports_result_graph_table(f, c)) {
         CCallStackDebugContext ctx;

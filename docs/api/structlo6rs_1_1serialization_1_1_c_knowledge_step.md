@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/knowledge.hpp:46`](../../include/lo6rs/stream/knowledge.hpp#L46)
+Source: [`include/lo6rs/stream/knowledge.hpp:47`](../../include/lo6rs/stream/knowledge.hpp#L47)
 
 One declarative action.
 Its outputs may be read directly or derived by a decoder from all its inputs. Identification and verification evidence is reported separately; neither makes its subject available. Optional actions may be blocked without preventing completion of mandatory actions.
@@ -21,7 +21,7 @@ Its outputs may be read directly or derived by a decoder from all its inputs. Id
 std::string lo6rs::serialization::CKnowledgeStep::m_id
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:47`](../../include/lo6rs/stream/knowledge.hpp#L47)
+Source: [`include/lo6rs/stream/knowledge.hpp:48`](../../include/lo6rs/stream/knowledge.hpp#L48)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_step_1ac04d998106c89342f9e28130bce454f8"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:47`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeFact> lo6rs::serialization::CKnowledgeStep::m_requires
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:48`](../../include/lo6rs/stream/knowledge.hpp#L48)
+Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/knowledge.hpp#L49)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_step_1a8edf733a1b27fad793e3256fa5a89148"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:48`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeFact> lo6rs::serialization::CKnowledgeStep::m_provides
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:48`](../../include/lo6rs/stream/knowledge.hpp#L48)
+Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/knowledge.hpp#L49)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_step_1a1bbb2e877aa30a9ed20e6767a4e6293e"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:48`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeKey> lo6rs::serialization::CKnowledgeStep::m_identifies
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/knowledge.hpp#L49)
+Source: [`include/lo6rs/stream/knowledge.hpp:50`](../../include/lo6rs/stream/knowledge.hpp#L50)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_step_1af84117607312800cef526c6fd353859e"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeKey> lo6rs::serialization::CKnowledgeStep::m_verifies
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/knowledge.hpp#L49)
+Source: [`include/lo6rs/stream/knowledge.hpp:50`](../../include/lo6rs/stream/knowledge.hpp#L50)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_step_1ac6e6eeb0266f1bf2f18a52f431f5d078"></a>
 
@@ -71,4 +71,4 @@ Source: [`include/lo6rs/stream/knowledge.hpp:49`](../../include/lo6rs/stream/kno
 bool lo6rs::serialization::CKnowledgeStep::m_optional = false
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:50`](../../include/lo6rs/stream/knowledge.hpp#L50)
+Source: [`include/lo6rs/stream/knowledge.hpp:51`](../../include/lo6rs/stream/knowledge.hpp#L51)

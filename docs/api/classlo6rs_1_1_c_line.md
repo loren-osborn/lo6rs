@@ -21,6 +21,36 @@ Reflected line segment. Endpoint order is significant; no orientation policy.
 
 ## Members
 
+<a name="classlo6rs_1_1_c_line_1a99821c1493cb1c3a2089895b6d1b420a"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CLine< T >::Lo6rsSelf = CLine
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
+<a name="classlo6rs_1_1_c_line_1ad86380781034b5528fd43cdfc74578df"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CLine< T >::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
+<a name="classlo6rs_1_1_c_line_1ad548a9075c5664465f6e750b5aef173a"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CLine< T >::Lo6rsNativeCastSelf = CLine
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
 <a name="classlo6rs_1_1_c_line_1ac56ee26fd67a26e2771fb611da6ade4c"></a>
 
 ### m\_start
@@ -40,6 +70,16 @@ CPoint<T> lo6rs::CLine< T >::m_end
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:11`](../../include/lo6rs/reflected_geometry.hpp#L11)
+
+<a name="classlo6rs_1_1_c_line_1a865278faafef948ddacb3fa84922893c"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CLine< T >::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
 
 <a name="classlo6rs_1_1_c_line_1aa74e55d3d6434bfa728647e76b28fe4e"></a>
 
@@ -71,6 +111,36 @@ bool lo6rs::CLine< T >::operator==(const CLine &other) const noexcept
 
 Source: [`include/lo6rs/reflected_geometry.hpp:14`](../../include/lo6rs/reflected_geometry.hpp#L14)
 
+<a name="classlo6rs_1_1_c_line_1ae25df1d3a883569364af1c8b451755ef"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CLine< T >::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
+<a name="classlo6rs_1_1_c_line_1a48ce97c6939e0a63d312e95a5a660dc1"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CLine< T >::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
+<a name="classlo6rs_1_1_c_line_1a344f1b7ec56f1f45a1c5137b08a75e82"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CLine< T >::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
 <a name="classlo6rs_1_1_c_line_1a2ba150a4067278877ebdf3b0e6c9b48e"></a>
 
 ### selectSerialization
@@ -81,7 +151,7 @@ serialization::CSerializationRegistry::Plan lo6rs::CLine< T >::selectSerializati
 
 Source: [`include/lo6rs/reflected_geometry.hpp:19`](../../include/lo6rs/reflected_geometry.hpp#L19)
 
-<a name="classlo6rs_1_1_c_line_1a07cdc53a36628fc342ac2083030de9fc"></a>
+<a name="classlo6rs_1_1_c_line_1a1549aa7c6b376e4a140f729e914e4ce2"></a>
 
 ### GetStaticClassInfo
 
@@ -91,12 +161,22 @@ const CClassInfo & lo6rs::CLine< T >::GetStaticClassInfo()
 
 Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
 
-<a name="classlo6rs_1_1_c_line_1a77d273ddf170e5590be46355db857927"></a>
+<a name="classlo6rs_1_1_c_line_1af12e21dea3b961fbd1772b80d11b21d6"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CLine< T >::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CLine< T >::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)
+
+<a name="classlo6rs_1_1_c_line_1aa581cd88859196d74db2865fb4ca1cf6"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CLine< T >::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:17`](../../include/lo6rs/reflected_geometry.hpp#L17)

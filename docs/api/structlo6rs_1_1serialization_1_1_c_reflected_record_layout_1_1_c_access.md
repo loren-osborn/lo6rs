@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:417`](../../include/lo6rs/serialization/record_layout.hpp#L417)
+Source: [`include/lo6rs/serialization/record_layout.hpp:561`](../../include/lo6rs/serialization/record_layout.hpp#L561)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::CReflectedRecordLayout::CAccess
 const CProperty* lo6rs::serialization::CReflectedRecordLayout::CAccess< T >::m_pProperty
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:418`](../../include/lo6rs/serialization/record_layout.hpp#L418)
+Source: [`include/lo6rs/serialization/record_layout.hpp:562`](../../include/lo6rs/serialization/record_layout.hpp#L562)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_access_1a0aa4054a19a8413f90d49a9ce45c7c18"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:418`](../../include/lo6r
 T & lo6rs::serialization::CReflectedRecordLayout::CAccess< T >::operator()(CRecord &record) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:419`](../../include/lo6rs/serialization/record_layout.hpp#L419)
+Source: [`include/lo6rs/serialization/record_layout.hpp:563`](../../include/lo6rs/serialization/record_layout.hpp#L563)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_access_1a9ef3c59395fef79ebe29eb5f8ccf7dd1"></a>
 
@@ -44,4 +44,4 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:419`](../../include/lo6r
 const T & lo6rs::serialization::CReflectedRecordLayout::CAccess< T >::operator()(const CRecord &record) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:426`](../../include/lo6rs/serialization/record_layout.hpp#L426)
+Source: [`include/lo6rs/serialization/record_layout.hpp:570`](../../include/lo6rs/serialization/record_layout.hpp#L570)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:72`](../../include/lo6rs/stream/wire_graph.hpp#L72)
+Source: [`include/lo6rs/stream/wire_graph.hpp:73`](../../include/lo6rs/stream/wire_graph.hpp#L73)
 
 Receive exactly one graph using the verified session dictionaries.
 Reject premature input without consuming bytes. The outer asset read transaction covers both graph reconstruction and complete frame consumption. A failed transport/frame is not rewound; discard it or explicitly recover outside.
@@ -21,7 +21,7 @@ Reject premature input without consuming bytes. The outer asset read transaction
 lo6rs::serialization::CWireGraphReader::CWireGraphReader(std::shared_ptr< CWireNegotiationReceiver > session_ptr, CBinaryConfiguration configuration, std::string_view strings, std::string_view classes)
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:77`](../../include/lo6rs/stream/wire_graph.hpp#L77)
+Source: [`include/lo6rs/stream/wire_graph.hpp:78`](../../include/lo6rs/stream/wire_graph.hpp#L78)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_graph_reader_1a37afcd70493fdb8b51033cd523f15757"></a>
 
@@ -33,7 +33,7 @@ lo6rs::serialization::CWireGraphReader::CWireGraphReader(std::shared_ptr< Sessio
 requires std::is_same_v<Session, CWireMixedReceiver>
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:85`](../../include/lo6rs/stream/wire_graph.hpp#L85)
+Source: [`include/lo6rs/stream/wire_graph.hpp:86`](../../include/lo6rs/stream/wire_graph.hpp#L86)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_graph_reader_1a5546f6223bf1a7aa0946a339c807d34c"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/stream/wire_graph.hpp:85`](../../include/lo6rs/stream/wi
 CObjectGraph lo6rs::serialization::CWireGraphReader::read(std::istream &in, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/stream/wire_graph.hpp:90`](../../include/lo6rs/stream/wire_graph.hpp#L90)
+Source: [`include/lo6rs/stream/wire_graph.hpp:91`](../../include/lo6rs/stream/wire_graph.hpp#L91)

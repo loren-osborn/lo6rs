@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/memory.hpp:94`](../../include/lo6rs/memory.hpp#L94)
+Source: [`include/lo6rs/memory.hpp:105`](../../include/lo6rs/memory.hpp#L105)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/memory.hpp:94`](../../include/lo6rs/memory.hpp#L94)
 using lo6rs::memory::CStringHash::is_transparent = void
 ```
 
-Source: [`include/lo6rs/memory.hpp:95`](../../include/lo6rs/memory.hpp#L95)
+Source: [`include/lo6rs/memory.hpp:106`](../../include/lo6rs/memory.hpp#L106)
 
 <a name="structlo6rs_1_1memory_1_1_c_string_hash_1ae1c510d53006a168a6e630927bf7ace0"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/memory.hpp:95`](../../include/lo6rs/memory.hpp#L95)
 std::size_t lo6rs::memory::CStringHash::operator()(std::string_view value) const noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:96`](../../include/lo6rs/memory.hpp#L96)
+Source: [`include/lo6rs/memory.hpp:107`](../../include/lo6rs/memory.hpp#L107)

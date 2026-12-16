@@ -11,37 +11,37 @@ Source: [`include/lo6rs/stream/deflate_transform.hpp:14`](../../include/lo6rs/st
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CByteTransform`](classlo6rs_1_1serialization_1_1_c_byte_transform.md)
+- Base class: [`lo6rs::serialization::CNativeByteTransform`](classlo6rs_1_1serialization_1_1_c_native_byte_transform.md)
 - Class: [`lo6rs::serialization::stream_detail::CDeflateTransform::CEnd`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1_1_c_end.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1a90eeb379667d0d2abd0997e5a7a25100"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1a838ec9a82112018170ed22d8e31f3c19"></a>
 
-### CDeflateTransform
-
-```cpp
-lo6rs::serialization::stream_detail::CDeflateTransform::CDeflateTransform(DeflateWrapper wrapper, int level, std::optional< std::size_t > expected_decoded_bytes)
-```
-
-Source: [`include/lo6rs/stream/deflate_transform.hpp:92`](../../include/lo6rs/stream/deflate_transform.hpp#L92)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1aa447dbbb059ce4010f594f21d4aa9e35"></a>
-
-### encode
+### createImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CDeflateTransform::encode(std::string_view bytes, std::ostream &out) const override
+static CResult< std::shared_ptr< const CByteTransform > > lo6rs::serialization::stream_detail::CDeflateTransform::createImpl(DeflateWrapper wrapper, int level, std::optional< std::size_t > expected_decoded_bytes, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/deflate_transform.hpp:99`](../../include/lo6rs/stream/deflate_transform.hpp#L99)
+Source: [`include/lo6rs/stream/deflate_transform.hpp:97`](../../include/lo6rs/stream/deflate_transform.hpp#L97)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1ae36c5027ae28f5bb3b47026ff60f6c56"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1a0eab58ac5759a76ca0e8e65932d32d4e"></a>
 
-### decode
+### encodeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CDeflateTransform::decode(std::string_view bytes, std::ostream &out) const override
+CResult< std::size_t > lo6rs::serialization::stream_detail::CDeflateTransform::encodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/deflate_transform.hpp:102`](../../include/lo6rs/stream/deflate_transform.hpp#L102)
+Source: [`include/lo6rs/stream/deflate_transform.hpp:107`](../../include/lo6rs/stream/deflate_transform.hpp#L107)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform_1afa97c753a6dc7ea3555f6d03fa291ad4"></a>
+
+### decodeImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CDeflateTransform::decodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/deflate_transform.hpp:111`](../../include/lo6rs/stream/deflate_transform.hpp#L111)

@@ -36,11 +36,13 @@ public:
         return bindImpl(std::move(id), obj, context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     void bind(std::string id, CObject& obj) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         (void)lo6rs::detail::take_fresh_success(
             bindIdentity(std::move(id), obj, m_objects, context));
     }
+    /// @throwingoptin
     void bind(std::string id, const CObject& obj) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         (void)lo6rs::detail::take_fresh_success(

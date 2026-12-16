@@ -6,70 +6,70 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:18`](../../include/lo6rs/binary/schema_fingerprints.hpp#L18)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:22`](../../include/lo6rs/binary/schema_fingerprints.hpp#L22)
 
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a36b5ff0a5301978469a6dc700df453a8"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a8a0a81a69a2cf96785a86c1c48fe1d97"></a>
 
 ### CCanonicalBytes
 
 ```cpp
-lo6rs::serialization::fingerprint_detail::CCanonicalBytes::CCanonicalBytes(CSchemaFingerprintLimits limits)
+lo6rs::serialization::fingerprint_detail::CCanonicalBytes::CCanonicalBytes(CSchemaFingerprintLimits limits, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:23`](../../include/lo6rs/binary/schema_fingerprints.hpp#L23)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:28`](../../include/lo6rs/binary/schema_fingerprints.hpp#L28)
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1aa3d93159087695be31ea3a26a419b935"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1ab3cc224b5435456368f5cd9aa19046ec"></a>
 
 ### append
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::CCanonicalBytes::append(std::string_view bytes)
+Status lo6rs::serialization::fingerprint_detail::CCanonicalBytes::append(std::string_view bytes)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:24`](../../include/lo6rs/binary/schema_fingerprints.hpp#L24)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:30`](../../include/lo6rs/binary/schema_fingerprints.hpp#L30)
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a3833b96e5f4333842c62f8c85351c4c9"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a82b00bee1e51fd4be26147ae9dfba388"></a>
 
 ### count
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::CCanonicalBytes::count(std::size_t value)
+Status lo6rs::serialization::fingerprint_detail::CCanonicalBytes::count(std::size_t value)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:29`](../../include/lo6rs/binary/schema_fingerprints.hpp#L29)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:38`](../../include/lo6rs/binary/schema_fingerprints.hpp#L38)
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1aceb204e2b3d7cde7536ef28597814ec3"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1aa2b0a8f1781ac36d9cb55ed61863e310"></a>
 
 ### text
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::CCanonicalBytes::text(std::string_view value)
+Status lo6rs::serialization::fingerprint_detail::CCanonicalBytes::text(std::string_view value)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:36`](../../include/lo6rs/binary/schema_fingerprints.hpp#L36)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:45`](../../include/lo6rs/binary/schema_fingerprints.hpp#L45)
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a15d71e55a72d03f2be98d04aec3f1a0e"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1aff761d81f760e23067dc4fd321b4a160"></a>
 
 ### type
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::CCanonicalBytes::type(const CBinaryTypeLayout &layout, std::size_t depth)
+Status lo6rs::serialization::fingerprint_detail::CCanonicalBytes::type(const CBinaryTypeLayout &layout, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:40`](../../include/lo6rs/binary/schema_fingerprints.hpp#L40)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:50`](../../include/lo6rs/binary/schema_fingerprints.hpp#L50)
 
-<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1a683696cc878a693a3dc3c1461f449421"></a>
+<a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1afccfabc677f568e15a0c6d2ed998f3ee"></a>
 
 ### record
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::CCanonicalBytes::record(std::span< const CBinaryClassLayout > classes, std::size_t index)
+Status lo6rs::serialization::fingerprint_detail::CCanonicalBytes::record(std::span< const CBinaryClassLayout > classes, std::size_t index)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:51`](../../include/lo6rs/binary/schema_fingerprints.hpp#L51)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:68`](../../include/lo6rs/binary/schema_fingerprints.hpp#L68)
 
 <a name="classlo6rs_1_1serialization_1_1fingerprint__detail_1_1_c_canonical_bytes_1ad902a465e5ce160f4e7cf8f3d5a2d198"></a>
 
@@ -79,4 +79,4 @@ Source: [`include/lo6rs/binary/schema_fingerprints.hpp:51`](../../include/lo6rs/
 std::string lo6rs::serialization::fingerprint_detail::CCanonicalBytes::finish() &&
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:61`](../../include/lo6rs/binary/schema_fingerprints.hpp#L61)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:91`](../../include/lo6rs/binary/schema_fingerprints.hpp#L91)

@@ -6,20 +6,20 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/macros.hpp:16`](../../include/lo6rs/reflection/macros.hpp#L16)
+Source: [`include/lo6rs/reflection/registry.hpp:17`](../../include/lo6rs/reflection/registry.hpp#L17)
 
 
 ## Members
 
-<a name="structlo6rs_1_1detail_1_1_c_native_class_build_guard_1ad5917619faef1d4e344077d9a6bf3c22"></a>
+<a name="structlo6rs_1_1detail_1_1_c_native_class_build_guard_1a3eac8e275417dda46eb51f2c8cd13aaf"></a>
 
 ### m\_pSlot
 
 ```cpp
-CClassInfo*& lo6rs::detail::CNativeClassBuildGuard::m_pSlot
+CNormalClassInfo*& lo6rs::detail::CNativeClassBuildGuard::m_pSlot
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:17`](../../include/lo6rs/reflection/macros.hpp#L17)
+Source: [`include/lo6rs/reflection/registry.hpp:18`](../../include/lo6rs/reflection/registry.hpp#L18)
 
 <a name="structlo6rs_1_1detail_1_1_c_native_class_build_guard_1a69d7730fb7167e8e05121db93bf37490"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:17`](../../include/lo6rs/reflectio
 bool lo6rs::detail::CNativeClassBuildGuard::m_bComplete = false
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:18`](../../include/lo6rs/reflection/macros.hpp#L18)
+Source: [`include/lo6rs/reflection/registry.hpp:19`](../../include/lo6rs/reflection/registry.hpp#L19)
 
 <a name="structlo6rs_1_1detail_1_1_c_native_class_build_guard_1abab161419d4b6e71237c1e1c28f77cfd"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/reflection/macros.hpp:18`](../../include/lo6rs/reflectio
 lo6rs::detail::CNativeClassBuildGuard::~CNativeClassBuildGuard()
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:19`](../../include/lo6rs/reflection/macros.hpp#L19)
+Source: [`include/lo6rs/reflection/registry.hpp:20`](../../include/lo6rs/reflection/registry.hpp#L20)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:103`](../../include/lo6rs/formats/value_codecs.hpp#L103)
+Source: [`include/lo6rs/formats/value_codecs.hpp:27`](../../include/lo6rs/formats/value_codecs.hpp#L27)
 
 ```cpp
 template <class F>
@@ -16,6 +16,28 @@ struct lo6rs::serialization::CCodec< std::string, F >
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4_1a1055cc03924447d4bf80340234c0fdc9"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< std::string, F >::writeImpl(std::ostream &s, const std::string &v, const CContext &c, CCallStackDebugContext &context)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:28`](../../include/lo6rs/formats/value_codecs.hpp#L28)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4_1a785adbc57dd74417c12444ee8d485b2c"></a>
+
+### readImpl
+
+```cpp
+static CResult< std::string > lo6rs::serialization::CCodec< std::string, F >::readImpl(std::istream &s, const CContext &c, CCallStackDebugContext &context)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:34`](../../include/lo6rs/formats/value_codecs.hpp#L34)
+
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4_1a5c7450bf06bdd0be06d27c35555577f7"></a>
 
 ### write
@@ -24,7 +46,9 @@ struct lo6rs::serialization::CCodec< std::string, F >
 static void lo6rs::serialization::CCodec< std::string, F >::write(std::ostream &s, const std::string &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:104`](../../include/lo6rs/formats/value_codecs.hpp#L104)
+Source: [`include/lo6rs/formats/value_codecs.hpp:42`](../../include/lo6rs/formats/value_codecs.hpp#L42)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1string_00_01_f_01_4_1a525c47350a945c1d3ed44c5a2e8a58e8"></a>
 
@@ -34,4 +58,6 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:104`](../../include/lo6rs/forma
 static std::string lo6rs::serialization::CCodec< std::string, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:119`](../../include/lo6rs/formats/value_codecs.hpp#L119)
+Source: [`include/lo6rs/formats/value_codecs.hpp:53`](../../include/lo6rs/formats/value_codecs.hpp#L53)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

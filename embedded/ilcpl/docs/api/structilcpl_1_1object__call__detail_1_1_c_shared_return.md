@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_call.hpp:395`](../../include/ilcpl/native_call.hpp#L395)
+Source: [`include/ilcpl/native_call.hpp:370`](../../include/ilcpl/native_call.hpp#L370)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct ilcpl::object_call_detail::CSharedReturn
 bool ilcpl::object_call_detail::CSharedReturn< T >::SUPPORTED = false
 ```
 
-Source: [`include/ilcpl/native_call.hpp:396`](../../include/ilcpl/native_call.hpp#L396)
+Source: [`include/ilcpl/native_call.hpp:371`](../../include/ilcpl/native_call.hpp#L371)
 
 <a name="structilcpl_1_1object__call__detail_1_1_c_shared_return_1acaa0c1ff29c52a593c21fc63a189dc4b"></a>
 
@@ -34,4 +34,4 @@ Source: [`include/ilcpl/native_call.hpp:396`](../../include/ilcpl/native_call.hp
 bool ilcpl::object_call_detail::CSharedReturn< T >::SHARED = false
 ```
 
-Source: [`include/ilcpl/native_call.hpp:397`](../../include/ilcpl/native_call.hpp#L397)
+Source: [`include/ilcpl/native_call.hpp:372`](../../include/ilcpl/native_call.hpp#L372)

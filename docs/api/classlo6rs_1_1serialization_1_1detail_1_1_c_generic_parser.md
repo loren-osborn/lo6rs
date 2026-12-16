@@ -19,14 +19,28 @@ Source: [`include/lo6rs/formats/text_evidence.hpp:10`](../../include/lo6rs/forma
 lo6rs::serialization::detail::CGenericParser::CGenericParser(std::istream &in, const CContext &context)
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:75`](../../include/lo6rs/formats/text_evidence.hpp#L75)
+Source: [`include/lo6rs/formats/text_evidence.hpp:112`](../../include/lo6rs/formats/text_evidence.hpp#L112)
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_generic_parser_1ace6e0925870795985f82907b9c2cf951"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_generic_parser_1aa9852b7ecaeadcb5eabd87700a5f97ba"></a>
 
-### parse
+### parseImpl
 
 ```cpp
-CGenericValue lo6rs::serialization::detail::CGenericParser::parse()
+CResult< CGenericValue > lo6rs::serialization::detail::CGenericParser::parseImpl(CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:76`](../../include/lo6rs/formats/text_evidence.hpp#L76)
+Source: [`include/lo6rs/formats/text_evidence.hpp:115`](../../include/lo6rs/formats/text_evidence.hpp#L115)
+
+Capture one opaque value without consuming its terminating semicolon.
+
+No partial token tree is published; input is not rewound on failure.
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_generic_parser_1a31037f8b8abbc67da17252e7ca3200d9"></a>
+
+### tryParse
+
+```cpp
+CResult< CGenericValue > lo6rs::serialization::detail::CGenericParser::tryParse()
+```
+
+Source: [`include/lo6rs/formats/text_evidence.hpp:126`](../../include/lo6rs/formats/text_evidence.hpp#L126)

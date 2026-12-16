@@ -50,10 +50,12 @@ inline CResult<std::monostate> require_text_body_format_impl(const CFormat& f, c
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void require_text_body_options(const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_text_body_options_impl(c, ctx));
 }
+/// @exceptionsonly
 inline void require_text_body_format(const CFormat& f, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_text_body_format_impl(f, c, ctx));
@@ -97,11 +99,13 @@ inline CResult<std::monostate> require_text_extension_boundary_impl(std::istream
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void read_known_text_class_name(std::istream& in, std::string_view programmatic,
                                        std::string_view human, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(read_known_text_class_name_impl(in, programmatic, human, c, ctx));
 }
+/// @exceptionsonly
 inline void require_text_extension_boundary(std::istream& in, std::size_t remaining) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_text_extension_boundary_impl(in, remaining, ctx));

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/object_base.hpp:36`](../../include/lo6rs/reflection/object_base.hpp#L36)
+Source: [`include/lo6rs/reflection/object_base.hpp:40`](../../include/lo6rs/reflection/object_base.hpp#L40)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/object_base.hpp:36`](../../include/lo6rs/refl
 bool lo6rs::detail::CNativeClassId::operator==(const CNativeClassId &) const noexcept=default
 ```
 
-Source: [`include/lo6rs/reflection/object_base.hpp:43`](../../include/lo6rs/reflection/object_base.hpp#L43)
+Source: [`include/lo6rs/reflection/object_base.hpp:47`](../../include/lo6rs/reflection/object_base.hpp#L47)

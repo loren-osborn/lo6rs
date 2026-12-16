@@ -52,6 +52,7 @@ CResult<std::monostate> checked_continuation_impl(Hook&& hook, Next&& next,
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class... Args, class Hook, class Next>
 void checked_continuation(Hook&& hook, Next&& next) {
     bool invoked_bool = false, repeated_bool = false, completed_bool = false;

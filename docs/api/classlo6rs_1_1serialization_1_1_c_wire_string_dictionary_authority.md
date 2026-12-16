@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:239`](../../include/lo6rs/stream/wire_dictionary.hpp#L239)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:436`](../../include/lo6rs/stream/wire_dictionary.hpp#L436)
 
 Authoritative ordered string dictionary exchange.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryAuthority< CWireStringDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryAuthority< CWireStringDictionaryAuthority, CWireStringDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority.md)

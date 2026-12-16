@@ -13,6 +13,7 @@ namespace lo6rs::detail {
     return property.copyImpl(object, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline memory::any copy_property_value(const CProperty& property, CObject& object) {
     if (property.supportsResultOperations()) {
         (void)property.address(object);
@@ -86,6 +87,7 @@ struct CPropertySnapshot {
 #endif
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static CPropertySnapshot capture(const CProperty& property, CObject& object) {
         if (property.supportsResultOperations()) {
             // Preserve historical storage-error exception categories at this adapter.
@@ -95,6 +97,7 @@ struct CPropertySnapshot {
         }
         return {&property, copy_property_value(property, object)};
     }
+    /// @exceptionsonly
     void restore(CObject& object) const {
         if (m_pProperty->supportsResultOperations()) {
             (void)m_pProperty->address(object);

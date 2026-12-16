@@ -14,5 +14,7 @@ Retaining typed index and transactional owner-aware assignment.
 
 - Class: [`lo6rs::resources::CSetResourceResult`](structlo6rs_1_1resources_1_1_c_set_resource_result.md)
 - Class: [`lo6rs::resources::CResourceIndex`](classlo6rs_1_1resources_1_1_c_resource_index.md)
+- Class: [`lo6rs::resources::CResourceIndex::CAdoptRetained`](structlo6rs_1_1resources_1_1_c_resource_index_1_1_c_adopt_retained.md)
+- Class: [`lo6rs::resources::CResourceIndex::CTransaction`](structlo6rs_1_1resources_1_1_c_resource_index_1_1_c_transaction.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::resources`](namespacelo6rs_1_1resources.md)

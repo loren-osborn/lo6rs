@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:33`](../../include/lo6rs/stream/wire_reconciliation.hpp#L33)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:34`](../../include/lo6rs/stream/wire_reconciliation.hpp#L34)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:33`](../../include/lo6rs/
 CReconciliationRange lo6rs::serialization::CReconciliationQuery::m_range
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:34`](../../include/lo6rs/stream/wire_reconciliation.hpp#L34)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:35`](../../include/lo6rs/stream/wire_reconciliation.hpp#L35)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_query_1a91f54b338111b138112fd6a1a1d05b18"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:34`](../../include/lo6rs/
 std::vector<CReconciliationPivot> lo6rs::serialization::CReconciliationQuery::m_pivots
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:35`](../../include/lo6rs/stream/wire_reconciliation.hpp#L35)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:36`](../../include/lo6rs/stream/wire_reconciliation.hpp#L36)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/localization.hpp:78`](../../include/lo6rs/localization.hpp#L78)
+Source: [`include/lo6rs/localization.hpp:81`](../../include/lo6rs/localization.hpp#L81)
 
 The source key and translation context remain the persistent representation; the active language affects presentation only.
 
@@ -16,6 +16,26 @@ The source key and translation context remain the persistent representation; the
 
 ## Members
 
+<a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a739160cdf4e0cc3fe1c47820a14ada95"></a>
+
+### supportsResultValueOperations
+
+```cpp
+bool lo6rs::localization::CLocalizedStringType::supportsResultValueOperations() const noexcept override
+```
+
+Source: [`include/lo6rs/localization.hpp:84`](../../include/lo6rs/localization.hpp#L84)
+
+<a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a2cc6f8e149c0af9b231a0d42a39381cc"></a>
+
+### defaultValueImpl
+
+```cpp
+CResult< memory::any > lo6rs::localization::CLocalizedStringType::defaultValueImpl(CCallStackDebugContext &) const override
+```
+
+Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.hpp#L85)
+
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a9474407a62c40d3b1661d0d1296d1f77"></a>
 
 ### equals
@@ -24,7 +44,7 @@ The source key and translation context remain the persistent representation; the
 bool lo6rs::localization::CLocalizedStringType::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/localization.hpp:81`](../../include/lo6rs/localization.hpp#L81)
+Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.hpp#L88)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a2e74ab72d92847c6a8cece87e3a2a73a"></a>
 
@@ -34,4 +54,4 @@ Source: [`include/lo6rs/localization.hpp:81`](../../include/lo6rs/localization.h
 SemanticKind lo6rs::localization::CLocalizedStringType::capSemanticKind() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:84`](../../include/lo6rs/localization.hpp#L84)
+Source: [`include/lo6rs/localization.hpp:91`](../../include/lo6rs/localization.hpp#L91)

@@ -35,6 +35,46 @@ StreamGraphBodyMode lo6rs::serialization::stream_detail::CTableGraphEnvelope::bo
 
 Source: [`include/lo6rs/stream/graph_envelopes.hpp:24`](../../include/lo6rs/stream/graph_envelopes.hpp#L24)
 
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a388f8d22a366cdfbcdee6bdf07fac6c5"></a>
+
+### supportsResultRead
+
+```cpp
+bool lo6rs::serialization::stream_detail::CTableGraphEnvelope::supportsResultRead(const CFormat &f, const CContext &c) const noexcept override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:27`](../../include/lo6rs/stream/graph_envelopes.hpp#L27)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1af4c25a1fb24f52a314fdf695b8a586cf"></a>
+
+### readImpl
+
+```cpp
+CResult< memory::Vector< CInlineGraphRecord > > lo6rs::serialization::stream_detail::CTableGraphEnvelope::readImpl(std::istream &in, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:31`](../../include/lo6rs/stream/graph_envelopes.hpp#L31)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a244ab72eb055c45275fa01f685f8657e"></a>
+
+### finishBodyImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::stream_detail::CTableGraphEnvelope::finishBodyImpl(std::istream &in, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:35`](../../include/lo6rs/stream/graph_envelopes.hpp#L35)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a17159bfd21cf90570cffc668abab8d1b"></a>
+
+### finishImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::stream_detail::CTableGraphEnvelope::finishImpl(std::istream &in, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:39`](../../include/lo6rs/stream/graph_envelopes.hpp#L39)
+
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1ad7338ec89a84d6b7e150d1f6334c3873"></a>
 
 ### write
@@ -43,7 +83,9 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:24`](../../include/lo6rs/stre
 void lo6rs::serialization::stream_detail::CTableGraphEnvelope::write(std::ostream &out, std::span< const CInlineGraphRecord > records, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:27`](../../include/lo6rs/stream/graph_envelopes.hpp#L27)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:45`](../../include/lo6rs/stream/graph_envelopes.hpp#L45)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1ae0ba03c43dc36c282a9117ad90edbfdb"></a>
 
@@ -53,24 +95,30 @@ Source: [`include/lo6rs/stream/graph_envelopes.hpp:27`](../../include/lo6rs/stre
 memory::Vector< CInlineGraphRecord > lo6rs::serialization::stream_detail::CTableGraphEnvelope::read(std::istream &in, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:31`](../../include/lo6rs/stream/graph_envelopes.hpp#L31)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:50`](../../include/lo6rs/stream/graph_envelopes.hpp#L50)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a82ff960187daabc16070a45aed747110"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a41975d938042f043fcdbcf57d7d1c235"></a>
 
 ### finishBody
 
 ```cpp
-void lo6rs::serialization::stream_detail::CTableGraphEnvelope::finishBody(std::istream &in, const CFormat &f, const CContext &) const override
+void lo6rs::serialization::stream_detail::CTableGraphEnvelope::finishBody(std::istream &in, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:35`](../../include/lo6rs/stream/graph_envelopes.hpp#L35)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:55`](../../include/lo6rs/stream/graph_envelopes.hpp#L55)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a2325efce3716f662b1343be02949dcce"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_table_graph_envelope_1a2127475cd8eb292098d0c1ede573eb40"></a>
 
 ### finish
 
 ```cpp
-void lo6rs::serialization::stream_detail::CTableGraphEnvelope::finish(std::istream &in, const CFormat &f, const CContext &) const override
+void lo6rs::serialization::stream_detail::CTableGraphEnvelope::finish(std::istream &in, const CFormat &f, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/stream/graph_envelopes.hpp:38`](../../include/lo6rs/stream/graph_envelopes.hpp#L38)
+Source: [`include/lo6rs/stream/graph_envelopes.hpp:59`](../../include/lo6rs/stream/graph_envelopes.hpp#L59)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

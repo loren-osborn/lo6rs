@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/bitfield.hpp:20`](../../include/lo6rs/bitfield.hpp#L20)
+Source: [`include/lo6rs/bitfield.hpp:46`](../../include/lo6rs/bitfield.hpp#L46)
 
 
 ## Members
@@ -21,7 +21,7 @@ lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_
 requires PackedFieldDescriptor<D> && std::derived_from<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>> && (!std::same_as<std::remove_const_t<D>, CNativeTypeBase<typename D::Native>>)
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:93`](../../include/lo6rs/bitfield.hpp#L93)
+Source: [`include/lo6rs/bitfield.hpp:146`](../../include/lo6rs/bitfield.hpp#L146)
 
 <a name="classlo6rs_1_1_c_bitfield_field_1a89e5cc4ae202c1fd269ec589b181b977"></a>
 
@@ -32,4 +32,4 @@ template <PackedFieldStorage T>
 lo6rs::CBitfieldField::CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType< T > type)
 ```
 
-Source: [`include/lo6rs/bitfield.hpp:96`](../../include/lo6rs/bitfield.hpp#L96)
+Source: [`include/lo6rs/bitfield.hpp:149`](../../include/lo6rs/bitfield.hpp#L149)

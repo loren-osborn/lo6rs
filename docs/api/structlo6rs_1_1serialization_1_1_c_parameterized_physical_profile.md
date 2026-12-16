@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:212`](../../include/lo6rs/physical/declarations.hpp#L212)
+Source: [`include/lo6rs/physical/declarations.hpp:221`](../../include/lo6rs/physical/declarations.hpp#L221)
 
 Versioned envelope for profile-local definitions and ordinary named slots.
 The legacy [CPhysicalProfile](structlo6rs_1_1serialization_1_1_c_physical_profile.md) schema and its wire representation are unchanged. Serialize this envelope as a graph under an independently selected plan.
@@ -17,6 +17,36 @@ The legacy [CPhysicalProfile](structlo6rs_1_1serialization_1_1_c_physical_profil
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1aecd10f31bf2b9bbb6e24cbc9f5422333"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CParameterizedPhysicalProfile::Lo6rsSelf = CParameterizedPhysicalProfile
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1ae73a0852990f2e01a2dc245ca7efaade"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CParameterizedPhysicalProfile::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a526d94f9b0adc723e8547d1cc5c6c136"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CParameterizedPhysicalProfile::Lo6rsNativeCastSelf = CParameterizedPhysicalProfile
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a53b49b4692752111d3136ff6a56aa52e"></a>
 
 ### m\_version
@@ -25,7 +55,7 @@ The legacy [CPhysicalProfile](structlo6rs_1_1serialization_1_1_c_physical_profil
 std::uint32_t lo6rs::serialization::CParameterizedPhysicalProfile::m_version = 1
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
+Source: [`include/lo6rs/physical/declarations.hpp:222`](../../include/lo6rs/physical/declarations.hpp#L222)
 
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1af9731e7af9e1dcf8ea009723f4828aad"></a>
 
@@ -35,7 +65,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/phys
 CPhysicalProfile lo6rs::serialization::CParameterizedPhysicalProfile::m_profile
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:214`](../../include/lo6rs/physical/declarations.hpp#L214)
+Source: [`include/lo6rs/physical/declarations.hpp:223`](../../include/lo6rs/physical/declarations.hpp#L223)
 
 <a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a11241cd6ec10199ef82f980b685af1fa"></a>
 
@@ -45,9 +75,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:214`](../../include/lo6rs/phys
 std::vector<std::shared_ptr<CPhysicalComponentDefinition> > lo6rs::serialization::CParameterizedPhysicalProfile::m_definitions
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+Source: [`include/lo6rs/physical/declarations.hpp:224`](../../include/lo6rs/physical/declarations.hpp#L224)
 
-<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1ab7bf576cecf790eab650e793c88ed7e6"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a484e61ca0048c3ff24bf147fb1b87f39"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CParameterizedPhysicalProfile::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a78381fab203b71a537ff9c1b41b2ed69"></a>
 
 ### GetStaticClassInfo
 
@@ -55,14 +95,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CParameterizedPhysicalProfile::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:216`](../../include/lo6rs/physical/declarations.hpp#L216)
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
 
-<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1afa895e101c573d2f10039a29ffd86bcd"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1ada5a11cc3b04c37763deecab4e3597ed"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CParameterizedPhysicalProfile::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CParameterizedPhysicalProfile::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:216`](../../include/lo6rs/physical/declarations.hpp#L216)
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a37b549e0ae85ee25fa3b9571338cce6a"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CParameterizedPhysicalProfile::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a7eed61d78beeef1c3a60a6671cd2e604"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CParameterizedPhysicalProfile::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a1be03b08183c9d88b3f9d13b783027d4"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CParameterizedPhysicalProfile::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)
+
+<a name="structlo6rs_1_1serialization_1_1_c_parameterized_physical_profile_1a5aa992c3a1ca16db75a33b521cddb2a6"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CParameterizedPhysicalProfile::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:225`](../../include/lo6rs/physical/declarations.hpp#L225)

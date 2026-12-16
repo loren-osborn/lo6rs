@@ -152,10 +152,6 @@ void lo6rs::CPositionalListType< Storage >::requireReadReplacement(const void *p
 
 Source: [`include/lo6rs/lists/positional_type.hpp:78`](../../include/lo6rs/lists/positional_type.hpp#L78)
 
-Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
-
-Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
-
 <a name="classlo6rs_1_1_c_positional_list_type_1aa7ddcdda4926c097bd6417e171957156"></a>
 
 ### validate

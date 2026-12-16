@@ -13,5 +13,6 @@ Independently framed, bounded bit payloads in byte streams.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CBitLengthFrame`](classlo6rs_1_1serialization_1_1_c_bit_length_frame.md)
+- Class: [`lo6rs::serialization::CBitLengthFrame::CUnchecked`](structlo6rs_1_1serialization_1_1_c_bit_length_frame_1_1_c_unchecked.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

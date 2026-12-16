@@ -33,6 +33,26 @@ bool lo6rs::serialization::CTextKnownClassName::m_bEmit = false
 
 Source: [`include/lo6rs/serialization/text_class_name.hpp:15`](../../include/lo6rs/serialization/text_class_name.hpp#L15)
 
+<a name="structlo6rs_1_1serialization_1_1_c_text_known_class_name_1ad59f94273e50b34919d13366b3bfeb33"></a>
+
+### readImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CTextKnownClassName::readImpl(std::istream &in, const CClassInfo &expected, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/serialization/text_class_name.hpp:17`](../../include/lo6rs/serialization/text_class_name.hpp#L17)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_known_class_name_1af33b9a7409acef267afa879087a1b7e3"></a>
+
+### writeImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CTextKnownClassName::writeImpl(std::ostream &out, const CClassInfo &expected, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/serialization/text_class_name.hpp:28`](../../include/lo6rs/serialization/text_class_name.hpp#L28)
+
 <a name="structlo6rs_1_1serialization_1_1_c_text_known_class_name_1ac6dbcb8dff3dd252259afe556a05f578"></a>
 
 ### read
@@ -41,7 +61,9 @@ Source: [`include/lo6rs/serialization/text_class_name.hpp:15`](../../include/lo6
 void lo6rs::serialization::CTextKnownClassName::read(std::istream &in, const CClassInfo &expected, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_class_name.hpp:17`](../../include/lo6rs/serialization/text_class_name.hpp#L17)
+Source: [`include/lo6rs/serialization/text_class_name.hpp:40`](../../include/lo6rs/serialization/text_class_name.hpp#L40)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_known_class_name_1a24a3dee2c937442412793c542a7ba30a"></a>
 
@@ -51,4 +73,6 @@ Source: [`include/lo6rs/serialization/text_class_name.hpp:17`](../../include/lo6
 void lo6rs::serialization::CTextKnownClassName::write(std::ostream &out, const CClassInfo &expected, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_class_name.hpp:25`](../../include/lo6rs/serialization/text_class_name.hpp#L25)
+Source: [`include/lo6rs/serialization/text_class_name.hpp:45`](../../include/lo6rs/serialization/text_class_name.hpp#L45)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

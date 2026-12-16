@@ -96,6 +96,7 @@ public:
         return CStoredClassDictionaryCodec(CValidated{}, std::move(count_ptr), std::move(text_ptr));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CStoredClassDictionaryCodec(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                                 std::shared_ptr<const CStreamStringCodec> text_ptr)
         : CStoredClassDictionaryCodec(CValidated{}, std::move(count_ptr), std::move(text_ptr)) {
@@ -209,18 +210,22 @@ public:
         return readImpl(in, bytes.size(), c, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::string encode(const Mapping& entries, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(entries, c, ctx));
     }
+    /// @exceptionsonly
     void write(std::ostream& out, const Mapping& entries, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, entries, c, ctx));
     }
+    /// @exceptionsonly
     Mapping read(std::istream& in, std::size_t extent, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, extent, c, ctx));
     }
+    /// @exceptionsonly
     Mapping decode(std::string_view bytes, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(decodeImpl(bytes, c, ctx));
@@ -229,6 +234,7 @@ public:
 };
 /// Decode a host-selected storage source as the existing ordered class provider.
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CExternalClassDictionaryProvider
 stored_class_dictionary_provider(std::shared_ptr<const CStoredClassDictionaryCodec> codec_ptr,
                                  CExternalDictionaryBytesProvider source) {

@@ -14,8 +14,11 @@ Property collection cardinality and item boundary codecs.
 
 - Class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
 - Class: [`lo6rs::serialization::stream_detail::CCountedCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection.md)
+- Class: [`lo6rs::serialization::stream_detail::CCountedCollection::Validated`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_counted_collection_1_1_validated.md)
 - Class: [`lo6rs::serialization::stream_detail::CMarkedCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection.md)
+- Class: [`lo6rs::serialization::stream_detail::CMarkedCollection::Validated`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1_1_validated.md)
 - Class: [`lo6rs::serialization::stream_detail::CTextCollection`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection.md)
+- Class: [`lo6rs::serialization::stream_detail::CTextCollection::Validated`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_text_collection_1_1_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::stream_detail`](namespacelo6rs_1_1serialization_1_1stream__detail.md)

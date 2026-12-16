@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:134`](../../include/lo6rs/formats/value_codecs.hpp#L134)
+Source: [`include/lo6rs/formats/value_codecs.hpp:67`](../../include/lo6rs/formats/value_codecs.hpp#L67)
 
 ```cpp
 template <class A, class F>
@@ -24,18 +24,39 @@ struct lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< 
 using lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::S = std::basic_string<char, std::char_traits<char>, A>
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:135`](../../include/lo6rs/formats/value_codecs.hpp#L135)
+Source: [`include/lo6rs/formats/value_codecs.hpp:68`](../../include/lo6rs/formats/value_codecs.hpp#L68)
 
-<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1a294d15e1658264841d3d11f3d3636c67"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1aa22d84dd83c6b26acb3482bfafc0ddf1"></a>
 
-### BUILTIN
+### emptyString
 
 ```cpp
-bool lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::BUILTIN = std::same_as<F, CText> || std::same_as<F, CLegacyText> ||
-  std::same_as<F, CBinary> || std::same_as<F, CWire>
+static S lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::emptyString()
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:136`](../../include/lo6rs/formats/value_codecs.hpp#L136)
+Source: [`include/lo6rs/formats/value_codecs.hpp:69`](../../include/lo6rs/formats/value_codecs.hpp#L69)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1acb73a27e63ca134b21bef7532874f0dc"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::writeImpl(std::ostream &s, const S &v, const CContext &c, CCallStackDebugContext &context)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:75`](../../include/lo6rs/formats/value_codecs.hpp#L75)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1adb113dd827ee81f6b02eb86052a557f6"></a>
+
+### readImpl
+
+```cpp
+static CResult< S > lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::readImpl(std::istream &s, const CContext &c, CCallStackDebugContext &context)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/formats/value_codecs.hpp:81`](../../include/lo6rs/formats/value_codecs.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1a2640ba690edb176c5d03e38e47d25541"></a>
 
@@ -45,7 +66,9 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:136`](../../include/lo6rs/forma
 static void lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::write(std::ostream &s, const S &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:138`](../../include/lo6rs/formats/value_codecs.hpp#L138)
+Source: [`include/lo6rs/formats/value_codecs.hpp:88`](../../include/lo6rs/formats/value_codecs.hpp#L88)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1basic__string_3_01char_00_01std_1_1char__traf7f90083601d98ff717b1094b9ba1c0e_1ad52e20759725c6cea8c3bdd2a2edbefb"></a>
 
@@ -55,4 +78,6 @@ Source: [`include/lo6rs/formats/value_codecs.hpp:138`](../../include/lo6rs/forma
 static S lo6rs::serialization::CCodec< std::basic_string< char, std::char_traits< char >, A >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:156`](../../include/lo6rs/formats/value_codecs.hpp#L156)
+Source: [`include/lo6rs/formats/value_codecs.hpp:99`](../../include/lo6rs/formats/value_codecs.hpp#L99)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

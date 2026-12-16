@@ -11,36 +11,36 @@ Source: [`include/lo6rs/stream/array_transforms.hpp:21`](../../include/lo6rs/str
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CByteTransform`](classlo6rs_1_1serialization_1_1_c_byte_transform.md)
+- Base class: [`lo6rs::serialization::CNativeByteTransform`](classlo6rs_1_1serialization_1_1_c_native_byte_transform.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1a13cfaf642e39d814a125875c706f3d84"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1a3b2438cd50554fc5aedb86d3bd164bfc"></a>
 
-### CPlanarByteTransform
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CPlanarByteTransform::CPlanarByteTransform(CPlanarArrayShape shape)
+static CResult< std::shared_ptr< const CByteTransform > > lo6rs::serialization::stream_detail::CPlanarByteTransform::createImpl(CPlanarArrayShape shape, CCallStackDebugContext &ctx)
 ```
 
 Source: [`include/lo6rs/stream/array_transforms.hpp:42`](../../include/lo6rs/stream/array_transforms.hpp#L42)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1a6f98dfdc2345bd494b3b50a568135eda"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1a2fa276436b5e7f146a84d9f4e855495a"></a>
 
-### encode
-
-```cpp
-std::size_t lo6rs::serialization::stream_detail::CPlanarByteTransform::encode(std::string_view bytes, std::ostream &out) const override
-```
-
-Source: [`include/lo6rs/stream/array_transforms.hpp:65`](../../include/lo6rs/stream/array_transforms.hpp#L65)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1ae5cd37e872deb886e2985b8e97e0a4e4"></a>
-
-### decode
+### encodeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CPlanarByteTransform::decode(std::string_view bytes, std::ostream &out) const override
+CResult< std::size_t > lo6rs::serialization::stream_detail::CPlanarByteTransform::encodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/array_transforms.hpp:82`](../../include/lo6rs/stream/array_transforms.hpp#L82)
+Source: [`include/lo6rs/stream/array_transforms.hpp:88`](../../include/lo6rs/stream/array_transforms.hpp#L88)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform_1ab18deb9fa2837aee802b2ee4b7be988c"></a>
+
+### decodeImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CPlanarByteTransform::decodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/array_transforms.hpp:114`](../../include/lo6rs/stream/array_transforms.hpp#L114)

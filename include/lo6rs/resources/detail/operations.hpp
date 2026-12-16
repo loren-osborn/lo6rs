@@ -41,6 +41,7 @@ inline CResult<std::uint32_t> decrement_count_impl(std::uint32_t count,
     return count - 1;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T> T legacy_retention_result(CResult<T> result) {
     if (auto* error_ptr = result.getError()) {
         switch (error_ptr->code()) {
@@ -56,10 +57,12 @@ template <class T> T legacy_retention_result(CResult<T> result) {
     }
     return serialization::detail::legacy_result_value(std::move(result));
 }
+/// @exceptionsonly
 inline std::uint32_t increment_count(std::uint32_t count) {
     CCallStackDebugContext ctx;
     return legacy_retention_result(increment_count_impl(count, ctx));
 }
+/// @exceptionsonly
 inline std::uint32_t decrement_count(std::uint32_t count) {
     CCallStackDebugContext ctx;
     return legacy_retention_result(decrement_count_impl(count, ctx));
@@ -92,10 +95,12 @@ inline CResult<std::monostate> check_dependency_impl(const CResourceList& target
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void check_dependency_between(const CResourceList& owner, const CResourceList& target) {
     CCallStackDebugContext ctx;
     (void)legacy_retention_result(check_dependency_between_impl(owner, target, ctx));
 }
+/// @exceptionsonly
 inline void check_dependency(const CResourceList& target) {
     CCallStackDebugContext ctx;
     (void)legacy_retention_result(check_dependency_impl(target, ctx));

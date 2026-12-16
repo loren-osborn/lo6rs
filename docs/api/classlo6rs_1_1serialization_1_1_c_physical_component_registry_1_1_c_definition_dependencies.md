@@ -55,6 +55,19 @@ std::size_t lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDepende
 
 Source: [`include/lo6rs/physical_profiles.hpp:82`](../../include/lo6rs/physical_profiles.hpp#L82)
 
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies_1a5112d40a26465905b837084b653998a3"></a>
+
+### tryGet
+
+```cpp
+template <class Interface>
+CResult< std::shared_ptr< const Interface > > lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::tryGet(std::string_view id) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:87`](../../include/lo6rs/physical_profiles.hpp#L87)
+
+Resolve an explicitly declared dependency in the required family.
+
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies_1a10aac478977e7f5f6f2ff5bcf86160f8"></a>
 
 ### get
@@ -64,6 +77,6 @@ template <class Interface>
 std::shared_ptr< const Interface > lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies::get(std::string_view id) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:86`](../../include/lo6rs/physical_profiles.hpp#L86)
+Source: [`include/lo6rs/physical_profiles.hpp:96`](../../include/lo6rs/physical_profiles.hpp#L96)
 
-Resolve an explicitly declared dependency in the required family.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

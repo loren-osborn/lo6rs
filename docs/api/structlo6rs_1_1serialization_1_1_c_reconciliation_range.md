@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:26`](../../include/lo6rs/stream/wire_reconciliation.hpp#L26)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:27`](../../include/lo6rs/stream/wire_reconciliation.hpp#L27)
 
 Open lexical interval. An absent bound is unbounded, not an empty key.
 
@@ -20,7 +20,7 @@ Open lexical interval. An absent bound is unbounded, not an empty key.
 std::optional<std::string> lo6rs::serialization::CReconciliationRange::m_lower
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:27`](../../include/lo6rs/stream/wire_reconciliation.hpp#L27)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:28`](../../include/lo6rs/stream/wire_reconciliation.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_range_1a40807d4ae83b4870bbb610de27fb756b"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:27`](../../include/lo6rs/
 std::optional<std::string> lo6rs::serialization::CReconciliationRange::m_upper
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:27`](../../include/lo6rs/stream/wire_reconciliation.hpp#L27)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:28`](../../include/lo6rs/stream/wire_reconciliation.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_range_1aa9d58b58ffd2f35aa9eedca00ae05150"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:27`](../../include/lo6rs/
 bool lo6rs::serialization::CReconciliationRange::operator==(const CReconciliationRange &) const =default
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:28`](../../include/lo6rs/stream/wire_reconciliation.hpp#L28)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:29`](../../include/lo6rs/stream/wire_reconciliation.hpp#L29)

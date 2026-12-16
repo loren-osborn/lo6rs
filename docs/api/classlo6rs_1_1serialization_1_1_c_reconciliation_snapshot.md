@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:93`](../../include/lo6rs/stream/wire_reconciliation.hpp#L93)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:96`](../../include/lo6rs/stream/wire_reconciliation.hpp#L96)
 
 Canonical ASCIIbetically ordered snapshot.
 Values may contain arbitrary bytes; key uniqueness, explicit framing and byte limits are enforced. Range evidence hashes cached value digests; whole-snapshot evidence hashes actual canonical values independently. Neither is proof of equality.
@@ -21,7 +21,17 @@ Values may contain arbitrary bytes; key uniqueness, explicit framing and byte li
 using lo6rs::serialization::CReconciliationSnapshot::Entries = std::vector<CReconciliationEntry>
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:95`](../../include/lo6rs/stream/wire_reconciliation.hpp#L95)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:98`](../../include/lo6rs/stream/wire_reconciliation.hpp#L98)
+
+<a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a32da3fe37e9da93b9e086619d2225580"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CReconciliationSnapshot > lo6rs::serialization::CReconciliationSnapshot::tryCreate(Entries entries, std::shared_ptr< const CStreamDigest > digest_ptr, CReconciliationLimits limits={})
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:196`](../../include/lo6rs/stream/wire_reconciliation.hpp#L196)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1afd47910e47eb3cd0794a1b4e6d6455a7"></a>
 
@@ -31,7 +41,9 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:95`](../../include/lo6rs/
 lo6rs::serialization::CReconciliationSnapshot::CReconciliationSnapshot(Entries entries, std::shared_ptr< const CStreamDigest > digest_ptr, CReconciliationLimits limits={})
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:141`](../../include/lo6rs/stream/wire_reconciliation.hpp#L141)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:209`](../../include/lo6rs/stream/wire_reconciliation.hpp#L209)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a41457ce37ffc62cc812c44e91673c5d6"></a>
 
@@ -41,7 +53,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:141`](../../include/lo6rs
 const Entries & lo6rs::serialization::CReconciliationSnapshot::entries() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:174`](../../include/lo6rs/stream/wire_reconciliation.hpp#L174)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:214`](../../include/lo6rs/stream/wire_reconciliation.hpp#L214)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1af7986e895d5942dcece713f1a943b5b8"></a>
 
@@ -51,7 +63,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:174`](../../include/lo6rs
 const std::string & lo6rs::serialization::CReconciliationSnapshot::evidence() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:177`](../../include/lo6rs/stream/wire_reconciliation.hpp#L177)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:217`](../../include/lo6rs/stream/wire_reconciliation.hpp#L217)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a25d4da698b11cf0d66ed73edf9b59602"></a>
 
@@ -61,7 +73,17 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:177`](../../include/lo6rs
 std::string_view lo6rs::serialization::CReconciliationSnapshot::algorithm() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:180`](../../include/lo6rs/stream/wire_reconciliation.hpp#L180)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:220`](../../include/lo6rs/stream/wire_reconciliation.hpp#L220)
+
+<a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a20ab3a489b0060e117bb22b7947c63bd"></a>
+
+### trySize
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CReconciliationSnapshot::trySize(const CReconciliationRange &range) const
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:223`](../../include/lo6rs/stream/wire_reconciliation.hpp#L223)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a70b2ba1cf340b23620d66e636fb229ea"></a>
 
@@ -71,7 +93,9 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:180`](../../include/lo6rs
 std::size_t lo6rs::serialization::CReconciliationSnapshot::size(const CReconciliationRange &range) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:183`](../../include/lo6rs/stream/wire_reconciliation.hpp#L183)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:233`](../../include/lo6rs/stream/wire_reconciliation.hpp#L233)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a58e80235f05255261df810ff61bc1d4d"></a>
 
@@ -81,7 +105,17 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:183`](../../include/lo6rs
 const CReconciliationEntry * lo6rs::serialization::CReconciliationSnapshot::find(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:187`](../../include/lo6rs/stream/wire_reconciliation.hpp#L187)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:237`](../../include/lo6rs/stream/wire_reconciliation.hpp#L237)
+
+<a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1af173ec31c62453b0383588a7af81f54b"></a>
+
+### tryFingerprint
+
+```cpp
+CResult< std::string > lo6rs::serialization::CReconciliationSnapshot::tryFingerprint(const CReconciliationRange &range) const
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:241`](../../include/lo6rs/stream/wire_reconciliation.hpp#L241)
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a79fc250a56d1fab6f1d7d679107033fb"></a>
 
@@ -91,7 +125,21 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:187`](../../include/lo6rs
 std::string lo6rs::serialization::CReconciliationSnapshot::fingerprint(const CReconciliationRange &range) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:191`](../../include/lo6rs/stream/wire_reconciliation.hpp#L191)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:263`](../../include/lo6rs/stream/wire_reconciliation.hpp#L263)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1ac0c298bb6628524549352aec84181ec4"></a>
+
+### tryQuery
+
+```cpp
+CResult< CReconciliationQuery > lo6rs::serialization::CReconciliationSnapshot::tryQuery(const CReconciliationRange &range) const
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:268`](../../include/lo6rs/stream/wire_reconciliation.hpp#L268)
+
+Choose at most fanout-1 authoritative pivots. Small ranges enumerate all keys.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a64b372fb657c88d0a8cfd71719463fca"></a>
 
@@ -101,9 +149,21 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:191`](../../include/lo6rs
 CReconciliationQuery lo6rs::serialization::CReconciliationSnapshot::query(const CReconciliationRange &range) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:203`](../../include/lo6rs/stream/wire_reconciliation.hpp#L203)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:291`](../../include/lo6rs/stream/wire_reconciliation.hpp#L291)
 
-Choose at most fanout-1 authoritative pivots. Small ranges enumerate all keys.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1aa3ad75b4aebc5255e0e30d1c4585d445"></a>
+
+### tryAnswer
+
+```cpp
+CResult< CReconciliationAnswer > lo6rs::serialization::CReconciliationSnapshot::tryAnswer(const CReconciliationQuery &query) const
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:296`](../../include/lo6rs/stream/wire_reconciliation.hpp#L296)
+
+Compare the authority's exact open ranges and individual pivots.
 
 <a name="classlo6rs_1_1serialization_1_1_c_reconciliation_snapshot_1a70d80a92c5ff7c7df7af1c613f0a8f95"></a>
 
@@ -113,6 +173,6 @@ Choose at most fanout-1 authoritative pivots. Small ranges enumerate all keys.
 CReconciliationAnswer lo6rs::serialization::CReconciliationSnapshot::answer(const CReconciliationQuery &query) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:221`](../../include/lo6rs/stream/wire_reconciliation.hpp#L221)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:331`](../../include/lo6rs/stream/wire_reconciliation.hpp#L331)
 
-Compare the authority's exact open ranges and individual pivots.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

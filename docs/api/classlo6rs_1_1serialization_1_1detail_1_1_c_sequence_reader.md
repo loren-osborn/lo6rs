@@ -6,32 +6,54 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sequence.hpp:16`](../../include/lo6rs/formats/sequence.hpp#L16)
+Source: [`include/lo6rs/formats/sequence.hpp:19`](../../include/lo6rs/formats/sequence.hpp#L19)
 
 Borrow a stream/context for one collection.
 Enforce the limit before reading an item, regardless of whether the format counts or probes for termination. Call begin\_item() and [item()](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md#classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1aed476efd5d91c5b273ec1eaaa70b4069) around each decoded value; [finish()](classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader.md#classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a973f5f7c5d77a9700df48db311c4c76b) checks the closing boundary and rejects extra items.
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a00313ea727b44e884b1c72e8987f6ee2"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a31edbc2110e125aeeec648959c6f7cbd"></a>
 
-### CSequenceReader
-
-```cpp
-lo6rs::serialization::detail::CSequenceReader::CSequenceReader(std::istream &in, std::size_t limit, std::size_t count, bool(*has_item_ptr)(std::istream &), void(*item_ptr)(std::istream &), void(*end_ptr)(std::istream &), const CContext *context_ptr=nullptr, void(*prefix_ptr)(std::istream &, const CContext &, std::size_t)=nullptr)
-```
-
-Source: [`include/lo6rs/formats/sequence.hpp:28`](../../include/lo6rs/formats/sequence.hpp#L28)
-
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1ad19dd7a85d2b816c3835082c7bb6eb96"></a>
-
-### CSequenceReader
+### createCountedImpl
 
 ```cpp
-lo6rs::serialization::detail::CSequenceReader::CSequenceReader(std::istream &in, std::size_t limit, const CContext &context)
+static CResult< CSequenceReader > lo6rs::serialization::detail::CSequenceReader::createCountedImpl(std::istream &in, std::size_t limit, std::size_t count, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:37`](../../include/lo6rs/formats/sequence.hpp#L37)
+Source: [`include/lo6rs/formats/sequence.hpp:42`](../../include/lo6rs/formats/sequence.hpp#L42)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a46a3a79b502506ab88c3965c968b2e9b"></a>
+
+### createConfiguredImpl
+
+```cpp
+static CResult< CSequenceReader > lo6rs::serialization::detail::CSequenceReader::createConfiguredImpl(std::istream &in, std::size_t limit, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:49`](../../include/lo6rs/formats/sequence.hpp#L49)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a7c2eb5c9eb2f88ab72eaf8fbf8aa4721"></a>
+
+### createPolicyImpl
+
+```cpp
+static CResult< CSequenceReader > lo6rs::serialization::detail::CSequenceReader::createPolicyImpl(std::istream &in, std::size_t limit, const CContext &c, const CStreamCollectionAccess &policy, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:57`](../../include/lo6rs/formats/sequence.hpp#L57)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a065437d99e35d7b6e97f01d2a0eb2675"></a>
+
+### createLegacyImpl
+
+```cpp
+static CResult< CSequenceReader > lo6rs::serialization::detail::CSequenceReader::createLegacyImpl(std::istream &in, std::size_t limit, std::size_t count, bool(*has_item_ptr)(std::istream &), void(*item_ptr)(std::istream &), void(*end_ptr)(std::istream &), const CContext *context_ptr, void(*prefix_ptr)(std::istream &, const CContext &, std::size_t), CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:71`](../../include/lo6rs/formats/sequence.hpp#L71)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a2f520b6b8ff7d5f0e4d022bec1301476"></a>
 
@@ -41,7 +63,47 @@ Source: [`include/lo6rs/formats/sequence.hpp:37`](../../include/lo6rs/formats/se
 std::size_t lo6rs::serialization::detail::CSequenceReader::reserveHint() const
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:47`](../../include/lo6rs/formats/sequence.hpp#L47)
+Source: [`include/lo6rs/formats/sequence.hpp:87`](../../include/lo6rs/formats/sequence.hpp#L87)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a02a456c47f972a134ac1f8b25e183604"></a>
+
+### nextImpl
+
+```cpp
+CResult< bool > lo6rs::serialization::detail::CSequenceReader::nextImpl(CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:90`](../../include/lo6rs/formats/sequence.hpp#L90)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a8ddc9509c3b22d20315ebb211433ca81"></a>
+
+### beginItemImpl
+
+```cpp
+Status lo6rs::serialization::detail::CSequenceReader::beginItemImpl(CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:115`](../../include/lo6rs/formats/sequence.hpp#L115)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a4ee3c1749c0500fa969635ef54ff15f5"></a>
+
+### itemImpl
+
+```cpp
+Status lo6rs::serialization::detail::CSequenceReader::itemImpl(CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:124`](../../include/lo6rs/formats/sequence.hpp#L124)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a26b08f82119b7772f6f83131f0d3fa2b"></a>
+
+### finishImpl
+
+```cpp
+Status lo6rs::serialization::detail::CSequenceReader::finishImpl(CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/sequence.hpp:139`](../../include/lo6rs/formats/sequence.hpp#L139)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1aee969d60cfd699b4a1786242f7d0a92c"></a>
 
@@ -51,7 +113,9 @@ Source: [`include/lo6rs/formats/sequence.hpp:47`](../../include/lo6rs/formats/se
 bool lo6rs::serialization::detail::CSequenceReader::next()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:50`](../../include/lo6rs/formats/sequence.hpp#L50)
+Source: [`include/lo6rs/formats/sequence.hpp:156`](../../include/lo6rs/formats/sequence.hpp#L156)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a10f93481a40885a1cf3977549270c1ae"></a>
 
@@ -61,7 +125,9 @@ Source: [`include/lo6rs/formats/sequence.hpp:50`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::beginItem()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:62`](../../include/lo6rs/formats/sequence.hpp#L62)
+Source: [`include/lo6rs/formats/sequence.hpp:161`](../../include/lo6rs/formats/sequence.hpp#L161)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1aed476efd5d91c5b273ec1eaaa70b4069"></a>
 
@@ -71,7 +137,9 @@ Source: [`include/lo6rs/formats/sequence.hpp:62`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::item()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:68`](../../include/lo6rs/formats/sequence.hpp#L68)
+Source: [`include/lo6rs/formats/sequence.hpp:166`](../../include/lo6rs/formats/sequence.hpp#L166)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_sequence_reader_1a973f5f7c5d77a9700df48db311c4c76b"></a>
 
@@ -81,4 +149,6 @@ Source: [`include/lo6rs/formats/sequence.hpp:68`](../../include/lo6rs/formats/se
 void lo6rs::serialization::detail::CSequenceReader::finish()
 ```
 
-Source: [`include/lo6rs/formats/sequence.hpp:75`](../../include/lo6rs/formats/sequence.hpp#L75)
+Source: [`include/lo6rs/formats/sequence.hpp:171`](../../include/lo6rs/formats/sequence.hpp#L171)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

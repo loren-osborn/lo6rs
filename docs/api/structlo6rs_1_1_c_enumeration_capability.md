@@ -21,22 +21,22 @@ std::vector< CName >(*) lo6rs::CEnumerationCapability::m_pChoices(const CType &)
 
 Source: [`include/lo6rs/reflection/type_capabilities.hpp:71`](../../include/lo6rs/reflection/type_capabilities.hpp#L71)
 
-<a name="structlo6rs_1_1_c_enumeration_capability_1ac5dd8ec12ecae3b39cda1bccbd18382b"></a>
+<a name="structlo6rs_1_1_c_enumeration_capability_1ad3fe46872047567feaad5bca3147d19e"></a>
 
-### m\_pEnumName
-
-```cpp
-std::string(*) lo6rs::CEnumerationCapability::m_pEnumName(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
-```
-
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:78`](../../include/lo6rs/reflection/type_capabilities.hpp#L78)
-
-<a name="structlo6rs_1_1_c_enumeration_capability_1a38e3ec1302f196fae7d0e5ef6ecf8c31"></a>
-
-### m\_pEnumValue
+### m\_pEnumNameImpl
 
 ```cpp
-memory::any(*) lo6rs::CEnumerationCapability::m_pEnumValue(const CType &, std::string_view)(const CType &, std::string_view) = nullptr
+CResult< std::string >(*) lo6rs::CEnumerationCapability::m_pEnumNameImpl(const CType &, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, CCallStackDebugContext &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:79`](../../include/lo6rs/reflection/type_capabilities.hpp#L79)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:71`](../../include/lo6rs/reflection/type_capabilities.hpp#L71)
+
+<a name="structlo6rs_1_1_c_enumeration_capability_1a5c84c548a816d58826ba0e5f0dde0bb3"></a>
+
+### m\_pEnumValueImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CEnumerationCapability::m_pEnumValueImpl(const CType &, std::string_view, CCallStackDebugContext &)(const CType &, std::string_view, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:71`](../../include/lo6rs/reflection/type_capabilities.hpp#L71)

@@ -42,6 +42,7 @@ CResult<std::string> read_object_identity_impl(std::istream& s, const CContext& 
     return CCodec<std::string, F>::readImpl(s, c, context);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class F>
 void write_object_identity(std::ostream& s, const std::string& id, const CContext& c) {
     if constexpr (native_scalar_format<F>) {
@@ -54,6 +55,7 @@ void write_object_identity(std::ostream& s, const std::string& id, const CContex
     else
         CCodec<std::string, F>::write(s, id, c);
 }
+/// @exceptionsonly
 template <class F> std::string read_object_identity(std::istream& s, const CContext& c) {
     if constexpr (native_scalar_format<F>) {
         CCallStackDebugContext context;
@@ -90,10 +92,12 @@ inline CResult<std::size_t> table_count_read_impl(std::istream& in, const CForma
 }
 #if LO6RS_HAS_EXCEPTIONS
 
+/// @exceptionsonly
 inline bool tree_headers(const CFormat& f) {
     return (f.m_pTreeClassContextWrite && f.m_pTreeClassContextRead) ||
            (f.m_pTreeClassWrite && f.m_pTreeClassRead);
 }
+/// @exceptionsonly
 inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_view name,
                               const CClassInfo* declared_ptr, const CContext& c) {
     if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
@@ -103,6 +107,7 @@ inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_v
     else
         f.m_pTreeClassWrite(out, name, c);
 }
+/// @exceptionsonly
 inline std::string tree_header_read(std::istream& in, const CFormat& f,
                                     const CClassInfo* declared_ptr, const CContext& c) {
     if (f.m_type == ilcpl::type_id<CBinary>() && detail::context_execution(c).m_pBinaryDocument)
@@ -111,6 +116,7 @@ inline std::string tree_header_read(std::istream& in, const CFormat& f,
         return f.m_pTreeClassContextRead(in, declared_ptr, c);
     return f.m_pTreeClassRead(in, c);
 }
+/// @exceptionsonly
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,
                               const CContext& c) {
     if (f.m_pResultTableCount ||
@@ -120,6 +126,7 @@ inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t c
     } else
         f.m_pSequenceBeginWrite(out, count);
 }
+/// @exceptionsonly
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
     if (f.m_pResultTableCount ||
         (f.m_type == ilcpl::type_id<CBinary>() && context_execution(c).m_pBinaryDocument)) {

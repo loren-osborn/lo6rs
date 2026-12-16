@@ -15,7 +15,6 @@ Borrowed per-document representation and graph envelope contracts.
 - Class: [`lo6rs::serialization::CInlineGraphReference`](structlo6rs_1_1serialization_1_1_c_inline_graph_reference.md)
 - Class: [`lo6rs::serialization::CInlineGraphRecord`](structlo6rs_1_1serialization_1_1_c_inline_graph_record.md)
 - Class: [`lo6rs::serialization::CSerializationFieldContext`](structlo6rs_1_1serialization_1_1_c_serialization_field_context.md)
-- Class: [`lo6rs::serialization::CStreamIntegerShape`](structlo6rs_1_1serialization_1_1_c_stream_integer_shape.md)
 - Class: [`lo6rs::serialization::CStreamValueAccess`](classlo6rs_1_1serialization_1_1_c_stream_value_access.md)
 - Class: [`lo6rs::serialization::CStreamCollectionAccess`](classlo6rs_1_1serialization_1_1_c_stream_collection_access.md)
 - Class: [`lo6rs::serialization::CStreamGraphEnvelopeAccess`](classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access.md)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:40`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L40)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:43`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L43)
 
 
 ## Members
@@ -19,44 +19,44 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:40`](../../includ
 lo6rs::serialization::reconciliation_detail::CMessageBudget::CMessageBudget(const CReconciliationLimits &limits)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:44`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L44)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:47`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L47)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1ad1300de1ce9863b66704e61641e2fc04"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1a33e82e641177a143750cbaf84e5e56f3"></a>
 
 ### bytes
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CMessageBudget::bytes(std::size_t size)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::CMessageBudget::bytes(std::size_t size)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:46`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L46)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:49`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L49)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1a8307b24d0efa8c21cf146b6a1acfc043"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1af7f3d12abd24118322998d5684f9cc22"></a>
 
 ### text
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CMessageBudget::text(std::string_view value)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::CMessageBudget::text(std::string_view value)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:51`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L51)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:56`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L56)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1ad095bc373bc82576bfcd746f80915758"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1a58cac2a5c0d8db6b391105a174c5ecdc"></a>
 
 ### range
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CMessageBudget::range(const CReconciliationRange &value)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::CMessageBudget::range(const CReconciliationRange &value)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:57`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L57)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:66`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L66)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1a3bf5ab5c3d659c9242ef59598817c5f4"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_message_budget_1a5886a7514e24c0fba341f5ffb88ae4de"></a>
 
 ### header
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CMessageBudget::header(const CWireDictionaryToken &token)
+CResult< std::monostate > lo6rs::serialization::reconciliation_detail::CMessageBudget::header(const CWireDictionaryToken &token)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:64`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L64)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:77`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L77)

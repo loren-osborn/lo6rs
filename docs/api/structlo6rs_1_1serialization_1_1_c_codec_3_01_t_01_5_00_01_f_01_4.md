@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:98`](../../include/lo6rs/reflection/reference_codecs.hpp#L98)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:160`](../../include/lo6rs/reflection/reference_codecs.hpp#L160)
 
 ```cpp
 template <class T, class F>
@@ -16,6 +16,38 @@ struct lo6rs::serialization::CCodec< T *, F >
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a3cbb1ef36146ace5b68b15daa5fe8184"></a>
+
+### RESULT\_DIRECT\_BINDINGS\_ONLY
+
+```cpp
+bool lo6rs::serialization::CCodec< T *, F >::RESULT_DIRECT_BINDINGS_ONLY = true
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:161`](../../include/lo6rs/reflection/reference_codecs.hpp#L161)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a0f3a760edfae6f403f7b6685995c3091"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< T *, F >::writeImpl(std::ostream &out, T *const &ptr, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:162`](../../include/lo6rs/reflection/reference_codecs.hpp#L162)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a2dad89b2b19881062546af55e43797ef"></a>
+
+### readImpl
+
+```cpp
+static CResult< T * > lo6rs::serialization::CCodec< T *, F >::readImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:168`](../../include/lo6rs/reflection/reference_codecs.hpp#L168)
+
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a4cc0788a00713c5a124cb882486d4d7f"></a>
 
 ### write
@@ -24,7 +56,7 @@ struct lo6rs::serialization::CCodec< T *, F >
 static void lo6rs::serialization::CCodec< T *, F >::write(std::ostream &s, T *const &p, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:99`](../../include/lo6rs/reflection/reference_codecs.hpp#L99)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:173`](../../include/lo6rs/reflection/reference_codecs.hpp#L173)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_t_01_5_00_01_f_01_4_1a982c3456240569e6e08309f954c78f82"></a>
 
@@ -34,4 +66,4 @@ Source: [`include/lo6rs/reflection/reference_codecs.hpp:99`](../../include/lo6rs
 static T * lo6rs::serialization::CCodec< T *, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:102`](../../include/lo6rs/reflection/reference_codecs.hpp#L102)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:183`](../../include/lo6rs/reflection/reference_codecs.hpp#L183)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/knowledge.hpp:53`](../../include/lo6rs/stream/knowledge.hpp#L53)
+Source: [`include/lo6rs/stream/knowledge.hpp:54`](../../include/lo6rs/stream/knowledge.hpp#L54)
 
 Static possibility report, not a claim that any data was actually read or verified.
 
@@ -20,7 +20,7 @@ Static possibility report, not a claim that any data was actually read or verifi
 std::map<CKnowledgeKey, KnowledgeFidelity> lo6rs::serialization::CKnowledgeReport::m_available
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:54`](../../include/lo6rs/stream/knowledge.hpp#L54)
+Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/knowledge.hpp#L55)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1aec11be0439f39e12d4138fb95c1c0ccd"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:54`](../../include/lo6rs/stream/kno
 std::vector<std::string> lo6rs::serialization::CKnowledgeReport::m_executable
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/knowledge.hpp#L55)
+Source: [`include/lo6rs/stream/knowledge.hpp:56`](../../include/lo6rs/stream/knowledge.hpp#L56)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1aec341962b67fbc10e3eb72980ed52112"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/kno
 std::vector<std::string> lo6rs::serialization::CKnowledgeReport::m_blocked
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/knowledge.hpp#L55)
+Source: [`include/lo6rs/stream/knowledge.hpp:56`](../../include/lo6rs/stream/knowledge.hpp#L56)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1a6849586b567dc89cf90c31ecbbda5a94"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/kno
 std::vector<std::string> lo6rs::serialization::CKnowledgeReport::m_blockedOptional
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/knowledge.hpp#L55)
+Source: [`include/lo6rs/stream/knowledge.hpp:56`](../../include/lo6rs/stream/knowledge.hpp#L56)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1aab74a403bf90a665227d679640555522"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:55`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeFact> lo6rs::serialization::CKnowledgeReport::m_unresolved
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:56`](../../include/lo6rs/stream/knowledge.hpp#L56)
+Source: [`include/lo6rs/stream/knowledge.hpp:57`](../../include/lo6rs/stream/knowledge.hpp#L57)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1a16e67c77a504b1ff99a69f788dda4d0e"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:56`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeKey> lo6rs::serialization::CKnowledgeReport::m_identifiable
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:57`](../../include/lo6rs/stream/knowledge.hpp#L57)
+Source: [`include/lo6rs/stream/knowledge.hpp:58`](../../include/lo6rs/stream/knowledge.hpp#L58)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1ab19280e4c8d68215cec9a4bf781eaaa2"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:57`](../../include/lo6rs/stream/kno
 std::vector<CKnowledgeKey> lo6rs::serialization::CKnowledgeReport::m_verifiable
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:57`](../../include/lo6rs/stream/knowledge.hpp#L57)
+Source: [`include/lo6rs/stream/knowledge.hpp:58`](../../include/lo6rs/stream/knowledge.hpp#L58)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1a07b3fc0e417abdf706e65e2a07ea37d8"></a>
 
@@ -90,7 +90,7 @@ Source: [`include/lo6rs/stream/knowledge.hpp:57`](../../include/lo6rs/stream/kno
 bool lo6rs::serialization::CKnowledgeReport::complete() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:58`](../../include/lo6rs/stream/knowledge.hpp#L58)
+Source: [`include/lo6rs/stream/knowledge.hpp:59`](../../include/lo6rs/stream/knowledge.hpp#L59)
 
 <a name="structlo6rs_1_1serialization_1_1_c_knowledge_report_1ac204590cb3503ac609baeec191178340"></a>
 
@@ -100,4 +100,4 @@ Source: [`include/lo6rs/stream/knowledge.hpp:58`](../../include/lo6rs/stream/kno
 bool lo6rs::serialization::CKnowledgeReport::has(const CKnowledgeFact &fact) const
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:61`](../../include/lo6rs/stream/knowledge.hpp#L61)
+Source: [`include/lo6rs/stream/knowledge.hpp:62`](../../include/lo6rs/stream/knowledge.hpp#L62)

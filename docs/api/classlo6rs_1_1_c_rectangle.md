@@ -21,6 +21,36 @@ Reflected rectangle defined by two opposing corners. No corner normalization.
 
 ## Members
 
+<a name="classlo6rs_1_1_c_rectangle_1a31b132195bf1e484f4bddbb153fc5262"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CRectangle< T >::Lo6rsSelf = CRectangle
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
+<a name="classlo6rs_1_1_c_rectangle_1a7d55d4b2a011f3b9088b88e8e0373877"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CRectangle< T >::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
+<a name="classlo6rs_1_1_c_rectangle_1a3e4c2cb1c28c8bce4c793aa42ac58a29"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CRectangle< T >::Lo6rsNativeCastSelf = CRectangle
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
 <a name="classlo6rs_1_1_c_rectangle_1a0a31ba62b7c03af84a8e9762d72d0a87"></a>
 
 ### m\_first
@@ -40,6 +70,16 @@ CPoint<T> lo6rs::CRectangle< T >::m_second
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:26`](../../include/lo6rs/reflected_geometry.hpp#L26)
+
+<a name="classlo6rs_1_1_c_rectangle_1a2d7cfbbc10915a05ddea9627b9db2f17"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CRectangle< T >::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
 
 <a name="classlo6rs_1_1_c_rectangle_1ad57877f12d9a9560c51083bfbd62446c"></a>
 
@@ -71,6 +111,36 @@ bool lo6rs::CRectangle< T >::operator==(const CRectangle &other) const noexcept
 
 Source: [`include/lo6rs/reflected_geometry.hpp:30`](../../include/lo6rs/reflected_geometry.hpp#L30)
 
+<a name="classlo6rs_1_1_c_rectangle_1aad14ff650824cbb0464a03b64765ed6d"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CRectangle< T >::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
+<a name="classlo6rs_1_1_c_rectangle_1a1ea10e8ab16502efb3771b39c66fb4db"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CRectangle< T >::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
+<a name="classlo6rs_1_1_c_rectangle_1ae97a3df8a553d4ea82e21856b0089268"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CRectangle< T >::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
 <a name="classlo6rs_1_1_c_rectangle_1ad6d6b150df6ed680afc32233a8f6a0c3"></a>
 
 ### selectSerialization
@@ -81,7 +151,7 @@ serialization::CSerializationRegistry::Plan lo6rs::CRectangle< T >::selectSerial
 
 Source: [`include/lo6rs/reflected_geometry.hpp:35`](../../include/lo6rs/reflected_geometry.hpp#L35)
 
-<a name="classlo6rs_1_1_c_rectangle_1a38864a12b3dffa7d85cfc97d883b5785"></a>
+<a name="classlo6rs_1_1_c_rectangle_1aeef0cdcfec4933a51377e0c592e8bd03"></a>
 
 ### GetStaticClassInfo
 
@@ -91,12 +161,22 @@ const CClassInfo & lo6rs::CRectangle< T >::GetStaticClassInfo()
 
 Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
 
-<a name="classlo6rs_1_1_c_rectangle_1ad6d1ad05519e6bfb02b33afeb078c30d"></a>
+<a name="classlo6rs_1_1_c_rectangle_1ab9ebf7f02b3b5cae81226aa19053dfbd"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CRectangle< T >::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CRectangle< T >::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)
+
+<a name="classlo6rs_1_1_c_rectangle_1aef7976f9b294b7257bc23e606ce6ab48"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CRectangle< T >::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/reflected_geometry.hpp:33`](../../include/lo6rs/reflected_geometry.hpp#L33)

@@ -14,3 +14,4 @@ Explicit interoperability with ILCPL's neutral value/callable ABI.
 
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::scripting`](namespacelo6rs_1_1scripting.md)
+- Namespace: [`lo6rs::scripting::detail`](namespacelo6rs_1_1scripting_1_1detail.md)

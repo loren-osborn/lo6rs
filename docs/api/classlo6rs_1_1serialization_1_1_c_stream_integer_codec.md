@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/integers.hpp:13`](../../include/lo6rs/stream/integers.hpp#L13)
+Source: [`include/lo6rs/stream/integers.hpp:15`](../../include/lo6rs/stream/integers.hpp#L15)
 
 Encode integral bit patterns of the supplied native width and signedness.
 Do not silently truncate values; the physical representation may be variable-width.
@@ -17,7 +17,7 @@ Do not silently truncate values; the physical representation may be variable-wid
 - Derived class: [`lo6rs::serialization::stream_detail::CDelimitedDecimalInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_delimited_decimal_integer.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFixedWidthInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer.md)
 - Derived class: [`lo6rs::serialization::stream_detail::CFramedInteger`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer.md)
-- Derived class: [`lo6rs::serialization::stream_detail::CIntegerCodec< F >`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec.md)
+- Derived class: [`lo6rs::serialization::stream_detail::CIntegerCodec< Mode >`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec.md)
 
 ## Members
 
@@ -29,7 +29,7 @@ Do not silently truncate values; the physical representation may be variable-wid
 virtual lo6rs::serialization::CStreamIntegerCodec::~CStreamIntegerCodec()=default
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:15`](../../include/lo6rs/stream/integers.hpp#L15)
+Source: [`include/lo6rs/stream/integers.hpp:17`](../../include/lo6rs/stream/integers.hpp#L17)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1ad2366df85940f54eb5a707673e398610"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/stream/integers.hpp:15`](../../include/lo6rs/stream/inte
 virtual StreamRepresentation lo6rs::serialization::CStreamIntegerCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:16`](../../include/lo6rs/stream/integers.hpp#L16)
+Source: [`include/lo6rs/stream/integers.hpp:18`](../../include/lo6rs/stream/integers.hpp#L18)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1aff777aa0b77e444404f8833a584608c5"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/stream/integers.hpp:16`](../../include/lo6rs/stream/inte
 virtual StreamTokenBoundary lo6rs::serialization::CStreamIntegerCodec::boundary() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:18`](../../include/lo6rs/stream/integers.hpp#L18)
+Source: [`include/lo6rs/stream/integers.hpp:20`](../../include/lo6rs/stream/integers.hpp#L20)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1a42d0dec945af1565dd539c50d8e50754"></a>
 
@@ -59,24 +59,68 @@ Source: [`include/lo6rs/stream/integers.hpp:18`](../../include/lo6rs/stream/inte
 virtual CStreamBoundary lo6rs::serialization::CStreamIntegerCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:21`](../../include/lo6rs/stream/integers.hpp#L21)
+Source: [`include/lo6rs/stream/integers.hpp:23`](../../include/lo6rs/stream/integers.hpp#L23)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1aeb3dd63f429602792808ac3ced526981"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1a04bc9c7c70eb6e9b13b755106fefe839"></a>
+
+### writeImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamIntegerCodec::writeImpl(std::ostream &, std::uint64_t, CStreamIntegerShape, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/integers.hpp:32`](../../include/lo6rs/stream/integers.hpp#L32)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1aef4e540dd0444d71a06bf10cdc3b621f"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< std::uint64_t > lo6rs::serialization::CStreamIntegerCodec::readImpl(std::istream &, CStreamIntegerShape, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/integers.hpp:34`](../../include/lo6rs/stream/integers.hpp#L34)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1ac84fe40ba4e6c1fe3281257293732f12"></a>
+
+### tryWrite
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamIntegerCodec::tryWrite(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const
+```
+
+Source: [`include/lo6rs/stream/integers.hpp:36`](../../include/lo6rs/stream/integers.hpp#L36)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1ad6936590b846f1634d059cd311f76336"></a>
+
+### tryRead
+
+```cpp
+CResult< std::uint64_t > lo6rs::serialization::CStreamIntegerCodec::tryRead(std::istream &in, CStreamIntegerShape shape) const
+```
+
+Source: [`include/lo6rs/stream/integers.hpp:41`](../../include/lo6rs/stream/integers.hpp#L41)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1a51a99727f694e4b4a99e86eb6c054d68"></a>
 
 ### write
 
 ```cpp
-virtual void lo6rs::serialization::CStreamIntegerCodec::write(std::ostream &, std::uint64_t, CStreamIntegerShape) const =0
+virtual void lo6rs::serialization::CStreamIntegerCodec::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:30`](../../include/lo6rs/stream/integers.hpp#L30)
+Source: [`include/lo6rs/stream/integers.hpp:50`](../../include/lo6rs/stream/integers.hpp#L50)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1a85d748e38fc2b29f1da65728bd68ff4d"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_integer_codec_1ae7e297703638b9f331c0162bde0034bb"></a>
 
 ### read
 
 ```cpp
-virtual std::uint64_t lo6rs::serialization::CStreamIntegerCodec::read(std::istream &, CStreamIntegerShape) const =0
+virtual std::uint64_t lo6rs::serialization::CStreamIntegerCodec::read(std::istream &in, CStreamIntegerShape shape) const
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:31`](../../include/lo6rs/stream/integers.hpp#L31)
+Source: [`include/lo6rs/stream/integers.hpp:54`](../../include/lo6rs/stream/integers.hpp#L54)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

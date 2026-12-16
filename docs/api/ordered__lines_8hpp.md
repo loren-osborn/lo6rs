@@ -16,5 +16,6 @@ Bounded, lossless lexical records for ordered line-oriented grammars.
 - Class: [`lo6rs::serialization::COrderedLineRecord`](classlo6rs_1_1serialization_1_1_c_ordered_line_record.md)
 - Class: [`lo6rs::serialization::COrderedLineDocument`](classlo6rs_1_1serialization_1_1_c_ordered_line_document.md)
 - Class: [`lo6rs::serialization::COrderedLineGrammar`](classlo6rs_1_1serialization_1_1_c_ordered_line_grammar.md)
+- Class: [`lo6rs::serialization::COrderedLineGrammar::CValidatedOptions`](structlo6rs_1_1serialization_1_1_c_ordered_line_grammar_1_1_c_validated_options.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

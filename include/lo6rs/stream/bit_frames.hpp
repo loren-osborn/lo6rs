@@ -232,11 +232,13 @@ public:
         return checkPadding(final_byte.value(), bits.value(), ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CBitLengthFrame(std::shared_ptr<const CStreamIndexCodec> length_ptr, StreamBitOrder order,
                     StreamPaddingBit padding)
         : CBitLengthFrame(
               detail::legacy_result_value(tryCreate(std::move(length_ptr), order, padding))) {}
     // Transitional adapters for existing void-continuation callers.
+    /// @exceptionsonly
     void write(std::ostream& out, const CContext& c, std::size_t bits,
                const std::function<void(CBitWriter&)>& value) const {
         CCallStackDebugContext ctx;
@@ -248,6 +250,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void read(std::istream& in, const CContext& c,
               const std::function<void(CBitReader&)>& value) const {
         CCallStackDebugContext ctx;
@@ -259,6 +262,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void writeStreaming(std::ostream& out, const CContext& c, std::size_t bits,
                         const std::function<void(CStreamBitWriter&)>& value) const {
         CCallStackDebugContext ctx;
@@ -270,6 +274,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void readStreaming(std::istream& in, const CContext& c,
                        const std::function<void(CStreamBitReader&)>& value) const {
         CCallStackDebugContext ctx;
@@ -281,6 +286,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void skip(std::istream& in, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(skipImpl(in, c, ctx));

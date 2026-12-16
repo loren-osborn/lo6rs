@@ -63,26 +63,32 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary wrappers for the old format dispatch. New callers pass the
     // active context to the virtual Impl functions, never catch/rethrow here.
+    /// @exceptionsonly
     void writeInteger(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(writeIntegerImpl(out, bits, shape, context));
     }
+    /// @exceptionsonly
     std::uint64_t readInteger(std::istream& in, CStreamIntegerShape shape) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(readIntegerImpl(in, shape, context));
     }
+    /// @exceptionsonly
     bool writeFloatingBits(std::ostream& out, std::uint64_t bits, unsigned bytes) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(writeFloatingBitsImpl(out, bits, bytes, context));
     }
+    /// @exceptionsonly
     std::optional<std::uint64_t> readFloatingBits(std::istream& in, unsigned bytes) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(readFloatingBitsImpl(in, bytes, context));
     }
+    /// @exceptionsonly
     bool writeBoolean(std::ostream& out, bool value) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(writeBooleanImpl(out, value, context));
     }
+    /// @exceptionsonly
     std::optional<bool> readBoolean(std::istream& in) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(readBooleanImpl(in, context));
@@ -95,11 +101,13 @@ public:
     readStringImpl(std::istream&, const CContext&, CCallStackDebugContext&,
                    StreamStringRole = StreamStringRole::VALUE) const = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(writeStringImpl(out, value, c, context, role));
     }
+    /// @exceptionsonly
     std::string readString(std::istream& in, const CContext& c,
                            StreamStringRole role = StreamStringRole::VALUE) const {
         CCallStackDebugContext context;
@@ -139,38 +147,47 @@ public:
                                                 CCallStackDebugContext&) const = 0;
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary wrappers for legacy collection and record traversal.
+    /// @exceptionsonly
     void beginWrite(std::ostream& out, std::size_t n, const CContext& c) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(beginWriteImpl(out, n, c, context));
     }
+    /// @exceptionsonly
     void itemBeginWrite(std::ostream& out, const CContext& c, std::size_t index) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(itemBeginWriteImpl(out, c, index, context));
     }
+    /// @exceptionsonly
     void itemEndWrite(std::ostream& out, const CContext& c) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(itemEndWriteImpl(out, c, context));
     }
+    /// @exceptionsonly
     void endWrite(std::ostream& out, const CContext& c) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(endWriteImpl(out, c, context));
     }
+    /// @exceptionsonly
     std::optional<std::size_t> beginRead(std::istream& in, const CContext& c) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(beginReadImpl(in, c, context));
     }
+    /// @exceptionsonly
     bool hasItem(std::istream& in, const CContext& c) const {
         CCallStackDebugContext context;
         return detail::legacy_result_value(hasItemImpl(in, c, context));
     }
+    /// @exceptionsonly
     void itemBeginRead(std::istream& in, const CContext& c, std::size_t index) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(itemBeginReadImpl(in, c, index, context));
     }
+    /// @exceptionsonly
     void itemEndRead(std::istream& in, const CContext& c) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(itemEndReadImpl(in, c, context));
     }
+    /// @exceptionsonly
     void endRead(std::istream& in, const CContext& c) const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(endReadImpl(in, c, context));
@@ -206,20 +223,24 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional virtual adapters: built-in components preserve legacy-only
     // custom format grammars here, never inside the native result contract.
+    /// @exceptionsonly
     virtual memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
                                                     const CContext& c) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, f, c, ctx));
     }
+    /// @exceptionsonly
     virtual void finishBody(std::istream& in, const CFormat& f, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(finishBodyImpl(in, f, c, ctx));
     }
+    /// @exceptionsonly
     virtual void finish(std::istream& in, const CFormat& f, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(finishImpl(in, f, c, ctx));
     }
     // The write contract is still legacy and is not a disabled-mode capability.
+    /// @exceptionsonly
     virtual void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
                        const CContext&) const = 0;
 #endif
@@ -239,10 +260,12 @@ public:
                                                    CCallStackDebugContext&) = 0;
     virtual CResult<std::size_t> readCountImpl(std::istream&, CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void writeCount(std::ostream& out, std::size_t count) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(writeCountImpl(out, count, context));
     }
+    /// @exceptionsonly
     std::size_t readCount(std::istream& in) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(readCountImpl(in, context));
@@ -254,10 +277,12 @@ public:
     virtual CResult<std::string> readReferenceImpl(std::istream&, const CContext&,
                                                    CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void writeReference(std::ostream& out, std::string_view id, const CContext& c) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(writeReferenceImpl(out, id, c, context));
     }
+    /// @exceptionsonly
     std::string readReference(std::istream& in, const CContext& c) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(readReferenceImpl(in, c, context));
@@ -271,11 +296,13 @@ public:
                                                 CCallStackDebugContext&,
                                                 StreamStringRole = StreamStringRole::VALUE) = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void writeString(std::ostream& out, std::string_view value, const CContext& c,
                      StreamStringRole role = StreamStringRole::VALUE) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(writeStringImpl(out, value, c, context, role));
     }
+    /// @exceptionsonly
     std::string readString(std::istream& in, const CContext& c,
                            StreamStringRole role = StreamStringRole::VALUE) {
         CCallStackDebugContext context;
@@ -307,10 +334,12 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     /// Catalog-aware resource references retain the named representation by default.
+    /// @exceptionsonly
     virtual void writeResourceName(std::ostream& out, std::string_view, std::string_view name,
                                    const CContext& c) {
         writeString(out, name, c, StreamStringRole::RESOURCE_NAME);
     }
+    /// @exceptionsonly
     virtual std::string readResourceName(std::istream& in, std::string_view, const CContext& c) {
         return readString(in, c, StreamStringRole::RESOURCE_NAME);
     }
@@ -319,6 +348,7 @@ public:
     virtual CResult<std::string> readClassImpl(std::istream&, const CContext&,
                                                CCallStackDebugContext&) = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::string readClass(std::istream& in, const CContext& c) {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readClassImpl(in, c, ctx));
@@ -341,6 +371,7 @@ public:
     /// One stable description (or ordinary reflection) per class and operation.
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy schema callback, pending reflected schema migration.
+    /// @exceptionsonly
     virtual const std::optional<CBinaryTypeLayout>& inlineClassDescription(const CClassInfo&,
                                                                            const CContext&) {
         throw CLegacyException("selected embedded class schema unavailable in this session");
@@ -408,6 +439,7 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy recovery callback, pending payload dispatch migration.
+    /// @exceptionsonly
     virtual CGenericValue captureOpaque(std::istream&, const CContext&) {
         throw CLegacyException("binary opaque payload recovery is unavailable");
     }
@@ -425,6 +457,7 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional adapter for the existing Binary object reader.
+    /// @exceptionsonly
     void noteTypedRecovery() {
         (void)detail::legacy_result_value(tryNoteTypedRecovery());
     }

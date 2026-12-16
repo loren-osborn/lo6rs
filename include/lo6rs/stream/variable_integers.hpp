@@ -94,9 +94,11 @@ tryBase128Index(StreamByteOrder order) {
     return stream_detail::CBase128Index::createImpl(order, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIntegerCodec> base128_integer(StreamByteOrder order) {
     return detail::legacy_result_value(tryBase128Integer(order));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIndexCodec> base128_index(StreamByteOrder order) {
     return detail::legacy_result_value(tryBase128Index(order));
 }

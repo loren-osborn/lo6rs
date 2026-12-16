@@ -13,6 +13,7 @@ String representation codecs and dictionary-backed string bindings.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CStreamStringCodec`](classlo6rs_1_1serialization_1_1_c_stream_string_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CLegacyStringCodec`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_legacy_string_codec.md)
 - Class: [`lo6rs::serialization::stream_detail::CQuotedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_quoted_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CTerminatedString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string.md)
 - Class: [`lo6rs::serialization::stream_detail::CLengthString`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string.md)

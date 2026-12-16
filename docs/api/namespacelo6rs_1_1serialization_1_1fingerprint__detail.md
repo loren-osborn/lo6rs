@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:17`](../../include/lo6rs/binary/schema_fingerprints.hpp#L17)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:20`](../../include/lo6rs/binary/schema_fingerprints.hpp#L20)
 
 
 ## Related declarations
@@ -15,22 +15,32 @@ Source: [`include/lo6rs/binary/schema_fingerprints.hpp:17`](../../include/lo6rs/
 
 ## Members
 
-<a name="namespacelo6rs_1_1serialization_1_1fingerprint__detail_1a6b7ede8b07ea11603ae9d595d207c0c8"></a>
+<a name="namespacelo6rs_1_1serialization_1_1fingerprint__detail_1a1823733c0b3ace02d1f0e884a5adbf2a"></a>
+
+### Status
+
+```cpp
+using lo6rs::serialization::fingerprint_detail::Status = CResult<std::monostate>
+```
+
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:21`](../../include/lo6rs/binary/schema_fingerprints.hpp#L21)
+
+<a name="namespacelo6rs_1_1serialization_1_1fingerprint__detail_1aaa4a8915389391014a381d3bf4190ffa"></a>
 
 ### ancestry
 
 ```cpp
-std::vector< std::size_t > lo6rs::serialization::fingerprint_detail::ancestry(std::span< const CBinaryClassLayout > classes, std::size_t index, CSchemaFingerprintLimits limits)
+CResult< std::vector< std::size_t > > lo6rs::serialization::fingerprint_detail::ancestry(std::span< const CBinaryClassLayout > classes, std::size_t index, CSchemaFingerprintLimits limits, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:65`](../../include/lo6rs/binary/schema_fingerprints.hpp#L65)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:95`](../../include/lo6rs/binary/schema_fingerprints.hpp#L95)
 
-<a name="namespacelo6rs_1_1serialization_1_1fingerprint__detail_1a6e424b6ef11000507c7a461f9c8104ae"></a>
+<a name="namespacelo6rs_1_1serialization_1_1fingerprint__detail_1a0b04aa41e1700a1d9378e9f949509002"></a>
 
 ### validate\_classes
 
 ```cpp
-void lo6rs::serialization::fingerprint_detail::validate_classes(std::span< const CBinaryClassLayout > classes, CSchemaFingerprintLimits limits)
+Status lo6rs::serialization::fingerprint_detail::validate_classes(std::span< const CBinaryClassLayout > classes, CSchemaFingerprintLimits limits, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:84`](../../include/lo6rs/binary/schema_fingerprints.hpp#L84)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:121`](../../include/lo6rs/binary/schema_fingerprints.hpp#L121)

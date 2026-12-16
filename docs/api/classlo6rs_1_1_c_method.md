@@ -16,6 +16,16 @@ Native method signature plus checked argument conversion and invocation.
 
 ## Members
 
+<a name="classlo6rs_1_1_c_method_1a3012579b495464018553f033caa95191"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CMethod::Lo6rsNativeCastSelf = CMethod
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:193`](../../include/lo6rs/reflection/method.hpp#L193)
+
 <a name="classlo6rs_1_1_c_method_1aee6ff06a5a9da1d72b4855f8e9c780a1"></a>
 
 ### detail::CSelfReflectionBuilder
@@ -26,7 +36,7 @@ friend struct detail::CSelfReflectionBuilder
 
 Source: [`include/lo6rs/reflection/method.hpp:12`](../../include/lo6rs/reflection/method.hpp#L12)
 
-<a name="classlo6rs_1_1_c_method_1aecd93635cb8862e86b6178973e303203"></a>
+<a name="classlo6rs_1_1_c_method_1a497be481115c57048b1938ec67025232"></a>
 
 ### GetStaticClassInfo
 
@@ -172,17 +182,27 @@ static CMethod lo6rs::CMethod::createNative(CName n, R(C::*fn_ptr)(A...) const n
 
 Source: [`include/lo6rs/reflection/method.hpp:262`](../../include/lo6rs/reflection/method.hpp#L262)
 
-<a name="classlo6rs_1_1_c_method_1a57e0f907d3e95557cabf14e4520cd168"></a>
+<a name="classlo6rs_1_1_c_method_1aefa66372ee571b5b978aad6edd0925ce"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### nativeAddress
 
 ```cpp
-lo6rs::CMethod::LO6RS_DECLARE_NATIVE_CAST(CMethod, CObject)
+const void * lo6rs::CMethod::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/method.hpp:193`](../../include/lo6rs/reflection/method.hpp#L193)
 
-<a name="classlo6rs_1_1_c_method_1ac0209767c2dfb01208ffeb0606d8ff1e"></a>
+<a name="classlo6rs_1_1_c_method_1abb2b3f9708a9b457ea4d99cb27c7682f"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CMethod::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/method.hpp:193`](../../include/lo6rs/reflection/method.hpp#L193)
+
+<a name="classlo6rs_1_1_c_method_1a49ddcd6b621b0f5a8f7fd80e21fed8a2"></a>
 
 ### GetClassInfo
 

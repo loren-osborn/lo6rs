@@ -6,12 +6,36 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:21`](../../include/lo6rs/stream/sections.hpp#L21)
+Source: [`include/lo6rs/stream/sections.hpp:22`](../../include/lo6rs/stream/sections.hpp#L22)
 
 Validated section order.
 Declaration order determines physical placement; dependency order determines reading, and reverse order determines finalization.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CStreamSectionPlan::CUnchecked`](structlo6rs_1_1serialization_1_1_c_stream_section_plan_1_1_c_unchecked.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1abc24226e1d7b293f5d38a376a194eec3"></a>
+
+### createImpl
+
+```cpp
+static CResult< CStreamSectionPlan > lo6rs::serialization::CStreamSectionPlan::createImpl(memory::Vector< CStreamSectionSpec > sections, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:31`](../../include/lo6rs/stream/sections.hpp#L31)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1a4a58854749d1f2c348b34a96ec5ff690"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CStreamSectionPlan > lo6rs::serialization::CStreamSectionPlan::tryCreate(memory::Vector< CStreamSectionSpec > sections)
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:67`](../../include/lo6rs/stream/sections.hpp#L67)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1a260934070b77a339b1f4bad56467b078"></a>
 
@@ -21,7 +45,9 @@ Declaration order determines physical placement; dependency order determines rea
 lo6rs::serialization::CStreamSectionPlan::CStreamSectionPlan(memory::Vector< CStreamSectionSpec > sections)
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:26`](../../include/lo6rs/stream/sections.hpp#L26)
+Source: [`include/lo6rs/stream/sections.hpp:73`](../../include/lo6rs/stream/sections.hpp#L73)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1af83625ea03637cdd3ac7e212f4ffe478"></a>
 
@@ -31,7 +57,7 @@ Source: [`include/lo6rs/stream/sections.hpp:26`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::sections() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:59`](../../include/lo6rs/stream/sections.hpp#L59)
+Source: [`include/lo6rs/stream/sections.hpp:76`](../../include/lo6rs/stream/sections.hpp#L76)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1a9cb48326ad7afd46951cf3e0025c80dd"></a>
 
@@ -41,7 +67,7 @@ Source: [`include/lo6rs/stream/sections.hpp:59`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::readOrder() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:62`](../../include/lo6rs/stream/sections.hpp#L62)
+Source: [`include/lo6rs/stream/sections.hpp:79`](../../include/lo6rs/stream/sections.hpp#L79)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_plan_1ae994fc258bc2096c315afae2bd32e7be"></a>
 
@@ -51,4 +77,4 @@ Source: [`include/lo6rs/stream/sections.hpp:62`](../../include/lo6rs/stream/sect
 const auto & lo6rs::serialization::CStreamSectionPlan::finalizationOrder() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:65`](../../include/lo6rs/stream/sections.hpp#L65)
+Source: [`include/lo6rs/stream/sections.hpp:82`](../../include/lo6rs/stream/sections.hpp#L82)

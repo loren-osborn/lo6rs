@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:107`](../../include/lo6rs/formats/opaque_data.hpp#L107)
+Source: [`include/lo6rs/formats/opaque_data.hpp:108`](../../include/lo6rs/formats/opaque_data.hpp#L108)
 
 Retained recovery evidence for one native object; not a replacement native schema.
 Document-local provenance may constrain which profile or identity context can re-export it.
@@ -25,7 +25,7 @@ Document-local provenance may constrain which profile or identity context can re
 memory::String lo6rs::serialization::CGenericData::m_format
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:108`](../../include/lo6rs/formats/opaque_data.hpp#L108)
+Source: [`include/lo6rs/formats/opaque_data.hpp:121`](../../include/lo6rs/formats/opaque_data.hpp#L121)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a8fd47a9b9c10d761792ab1fa272ce592"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:108`](../../include/lo6rs/format
 std::optional<memory::String> lo6rs::serialization::CGenericData::m_unknownClassName
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:109`](../../include/lo6rs/formats/opaque_data.hpp#L109)
+Source: [`include/lo6rs/formats/opaque_data.hpp:122`](../../include/lo6rs/formats/opaque_data.hpp#L122)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1aa98da5a48918a97ff5cae8d1f0aa3e83"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:109`](../../include/lo6rs/format
 memory::Vector<CGenericProperty> lo6rs::serialization::CGenericData::m_properties
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:110`](../../include/lo6rs/formats/opaque_data.hpp#L110)
+Source: [`include/lo6rs/formats/opaque_data.hpp:123`](../../include/lo6rs/formats/opaque_data.hpp#L123)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1aaf27b8b29db3e958673257aed241c675"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:110`](../../include/lo6rs/format
 memory::Vector<memory::String> lo6rs::serialization::CGenericData::m_schema
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:111`](../../include/lo6rs/formats/opaque_data.hpp#L111)
+Source: [`include/lo6rs/formats/opaque_data.hpp:124`](../../include/lo6rs/formats/opaque_data.hpp#L124)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a37f3bedc32ff4c372b11e63e6dc6e75c"></a>
 
@@ -65,17 +65,17 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:111`](../../include/lo6rs/format
 memory::Vector<memory::String> lo6rs::serialization::CGenericData::m_order
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:111`](../../include/lo6rs/formats/opaque_data.hpp#L111)
+Source: [`include/lo6rs/formats/opaque_data.hpp:124`](../../include/lo6rs/formats/opaque_data.hpp#L124)
 
-<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1ac3743e9fe79f4ed78a587e8827341837"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a8d1e790e237afd411a828acbf2a067c1"></a>
 
-### m\_pUnknownBase
+### m\_unknownBase
 
 ```cpp
-const CClassInfo* lo6rs::serialization::CGenericData::m_pUnknownBase = nullptr
+CClassReference lo6rs::serialization::CGenericData::m_unknownBase
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:113`](../../include/lo6rs/formats/opaque_data.hpp#L113)
+Source: [`include/lo6rs/formats/opaque_data.hpp:126`](../../include/lo6rs/formats/opaque_data.hpp#L126)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1ae544d24dce411b6a49368cf749fd38b1"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:113`](../../include/lo6rs/format
 std::optional<CObjectLayout> lo6rs::serialization::CGenericData::m_layout
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:114`](../../include/lo6rs/formats/opaque_data.hpp#L114)
+Source: [`include/lo6rs/formats/opaque_data.hpp:127`](../../include/lo6rs/formats/opaque_data.hpp#L127)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a2b02f02ee142f5d2d0e92818867843dc"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:114`](../../include/lo6rs/format
 std::optional<memory::String> lo6rs::serialization::CGenericData::m_opaqueContext
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:116`](../../include/lo6rs/formats/opaque_data.hpp#L116)
+Source: [`include/lo6rs/formats/opaque_data.hpp:129`](../../include/lo6rs/formats/opaque_data.hpp#L129)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a850360b2429621ccf7568c9813ef010a"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:116`](../../include/lo6rs/format
 bool lo6rs::serialization::CGenericData::m_bGraphIdentityContext = false
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:118`](../../include/lo6rs/formats/opaque_data.hpp#L118)
+Source: [`include/lo6rs/formats/opaque_data.hpp:131`](../../include/lo6rs/formats/opaque_data.hpp#L131)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a1707d5735e1faf422350caa10278b32d"></a>
 
@@ -115,7 +115,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:118`](../../include/lo6rs/format
 std::shared_ptr<const COpaqueStreamProvenance> lo6rs::serialization::CGenericData::m_pStreamProvenance
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:119`](../../include/lo6rs/formats/opaque_data.hpp#L119)
+Source: [`include/lo6rs/formats/opaque_data.hpp:132`](../../include/lo6rs/formats/opaque_data.hpp#L132)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a714db6cc158aeb5036131fb81fbe125e"></a>
 
@@ -125,7 +125,7 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:119`](../../include/lo6rs/format
 std::shared_ptr<const CUnknownPropertySet> lo6rs::serialization::CGenericData::m_pUnknownDefinitions
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:121`](../../include/lo6rs/formats/opaque_data.hpp#L121)
+Source: [`include/lo6rs/formats/opaque_data.hpp:134`](../../include/lo6rs/formats/opaque_data.hpp#L134)
 
 <a name="structlo6rs_1_1serialization_1_1_c_generic_data_1ae0ac218c97a0638f458aadcf2245dac4"></a>
 
@@ -135,4 +135,74 @@ Source: [`include/lo6rs/formats/opaque_data.hpp:121`](../../include/lo6rs/format
 std::shared_ptr<const CUnknownClass> lo6rs::serialization::CGenericData::m_pUnknownClass
 ```
 
-Source: [`include/lo6rs/formats/opaque_data.hpp:122`](../../include/lo6rs/formats/opaque_data.hpp#L122)
+Source: [`include/lo6rs/formats/opaque_data.hpp:135`](../../include/lo6rs/formats/opaque_data.hpp#L135)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a9b62c2f88f4b6b48bb9b43419c14375c"></a>
+
+### CGenericData
+
+```cpp
+lo6rs::serialization::CGenericData::CGenericData()=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:112`](../../include/lo6rs/formats/opaque_data.hpp#L112)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a39b994f45d14c6fa91162a9949c73087"></a>
+
+### CGenericData
+
+```cpp
+lo6rs::serialization::CGenericData::CGenericData(const CGenericData &)=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:113`](../../include/lo6rs/formats/opaque_data.hpp#L113)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a60f6a6d3c5e5fa916b17f7f5fab64b1f"></a>
+
+### CGenericData
+
+```cpp
+lo6rs::serialization::CGenericData::CGenericData(CGenericData &&)=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:114`](../../include/lo6rs/formats/opaque_data.hpp#L114)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a468beeb82452df651496c3274b053bcf"></a>
+
+### operator=
+
+```cpp
+CGenericData & lo6rs::serialization::CGenericData::operator=(const CGenericData &)=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:115`](../../include/lo6rs/formats/opaque_data.hpp#L115)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a8922b3bfe3a6deebee630de6e87f9823"></a>
+
+### operator=
+
+```cpp
+CGenericData & lo6rs::serialization::CGenericData::operator=(CGenericData &&)=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:116`](../../include/lo6rs/formats/opaque_data.hpp#L116)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a94b4d1d750fccbf6e08c9c88ec9f7b69"></a>
+
+### ~CGenericData
+
+```cpp
+virtual lo6rs::serialization::CGenericData::~CGenericData()=default
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:117`](../../include/lo6rs/formats/opaque_data.hpp#L117)
+
+<a name="structlo6rs_1_1serialization_1_1_c_generic_data_1a9e2c01b49a0af23aa044c5dff680f896"></a>
+
+### clone
+
+```cpp
+virtual std::unique_ptr< CGenericData > lo6rs::serialization::CGenericData::clone() const
+```
+
+Source: [`include/lo6rs/formats/opaque_data.hpp:118`](../../include/lo6rs/formats/opaque_data.hpp#L118)

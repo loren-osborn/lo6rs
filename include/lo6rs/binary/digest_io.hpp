@@ -78,22 +78,26 @@ read_verified_digest_impl(std::istream& in, const CStreamDigest& algorithm,
 }
 #if LO6RS_HAS_EXCEPTIONS
 // Transitional configured Binary callers still consume legacy errors.
+/// @exceptionsonly
 inline void write_digest_record(std::ostream& out, const CDigestEvidence& evidence,
                                 const CContext& c) {
     CCallStackDebugContext context;
     (void)detail::legacy_result_value(write_digest_record_impl(out, evidence, c, context));
 }
+/// @exceptionsonly
 inline void write_digest_evidence(std::ostream& out, const CStreamDigest& algorithm,
                                   std::string_view candidate, const CContext& c) {
     CCallStackDebugContext context;
     (void)detail::legacy_result_value(
         write_digest_evidence_impl(out, algorithm, candidate, c, context));
 }
+/// @exceptionsonly
 inline CDigestEvidence read_digest_record(std::istream& in, const CStreamDigest& algorithm,
                                           const CContext& c) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(read_digest_record_impl(in, algorithm, c, context));
 }
+/// @exceptionsonly
 inline CDigestEvidence read_verified_digest(std::istream& in, const CStreamDigest& algorithm,
                                             std::string_view candidate, const CContext& c) {
     CCallStackDebugContext context;

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:64`](../../include/lo6rs/reflection/dynamic_properties.hpp#L64)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:118`](../../include/lo6rs/reflection/dynamic_properties.hpp#L118)
 
 
 ## Related declarations
@@ -24,7 +24,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:64`](../../include/lo6
 friend class serialization::detail::CUnknownPopulationBuilder
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:66`](../../include/lo6rs/reflection/dynamic_properties.hpp#L66)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:120`](../../include/lo6rs/reflection/dynamic_properties.hpp#L120)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1a2cb29db1efa24d62f588ffc885dff7dd"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:66`](../../include/lo6
 std::unique_ptr< detail::CDynamicStorage > lo6rs::CDynamicPropertyBag::clone() const override
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:73`](../../include/lo6rs/reflection/dynamic_properties.hpp#L73)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:144`](../../include/lo6rs/reflection/dynamic_properties.hpp#L144)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1af9c111fc10a21b65a8cffc3700cc123e"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:73`](../../include/lo6
 const auto & lo6rs::CDynamicPropertyBag::entries() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:76`](../../include/lo6rs/reflection/dynamic_properties.hpp#L76)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:147`](../../include/lo6rs/reflection/dynamic_properties.hpp#L147)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ac48f9d52bd5efca801e87c44e8bb3c34"></a>
 
@@ -54,7 +54,69 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:76`](../../include/lo6
 bool lo6rs::CDynamicPropertyBag::empty() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:79`](../../include/lo6rs/reflection/dynamic_properties.hpp#L79)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:150`](../../include/lo6rs/reflection/dynamic_properties.hpp#L150)
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1a26569f00f357a6ba869901d6794175e0"></a>
+
+### atImpl
+
+```cpp
+CResult< const CDynamicProperty * > lo6rs::CDynamicPropertyBag::atImpl(std::string_view key, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:154`](../../include/lo6rs/reflection/dynamic_properties.hpp#L154)
+
+Native result operations stage owned values before inserting/replacing them.
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1a256bdcd5bb651c4d0ad8c9ce393017b1"></a>
+
+### copyImpl
+
+```cpp
+CResult< CDynamicPropertyBag > lo6rs::CDynamicPropertyBag::copyImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:162`](../../include/lo6rs/reflection/dynamic_properties.hpp#L162)
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1a3b5cad9342cd13aa8b7235f949a0a240"></a>
+
+### addImpl
+
+```cpp
+CType::OperationResult lo6rs::CDynamicPropertyBag::addImpl(std::string_view key, std::string_view tag, const memory::any &value, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:176`](../../include/lo6rs/reflection/dynamic_properties.hpp#L176)
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1ab47eda0062f51dd5ca4a297bdf0496d7"></a>
+
+### setImpl
+
+```cpp
+CType::OperationResult lo6rs::CDynamicPropertyBag::setImpl(std::string_view key, const memory::any &value, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:190`](../../include/lo6rs/reflection/dynamic_properties.hpp#L190)
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1a38da68cbcb02e86a8048442df58c62fd"></a>
+
+### eraseImpl
+
+```cpp
+CType::OperationResult lo6rs::CDynamicPropertyBag::eraseImpl(std::string_view key, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:198`](../../include/lo6rs/reflection/dynamic_properties.hpp#L198)
+
+<a name="classlo6rs_1_1_c_dynamic_property_bag_1ac60e7b592e69c475d75f4f4d97a1fae2"></a>
+
+### renameImpl
+
+```cpp
+CType::OperationResult lo6rs::CDynamicPropertyBag::renameImpl(std::string_view key, std::string_view replacement, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:205`](../../include/lo6rs/reflection/dynamic_properties.hpp#L205)
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1a67a29d84d1defa4484dbde6eb2d5b977"></a>
 
@@ -64,7 +126,9 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:79`](../../include/lo6
 const CDynamicProperty & lo6rs::CDynamicPropertyBag::at(std::string_view key) const
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:82`](../../include/lo6rs/reflection/dynamic_properties.hpp#L82)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:221`](../../include/lo6rs/reflection/dynamic_properties.hpp#L221)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1a0d64f31f21aad3d456560c349120d698"></a>
 
@@ -74,7 +138,9 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:82`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::add(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:88`](../../include/lo6rs/reflection/dynamic_properties.hpp#L88)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:228`](../../include/lo6rs/reflection/dynamic_properties.hpp#L228)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ac5dcb2be6ae9c0825e8656c66d148852"></a>
 
@@ -84,7 +150,9 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:88`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::set(std::string_view key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:97`](../../include/lo6rs/reflection/dynamic_properties.hpp#L97)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:237`](../../include/lo6rs/reflection/dynamic_properties.hpp#L237)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ae00cd4118ff5829539c2a6df2a08d914"></a>
 
@@ -94,7 +162,9 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:97`](../../include/lo6
 void lo6rs::CDynamicPropertyBag::erase(std::string_view key)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:103`](../../include/lo6rs/reflection/dynamic_properties.hpp#L103)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:245`](../../include/lo6rs/reflection/dynamic_properties.hpp#L245)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_dynamic_property_bag_1ae8f5e8147222b9524c89a2c9eccc6277"></a>
 
@@ -104,4 +174,6 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:103`](../../include/lo
 void lo6rs::CDynamicPropertyBag::rename(std::string_view key, std::string_view replacement)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:109`](../../include/lo6rs/reflection/dynamic_properties.hpp#L109)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:250`](../../include/lo6rs/reflection/dynamic_properties.hpp#L250)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

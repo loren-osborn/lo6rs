@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+Source: [`include/lo6rs/physical/declarations.hpp:92`](../../include/lo6rs/physical/declarations.hpp#L92)
 
 Boolean spelling as two distinct unsigned patterns encoded by a named integer component.
 
@@ -16,6 +16,36 @@ Boolean spelling as two distinct unsigned patterns encoded by a named integer co
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a76f85c9294ef5cdb613867a52fb391c0"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBooleanDefinition::Lo6rsSelf = CPhysicalBooleanDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1ab564a9b26234e18384ec7ce1c353f2a0"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalBooleanDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1aa53c3073e5996193e1e81b3ecde24291"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBooleanDefinition::Lo6rsNativeCastSelf = CPhysicalBooleanDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1ae3e1474696bd5cf3d33f30212994942f"></a>
 
 ### m\_integer
@@ -24,7 +54,7 @@ Boolean spelling as two distinct unsigned patterns encoded by a named integer co
 std::string lo6rs::serialization::CPhysicalBooleanDefinition::m_integer
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:84`](../../include/lo6rs/physical/declarations.hpp#L84)
+Source: [`include/lo6rs/physical/declarations.hpp:93`](../../include/lo6rs/physical/declarations.hpp#L93)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a650467382c72d1ef337e5bbf1b26f3b1"></a>
 
@@ -34,7 +64,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:84`](../../include/lo6rs/physi
 std::uint32_t lo6rs::serialization::CPhysicalBooleanDefinition::m_bytes = 1
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:85`](../../include/lo6rs/physical/declarations.hpp#L85)
+Source: [`include/lo6rs/physical/declarations.hpp:94`](../../include/lo6rs/physical/declarations.hpp#L94)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a8b247f648b7d23007c76dbc9f696af30"></a>
 
@@ -44,7 +74,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:85`](../../include/lo6rs/physi
 std::uint64_t lo6rs::serialization::CPhysicalBooleanDefinition::m_falseBits = 0
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physical/declarations.hpp#L86)
+Source: [`include/lo6rs/physical/declarations.hpp:95`](../../include/lo6rs/physical/declarations.hpp#L95)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a1897c522cb927821c0d4e8e878f24879"></a>
 
@@ -54,9 +84,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physi
 std::uint64_t lo6rs::serialization::CPhysicalBooleanDefinition::m_trueBits = 1
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physical/declarations.hpp#L86)
+Source: [`include/lo6rs/physical/declarations.hpp:95`](../../include/lo6rs/physical/declarations.hpp#L95)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a9e9e747205dd6adff78203635063ce73"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a0894dad071b9159ebdb87bce24dcfe5a"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalBooleanDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a396716df2551bf2df55dbb5bf206432a"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +104,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:86`](../../include/lo6rs/physi
 const CClassInfo & lo6rs::serialization::CPhysicalBooleanDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:87`](../../include/lo6rs/physical/declarations.hpp#L87)
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1adcad7af6f34aab22c33eac044e95aa8a"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1ab535a6158229b95862f71e915d445a10"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBooleanDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBooleanDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:87`](../../include/lo6rs/physical/declarations.hpp#L87)
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1ab6c945f82f6e5fe72aea5b232f08864c"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBooleanDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1ae2b78ecc8087d4e6a81c8968e9cce601"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalBooleanDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a6af36f4c8dfa85eb8ac9b6ae859bb812"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalBooleanDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_boolean_definition_1a0c582e246b4178c3b6157d8ac93878d1"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBooleanDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:96`](../../include/lo6rs/physical/declarations.hpp#L96)

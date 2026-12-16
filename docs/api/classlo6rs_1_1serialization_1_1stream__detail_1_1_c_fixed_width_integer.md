@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/numeric.hpp:189`](../../include/lo6rs/stream/numeric.hpp#L189)
+Source: [`include/lo6rs/stream/numeric.hpp:174`](../../include/lo6rs/stream/numeric.hpp#L174)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/numeric.hpp:189`](../../include/lo6rs/stream/nume
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1aedff2738ab7362643c2984b744cdae49"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1aa61114117478a417642ca74697542a06"></a>
 
-### CFixedWidthInteger
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CFixedWidthInteger::CFixedWidthInteger(unsigned bytes, StreamByteOrder order)
+static CResult< std::shared_ptr< const CStreamIntegerCodec > > lo6rs::serialization::stream_detail::CFixedWidthInteger::createImpl(unsigned bytes, StreamByteOrder order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:198`](../../include/lo6rs/stream/numeric.hpp#L198)
+Source: [`include/lo6rs/stream/numeric.hpp:182`](../../include/lo6rs/stream/numeric.hpp#L182)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a6bd152c205554735dfc2c969ada2f2f7"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:198`](../../include/lo6rs/stream/nume
 StreamRepresentation lo6rs::serialization::stream_detail::CFixedWidthInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:205`](../../include/lo6rs/stream/numeric.hpp#L205)
+Source: [`include/lo6rs/stream/numeric.hpp:193`](../../include/lo6rs/stream/numeric.hpp#L193)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1aa873a5f37b334fa0ae289b200fb5e3c2"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/numeric.hpp:205`](../../include/lo6rs/stream/nume
 CStreamBoundary lo6rs::serialization::stream_detail::CFixedWidthInteger::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:208`](../../include/lo6rs/stream/numeric.hpp#L208)
+Source: [`include/lo6rs/stream/numeric.hpp:196`](../../include/lo6rs/stream/numeric.hpp#L196)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a4b5f2875361c7fdf3010bae2fecf45c8"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a25b7b6d4efbef7c19c8de3a3c756e43e"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CFixedWidthInteger::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
-```
-
-Source: [`include/lo6rs/stream/numeric.hpp:211`](../../include/lo6rs/stream/numeric.hpp#L211)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1ad9d9e501784cc499a812bd59ee96b207"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::uint64_t lo6rs::serialization::stream_detail::CFixedWidthInteger::read(std::istream &in, CStreamIntegerShape shape) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CFixedWidthInteger::writeImpl(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:222`](../../include/lo6rs/stream/numeric.hpp#L222)
+Source: [`include/lo6rs/stream/numeric.hpp:199`](../../include/lo6rs/stream/numeric.hpp#L199)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a7faaf986b687b65e256ce89ce5a8ba66"></a>
+
+### readImpl
+
+```cpp
+CResult< std::uint64_t > lo6rs::serialization::stream_detail::CFixedWidthInteger::readImpl(std::istream &in, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/numeric.hpp:204`](../../include/lo6rs/stream/numeric.hpp#L204)

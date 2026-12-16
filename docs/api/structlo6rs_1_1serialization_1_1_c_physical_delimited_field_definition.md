@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:113`](../../include/lo6rs/physical/declarations.hpp#L113)
+Source: [`include/lo6rs/physical/declarations.hpp:122`](../../include/lo6rs/physical/declarations.hpp#L122)
 
 Single-byte delimiters and escape mappings; -1 means absent opening/escape.
 
@@ -16,6 +16,36 @@ Single-byte delimiters and escape mappings; -1 means absent opening/escape.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ad7c454ad009abb06d69837f03c2b27c5"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalDelimitedFieldDefinition::Lo6rsSelf = CPhysicalDelimitedFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a4fbe83360810f635a311c88c8f124e8c"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalDelimitedFieldDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1abeca69052baa0ca4885c02391e6c8df2"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalDelimitedFieldDefinition::Lo6rsNativeCastSelf = CPhysicalDelimitedFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ac4636c9fb2e447bbf3733247f4377e15"></a>
 
 ### m\_open
@@ -24,7 +54,7 @@ Single-byte delimiters and escape mappings; -1 means absent opening/escape.
 std::int32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_open = '"'
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:114`](../../include/lo6rs/physical/declarations.hpp#L114)
+Source: [`include/lo6rs/physical/declarations.hpp:123`](../../include/lo6rs/physical/declarations.hpp#L123)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a5b22d8aa1607a8f0462e482ce305f48c"></a>
 
@@ -34,7 +64,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:114`](../../include/lo6rs/phys
 std::int32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_escape = '\\'
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:114`](../../include/lo6rs/physical/declarations.hpp#L114)
+Source: [`include/lo6rs/physical/declarations.hpp:123`](../../include/lo6rs/physical/declarations.hpp#L123)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a199649dcc7cca67b63ac6211819d2692"></a>
 
@@ -44,7 +74,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:114`](../../include/lo6rs/phys
 std::uint32_t lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_close = '"'
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:115`](../../include/lo6rs/physical/declarations.hpp#L115)
+Source: [`include/lo6rs/physical/declarations.hpp:124`](../../include/lo6rs/physical/declarations.hpp#L124)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ae33efb0eebb8cff3bb91c0a690295985"></a>
 
@@ -54,9 +84,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:115`](../../include/lo6rs/phys
 std::vector<CPhysicalEscapeMapping> lo6rs::serialization::CPhysicalDelimitedFieldDefinition::m_mappings
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:116`](../../include/lo6rs/physical/declarations.hpp#L116)
+Source: [`include/lo6rs/physical/declarations.hpp:125`](../../include/lo6rs/physical/declarations.hpp#L125)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a8d847e14a79b5d670e42a7cb43c0d7b8"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a561302d0f8683c800886bac8ef7fe65d"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalDelimitedFieldDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a74b93efc0bae1de12956e2e9dbdafc8f"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +104,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:116`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalDelimitedFieldDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:117`](../../include/lo6rs/physical/declarations.hpp#L117)
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1ae23538b7716ec48e1e7b7663e7c24aca"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1aed5af23db85f0a283073e6166fc38f5f"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalDelimitedFieldDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalDelimitedFieldDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:117`](../../include/lo6rs/physical/declarations.hpp#L117)
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1aa77ce196fdf2db8163ed443b31c71f1f"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalDelimitedFieldDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a599b0ed46d1fce2d4833226ef0aa3993"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalDelimitedFieldDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a443926c5bd63921500e049f131956cc3"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalDelimitedFieldDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_delimited_field_definition_1a86124c62ccefc0a98954c04c31ef040f"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalDelimitedFieldDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:126`](../../include/lo6rs/physical/declarations.hpp#L126)

@@ -24,9 +24,11 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for legacy consumers of the old CError convention.
+    /// @exceptionsonly
     void write(std::ostream& out, bool value) const {
         (void)detail::legacy_result_value(tryWrite(out, value));
     }
+    /// @exceptionsonly
     bool read(std::istream& in) const {
         return detail::legacy_result_value(tryRead(in));
     }
@@ -96,6 +98,7 @@ tryCreateIntegerBoolean(std::shared_ptr<const CStreamIntegerCodec> codec_ptr, un
                                                            true_bits, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline std::shared_ptr<const CStreamBooleanCodec>
 createIntegerBoolean(std::shared_ptr<const CStreamIntegerCodec> codec_ptr, unsigned bytes,
                      std::uint64_t false_bits, std::uint64_t true_bits) {
@@ -105,6 +108,7 @@ createIntegerBoolean(std::shared_ptr<const CStreamIntegerCodec> codec_ptr, unsig
 }
 #endif
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamBooleanCodec>
 integer_boolean(std::shared_ptr<const CStreamIntegerCodec> codec_ptr, unsigned bytes,
                 std::uint64_t false_bits, std::uint64_t true_bits) {

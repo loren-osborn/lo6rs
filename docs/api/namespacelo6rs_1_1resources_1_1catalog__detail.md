@@ -75,6 +75,39 @@ void lo6rs::resources::catalog_detail::check_mutation()
 
 Source: [`include/lo6rs/resources/detail/operations.hpp:15`](../../include/lo6rs/resources/detail/operations.hpp#L15)
 
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aa4d379ca26fba8a6ad7e5d84c5c139aa"></a>
+
+### increment\_count\_impl
+
+```cpp
+CResult< std::uint32_t > lo6rs::resources::catalog_detail::increment_count_impl(std::uint32_t count, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/detail/operations.hpp:29`](../../include/lo6rs/resources/detail/operations.hpp#L29)
+
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aad3dbdaf8a1ce8309a5eba0467529ac7"></a>
+
+### decrement\_count\_impl
+
+```cpp
+CResult< std::uint32_t > lo6rs::resources::catalog_detail::decrement_count_impl(std::uint32_t count, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/detail/operations.hpp:36`](../../include/lo6rs/resources/detail/operations.hpp#L36)
+
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a12fe8f869e62c0e984428a8c39a284b2"></a>
+
+### legacy\_retention\_result
+
+```cpp
+template <class T>
+T lo6rs::resources::catalog_detail::legacy_retention_result(CResult< T > result)
+```
+
+Source: [`include/lo6rs/resources/detail/operations.hpp:45`](../../include/lo6rs/resources/detail/operations.hpp#L45)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a501c0e1c7e4d01b51eb18273b389d801"></a>
 
 ### increment\_count
@@ -83,7 +116,9 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:15`](../../include/lo6rs
 std::uint32_t lo6rs::resources::catalog_detail::increment_count(std::uint32_t count)
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:29`](../../include/lo6rs/resources/detail/operations.hpp#L29)
+Source: [`include/lo6rs/resources/detail/operations.hpp:61`](../../include/lo6rs/resources/detail/operations.hpp#L61)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a29d9d52ac854f00ee629f6f00f6f2f28"></a>
 
@@ -93,7 +128,29 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:29`](../../include/lo6rs
 std::uint32_t lo6rs::resources::catalog_detail::decrement_count(std::uint32_t count)
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:34`](../../include/lo6rs/resources/detail/operations.hpp#L34)
+Source: [`include/lo6rs/resources/detail/operations.hpp:66`](../../include/lo6rs/resources/detail/operations.hpp#L66)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1afca10f874a989c36d5a7da1910d20cc5"></a>
+
+### check\_dependency\_between\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::resources::catalog_detail::check_dependency_between_impl(const CResourceList &owner, const CResourceList &target, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/detail/operations.hpp:79`](../../include/lo6rs/resources/detail/operations.hpp#L79)
+
+<a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aa60536db655a00d68edda47c6c59b93f"></a>
+
+### check\_dependency\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::resources::catalog_detail::check_dependency_impl(const CResourceList &target, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/detail/operations.hpp:88`](../../include/lo6rs/resources/detail/operations.hpp#L88)
 
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a8f583bf2d04a764c50ed4ff9e1b17d89"></a>
 
@@ -103,7 +160,9 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:34`](../../include/lo6rs
 void lo6rs::resources::catalog_detail::check_dependency_between(const CResourceList &owner, const CResourceList &target)
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:47`](../../include/lo6rs/resources/detail/operations.hpp#L47)
+Source: [`include/lo6rs/resources/detail/operations.hpp:99`](../../include/lo6rs/resources/detail/operations.hpp#L99)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a3158085b0bfd94ae0fb0d221d2b679db"></a>
 
@@ -113,7 +172,9 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:47`](../../include/lo6rs
 void lo6rs::resources::catalog_detail::check_dependency(const CResourceList &target)
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:52`](../../include/lo6rs/resources/detail/operations.hpp#L52)
+Source: [`include/lo6rs/resources/detail/operations.hpp:104`](../../include/lo6rs/resources/detail/operations.hpp#L104)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1aad9774cd4dac3335525bdf53c9165962"></a>
 
@@ -124,7 +185,7 @@ template <class... D>
 bool lo6rs::resources::catalog_detail::permits_tag(ilcpl::CTypeId t, CDependencies< D... >) noexcept
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:57`](../../include/lo6rs/resources/detail/operations.hpp#L57)
+Source: [`include/lo6rs/resources/detail/operations.hpp:109`](../../include/lo6rs/resources/detail/operations.hpp#L109)
 
 <a name="namespacelo6rs_1_1resources_1_1catalog__detail_1a7f8c4652f0fab62b6f881c3312740162"></a>
 

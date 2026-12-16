@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:87`](../../include/lo6rs/formats/collection_codecs.hpp#L87)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:94`](../../include/lo6rs/formats/collection_codecs.hpp#L94)
 
 ```cpp
 template <class T, class F>
@@ -14,7 +14,31 @@ struct lo6rs::serialization::CCodec< std::optional< T >, F >
 ```
 
 
+## Related declarations
+
+- Base class: [`lo6rs::serialization::detail::CNativeCollectionEntryPoints< CCodec< std::optional< T >, F >, std::optional< T > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_native_collection_entry_points.md)
+
 ## Members
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a2a0d520200e5e14054f94cefe215a007"></a>
+
+### Storage
+
+```cpp
+using lo6rs::serialization::CCodec< std::optional< T >, F >::Storage = std::optional<T>
+```
+
+Source: [`include/lo6rs/formats/native_collection_codec.hpp:207`](../../include/lo6rs/formats/native_collection_codec.hpp#L207)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a142bf909c4d87f82be12d2af2e960937"></a>
+
+### Result
+
+```cpp
+using lo6rs::serialization::CCodec< std::optional< T >, F >::Result = CResult<Storage>
+```
+
+Source: [`include/lo6rs/formats/native_collection_codec.hpp:208`](../../include/lo6rs/formats/native_collection_codec.hpp#L208)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a39839d1ff3b0790ecc6de32e4915f62e"></a>
 
@@ -24,7 +48,9 @@ struct lo6rs::serialization::CCodec< std::optional< T >, F >
 static void lo6rs::serialization::CCodec< std::optional< T >, F >::write(std::ostream &s, const std::optional< T > &v, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:88`](../../include/lo6rs/formats/collection_codecs.hpp#L88)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:96`](../../include/lo6rs/formats/collection_codecs.hpp#L96)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a9c92b4a881c98f2531e1396d0fac5dda"></a>
 
@@ -34,4 +60,26 @@ Source: [`include/lo6rs/formats/collection_codecs.hpp:88`](../../include/lo6rs/f
 static std::optional< T > lo6rs::serialization::CCodec< std::optional< T >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:100`](../../include/lo6rs/formats/collection_codecs.hpp#L100)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:109`](../../include/lo6rs/formats/collection_codecs.hpp#L109)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1ae017e505e17459475bf83f9d70197713"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< std::optional< T >, F >::writeImpl(std::ostream &out, const Storage &v, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/native_collection_codec.hpp:209`](../../include/lo6rs/formats/native_collection_codec.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1optional_3_01_t_01_4_00_01_f_01_4_1a1029a03b8169edf4406fdcb2c8966ef7"></a>
+
+### readImpl
+
+```cpp
+static Result lo6rs::serialization::CCodec< std::optional< T >, F >::readImpl(std::istream &in, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/native_collection_codec.hpp:214`](../../include/lo6rs/formats/native_collection_codec.hpp#L214)

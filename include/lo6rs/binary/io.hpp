@@ -42,15 +42,18 @@ read_dictionary_count_impl(std::istream& in, const CStreamIndexCodec& index, con
 }
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary adapters for callers that still depend on legacy CError throws.
+/// @exceptionsonly
 inline std::size_t read_dictionary_count(std::istream& in, const CStreamIndexCodec& index,
                                          const CContext& c) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(read_dictionary_count_impl(in, index, c, context));
 }
+/// @exceptionsonly
 inline std::string bytes_read(std::istream& in, std::size_t n, std::size_t limit) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(bytes_read_impl(in, n, limit, context));
 }
+/// @exceptionsonly
 inline void require_end(std::istream& in) {
     CCallStackDebugContext context;
     (void)detail::legacy_result_value(require_end_impl(in, context));

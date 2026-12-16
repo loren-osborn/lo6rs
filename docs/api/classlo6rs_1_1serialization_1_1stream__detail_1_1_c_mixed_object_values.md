@@ -35,24 +35,22 @@ lo6rs::serialization::stream_detail::CMixedObjectValues::CMixedObjectValues(cons
 
 Source: [`include/lo6rs/stream/mixed_object.hpp:108`](../../include/lo6rs/stream/mixed_object.hpp#L108)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values_1af15f4d6b1d4c551b117a19f18bd0dc03"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values_1a8503b33fba8d9101b39567959f1bf02f"></a>
 
-### writeBoolean
+### writeBooleanImpl
 
 ```cpp
-bool lo6rs::serialization::stream_detail::CMixedObjectValues::writeBoolean(std::ostream &out, bool value) const override
+CResult< bool > lo6rs::serialization::stream_detail::CMixedObjectValues::writeBooleanImpl(std::ostream &out, bool value, CCallStackDebugContext &context) const override
 ```
 
 Source: [`include/lo6rs/stream/mixed_object.hpp:111`](../../include/lo6rs/stream/mixed_object.hpp#L111)
 
-Optional Boolean binding; absent hooks leave the stream untouched.
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values_1ad4efdedb5cd0b0327e095582a3addc39"></a>
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_mixed_object_values_1aafda537a8fc82ffa49d14b91307ef183"></a>
-
-### readBoolean
+### readBooleanImpl
 
 ```cpp
-std::optional< bool > lo6rs::serialization::stream_detail::CMixedObjectValues::readBoolean(std::istream &in) const override
+CResult< std::optional< bool > > lo6rs::serialization::stream_detail::CMixedObjectValues::readBooleanImpl(std::istream &in, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/mixed_object.hpp:117`](../../include/lo6rs/stream/mixed_object.hpp#L117)
+Source: [`include/lo6rs/stream/mixed_object.hpp:118`](../../include/lo6rs/stream/mixed_object.hpp#L118)

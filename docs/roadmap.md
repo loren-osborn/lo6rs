@@ -84,6 +84,17 @@ changing the native registration architecture.
   exceptions. Qualify representative positive and negative usage, multi-TU
   linkage and runtime reconstruction before migrating the existing classes.
 
+December 16 documentation checkpoint: the full-reference Doxyfile now uses
+real macro definitions and the compiler feature macro for exception support.
+The pinned Doxygen 1.18.0 extraction succeeds in all three documentation
+profiles, including the two restricted XML-only profiles. The generated API
+check verifies all 39 direct core class macro invocations and the exception
+availability notes against these profiles; the existing reference CI job now
+runs it. See [reference regeneration](reference.md#compiler-dependent-api-availability).
+The native class macro family generalization and actual compiler-disabled
+core qualification remain open; the documentation profiles are not C++
+compilation evidence.
+
 ## Contextual class descriptions — owner clarification (2026-12-09)
 
 The [multi-game editor contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)

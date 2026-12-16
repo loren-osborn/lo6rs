@@ -13,19 +13,19 @@ Grammar: "|\\n", one or more indented lines, then ".\\n" at the enclosing level.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1afd9408a84263bafccb73f5362ecea54c"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a900728d4ed1695cd0e00e587372faa2c"></a>
 
-### CIndentedField
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CIndentedField::CIndentedField(std::string_view indent)
+static FrameResult lo6rs::serialization::stream_detail::CIndentedField::createImpl(std::string_view indent, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:52`](../../include/lo6rs/stream/indented_fields.hpp#L52)
+Source: [`include/lo6rs/stream/indented_fields.hpp:83`](../../include/lo6rs/stream/indented_fields.hpp#L83)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a09474537a059da574914e1bc4f31250e"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/indented_fields.hpp:52`](../../include/lo6rs/stre
 StreamRepresentation lo6rs::serialization::stream_detail::CIndentedField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:57`](../../include/lo6rs/stream/indented_fields.hpp#L57)
+Source: [`include/lo6rs/stream/indented_fields.hpp:89`](../../include/lo6rs/stream/indented_fields.hpp#L89)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1aa49f9401944d34ecdb677694c3c0fe82"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/stream/indented_fields.hpp:57`](../../include/lo6rs/stre
 CStreamBoundary lo6rs::serialization::stream_detail::CIndentedField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:60`](../../include/lo6rs/stream/indented_fields.hpp#L60)
+Source: [`include/lo6rs/stream/indented_fields.hpp:92`](../../include/lo6rs/stream/indented_fields.hpp#L92)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a3f11f07f07e6ea54d9be7e5fabb67058"></a>
 
@@ -55,34 +55,34 @@ Source: [`include/lo6rs/stream/indented_fields.hpp:60`](../../include/lo6rs/stre
 StreamFieldSkipping lo6rs::serialization::stream_detail::CIndentedField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:63`](../../include/lo6rs/stream/indented_fields.hpp#L63)
+Source: [`include/lo6rs/stream/indented_fields.hpp:95`](../../include/lo6rs/stream/indented_fields.hpp#L95)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1ac02ec259b24246f794f58287e02dbe3b"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1adb18e88a5144145301ba7239eecdb337"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CIndentedField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/indented_fields.hpp:66`](../../include/lo6rs/stream/indented_fields.hpp#L66)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a05c2e7d6f94974c6e8480dddb57e3a8d"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CIndentedField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
+FieldStatus lo6rs::serialization::stream_detail::CIndentedField::writeImpl(std::ostream &out, const CContext &c, const FieldWriter &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:82`](../../include/lo6rs/stream/indented_fields.hpp#L82)
+Source: [`include/lo6rs/stream/indented_fields.hpp:98`](../../include/lo6rs/stream/indented_fields.hpp#L98)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a046af531dda80e4e3c681d68caf20696"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1acb09122226e9557ec44e2031688ea534"></a>
 
-### skip
+### readImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CIndentedField::skip(std::istream &in, const CContext &c) const override
+FieldStatus lo6rs::serialization::stream_detail::CIndentedField::readImpl(std::istream &in, const CContext &c, const FieldReader &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/indented_fields.hpp:91`](../../include/lo6rs/stream/indented_fields.hpp#L91)
+Source: [`include/lo6rs/stream/indented_fields.hpp:124`](../../include/lo6rs/stream/indented_fields.hpp#L124)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_indented_field_1a5b67da5439c307fce8e852f3206f22c1"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CIndentedField::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/indented_fields.hpp:138`](../../include/lo6rs/stream/indented_fields.hpp#L138)

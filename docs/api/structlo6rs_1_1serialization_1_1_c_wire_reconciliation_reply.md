@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:16`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L16)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:17`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L17)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:16`](../../includ
 CWireDictionaryToken lo6rs::serialization::CWireReconciliationReply::m_token
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:17`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L17)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:18`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_reply_1a7469da95b87426c9c96e3e87f5da78e8"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:17`](../../includ
 std::size_t lo6rs::serialization::CWireReconciliationReply::m_sequence
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:18`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L18)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:19`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L19)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_reply_1a7f432d898bb785f8fb60db6a56773a7a"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:18`](../../includ
 std::vector<CReconciliationAnswer> lo6rs::serialization::CWireReconciliationReply::m_answers
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:19`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L19)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:20`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L20)

@@ -56,10 +56,12 @@ public:
         return std::string_view(*m_entries[code - 1]);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::size_t codeFor(std::string_view name) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(codeForImpl(name, ctx));
     }
+    /// @exceptionsonly
     std::string_view nameFor(std::size_t code) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(nameForImpl(code, ctx));
@@ -184,10 +186,12 @@ class CIndexedResourceMappingSection final : public CStreamSectionComponent {
             return std::string(name.value());
         }
 #if LO6RS_HAS_EXCEPTIONS
+        /// @exceptionsonly
         std::size_t resourceCode(std::string_view name) const override {
             CCallStackDebugContext ctx;
             return detail::legacy_result_value(resourceCodeImpl(name, ctx));
         }
+        /// @exceptionsonly
         std::string resourceName(std::size_t code) const override {
             CCallStackDebugContext ctx;
             return detail::legacy_result_value(resourceNameImpl(code, ctx));
@@ -263,6 +267,7 @@ tryIndexedResourceMappingSection(std::string name, std::string catalog,
         std::move(name), std::move(catalog), std::move(digest_ptr), std::move(provider), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamSectionComponent>
 indexed_resource_mapping_section(std::string name, std::string catalog,
                                  std::shared_ptr<const CStreamDigest> digest_ptr,

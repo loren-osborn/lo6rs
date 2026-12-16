@@ -44,14 +44,17 @@ struct CStreamValueConfiguration {
         return CStreamValueConfiguration{codec.value(), {}, zigzag_integer()};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(bindStringImpl(role, std::move(codec_ptr), ctx));
     }
+    /// @exceptionsonly
     static CStreamValueConfiguration packed() {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(packedImpl(ctx));
     }
+    /// @exceptionsonly
     static CStreamValueConfiguration wire() {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(wireImpl(ctx));
@@ -146,6 +149,7 @@ public:
         return staged;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                           StreamPoolAvailability pool_available)
         : CCompiledStreamValues(CUnchecked{}, c) {
@@ -161,6 +165,7 @@ public:
         return m_strings[i].get();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CStreamStringCodec& string(StreamStringRole role) const {
         CCallStackDebugContext context;
         return *detail::legacy_result_value(stringImpl(role, context));
@@ -189,6 +194,7 @@ public:
         return &m_dependencies[i];
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const auto& dependencies(StreamStringRole role) const {
         CCallStackDebugContext ctx;
         return *detail::legacy_result_value(dependenciesImpl(role, ctx));
@@ -226,6 +232,7 @@ public:
         return CStreamValueSession(CValidated{}, values, services, opaque);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CStreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                         StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : CStreamValueSession(CValidated{}, values, services, opaque) {

@@ -6,10 +6,50 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:114`](../../include/lo6rs/stream/sections.hpp#L114)
+Source: [`include/lo6rs/stream/sections.hpp:156`](../../include/lo6rs/stream/sections.hpp#L156)
 
 
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1ae64f8e01e50a7bb3df160332f6cb7c17"></a>
+
+### addImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamSectionStates::addImpl(std::string name, std::unique_ptr< CStreamSectionState > state_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:160`](../../include/lo6rs/stream/sections.hpp#L160)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1ace9b8aaef607a44d907724dc10826732"></a>
+
+### atImpl
+
+```cpp
+CResult< CStreamSectionState * > lo6rs::serialization::CStreamSectionStates::atImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:167`](../../include/lo6rs/stream/sections.hpp#L167)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1a9e206586b5f212256fd4f0755582225d"></a>
+
+### tryAdd
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamSectionStates::tryAdd(std::string name, std::unique_ptr< CStreamSectionState > state_ptr)
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:173`](../../include/lo6rs/stream/sections.hpp#L173)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1afa1f2a83928fdf83fe3f42b8ab171004"></a>
+
+### tryAt
+
+```cpp
+CResult< CStreamSectionState * > lo6rs::serialization::CStreamSectionStates::tryAt(std::string_view name) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:178`](../../include/lo6rs/stream/sections.hpp#L178)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1a9d8dfeb8e494a980ef33cb6a47634620"></a>
 
@@ -19,7 +59,9 @@ Source: [`include/lo6rs/stream/sections.hpp:114`](../../include/lo6rs/stream/sec
 void lo6rs::serialization::CStreamSectionStates::add(std::string name, std::unique_ptr< CStreamSectionState > state_ptr)
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:118`](../../include/lo6rs/stream/sections.hpp#L118)
+Source: [`include/lo6rs/stream/sections.hpp:184`](../../include/lo6rs/stream/sections.hpp#L184)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_section_states_1a0edb232026778e2595d508eef9b41584"></a>
 
@@ -29,4 +71,6 @@ Source: [`include/lo6rs/stream/sections.hpp:118`](../../include/lo6rs/stream/sec
 CStreamSectionState & lo6rs::serialization::CStreamSectionStates::at(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:122`](../../include/lo6rs/stream/sections.hpp#L122)
+Source: [`include/lo6rs/stream/sections.hpp:188`](../../include/lo6rs/stream/sections.hpp#L188)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

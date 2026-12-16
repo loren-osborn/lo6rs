@@ -34,6 +34,7 @@ struct CTextSyntax {
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate() const {
         (void)detail::legacy_result_value(tryValidate());
     }
@@ -227,6 +228,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void claimRecordObject(const CObject& object, bool required = false) const {
         (void)detail::legacy_result_value(tryClaimRecordObject(object, required));
     }
@@ -278,6 +280,7 @@ public:
                                              knowledge().m_pAssetContext->ceiling(), mode, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void transitionCompatibility(CompatibilityMode mode) const {
         (void)detail::legacy_result_value(tryTransitionCompatibility(mode));
     }
@@ -291,7 +294,9 @@ public:
     [[nodiscard]] CResult<std::monostate> trySelectCompatibility(const CClassInfo&,
                                                                  CCompatibilityProfile) const;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void selectCompatibility(const CClassInfo&, std::string) const;
+    /// @exceptionsonly
     void selectCompatibility(const CClassInfo&, CCompatibilityProfile) const;
 #endif
     CResult<const CClassInfo*>
@@ -302,6 +307,7 @@ public:
         tryAddCompatibilityClass(std::unique_ptr<CClassInfo>,
                                  std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CClassInfo&
         addCompatibilityClass(std::unique_ptr<CClassInfo>,
                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>) const;
@@ -309,6 +315,7 @@ public:
     CResult<const CCompatibilityProfile*> selectedProfileImpl(const CClassInfo&,
                                                               CCallStackDebugContext&) const;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CCompatibilityProfile* selectedProfile(const CClassInfo&) const;
 #endif
     bool classVisible(const CClassInfo&) const;
@@ -340,6 +347,7 @@ public:
                                             context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) const {
         (void)detail::legacy_result_value(tryBindCatalog(std::move(list_ptr)));
     }
@@ -468,15 +476,19 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Unmigrated codecs still use these legacy value-returning helpers.
+    /// @exceptionsonly
     CContext nested() const {
         return detail::legacy_result_value(tryNested());
     }
+    /// @exceptionsonly
     CContext nestedDocumentInheritingKnowledge() const {
         return detail::legacy_result_value(tryNestedDocumentInheritingKnowledge());
     }
+    /// @exceptionsonly
     CContext nestedDocumentIsolated(const CSerializationOptions& options = {}) const {
         return detail::legacy_result_value(tryNestedDocumentIsolated(options));
     }
+    /// @exceptionsonly
     CContext sequenceElement() const {
         return detail::legacy_result_value(trySequenceElement());
     }
@@ -484,6 +496,7 @@ public:
     CResult<std::monostate> selectImpl(const CClassInfo&, std::string, CCallStackDebugContext&);
     [[nodiscard]] CResult<std::monostate> trySelect(const CClassInfo&, std::string);
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void select(const CClassInfo&, std::string);
 #endif
     /// Bind a borrowed mutable object under a unique, nonempty identity.
@@ -495,10 +508,12 @@ public:
         return m_options.tryBind(std::move(id), obj);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void bind(std::string id, CObject& obj) {
         m_options.bind(std::move(id), obj);
     }
     /// Bind a borrowed read-only object; mutable references cannot resolve to it.
+    /// @exceptionsonly
     void bind(std::string id, const CObject& obj) {
         m_options.bind(std::move(id), obj);
     }
@@ -508,6 +523,7 @@ private:
     friend class detail::CAssetReadScope;
     friend class detail::CAssetClassBatch;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void requireAssetRead() const {
         if (!hasActiveAssetRead())
             throw CLegacyException("compatibility changes require an active asset read");
@@ -655,6 +671,7 @@ public:
     static CResult<std::unique_ptr<CAssetReadScope>> tryBegin(CContext&&) = delete;
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional stack-owned entry point for the existing document readers.
+    /// @exceptionsonly
     explicit CAssetReadScope(const CContext& options) : m_original(options) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(initialize(context, true));

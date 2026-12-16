@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/memory.hpp:73`](../../include/lo6rs/memory.hpp#L73)
+Source: [`include/lo6rs/memory.hpp:77`](../../include/lo6rs/memory.hpp#L77)
 
 ```cpp
 template <class T>
@@ -24,7 +24,7 @@ struct lo6rs::memory::CAllocator
 using lo6rs::memory::CAllocator< T >::value_type = T
 ```
 
-Source: [`include/lo6rs/memory.hpp:74`](../../include/lo6rs/memory.hpp#L74)
+Source: [`include/lo6rs/memory.hpp:78`](../../include/lo6rs/memory.hpp#L78)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1a82b96e902035d05553ce8eb700a3b31f"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/memory.hpp:74`](../../include/lo6rs/memory.hpp#L74)
 using lo6rs::memory::CAllocator< T >::is_always_equal = std::true_type
 ```
 
-Source: [`include/lo6rs/memory.hpp:75`](../../include/lo6rs/memory.hpp#L75)
+Source: [`include/lo6rs/memory.hpp:79`](../../include/lo6rs/memory.hpp#L79)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1a4e0eb5ea9eeb14a3b2aaaa237e806ae8"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/memory.hpp:75`](../../include/lo6rs/memory.hpp#L75)
 lo6rs::memory::CAllocator< T >::CAllocator() noexcept=default
 ```
 
-Source: [`include/lo6rs/memory.hpp:76`](../../include/lo6rs/memory.hpp#L76)
+Source: [`include/lo6rs/memory.hpp:80`](../../include/lo6rs/memory.hpp#L80)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1ac6df8447916265cc141751cdc89a6a86"></a>
 
@@ -55,7 +55,7 @@ template <class U>
 lo6rs::memory::CAllocator< T >::CAllocator(const CAllocator< U > &) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:77`](../../include/lo6rs/memory.hpp#L77)
+Source: [`include/lo6rs/memory.hpp:81`](../../include/lo6rs/memory.hpp#L81)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1aea3e33adeb84efec7cfac9438e412275"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/memory.hpp:77`](../../include/lo6rs/memory.hpp#L77)
 T * lo6rs::memory::CAllocator< T >::allocate(std::size_t n, std::source_location site=std::source_location::current())
 ```
 
-Source: [`include/lo6rs/memory.hpp:78`](../../include/lo6rs/memory.hpp#L78)
+Source: [`include/lo6rs/memory.hpp:82`](../../include/lo6rs/memory.hpp#L82)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1a558effa37f37a08164c9f8ce14733fa5"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/lo6rs/memory.hpp:78`](../../include/lo6rs/memory.hpp#L78)
 void lo6rs::memory::CAllocator< T >::deallocate(T *p_ptr, std::size_t n) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:84`](../../include/lo6rs/memory.hpp#L84)
+Source: [`include/lo6rs/memory.hpp:95`](../../include/lo6rs/memory.hpp#L95)
 
 <a name="structlo6rs_1_1memory_1_1_c_allocator_1af4ce89c709b6585756859a541725ef67"></a>
 
@@ -86,4 +86,4 @@ template <class U>
 bool lo6rs::memory::CAllocator< T >::operator==(const CAllocator< U > &) const noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:87`](../../include/lo6rs/memory.hpp#L87)
+Source: [`include/lo6rs/memory.hpp:98`](../../include/lo6rs/memory.hpp#L98)

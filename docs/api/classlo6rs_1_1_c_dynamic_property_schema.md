@@ -6,11 +6,23 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:16`](../../include/lo6rs/reflection/dynamic_properties.hpp#L16)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:31`](../../include/lo6rs/reflection/dynamic_properties.hpp#L31)
 
 A one-time title vocabulary, separate from inferred unknown properties.
 
 ## Members
+
+<a name="classlo6rs_1_1_c_dynamic_property_schema_1a523a7f9095adfb98f924b2ee5f0f2e9c"></a>
+
+### createImpl
+
+```cpp
+static CResult< CDynamicPropertySchema > lo6rs::CDynamicPropertySchema::createImpl(std::initializer_list< CDynamicPropertyType > types, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:38`](../../include/lo6rs/reflection/dynamic_properties.hpp#L38)
+
+Validate the complete vocabulary before it can be installed.
 
 <a name="classlo6rs_1_1_c_dynamic_property_schema_1a5588588506f9716024a68bc342cd6ab4"></a>
 
@@ -20,7 +32,9 @@ A one-time title vocabulary, separate from inferred unknown properties.
 lo6rs::CDynamicPropertySchema::CDynamicPropertySchema(std::initializer_list< CDynamicPropertyType > types)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:20`](../../include/lo6rs/reflection/dynamic_properties.hpp#L20)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:52`](../../include/lo6rs/reflection/dynamic_properties.hpp#L52)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_dynamic_property_schema_1ab3414239fda113ca883267082fd3c2c1"></a>
 
@@ -30,7 +44,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:20`](../../include/lo6
 std::span< const CDynamicPropertyType > lo6rs::CDynamicPropertySchema::types() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:28`](../../include/lo6rs/reflection/dynamic_properties.hpp#L28)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:59`](../../include/lo6rs/reflection/dynamic_properties.hpp#L59)
 
 <a name="classlo6rs_1_1_c_dynamic_property_schema_1a8d5cf23102a20b9140353d6533bd6304"></a>
 
@@ -40,7 +54,17 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:28`](../../include/lo6
 const CDynamicPropertyType * lo6rs::CDynamicPropertySchema::find(std::string_view tag) const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:31`](../../include/lo6rs/reflection/dynamic_properties.hpp#L31)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:62`](../../include/lo6rs/reflection/dynamic_properties.hpp#L62)
+
+<a name="classlo6rs_1_1_c_dynamic_property_schema_1a61d8472048533a01c27f38f169fc8d9e"></a>
+
+### requireImpl
+
+```cpp
+CResult< const CDynamicPropertyType * > lo6rs::CDynamicPropertySchema::requireImpl(std::string_view tag, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:68`](../../include/lo6rs/reflection/dynamic_properties.hpp#L68)
 
 <a name="classlo6rs_1_1_c_dynamic_property_schema_1afc617f8a46070acc7ed96b2c46119596"></a>
 
@@ -50,4 +74,6 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:31`](../../include/lo6
 const CDynamicPropertyType & lo6rs::CDynamicPropertySchema::require(std::string_view tag) const
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:37`](../../include/lo6rs/reflection/dynamic_properties.hpp#L37)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:77`](../../include/lo6rs/reflection/dynamic_properties.hpp#L77)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

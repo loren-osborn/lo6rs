@@ -216,10 +216,12 @@ inline auto tryFramedIndex(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
                                                    maximum_encoded_bytes, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 framed_string(std::shared_ptr<const CStreamFieldCodec> frame_ptr) {
     return detail::legacy_result_value(tryFramedString(std::move(frame_ptr)));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIntegerCodec>
 framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
                std::shared_ptr<const CStreamFieldCodec> frame_ptr,
@@ -227,6 +229,7 @@ framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner_ptr,
     return detail::legacy_result_value(
         tryFramedInteger(std::move(inner_ptr), std::move(frame_ptr), maximum_encoded_bytes));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIndexCodec>
 framed_index(std::shared_ptr<const CStreamIndexCodec> inner_ptr,
              std::shared_ptr<const CStreamFieldCodec> frame_ptr,

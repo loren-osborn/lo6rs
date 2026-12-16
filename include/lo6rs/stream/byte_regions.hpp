@@ -50,6 +50,7 @@ inline CResult<std::string_view> byte_region_impl(std::string_view containing, C
     return stream_detail::byte_region_impl(containing, spec, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline std::string_view selectByteRegion(std::string_view containing, CByteRegionSpec spec) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(
@@ -58,6 +59,7 @@ inline std::string_view selectByteRegion(std::string_view containing, CByteRegio
 #endif
 #if LO6RS_HAS_EXCEPTIONS
 // Transitional callers retain the legacy diagnostic carrier.
+/// @exceptionsonly
 inline std::string_view checked_byte_region(std::string_view containing, CByteRegionSpec spec) {
     return detail::legacy_result_value(trySelectByteRegion(containing, spec));
 }

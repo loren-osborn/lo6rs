@@ -14,13 +14,43 @@ class lo6rs::CPoint
 ```
 
 Reflected Cartesian coordinate pair.
-Equality compares coordinates, not metadata. Register desired specializations during application bootstrap by calling [GetStaticClassInfo()](classlo6rs_1_1_c_point.md#classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672) before reading a document that names them.
+Equality compares coordinates, not metadata. Register desired specializations during application bootstrap by calling [GetStaticClassInfo()](classlo6rs_1_1_c_point.md#classlo6rs_1_1_c_point_1aaf7e2c58fa2ff6b0edadeb5ef50d2520) before reading a document that names them.
 
 ## Related declarations
 
 - Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 
 ## Members
+
+<a name="classlo6rs_1_1_c_point_1a60f799501b7efcccb5ac690b2837f76e"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CPoint< T >::Lo6rsSelf = CPoint
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
+<a name="classlo6rs_1_1_c_point_1ae5d6ae4d6aabb56b8168cb41eb41e369"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CPoint< T >::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
+<a name="classlo6rs_1_1_c_point_1aa8220c57e0106f8732c1b4fe2b8bc960"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CPoint< T >::Lo6rsNativeCastSelf = CPoint
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
 
 <a name="classlo6rs_1_1_c_point_1a575260d5396227c5544261992e85ab1d"></a>
 
@@ -41,6 +71,16 @@ T lo6rs::CPoint< T >::m_y {}
 ```
 
 Source: [`include/lo6rs/point.hpp:54`](../../include/lo6rs/point.hpp#L54)
+
+<a name="classlo6rs_1_1_c_point_1a4e72394984aa678506ef3899ae8c815f"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CPoint< T >::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
 
 <a name="classlo6rs_1_1_c_point_1a17364a28f180fd380e2b94d75ac35b2d"></a>
 
@@ -72,6 +112,36 @@ bool lo6rs::CPoint< T >::operator==(const CPoint &other) const noexcept
 
 Source: [`include/lo6rs/point.hpp:57`](../../include/lo6rs/point.hpp#L57)
 
+<a name="classlo6rs_1_1_c_point_1ad7386e8f1e130acff7759b6b9e38dde3"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CPoint< T >::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
+<a name="classlo6rs_1_1_c_point_1a68fb9755a5720762f995cd272de5cc98"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CPoint< T >::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
+<a name="classlo6rs_1_1_c_point_1ad93bed0c09e3abdd2ac8bd0b6ab80a84"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CPoint< T >::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
 <a name="classlo6rs_1_1_c_point_1a5b2e269073cf613508a08ead628272ec"></a>
 
 ### selectSerialization
@@ -82,7 +152,7 @@ serialization::CSerializationRegistry::Plan lo6rs::CPoint< T >::selectSerializat
 
 Source: [`include/lo6rs/point.hpp:62`](../../include/lo6rs/point.hpp#L62)
 
-<a name="classlo6rs_1_1_c_point_1aa8c81e11af39a23111d7c1e3e0465408"></a>
+<a name="classlo6rs_1_1_c_point_1aaf7e2c58fa2ff6b0edadeb5ef50d2520"></a>
 
 ### GetStaticClassInfo
 
@@ -92,12 +162,22 @@ const CClassInfo & lo6rs::CPoint< T >::GetStaticClassInfo()
 
 Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
 
-<a name="classlo6rs_1_1_c_point_1a7e51d4939abef236ef2c7fb19533b672"></a>
+<a name="classlo6rs_1_1_c_point_1a41057ca642d171c001b4c560c1f20b52"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CPoint< T >::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CPoint< T >::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)
+
+<a name="classlo6rs_1_1_c_point_1ad8811f33432cefa5524c28e41c57cc09"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CPoint< T >::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/point.hpp:60`](../../include/lo6rs/point.hpp#L60)

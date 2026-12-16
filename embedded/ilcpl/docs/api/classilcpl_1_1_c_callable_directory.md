@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/callables.hpp:242`](../../include/ilcpl/callables.hpp#L242)
+Source: [`include/ilcpl/callables.hpp:278`](../../include/ilcpl/callables.hpp#L278)
 
 Binding-owned name table.
 Lookup is late-bound and collision-safe; retained references continue to invoke the original closure after replacement.
@@ -25,7 +25,7 @@ Lookup is late-bound and collision-safe; retained references continue to invoke 
 ilcpl::CCallableDirectory::CCallableDirectory(std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:244`](../../include/ilcpl/callables.hpp#L244)
+Source: [`include/ilcpl/callables.hpp:280`](../../include/ilcpl/callables.hpp#L280)
 
 <a name="classilcpl_1_1_c_callable_directory_1ab843ccaad7a1b55f78b90d43545b78cb"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/ilcpl/callables.hpp:244`](../../include/ilcpl/callables.hpp#L2
 bool ilcpl::CCallableDirectory::set(std::string_view name, CCallableHandle handle)
 ```
 
-Source: [`include/ilcpl/callables.hpp:247`](../../include/ilcpl/callables.hpp#L247)
+Source: [`include/ilcpl/callables.hpp:283`](../../include/ilcpl/callables.hpp#L283)
 
 <a name="classilcpl_1_1_c_callable_directory_1ae6ab9ae0623a103d49b02b487e90f733"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/ilcpl/callables.hpp:247`](../../include/ilcpl/callables.hpp#L2
 CCallableHandle ilcpl::CCallableDirectory::find(std::string_view name) const noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:260`](../../include/ilcpl/callables.hpp#L260)
+Source: [`include/ilcpl/callables.hpp:296`](../../include/ilcpl/callables.hpp#L296)
 
 <a name="classilcpl_1_1_c_callable_directory_1abc5726d58fb8af23c16e216322af68a7"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/ilcpl/callables.hpp:260`](../../include/ilcpl/callables.hpp#L2
 bool ilcpl::CCallableDirectory::remove(std::string_view name)
 ```
 
-Source: [`include/ilcpl/callables.hpp:266`](../../include/ilcpl/callables.hpp#L266)
+Source: [`include/ilcpl/callables.hpp:302`](../../include/ilcpl/callables.hpp#L302)

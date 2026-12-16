@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:108`](../../include/lo6rs/stream/wire_dictionary.hpp#L108)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:190`](../../include/lo6rs/stream/wire_dictionary.hpp#L190)
 
 Fixed contract for an ordered string dictionary.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryContract< std::string, CStoredStringDictionaryCodec, wire_detail::CStringCanonical >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryContract< CWireStringDictionaryContract, std::string, CStoredStringDictionaryCodec, wire_detail::CStringCanonical >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract.md)

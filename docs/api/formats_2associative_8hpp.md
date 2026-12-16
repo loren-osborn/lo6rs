@@ -12,7 +12,9 @@ Deterministic associative collection traversal and native map codecs.
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::CAssociativeCodec`](structlo6rs_1_1serialization_1_1detail_1_1_c_associative_codec.md)
+- Class: [`lo6rs::serialization::detail::CNativeAssociativeCodec`](structlo6rs_1_1serialization_1_1detail_1_1_c_native_associative_codec.md)
+- Class: [`lo6rs::serialization::detail::CLegacyAssociativeCodec`](structlo6rs_1_1serialization_1_1detail_1_1_c_legacy_associative_codec.md)
+- Class: [`lo6rs::serialization::detail::CAssociativeCodec< M, F >`](structlo6rs_1_1serialization_1_1detail_1_1_c_associative_codec_3_01_m_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::map< K, V, C, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1map_3_01_k_00_01_v_00_01_c_00_01_a_01_4_00_01_f_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< std::unordered_map< K, V, H, E, A >, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1unordered__map_3_01_k_00_01_v_00_01_h_00_01_e_00_01_a_01_4_00_01_f_01_4.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

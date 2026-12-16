@@ -91,9 +91,11 @@ template <class Derived, class T> struct CNativeCollectionEntryPoints {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Existing reflected consumers still catch CLegacyException. Remove after migration.
+    /// @exceptionsonly
     static void write(std::ostream& out, const T& value, const CContext& c) {
         (void)legacy_result_value(tryWrite(out, value, c));
     }
+    /// @exceptionsonly
     static T read(std::istream& in, const CContext& c) {
         return legacy_result_value(tryRead(in, c));
     }

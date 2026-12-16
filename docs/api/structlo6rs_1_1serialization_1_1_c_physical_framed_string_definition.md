@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:169`](../../include/lo6rs/physical/declarations.hpp#L169)
+Source: [`include/lo6rs/physical/declarations.hpp:178`](../../include/lo6rs/physical/declarations.hpp#L178)
 
 Raw string carried in a separately defined payload frame.
 
@@ -16,6 +16,36 @@ Raw string carried in a separately defined payload frame.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a563a34458b8b64c9f04c3b2a2f7565e0"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedStringDefinition::Lo6rsSelf = CPhysicalFramedStringDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a008c8e8b61aad4e597eb75ca00f5b6a2"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedStringDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a19abab310e902071b80d8e7a83237dc1"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalFramedStringDefinition::Lo6rsNativeCastSelf = CPhysicalFramedStringDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a65e3676a7adccdf8ef8b18d9bb16f110"></a>
 
 ### m\_frame
@@ -24,9 +54,19 @@ Raw string carried in a separately defined payload frame.
 std::string lo6rs::serialization::CPhysicalFramedStringDefinition::m_frame
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:170`](../../include/lo6rs/physical/declarations.hpp#L170)
+Source: [`include/lo6rs/physical/declarations.hpp:179`](../../include/lo6rs/physical/declarations.hpp#L179)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a2542fed32f2fd7fdef8e261db49d323e"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1afc594ac0c33bab99e1876b5df76d9ed7"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalFramedStringDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a8742689ba66eafee6b3fcec4024c3ae5"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:170`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalFramedStringDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:171`](../../include/lo6rs/physical/declarations.hpp#L171)
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1addf2bd519a0275ca3cb990c871531ed1"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a87d9720f186679826013770bb5101d99"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedStringDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalFramedStringDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:171`](../../include/lo6rs/physical/declarations.hpp#L171)
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a855b9d52a4d97e2556c574e98d5d1de8"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalFramedStringDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a1c4ff101c38613b0c08faedc5d96e046"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalFramedStringDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1a4eaad5772d368c7f64723258ed2a17a9"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalFramedStringDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_framed_string_definition_1aede00603be0e922fb91675f5c5a687aa"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalFramedStringDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:180`](../../include/lo6rs/physical/declarations.hpp#L180)

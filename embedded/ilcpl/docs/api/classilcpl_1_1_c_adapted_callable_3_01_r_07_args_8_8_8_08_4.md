@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/callables.hpp:187`](../../include/ilcpl/callables.hpp#L187)
+Source: [`include/ilcpl/callables.hpp:198`](../../include/ilcpl/callables.hpp#L198)
 
 ```cpp
 template <class R, class... Args>
@@ -15,6 +15,18 @@ class ilcpl::CAdaptedCallable< R(Args...)>
 
 
 ## Members
+
+<a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1a65ab3a2cdfd1133fbc317aae6379fa33"></a>
+
+### CheckedValue
+
+```cpp
+using ilcpl::CAdaptedCallable< R(Args...)>::CheckedValue = std::conditional_t<std::is_void_v<R>, std::monostate,
+       std::conditional_t<std::is_reference_v<R>,
+                          std::reference_wrapper<std::remove_reference_t<R>>, R>>
+```
+
+Source: [`include/ilcpl/callables.hpp:230`](../../include/ilcpl/callables.hpp#L230)
 
 <a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1a091f6159d54b0986b130b854f4b14065"></a>
 
@@ -26,7 +38,7 @@ static std::optional< CAdaptedCallable > ilcpl::CAdaptedCallable< R(Args...)>::b
 requires ( std::is_invocable_r_v<R, F&, Args...> && (!std::is_reference_v<R> || (std::is_reference_v<std::invoke_result_t<F&, Args...>> && std::is_convertible_v< std::add_pointer_t<std::remove_reference_t<std::invoke_result_t<F&, Args...>>>, std::add_pointer_t<std::remove_reference_t<R>>>)))
 ```
 
-Source: [`include/ilcpl/callables.hpp:198`](../../include/ilcpl/callables.hpp#L198)
+Source: [`include/ilcpl/callables.hpp:209`](../../include/ilcpl/callables.hpp#L209)
 
 <a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1ae6d66abc8a3a33769470d309d3a6354e"></a>
 
@@ -36,7 +48,7 @@ Source: [`include/ilcpl/callables.hpp:198`](../../include/ilcpl/callables.hpp#L1
 static std::optional< CAdaptedCallable > ilcpl::CAdaptedCallable< R(Args...)>::fromHandle(CCallableHandle handle) noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:210`](../../include/ilcpl/callables.hpp#L210)
+Source: [`include/ilcpl/callables.hpp:221`](../../include/ilcpl/callables.hpp#L221)
 
 <a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1a2fabdca3353f3f9871053d4400ed0494"></a>
 
@@ -46,7 +58,19 @@ Source: [`include/ilcpl/callables.hpp:210`](../../include/ilcpl/callables.hpp#L2
 const CCallableHandle & ilcpl::CAdaptedCallable< R(Args...)>::handle() const noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:216`](../../include/ilcpl/callables.hpp#L216)
+Source: [`include/ilcpl/callables.hpp:227`](../../include/ilcpl/callables.hpp#L227)
+
+<a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1a8da8f6dc9b13303274fbd6736f07ca7b"></a>
+
+### tryInvoke
+
+```cpp
+CValueOrError< CheckedValue > ilcpl::CAdaptedCallable< R(Args...)>::tryInvoke(Args... args) const
+```
+
+Source: [`include/ilcpl/callables.hpp:234`](../../include/ilcpl/callables.hpp#L234)
+
+References remain borrowed. As with operator(), the referent must outlive use.
 
 <a name="classilcpl_1_1_c_adapted_callable_3_01_r_07_args_8_8_8_08_4_1a8b0cd9531fee9914209e90cbb7fb5120"></a>
 
@@ -56,7 +80,7 @@ Source: [`include/ilcpl/callables.hpp:216`](../../include/ilcpl/callables.hpp#L2
 R ilcpl::CAdaptedCallable< R(Args...)>::operator()(Args... args) const
 ```
 
-Source: [`include/ilcpl/callables.hpp:221`](../../include/ilcpl/callables.hpp#L221)
+Source: [`include/ilcpl/callables.hpp:257`](../../include/ilcpl/callables.hpp#L257)
 
 Invoke a successfully bound/reconstructed, non-moved-from adapter.
 

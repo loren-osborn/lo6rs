@@ -6,12 +6,26 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:41`](../../include/lo6rs/binary/dictionary_storage.hpp#L41)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:67`](../../include/lo6rs/binary/dictionary_storage.hpp#L67)
 
 Independently encoded ordered string mapping.
 The count and entry codecs must be self-delimiting and cannot borrow the dictionary being decoded. Physical extent and logical entry/string limits are enforced independently. The caller selects the physical stream; this codec never opens a path.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CStoredStringDictionaryCodec::CValidated`](structlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1_1_c_validated.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a0929413f6dc6bb0d9872cc453e006df9"></a>
+
+### createImpl
+
+```cpp
+static CResult< CStoredStringDictionaryCodec > lo6rs::serialization::CStoredStringDictionaryCodec::createImpl(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamStringCodec > entry_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:86`](../../include/lo6rs/binary/dictionary_storage.hpp#L86)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a21ef8d8e01406bc408a59341324146c4"></a>
 
@@ -21,7 +35,9 @@ The count and entry codecs must be self-delimiting and cannot borrow the diction
 lo6rs::serialization::CStoredStringDictionaryCodec::CStoredStringDictionaryCodec(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamStringCodec > entry_ptr)
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:51`](../../include/lo6rs/binary/dictionary_storage.hpp#L51)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:97`](../../include/lo6rs/binary/dictionary_storage.hpp#L97)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1adcf3055c53732281249e5906fa89234a"></a>
 
@@ -31,9 +47,55 @@ Source: [`include/lo6rs/binary/dictionary_storage.hpp:51`](../../include/lo6rs/b
 StreamRepresentation lo6rs::serialization::CStoredStringDictionaryCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:57`](../../include/lo6rs/binary/dictionary_storage.hpp#L57)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:104`](../../include/lo6rs/binary/dictionary_storage.hpp#L104)
 
 Capability of the complete stored representation, including count and entries.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a996627a9d8f12649a9114d04d12d5938"></a>
+
+### encodeImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStoredStringDictionaryCodec::encodeImpl(const memory::Vector< std::string > &entries, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:107`](../../include/lo6rs/binary/dictionary_storage.hpp#L107)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1ac5f2b6bf2d6b992a2027bfa293f943c2"></a>
+
+### writeImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStoredStringDictionaryCodec::writeImpl(std::ostream &out, const memory::Vector< std::string > &entries, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:143`](../../include/lo6rs/binary/dictionary_storage.hpp#L143)
+
+Stage and validate before publishing. Transport errors may partially write.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1af6002bd69b92dbeb969b18743df48fca"></a>
+
+### readImpl
+
+```cpp
+CResult< memory::Vector< std::string > > lo6rs::serialization::CStoredStringDictionaryCodec::readImpl(std::istream &in, std::size_t extent, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:152`](../../include/lo6rs/binary/dictionary_storage.hpp#L152)
+
+Read exactly one externally supplied extent, leaving following bytes unread.
+
+Works with nonseekable streams; failure does not rewind the transport.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a6f5a2571c6e59a23c1ca8ef8d596a3c1"></a>
+
+### decodeImpl
+
+```cpp
+CResult< memory::Vector< std::string > > lo6rs::serialization::CStoredStringDictionaryCodec::decodeImpl(std::string_view bytes, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:193`](../../include/lo6rs/binary/dictionary_storage.hpp#L193)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a60088c6a8c1656465ab2ed7fc75a989e"></a>
 
@@ -43,7 +105,9 @@ Capability of the complete stored representation, including count and entries.
 std::string lo6rs::serialization::CStoredStringDictionaryCodec::encode(const memory::Vector< std::string > &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:60`](../../include/lo6rs/binary/dictionary_storage.hpp#L60)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:204`](../../include/lo6rs/binary/dictionary_storage.hpp#L204)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a3aa613a8732ec2cb640719012bed5b63"></a>
 
@@ -53,9 +117,9 @@ Source: [`include/lo6rs/binary/dictionary_storage.hpp:60`](../../include/lo6rs/b
 void lo6rs::serialization::CStoredStringDictionaryCodec::write(std::ostream &out, const memory::Vector< std::string > &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:85`](../../include/lo6rs/binary/dictionary_storage.hpp#L85)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:209`](../../include/lo6rs/binary/dictionary_storage.hpp#L209)
 
-Stage and validate before publishing. Transport errors may partially write.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a5111ded7817701c109c70b1f2e8994e7"></a>
 
@@ -65,11 +129,9 @@ Stage and validate before publishing. Transport errors may partially write.
 memory::Vector< std::string > lo6rs::serialization::CStoredStringDictionaryCodec::read(std::istream &in, std::size_t extent, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:93`](../../include/lo6rs/binary/dictionary_storage.hpp#L93)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:215`](../../include/lo6rs/binary/dictionary_storage.hpp#L215)
 
-Read exactly one externally supplied extent, leaving following bytes unread.
-
-Works with nonseekable streams; failure does not rewind the transport.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1a3563aa2f83df025683a3afa0825eda88"></a>
 
@@ -79,4 +141,6 @@ Works with nonseekable streams; failure does not rewind the transport.
 memory::Vector< std::string > lo6rs::serialization::CStoredStringDictionaryCodec::decode(std::string_view bytes, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:119`](../../include/lo6rs/binary/dictionary_storage.hpp#L119)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:221`](../../include/lo6rs/binary/dictionary_storage.hpp#L221)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/boundaries.hpp:41`](../../include/lo6rs/stream/boundaries.hpp#L41)
+Source: [`include/lo6rs/stream/boundaries.hpp:49`](../../include/lo6rs/stream/boundaries.hpp#L49)
 
 Encoding extent contract; exactly one size is present for a nonzero fixed extent.
 
@@ -20,7 +20,7 @@ Encoding extent contract; exactly one size is present for a nonzero fixed extent
 StreamBoundaryKind lo6rs::serialization::CStreamBoundary::m_kind = StreamBoundaryKind::INTRINSIC
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:42`](../../include/lo6rs/stream/boundaries.hpp#L42)
+Source: [`include/lo6rs/stream/boundaries.hpp:50`](../../include/lo6rs/stream/boundaries.hpp#L50)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_boundary_1adfd7902e30c8cc36e24fe1971cdecf9e"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/boundaries.hpp:42`](../../include/lo6rs/stream/bo
 std::optional<std::size_t> lo6rs::serialization::CStreamBoundary::m_fixedBytes = std::nullopt
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:43`](../../include/lo6rs/stream/boundaries.hpp#L43)
+Source: [`include/lo6rs/stream/boundaries.hpp:51`](../../include/lo6rs/stream/boundaries.hpp#L51)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_boundary_1a44e300ff52627380cfd001d91c1e6b7a"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/boundaries.hpp:43`](../../include/lo6rs/stream/bo
 std::optional<std::size_t> lo6rs::serialization::CStreamBoundary::m_fixedBits = std::nullopt
 ```
 
-Source: [`include/lo6rs/stream/boundaries.hpp:44`](../../include/lo6rs/stream/boundaries.hpp#L44)
+Source: [`include/lo6rs/stream/boundaries.hpp:52`](../../include/lo6rs/stream/boundaries.hpp#L52)

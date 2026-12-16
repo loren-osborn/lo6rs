@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/graph/read_session.hpp:24`](../../include/lo6rs/graph/read_session.hpp#L24)
+Source: [`include/lo6rs/graph/read_session.hpp:65`](../../include/lo6rs/graph/read_session.hpp#L65)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/graph/read_session.hpp:24`](../../include/lo6rs/graph/re
 CObject* lo6rs::serialization::detail::CGraphReadSession::CSnapshot::m_pObject
 ```
 
-Source: [`include/lo6rs/graph/read_session.hpp:25`](../../include/lo6rs/graph/read_session.hpp#L25)
+Source: [`include/lo6rs/graph/read_session.hpp:66`](../../include/lo6rs/graph/read_session.hpp#L66)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_graph_read_session_1_1_c_snapshot_1a5ab1b8c7fbbef671fcb276c103c175f0"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/graph/read_session.hpp:25`](../../include/lo6rs/graph/re
 ::lo6rs::detail::CPropertySnapshot lo6rs::serialization::detail::CGraphReadSession::CSnapshot::m_field
 ```
 
-Source: [`include/lo6rs/graph/read_session.hpp:26`](../../include/lo6rs/graph/read_session.hpp#L26)
+Source: [`include/lo6rs/graph/read_session.hpp:67`](../../include/lo6rs/graph/read_session.hpp#L67)

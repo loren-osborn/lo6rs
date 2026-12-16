@@ -49,7 +49,7 @@ Source: [`include/ilcpl/callables.hpp:145`](../../include/ilcpl/callables.hpp#L1
 CNativeCallStatus ilcpl::callable_detail::status(CInvocationResult &&result)
 ```
 
-Source: [`include/ilcpl/callables.hpp:300`](../../include/ilcpl/callables.hpp#L300)
+Source: [`include/ilcpl/callables.hpp:336`](../../include/ilcpl/callables.hpp#L336)
 
 <a name="namespaceilcpl_1_1callable__detail_1ad02f1a384e61e746a23a813886c7ee41"></a>
 
@@ -60,4 +60,4 @@ template <class R>
 CNativeCallResult< R > ilcpl::callable_detail::convert_return(CInvocationResult result, CConversionPolicy policy, std::pmr::memory_resource *resource_ptr)
 ```
 
-Source: [`include/ilcpl/callables.hpp:306`](../../include/ilcpl/callables.hpp#L306)
+Source: [`include/ilcpl/callables.hpp:342`](../../include/ilcpl/callables.hpp#L342)

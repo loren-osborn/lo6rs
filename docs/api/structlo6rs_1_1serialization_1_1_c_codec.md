@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/value_codecs.hpp:15`](../../include/lo6rs/formats/value_codecs.hpp#L15)
+Source: [`include/lo6rs/formats/native_scalar_codec.hpp:14`](../../include/lo6rs/formats/native_scalar_codec.hpp#L14)
 
 ```cpp
 template <class T, class F>
@@ -14,4 +14,4 @@ struct lo6rs::serialization::CCodec
 ```
 
 Native value codec customization point.
-A specialization supplies static write(stream, value, context) and read(stream, context) operations. A value codec must not perform independent object-graph discovery.
+A value codec must not perform independent object-graph discovery.

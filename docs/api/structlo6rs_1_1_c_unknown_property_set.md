@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/unknown_definitions.hpp:58`](../../include/lo6rs/unknown_definitions.hpp#L58)
+Source: [`include/lo6rs/unknown_definitions.hpp:105`](../../include/lo6rs/unknown_definitions.hpp#L105)
 
 Class-qualified observations from one reconstruction population, shared by its instances.
 
@@ -20,7 +20,7 @@ Class-qualified observations from one reconstruction population, shared by its i
 memory::String lo6rs::CUnknownPropertySet::m_className
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:59`](../../include/lo6rs/unknown_definitions.hpp#L59)
+Source: [`include/lo6rs/unknown_definitions.hpp:106`](../../include/lo6rs/unknown_definitions.hpp#L106)
 
 <a name="structlo6rs_1_1_c_unknown_property_set_1a24b6216cab289cce59fac47a6ba5b8b4"></a>
 
@@ -30,27 +30,17 @@ Source: [`include/lo6rs/unknown_definitions.hpp:59`](../../include/lo6rs/unknown
 memory::String lo6rs::CUnknownPropertySet::m_format
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:59`](../../include/lo6rs/unknown_definitions.hpp#L59)
+Source: [`include/lo6rs/unknown_definitions.hpp:106`](../../include/lo6rs/unknown_definitions.hpp#L106)
 
-<a name="structlo6rs_1_1_c_unknown_property_set_1aca4982c1abb052e5c498e24be492e2af"></a>
+<a name="structlo6rs_1_1_c_unknown_property_set_1a73aa74b6b3897e6f59c37723fdd25de3"></a>
 
-### m\_pNativeClass
-
-```cpp
-const CClassInfo* lo6rs::CUnknownPropertySet::m_pNativeClass = nullptr
-```
-
-Source: [`include/lo6rs/unknown_definitions.hpp:60`](../../include/lo6rs/unknown_definitions.hpp#L60)
-
-<a name="structlo6rs_1_1_c_unknown_property_set_1a339b52dab3ce3c5b9a53ab5c04975ddd"></a>
-
-### m\_pContextClassOwner
+### m\_nativeClass
 
 ```cpp
-std::shared_ptr<const CClassInfo> lo6rs::CUnknownPropertySet::m_pContextClassOwner {}
+CClassReference lo6rs::CUnknownPropertySet::m_nativeClass
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:61`](../../include/lo6rs/unknown_definitions.hpp#L61)
+Source: [`include/lo6rs/unknown_definitions.hpp:107`](../../include/lo6rs/unknown_definitions.hpp#L107)
 
 <a name="structlo6rs_1_1_c_unknown_property_set_1ab7af1db94fc43fb4244f84ee75bacd5e"></a>
 
@@ -60,7 +50,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:61`](../../include/lo6rs/unknown
 bool lo6rs::CUnknownPropertySet::m_bUnresolvedClass = false
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:62`](../../include/lo6rs/unknown_definitions.hpp#L62)
+Source: [`include/lo6rs/unknown_definitions.hpp:108`](../../include/lo6rs/unknown_definitions.hpp#L108)
 
 <a name="structlo6rs_1_1_c_unknown_property_set_1a76d3f7c8856915279d40dc44b495d3e2"></a>
 
@@ -70,7 +60,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:62`](../../include/lo6rs/unknown
 std::size_t lo6rs::CUnknownPropertySet::m_instanceCount = 0
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:63`](../../include/lo6rs/unknown_definitions.hpp#L63)
+Source: [`include/lo6rs/unknown_definitions.hpp:109`](../../include/lo6rs/unknown_definitions.hpp#L109)
 
 <a name="structlo6rs_1_1_c_unknown_property_set_1ab4d309b4ac5e1726a5b3d98f13a3815f"></a>
 
@@ -80,7 +70,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:63`](../../include/lo6rs/unknown
 memory::Vector<CUnknownProperty> lo6rs::CUnknownPropertySet::m_properties
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:64`](../../include/lo6rs/unknown_definitions.hpp#L64)
+Source: [`include/lo6rs/unknown_definitions.hpp:110`](../../include/lo6rs/unknown_definitions.hpp#L110)
 
 <a name="structlo6rs_1_1_c_unknown_property_set_1a7e6895820ee3f2aa2801873cf5b2c2ac"></a>
 
@@ -90,4 +80,4 @@ Source: [`include/lo6rs/unknown_definitions.hpp:64`](../../include/lo6rs/unknown
 const CUnknownProperty * lo6rs::CUnknownPropertySet::find(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:65`](../../include/lo6rs/unknown_definitions.hpp#L65)
+Source: [`include/lo6rs/unknown_definitions.hpp:111`](../../include/lo6rs/unknown_definitions.hpp#L111)

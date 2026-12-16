@@ -60,7 +60,9 @@ template <class List>
 void lo6rs::serialization::detail::CCatalogBindings::bind(std::shared_ptr< List > list_ptr)
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:40`](../../include/lo6rs/formats/catalog_bindings.hpp#L40)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:42`](../../include/lo6rs/formats/catalog_bindings.hpp#L42)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_catalog_bindings_1af982e7ce8a10e5d54ea10ad1e7aa001b"></a>
 
@@ -71,4 +73,4 @@ template <class List>
 std::shared_ptr< List > lo6rs::serialization::detail::CCatalogBindings::find() const
 ```
 
-Source: [`include/lo6rs/formats/catalog_bindings.hpp:50`](../../include/lo6rs/formats/catalog_bindings.hpp#L50)
+Source: [`include/lo6rs/formats/catalog_bindings.hpp:53`](../../include/lo6rs/formats/catalog_bindings.hpp#L53)

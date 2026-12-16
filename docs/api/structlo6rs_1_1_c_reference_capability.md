@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:128`](../../include/lo6rs/reflection/type_capabilities.hpp#L128)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:159`](../../include/lo6rs/reflection/type_capabilities.hpp#L159)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:128`](../../include/lo6
 bool(*) lo6rs::CReferenceCapability::m_pPointeeConst(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:129`](../../include/lo6rs/reflection/type_capabilities.hpp#L129)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:160`](../../include/lo6rs/reflection/type_capabilities.hpp#L160)
 
 <a name="structlo6rs_1_1_c_reference_capability_1a01bd0bed855c5f8705f7820857201fb2"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:129`](../../include/lo6
 const void *(*) lo6rs::CReferenceCapability::m_pDereference(const CType &, const void *)(const CType &, const void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:130`](../../include/lo6rs/reflection/type_capabilities.hpp#L130)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:161`](../../include/lo6rs/reflection/type_capabilities.hpp#L161)

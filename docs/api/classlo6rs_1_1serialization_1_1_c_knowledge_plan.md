@@ -6,12 +6,36 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/knowledge.hpp:70`](../../include/lo6rs/stream/knowledge.hpp#L70)
+Source: [`include/lo6rs/stream/knowledge.hpp:71`](../../include/lo6rs/stream/knowledge.hpp#L71)
 
 Immutable ordered set of knowledge actions.
 Analysis computes a monotonic closure from caller-supplied facts; cycles without initial knowledge remain blocked. It does not execute callbacks, fetch resources or authenticate data.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CKnowledgePlan::CValidated`](structlo6rs_1_1serialization_1_1_c_knowledge_plan_1_1_c_validated.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a895a1401ad9d413fe947b5cdb57b5e43"></a>
+
+### createImpl
+
+```cpp
+static CResult< CKnowledgePlan > lo6rs::serialization::CKnowledgePlan::createImpl(std::vector< CKnowledgeStep > steps, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:103`](../../include/lo6rs/stream/knowledge.hpp#L103)
+
+<a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a1230fe6d2a0f7f9af0437bead492846a"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CKnowledgePlan > lo6rs::serialization::CKnowledgePlan::tryCreate(std::vector< CKnowledgeStep > steps)
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:126`](../../include/lo6rs/stream/knowledge.hpp#L126)
 
 <a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a28303327a4cda617b6a02bc04a0be900"></a>
 
@@ -21,7 +45,9 @@ Analysis computes a monotonic closure from caller-supplied facts; cycles without
 lo6rs::serialization::CKnowledgePlan::CKnowledgePlan(std::vector< CKnowledgeStep > steps)
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:94`](../../include/lo6rs/stream/knowledge.hpp#L94)
+Source: [`include/lo6rs/stream/knowledge.hpp:132`](../../include/lo6rs/stream/knowledge.hpp#L132)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a19eabdb82179f7a2b0c186bcc4b85ba5"></a>
 
@@ -31,7 +57,27 @@ Source: [`include/lo6rs/stream/knowledge.hpp:94`](../../include/lo6rs/stream/kno
 const auto & lo6rs::serialization::CKnowledgePlan::steps() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:109`](../../include/lo6rs/stream/knowledge.hpp#L109)
+Source: [`include/lo6rs/stream/knowledge.hpp:135`](../../include/lo6rs/stream/knowledge.hpp#L135)
+
+<a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a35f167e301e43a1906ffe03e21a8c204"></a>
+
+### analyzeImpl
+
+```cpp
+CResult< CKnowledgeReport > lo6rs::serialization::CKnowledgePlan::analyzeImpl(const std::vector< CKnowledgeFact > &initial, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:138`](../../include/lo6rs/stream/knowledge.hpp#L138)
+
+<a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a92b309a2f1c3cff33cb776927c426079"></a>
+
+### tryAnalyze
+
+```cpp
+CResult< CKnowledgeReport > lo6rs::serialization::CKnowledgePlan::tryAnalyze(const std::vector< CKnowledgeFact > &initial) const
+```
+
+Source: [`include/lo6rs/stream/knowledge.hpp:182`](../../include/lo6rs/stream/knowledge.hpp#L182)
 
 <a name="classlo6rs_1_1serialization_1_1_c_knowledge_plan_1a083fbbc0c3ece8dc442dc93424b0be44"></a>
 
@@ -41,4 +87,6 @@ Source: [`include/lo6rs/stream/knowledge.hpp:109`](../../include/lo6rs/stream/kn
 CKnowledgeReport lo6rs::serialization::CKnowledgePlan::analyze(const std::vector< CKnowledgeFact > &initial) const
 ```
 
-Source: [`include/lo6rs/stream/knowledge.hpp:112`](../../include/lo6rs/stream/knowledge.hpp#L112)
+Source: [`include/lo6rs/stream/knowledge.hpp:188`](../../include/lo6rs/stream/knowledge.hpp#L188)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,24 +6,24 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:127`](../../include/lo6rs/stream/byte_transforms.hpp#L127)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:225`](../../include/lo6rs/stream/byte_transforms.hpp#L225)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a9471cd5fa260e3c3c58bd563e59814d5"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1aa3d8609d4aec0c1b313a42830c1ef403"></a>
 
-### CTransformedField
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CTransformedField::CTransformedField(CByteTransformPipeline pipeline, std::shared_ptr< const CStreamFieldCodec > frame_ptr)
+static FrameResult lo6rs::serialization::stream_detail::CTransformedField::createImpl(CByteTransformPipeline pipeline, std::shared_ptr< const CStreamFieldCodec > frame_ptr, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:145`](../../include/lo6rs/stream/byte_transforms.hpp#L145)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:255`](../../include/lo6rs/stream/byte_transforms.hpp#L255)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a38cfef855be234ec1f316c88a39ab38e"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:145`](../../include/lo6rs/str
 StreamRepresentation lo6rs::serialization::stream_detail::CTransformedField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:150`](../../include/lo6rs/stream/byte_transforms.hpp#L150)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:264`](../../include/lo6rs/stream/byte_transforms.hpp#L264)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a916a526809a6a4936b7d2368e3df866b"></a>
 
@@ -43,11 +43,7 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:150`](../../include/lo6rs/str
 StreamRepresentation lo6rs::serialization::stream_detail::CTransformedField::payloadRepresentation(StreamRepresentation) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:153`](../../include/lo6rs/stream/byte_transforms.hpp#L153)
-
-Representation of the complete framed payload.
-
-Ordinary framing cannot make arbitrary binary bytes text-compatible; transforming frames may override this to describe the representation they actually expose.
+Source: [`include/lo6rs/stream/byte_transforms.hpp:267`](../../include/lo6rs/stream/byte_transforms.hpp#L267)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a5e2f8801780f7a5ced64c71756a3b3b1"></a>
 
@@ -57,11 +53,7 @@ Ordinary framing cannot make arbitrary binary bytes text-compatible; transformin
 std::size_t lo6rs::serialization::stream_detail::CTransformedField::payloadByteBudget(std::size_t decoded_limit) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:156`](../../include/lo6rs/stream/byte_transforms.hpp#L156)
-
-Staging budget sufficient for a decoded payload of at most this size.
-
-Transforming frames account for expansion; framing metadata is excluded. Saturate at the maximum size\_t when the bound cannot be represented.
+Source: [`include/lo6rs/stream/byte_transforms.hpp:270`](../../include/lo6rs/stream/byte_transforms.hpp#L270)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a71a8d39547e3935d357ae7ca8cc91b7c"></a>
 
@@ -71,7 +63,7 @@ Transforming frames account for expansion; framing metadata is excluded. Saturat
 CStreamBoundary lo6rs::serialization::stream_detail::CTransformedField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:162`](../../include/lo6rs/stream/byte_transforms.hpp#L162)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:276`](../../include/lo6rs/stream/byte_transforms.hpp#L276)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a58801f7c5c74ef3ee225e2a778c68659"></a>
 
@@ -81,34 +73,34 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:162`](../../include/lo6rs/str
 StreamFieldSkipping lo6rs::serialization::stream_detail::CTransformedField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:165`](../../include/lo6rs/stream/byte_transforms.hpp#L165)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:279`](../../include/lo6rs/stream/byte_transforms.hpp#L279)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1aeae05c2848e4af7035cff439828ec28f"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a2560e2c27834d42334a79b83e7bca754"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CTransformedField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/byte_transforms.hpp:168`](../../include/lo6rs/stream/byte_transforms.hpp#L168)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a61a46b85ad214ce10f8fd23a6c53d247"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CTransformedField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
+FieldStatus lo6rs::serialization::stream_detail::CTransformedField::writeImpl(std::ostream &out, const CContext &c, const FieldWriter &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:178`](../../include/lo6rs/stream/byte_transforms.hpp#L178)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:282`](../../include/lo6rs/stream/byte_transforms.hpp#L282)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a8e5a17e58a0519e7b19d7dd3f73f2bac"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1a39b8f234b774575852d93de6d65f51ad"></a>
 
-### skip
+### readImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CTransformedField::skip(std::istream &in, const CContext &c) const override
+FieldStatus lo6rs::serialization::stream_detail::CTransformedField::readImpl(std::istream &in, const CContext &c, const FieldReader &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:185`](../../include/lo6rs/stream/byte_transforms.hpp#L185)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:300`](../../include/lo6rs/stream/byte_transforms.hpp#L300)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_transformed_field_1ac12e4b69cfe3fe91b21554518b328e82"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CTransformedField::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:313`](../../include/lo6rs/stream/byte_transforms.hpp#L313)

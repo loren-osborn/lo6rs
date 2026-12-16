@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:135`](../../include/lo6rs/reflection/type_capabilities.hpp#L135)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:166`](../../include/lo6rs/reflection/type_capabilities.hpp#L166)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:135`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pAlternativeCount(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:136`](../../include/lo6rs/reflection/type_capabilities.hpp#L136)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:167`](../../include/lo6rs/reflection/type_capabilities.hpp#L167)
 
 <a name="structlo6rs_1_1_c_variant_capability_1aee100deab87ea5b1e61b58f69e4a03e2"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:136`](../../include/lo6
 const CType *(*) lo6rs::CVariantCapability::m_pAlternativeType(const CType &, std::size_t)(const CType &, std::size_t) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:137`](../../include/lo6rs/reflection/type_capabilities.hpp#L137)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:168`](../../include/lo6rs/reflection/type_capabilities.hpp#L168)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a89b9d02faa101c65f8d02be7777cc3b1"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:137`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pActiveAlternative(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6rs/reflection/type_capabilities.hpp#L138)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:169`](../../include/lo6rs/reflection/type_capabilities.hpp#L169)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a672ea77d4ad3eb2091ebd5ff57fb55e3"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6
 std::size_t(*) lo6rs::CVariantCapability::m_pAlternativeIndex(const CType &, const void *)(const CType &, const void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:139`](../../include/lo6rs/reflection/type_capabilities.hpp#L139)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:170`](../../include/lo6rs/reflection/type_capabilities.hpp#L170)
 
 <a name="structlo6rs_1_1_c_variant_capability_1adf0c5a2b11d7f57ea8b2b79ec775bdf3"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:139`](../../include/lo6
 memory::any(*) lo6rs::CVariantCapability::m_pAlternativeValue(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:140`](../../include/lo6rs/reflection/type_capabilities.hpp#L140)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:171`](../../include/lo6rs/reflection/type_capabilities.hpp#L171)
 
 <a name="structlo6rs_1_1_c_variant_capability_1a69d3c76adc4b590f9afc3ba428188013"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:140`](../../include/lo6
 memory::any(*) lo6rs::CVariantCapability::m_pComposeAlternative(const CType &, std::size_t, const memory::any &)(const CType &, std::size_t, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:141`](../../include/lo6rs/reflection/type_capabilities.hpp#L141)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:172`](../../include/lo6rs/reflection/type_capabilities.hpp#L172)
 
 <a name="structlo6rs_1_1_c_variant_capability_1ad54d15c75ab5c353da9b889880f4ba30"></a>
 
@@ -79,4 +79,64 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:141`](../../include/lo6
 void *(*) lo6rs::CVariantCapability::m_pAlternativeAddress(const CType &, void *)(const CType &, void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:142`](../../include/lo6rs/reflection/type_capabilities.hpp#L142)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1a32d50647e3dbef2161009805121a4d8c"></a>
+
+### m\_pAlternativeTypeImpl
+
+```cpp
+CResult< const CType * >(*) lo6rs::CVariantCapability::m_pAlternativeTypeImpl(const CType &, std::size_t, CCallStackDebugContext &)(const CType &, std::size_t, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1a25d3311230392b4921c12977f7a39d10"></a>
+
+### m\_pActiveAlternativeImpl
+
+```cpp
+CResult< std::size_t >(*) lo6rs::CVariantCapability::m_pActiveAlternativeImpl(const CType &, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1a75a882ce64fbb3ba5e959c9df1773ee6"></a>
+
+### m\_pAlternativeIndexImpl
+
+```cpp
+CResult< std::size_t >(*) lo6rs::CVariantCapability::m_pAlternativeIndexImpl(const CType &, const void *, CCallStackDebugContext &)(const CType &, const void *, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1ab572803d63253dcf2da2553c9ac5966d"></a>
+
+### m\_pAlternativeValueImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CVariantCapability::m_pAlternativeValueImpl(const CType &, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1a63718b8f1b9e882a0b2393bdafbc8053"></a>
+
+### m\_pComposeAlternativeImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CVariantCapability::m_pComposeAlternativeImpl(const CType &, std::size_t, const memory::any &, CCallStackDebugContext &)(const CType &, std::size_t, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)
+
+<a name="structlo6rs_1_1_c_variant_capability_1aaad67cda48e12325783a3e45f66e63c8"></a>
+
+### m\_pAlternativeAddressImpl
+
+```cpp
+CResult< void * >(*) lo6rs::CVariantCapability::m_pAlternativeAddressImpl(const CType &, void *, CCallStackDebugContext &)(const CType &, void *, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:173`](../../include/lo6rs/reflection/type_capabilities.hpp#L173)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:21`](../../include/lo6rs/stream/wire_reconciliation.hpp#L21)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:22`](../../include/lo6rs/stream/wire_reconciliation.hpp#L22)
 
 Key and canonical value bytes, not a physical resource index or native object.
 
@@ -20,7 +20,7 @@ Key and canonical value bytes, not a physical resource index or native object.
 std::string lo6rs::serialization::CReconciliationEntry::m_key
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:22`](../../include/lo6rs/stream/wire_reconciliation.hpp#L22)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:23`](../../include/lo6rs/stream/wire_reconciliation.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_entry_1a52c313f6f8747f9f9e654f1d92ce0e46"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:22`](../../include/lo6rs/
 std::string lo6rs::serialization::CReconciliationEntry::m_value
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:22`](../../include/lo6rs/stream/wire_reconciliation.hpp#L22)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:23`](../../include/lo6rs/stream/wire_reconciliation.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_entry_1aa72912cdb0382f1b7fe61dce504750e8"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:22`](../../include/lo6rs/
 bool lo6rs::serialization::CReconciliationEntry::operator==(const CReconciliationEntry &) const =default
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:23`](../../include/lo6rs/stream/wire_reconciliation.hpp#L23)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:24`](../../include/lo6rs/stream/wire_reconciliation.hpp#L24)

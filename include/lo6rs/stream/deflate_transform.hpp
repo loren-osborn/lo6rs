@@ -127,6 +127,7 @@ inline auto tryDeflateTransform(DeflateWrapper wrapper, int level = Z_DEFAULT_CO
                                                         ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CByteTransform>
 deflate_transform(DeflateWrapper wrapper, int level = Z_DEFAULT_COMPRESSION,
                   std::optional<std::size_t> expected_decoded_bytes = std::nullopt) {

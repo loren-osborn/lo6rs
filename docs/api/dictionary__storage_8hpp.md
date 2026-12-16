@@ -13,6 +13,7 @@ Standalone counted dictionary storage and explicit host-provided sources.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CStoredStringDictionaryCodec`](classlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec.md)
+- Class: [`lo6rs::serialization::CStoredStringDictionaryCodec::CValidated`](structlo6rs_1_1serialization_1_1_c_stored_string_dictionary_codec_1_1_c_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::binary_detail`](namespacelo6rs_1_1serialization_1_1binary__detail.md)

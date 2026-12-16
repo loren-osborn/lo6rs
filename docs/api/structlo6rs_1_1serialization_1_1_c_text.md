@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/text.hpp:11`](../../include/lo6rs/formats/text.hpp#L11)
+Source: [`include/lo6rs/formats/text.hpp:13`](../../include/lo6rs/formats/text.hpp#L13)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/text.hpp:11`](../../include/lo6rs/formats/text.h
 std::string_view lo6rs::serialization::CText::ID = "text"
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:12`](../../include/lo6rs/formats/text.hpp#L12)
+Source: [`include/lo6rs/formats/text.hpp:14`](../../include/lo6rs/formats/text.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a336e734678e43e996b3653917a6d9c29"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/formats/text.hpp:12`](../../include/lo6rs/formats/text.h
 std::string_view lo6rs::serialization::CText::LABEL = "Readable Text"
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:12`](../../include/lo6rs/formats/text.hpp#L12)
+Source: [`include/lo6rs/formats/text.hpp:14`](../../include/lo6rs/formats/text.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1af28176a95887a2fd9e34189f7f8a1ba9"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/formats/text.hpp:12`](../../include/lo6rs/formats/text.h
 bool lo6rs::serialization::CText::NAMED_ENUMERATIONS = true
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:13`](../../include/lo6rs/formats/text.hpp#L13)
+Source: [`include/lo6rs/formats/text.hpp:15`](../../include/lo6rs/formats/text.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a07003cd8a4bbb1c4d642b9ab2008890e"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/formats/text.hpp:13`](../../include/lo6rs/formats/text.h
 bool lo6rs::serialization::CText::GENERIC_REFERENCE_SCAN = true
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:14`](../../include/lo6rs/formats/text.hpp#L14)
+Source: [`include/lo6rs/formats/text.hpp:16`](../../include/lo6rs/formats/text.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a0fa634e6194f362756099a629a5c087c"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/formats/text.hpp:14`](../../include/lo6rs/formats/text.h
 static int lo6rs::serialization::CText::depthSlot()
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:15`](../../include/lo6rs/formats/text.hpp#L15)
+Source: [`include/lo6rs/formats/text.hpp:17`](../../include/lo6rs/formats/text.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a62ddf1b98804631a2b3336bee8177c05"></a>
 
@@ -73,7 +73,57 @@ Source: [`include/lo6rs/formats/text.hpp:15`](../../include/lo6rs/formats/text.h
 static int lo6rs::serialization::CText::emptySlot()
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:19`](../../include/lo6rs/formats/text.hpp#L19)
+Source: [`include/lo6rs/formats/text.hpp:20`](../../include/lo6rs/formats/text.hpp#L20)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1ab31665270c05beb99eac615b3651fefa"></a>
+
+### treeClassWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CText::treeClassWriteImpl(std::ostream &out, std::string_view name, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text.hpp:23`](../../include/lo6rs/formats/text.hpp#L23)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1ab4c1e447445253a6f37fb7755033be99"></a>
+
+### treeClassReadImpl
+
+```cpp
+static CResult< std::string > lo6rs::serialization::CText::treeClassReadImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text.hpp:33`](../../include/lo6rs/formats/text.hpp#L33)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1ad85100262d1faffd4e086972017d926a"></a>
+
+### treeFinishWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CText::treeFinishWriteImpl(std::ostream &out, const CContext &, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text.hpp:37`](../../include/lo6rs/formats/text.hpp#L37)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1ae3342ec0e562617f964cf587d86e99fe"></a>
+
+### treeSectionSeparatorReadImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CText::treeSectionSeparatorReadImpl(std::istream &in, const CContext &, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text.hpp:41`](../../include/lo6rs/formats/text.hpp#L41)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1aaa67362085ed2a52421db4fff2ff467e"></a>
+
+### writeGenericImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CText::writeGenericImpl(std::ostream &out, const CGenericValue &value, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text.hpp:48`](../../include/lo6rs/formats/text.hpp#L48)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a2891c44e11a798091c03f272c3fe415d"></a>
 
@@ -83,7 +133,9 @@ Source: [`include/lo6rs/formats/text.hpp:19`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::line(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:23`](../../include/lo6rs/formats/text.hpp#L23)
+Source: [`include/lo6rs/formats/text.hpp:63`](../../include/lo6rs/formats/text.hpp#L63)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1aa46561dcdd37c407c7734db5cdb868f2"></a>
 
@@ -93,7 +145,9 @@ Source: [`include/lo6rs/formats/text.hpp:23`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::beginWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:28`](../../include/lo6rs/formats/text.hpp#L28)
+Source: [`include/lo6rs/formats/text.hpp:69`](../../include/lo6rs/formats/text.hpp#L69)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a7b667c024b96dadafb5ce017ce38a577"></a>
 
@@ -103,17 +157,21 @@ Source: [`include/lo6rs/formats/text.hpp:28`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::endWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:32`](../../include/lo6rs/formats/text.hpp#L32)
+Source: [`include/lo6rs/formats/text.hpp:75`](../../include/lo6rs/formats/text.hpp#L75)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_1a3f6b48617572ca896235e659849cd4f8"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1a1103e2959f137cff22e5c26116b1a004"></a>
 
 ### fieldWrite
 
 ```cpp
-static void lo6rs::serialization::CText::fieldWrite(std::ostream &s, std::string_view name)
+static void lo6rs::serialization::CText::fieldWrite(std::ostream &s, std::string_view n)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:37`](../../include/lo6rs/formats/text.hpp#L37)
+Source: [`include/lo6rs/formats/text.hpp:81`](../../include/lo6rs/formats/text.hpp#L81)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a382db82deea963840a7838ffb6134f48"></a>
 
@@ -123,7 +181,9 @@ Source: [`include/lo6rs/formats/text.hpp:37`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::fieldEndWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:42`](../../include/lo6rs/formats/text.hpp#L42)
+Source: [`include/lo6rs/formats/text.hpp:87`](../../include/lo6rs/formats/text.hpp#L87)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a82a96c8ddbb34d52807b465fcfc22634"></a>
 
@@ -133,7 +193,9 @@ Source: [`include/lo6rs/formats/text.hpp:42`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::writePreservedHeader(std::ostream &s, std::string_view key, std::string_view spelling, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:45`](../../include/lo6rs/formats/text.hpp#L45)
+Source: [`include/lo6rs/formats/text.hpp:93`](../../include/lo6rs/formats/text.hpp#L93)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ac385e71e4e3811d7cbfc6d48c160b857"></a>
 
@@ -143,17 +205,21 @@ Source: [`include/lo6rs/formats/text.hpp:45`](../../include/lo6rs/formats/text.h
 static const CNamedFieldLayoutCodec & lo6rs::serialization::CText::layoutCodec()
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:51`](../../include/lo6rs/formats/text.hpp#L51)
+Source: [`include/lo6rs/formats/text.hpp:100`](../../include/lo6rs/formats/text.hpp#L100)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_1a4539ee430948e5adef6a922471735823"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_1a6afcd85dbb91a20d73747a57ed36bdd0"></a>
 
 ### sequenceBeginWrite
 
 ```cpp
-static void lo6rs::serialization::CText::sequenceBeginWrite(std::ostream &s, std::size_t)
+static void lo6rs::serialization::CText::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:75`](../../include/lo6rs/formats/text.hpp#L75)
+Source: [`include/lo6rs/formats/text.hpp:126`](../../include/lo6rs/formats/text.hpp#L126)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a42251ab5be4f194a1b351b4b4bdc8613"></a>
 
@@ -163,7 +229,9 @@ Source: [`include/lo6rs/formats/text.hpp:75`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::sequenceItemBeginWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:80`](../../include/lo6rs/formats/text.hpp#L80)
+Source: [`include/lo6rs/formats/text.hpp:133`](../../include/lo6rs/formats/text.hpp#L133)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1aed0c389af9068d5c4cd74072ee7bb526"></a>
 
@@ -173,7 +241,9 @@ Source: [`include/lo6rs/formats/text.hpp:80`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::sequenceItemWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:84`](../../include/lo6rs/formats/text.hpp#L84)
+Source: [`include/lo6rs/formats/text.hpp:140`](../../include/lo6rs/formats/text.hpp#L140)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ac214c3af3d4defb6e93e32359bc68edd"></a>
 
@@ -183,7 +253,9 @@ Source: [`include/lo6rs/formats/text.hpp:84`](../../include/lo6rs/formats/text.h
 static void lo6rs::serialization::CText::sequenceEndWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:88`](../../include/lo6rs/formats/text.hpp#L88)
+Source: [`include/lo6rs/formats/text.hpp:147`](../../include/lo6rs/formats/text.hpp#L147)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a2395dd2b7fd259aead06a4721aba3f4b"></a>
 
@@ -193,7 +265,9 @@ Source: [`include/lo6rs/formats/text.hpp:88`](../../include/lo6rs/formats/text.h
 static std::size_t lo6rs::serialization::CText::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:96`](../../include/lo6rs/formats/text.hpp#L96)
+Source: [`include/lo6rs/formats/text.hpp:154`](../../include/lo6rs/formats/text.hpp#L154)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ae969646927e149a251fbcd3e7e01423a"></a>
 
@@ -203,7 +277,9 @@ Source: [`include/lo6rs/formats/text.hpp:96`](../../include/lo6rs/formats/text.h
 static bool lo6rs::serialization::CText::sequenceHasItem(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:100`](../../include/lo6rs/formats/text.hpp#L100)
+Source: [`include/lo6rs/formats/text.hpp:162`](../../include/lo6rs/formats/text.hpp#L162)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a7d96af1713bd812a6563c5b02509938f"></a>
 
@@ -213,7 +289,9 @@ Source: [`include/lo6rs/formats/text.hpp:100`](../../include/lo6rs/formats/text.
 static void lo6rs::serialization::CText::treeClassWrite(std::ostream &s, std::string_view name, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:106`](../../include/lo6rs/formats/text.hpp#L106)
+Source: [`include/lo6rs/formats/text.hpp:168`](../../include/lo6rs/formats/text.hpp#L168)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ab5bfa1d7916079c0fc515daab6fcc519"></a>
 
@@ -223,7 +301,9 @@ Source: [`include/lo6rs/formats/text.hpp:106`](../../include/lo6rs/formats/text.
 static std::string lo6rs::serialization::CText::treeClassRead(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:113`](../../include/lo6rs/formats/text.hpp#L113)
+Source: [`include/lo6rs/formats/text.hpp:173`](../../include/lo6rs/formats/text.hpp#L173)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ae762776a41fdf3e4282a4f3e3eacff24"></a>
 
@@ -233,7 +313,9 @@ Source: [`include/lo6rs/formats/text.hpp:113`](../../include/lo6rs/formats/text.
 static void lo6rs::serialization::CText::treeFinishWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:116`](../../include/lo6rs/formats/text.hpp#L116)
+Source: [`include/lo6rs/formats/text.hpp:178`](../../include/lo6rs/formats/text.hpp#L178)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a4f7be11dd61f200b0f02b9b30fa3e6db"></a>
 
@@ -243,7 +325,9 @@ Source: [`include/lo6rs/formats/text.hpp:116`](../../include/lo6rs/formats/text.
 static void lo6rs::serialization::CText::treeSectionSeparatorRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:119`](../../include/lo6rs/formats/text.hpp#L119)
+Source: [`include/lo6rs/formats/text.hpp:183`](../../include/lo6rs/formats/text.hpp#L183)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1ab215142f34eeecda63edcbdb8920959b"></a>
 
@@ -253,7 +337,9 @@ Source: [`include/lo6rs/formats/text.hpp:119`](../../include/lo6rs/formats/text.
 const CInlineGraphFraming & lo6rs::serialization::CText::inlineGraphCodec()
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:122`](../../include/lo6rs/formats/text.hpp#L122)
+Source: [`include/lo6rs/formats/text.hpp:188`](../../include/lo6rs/formats/text.hpp#L188)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_1a159b9712e09d0d3e4ece007b5cc98888"></a>
 
@@ -263,4 +349,6 @@ Source: [`include/lo6rs/formats/text.hpp:122`](../../include/lo6rs/formats/text.
 void lo6rs::serialization::CText::writeGeneric(std::ostream &, const CGenericValue &, const CContext &)
 ```
 
-Source: [`include/lo6rs/formats/text.hpp:123`](../../include/lo6rs/formats/text.hpp#L123)
+Source: [`include/lo6rs/formats/text.hpp:190`](../../include/lo6rs/formats/text.hpp#L190)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

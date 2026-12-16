@@ -68,6 +68,7 @@ RecordStatus validate_record_codec(const std::shared_ptr<const Codec>& codec_ptr
     return require_representation_impl(codec_ptr->representation(), StreamDocumentKind::BINARY, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
     CCallStackDebugContext ctx;
     (void)detail::legacy_result_value(validate_record_codec(codec_ptr, ctx));
@@ -101,11 +102,13 @@ RecordStatus write_record_bytes_impl(CRecordOutput& out, const String& value, st
     return detail::write_bytes_impl(out.m_stream, std::string_view(value), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class String>
 void read_record_bytes(CRecordInput& in, String& value, std::size_t size, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_record_value(read_record_bytes_impl(in, value, size, c, ctx));
 }
+/// @exceptionsonly
 template <class String>
 void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size, const CContext& c) {
     CCallStackDebugContext ctx;
@@ -181,6 +184,7 @@ CResult<CStreamRecordValue<T>> tryRecordFramed(CStreamRecordValue<T> inner,
         }};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T>
 CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
                                     std::shared_ptr<const CStreamFieldCodec> frame_ptr,
@@ -215,6 +219,7 @@ CResult<CStreamRecordValue<T>> tryRecordInteger(std::shared_ptr<const CStreamInt
             }};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <std::integral T>
 CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
     return detail::legacy_result_value(
@@ -288,6 +293,7 @@ tryRecordBoolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
         }};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CStreamRecordValue<bool>
 record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
     return detail::legacy_result_value(
@@ -327,6 +333,7 @@ CResult<CStreamRecordValue<String>> tryRecordString(std::shared_ptr<const CStrea
             }};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class String = std::string>
 CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCodec> codec_ptr) {
     return detail::legacy_result_value(
@@ -451,18 +458,21 @@ RecordStatus write_record_sequence_impl(CRecordOutput& out, const Container& val
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Container, class T>
 void read_record_element(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
                          const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_record_value(read_record_element_impl(in, values, element, c, ctx));
 }
+/// @exceptionsonly
 template <class Container, class T>
 void read_record_sequence(CRecordInput& in, Container& values, std::size_t count,
                           const CStreamRecordValue<T>& element, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_record_value(read_record_sequence_impl(in, values, count, element, c, ctx));
 }
+/// @exceptionsonly
 template <class Container, class T>
 void write_record_sequence(CRecordOutput& out, const Container& values, std::size_t count,
                            const CStreamRecordValue<T>& element, const CContext& c) {
@@ -510,12 +520,14 @@ RecordStatus write_extent_elements_impl(CRecordOutput& out, const Container& val
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Container, class T>
 void read_extent_elements(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
                           std::size_t minimum, std::size_t maximum, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_record_value(read_extent_elements_impl(in, values, element, minimum, maximum, c, ctx));
 }
+/// @exceptionsonly
 template <class Container, class T>
 void write_extent_elements(CRecordOutput& out, const Container& values,
                            const CStreamRecordValue<T>& element, std::size_t minimum,
@@ -600,6 +612,7 @@ tryRecordExtentSequence(std::size_t extent, CStreamRecordValue<T> element, std::
         }};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Container, class T>
 CStreamRecordValue<Container>
 record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
@@ -687,6 +700,7 @@ tryRecordSequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
             std::move(description)};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Container, class T>
 CStreamRecordValue<Container>
 record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,

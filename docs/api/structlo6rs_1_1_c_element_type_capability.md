@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:87`](../../include/lo6rs/reflection/type_capabilities.hpp#L87)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:94`](../../include/lo6rs/reflection/type_capabilities.hpp#L94)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:87`](../../include/lo6r
 const CType *(*) lo6rs::CElementTypeCapability::m_pElementType(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:88`](../../include/lo6rs/reflection/type_capabilities.hpp#L88)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:95`](../../include/lo6rs/reflection/type_capabilities.hpp#L95)

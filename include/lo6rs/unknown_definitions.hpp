@@ -55,6 +55,7 @@ tryCheckMetadataCaptureBudget(std::span<const CSerializedMetadata> values,
     return detail::metadata_capture_budget_impl(values, limits, remaining, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline std::size_t checkMetadataCaptureBudget(std::span<const CSerializedMetadata> values,
                                               const serialization::CSerializationLimits& limits,
                                               std::size_t remaining) {
@@ -161,6 +162,7 @@ public:
                           context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     [[nodiscard]] static std::shared_ptr<const CUnknownClass>
     create(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
            memory::Vector<memory::String> missing = {}, RecoveredMetadata captured = {}) {
@@ -171,6 +173,7 @@ public:
 #endif
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary declaration adapter for callers of the old constructor.
+    /// @exceptionsonly
     CUnknownClass(std::shared_ptr<const CUnknownPropertySet> properties_ptr,
                   memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
         : CUnknownClass(CValidated{}, std::move(properties_ptr), std::move(missing),

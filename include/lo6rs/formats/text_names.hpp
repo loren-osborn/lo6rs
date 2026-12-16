@@ -141,14 +141,17 @@ tryWriteTextName(std::ostream& out, std::string_view name, std::size_t max) {
     return detail::write_text_name_impl(out, name, max, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline std::optional<std::string> readOptionalTextName(std::istream& in, std::size_t max) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_text_name<false>(in, max, context));
 }
+/// @throwingoptin
 inline std::string readRequiredTextName(std::istream& in, std::size_t max) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_text_name<true>(in, max, context));
 }
+/// @throwingoptin
 inline void writeTextName(std::ostream& out, std::string_view name, std::size_t max) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::write_text_name_impl(out, name, max, context);
@@ -158,17 +161,21 @@ inline void writeTextName(std::ostream& out, std::string_view name, std::size_t 
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
 // Transitional adapters for the existing throwing object/graph readers.
+/// @exceptionsonly
 inline int text_name_lookahead(std::istream& in) {
     CCallStackDebugContext context;
     CCallStackDebugContext::CFrame frame(context, {"Text name"});
     return legacy_result_value(text_name_lookahead_impl(in, context));
 }
+/// @exceptionsonly
 inline std::optional<std::string> optional_text_name(std::istream& in, std::size_t max) {
     return legacy_result_value(tryReadOptionalTextName(in, max));
 }
+/// @exceptionsonly
 inline std::string required_text_name(std::istream& in, std::size_t max) {
     return legacy_result_value(tryReadRequiredTextName(in, max));
 }
+/// @exceptionsonly
 inline void text_name_write(std::ostream& out, std::string_view name, std::size_t max) {
     legacy_result_value(tryWriteTextName(out, name, max));
 }

@@ -29,6 +29,7 @@ Interlanguage Call Portability Layer.
 - Class: [`ilcpl::CEnumerationValue`](structilcpl_1_1_c_enumeration_value.md)
 - Class: [`ilcpl::CEnumMember`](structilcpl_1_1_c_enum_member.md)
 - Class: [`ilcpl::CEnumTraits`](structilcpl_1_1_c_enum_traits.md)
+- Class: [`ilcpl::CError`](classilcpl_1_1_c_error.md)
 - Class: [`ilcpl::CFunction`](classilcpl_1_1_c_function.md)
 - Class: [`ilcpl::CFunctionSignature`](structilcpl_1_1_c_function_signature.md)
 - Class: [`ilcpl::CInvocationResult`](structilcpl_1_1_c_invocation_result.md)
@@ -57,6 +58,7 @@ Interlanguage Call Portability Layer.
 - Class: [`ilcpl::CTypeCatalog`](classilcpl_1_1_c_type_catalog.md)
 - Class: [`ilcpl::CTypeId`](classilcpl_1_1_c_type_id.md)
 - Class: [`ilcpl::CTypeNames`](classilcpl_1_1_c_type_names.md)
+- Class: [`ilcpl::CValueOrError`](classilcpl_1_1_c_value_or_error.md)
 - Namespace: [`ilcpl::callable_detail`](namespaceilcpl_1_1callable__detail.md)
 - Namespace: [`ilcpl::class_detail`](namespaceilcpl_1_1class__detail.md)
 - Namespace: [`ilcpl::conversion_detail`](namespaceilcpl_1_1conversion__detail.md)
@@ -245,6 +247,68 @@ Source: [`include/ilcpl/conversions.hpp:29`](../../include/ilcpl/conversions.hpp
 **`INVALID_POLICY`**
 
 
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8"></a>
+
+### ReturnLifetime
+
+```cpp
+enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER }
+```
+
+Source: [`include/ilcpl/native_call.hpp:16`](../../include/ilcpl/native_call.hpp#L16)
+
+Explicit contract for non-owning pointer and reference results.
+
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ab50339a10e1de285ac99d4c3990b8693"></a>
+
+**`NONE`**
+
+
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8aecd802d1f7f7ec317961b3b81e40cae2"></a>
+
+**`REGISTERED_OBJECT`**
+
+
+<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ac2e1283bad3ce85398a1c20af44a289d"></a>
+
+**`RECEIVER`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7"></a>
+
+### ObjectOwnership
+
+```cpp
+enum class ObjectOwnership { OWNED, BORROWED, SHARED, DEPENDENT, EXCLUSIVE }
+```
+
+Source: [`include/ilcpl/object_handles.hpp:16`](../../include/ilcpl/object_handles.hpp#L16)
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a93964512ba6191b671f19f34ddfd51ca"></a>
+
+**`OWNED`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a993976e1ca48f6d964ef65a72c0291fb"></a>
+
+**`BORROWED`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a049518eb4dc1859c7cebbe15876cfd63"></a>
+
+**`SHARED`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a8147a79e9aeb2df4786f4e4b0a94b028"></a>
+
+**`DEPENDENT`**
+
+
+<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7af45c3a0bb3687ed8e221253b3fd4a2ce"></a>
+
+**`EXCLUSIVE`**
+
+
 <a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0e"></a>
 
 ### InvocationError
@@ -253,7 +317,7 @@ Source: [`include/ilcpl/conversions.hpp:29`](../../include/ilcpl/conversions.hpp
 enum class InvocationError { NONE, WRONG_ARITY, ARGUMENT_CONVERSION, NATIVE_EXCEPTION, NO_VIABLE_OVERLOAD, AMBIGUOUS_OVERLOAD, INVALID_RECEIVER, HANDLE_EXHAUSTED, UNKNOWN_MEMBER, READ_ONLY_MEMBER, INVALID_CALLABLE, SCRIPT_EXCEPTION, RETURN_CONVERSION, MISSING_RESULT, UNEXPECTED_RESULT, MISSING_OBJECT_REGISTRY, INVALID_RETURN_LIFETIME }
 ```
 
-Source: [`include/ilcpl/native_call.hpp:15`](../../include/ilcpl/native_call.hpp#L15)
+Source: [`include/ilcpl/result.hpp:11`](../../include/ilcpl/result.hpp#L11)
 
 <a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0eab50339a10e1de285ac99d4c3990b8693"></a>
 
@@ -338,68 +402,6 @@ Source: [`include/ilcpl/native_call.hpp:15`](../../include/ilcpl/native_call.hpp
 <a name="namespaceilcpl_1a973a2cc9cdfb2fa7b4ca0f9b77990b0ea66bf5ff6514a97f39986dfc70cd3af54"></a>
 
 **`INVALID_RETURN_LIFETIME`**
-
-
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8"></a>
-
-### ReturnLifetime
-
-```cpp
-enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER }
-```
-
-Source: [`include/ilcpl/native_call.hpp:36`](../../include/ilcpl/native_call.hpp#L36)
-
-Explicit contract for non-owning pointer and reference results.
-
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ab50339a10e1de285ac99d4c3990b8693"></a>
-
-**`NONE`**
-
-
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8aecd802d1f7f7ec317961b3b81e40cae2"></a>
-
-**`REGISTERED_OBJECT`**
-
-
-<a name="namespaceilcpl_1a406fc8ae8a87d37181059937e525bcb8ac2e1283bad3ce85398a1c20af44a289d"></a>
-
-**`RECEIVER`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7"></a>
-
-### ObjectOwnership
-
-```cpp
-enum class ObjectOwnership { OWNED, BORROWED, SHARED, DEPENDENT, EXCLUSIVE }
-```
-
-Source: [`include/ilcpl/object_handles.hpp:16`](../../include/ilcpl/object_handles.hpp#L16)
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a93964512ba6191b671f19f34ddfd51ca"></a>
-
-**`OWNED`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a993976e1ca48f6d964ef65a72c0291fb"></a>
-
-**`BORROWED`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a049518eb4dc1859c7cebbe15876cfd63"></a>
-
-**`SHARED`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7a8147a79e9aeb2df4786f4e4b0a94b028"></a>
-
-**`DEPENDENT`**
-
-
-<a name="namespaceilcpl_1a06c25f5032d3cf57f08f39349aeec7f7af45c3a0bb3687ed8e221253b3fd4a2ce"></a>
-
-**`EXCLUSIVE`**
 
 
 <a name="namespaceilcpl_1a4e051cf606832f868df03cd945f2a54b"></a>
@@ -558,6 +560,18 @@ CInvocationResult ilcpl::invoke_callable(const CCallableHandle &callable, std::s
 
 Source: [`include/ilcpl/callables.hpp:163`](../../include/ilcpl/callables.hpp#L163)
 
+<a name="namespaceilcpl_1ad57076eb254f3e0f0da06a3626092d59"></a>
+
+### try\_invoke\_callable
+
+```cpp
+CValueOrError< std::optional< BoundaryValue > > ilcpl::try_invoke_callable(const CCallableHandle &callable, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
+```
+
+Source: [`include/ilcpl/callables.hpp:178`](../../include/ilcpl/callables.hpp#L178)
+
+Preserve void (empty optional) separately from a successful [CNull](structilcpl_1_1_c_null.md) value.
+
 <a name="namespaceilcpl_1a7b5163943e17b5a3484ed95ba2459116"></a>
 
 ### convert
@@ -609,7 +623,7 @@ template <class T>
 CArgumentMatch ilcpl::assess_direct_argument(const BoundaryValue &value, CConversionPolicy policy={})
 ```
 
-Source: [`include/ilcpl/native_call.hpp:170`](../../include/ilcpl/native_call.hpp#L170)
+Source: [`include/ilcpl/native_call.hpp:150`](../../include/ilcpl/native_call.hpp#L150)
 
 Assess a direct native value without executing a callable.
 

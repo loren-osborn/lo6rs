@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/sections.hpp:130`](../../include/lo6rs/stream/sections.hpp#L130)
+Source: [`include/lo6rs/stream/sections.hpp:194`](../../include/lo6rs/stream/sections.hpp#L194)
 
 Borrowed services; their owners must outlive the string operations using them.
 
@@ -20,7 +20,7 @@ Borrowed services; their owners must outlive the string operations using them.
 CStreamStringPool* lo6rs::serialization::CStreamStringServices::m_pPool = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:131`](../../include/lo6rs/stream/sections.hpp#L131)
+Source: [`include/lo6rs/stream/sections.hpp:195`](../../include/lo6rs/stream/sections.hpp#L195)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1adf6030b8a382ba63be31be88aa8d26c1"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/sections.hpp:131`](../../include/lo6rs/stream/sec
 const CStreamIndexCodec* lo6rs::serialization::CStreamStringServices::m_pIndices = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:132`](../../include/lo6rs/stream/sections.hpp#L132)
+Source: [`include/lo6rs/stream/sections.hpp:196`](../../include/lo6rs/stream/sections.hpp#L196)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1a15685f784fd17e26047683c9b520220e"></a>
 
@@ -40,7 +40,27 @@ Source: [`include/lo6rs/stream/sections.hpp:132`](../../include/lo6rs/stream/sec
 const CStreamSectionStates* lo6rs::serialization::CStreamStringServices::m_pSections = nullptr
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:133`](../../include/lo6rs/stream/sections.hpp#L133)
+Source: [`include/lo6rs/stream/sections.hpp:197`](../../include/lo6rs/stream/sections.hpp#L197)
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1a10c3700829f2170247c0a60ed86707e2"></a>
+
+### sectionImpl
+
+```cpp
+CResult< CStreamSectionState * > lo6rs::serialization::CStreamStringServices::sectionImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:198`](../../include/lo6rs/stream/sections.hpp#L198)
+
+<a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1af3ab693920152adc32835fea90dae7b1"></a>
+
+### trySection
+
+```cpp
+CResult< CStreamSectionState * > lo6rs::serialization::CStreamStringServices::trySection(std::string_view name) const
+```
+
+Source: [`include/lo6rs/stream/sections.hpp:204`](../../include/lo6rs/stream/sections.hpp#L204)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_string_services_1a0e44d20120903ca2ed086c5d6a85dc32"></a>
 
@@ -50,4 +70,6 @@ Source: [`include/lo6rs/stream/sections.hpp:133`](../../include/lo6rs/stream/sec
 CStreamSectionState & lo6rs::serialization::CStreamStringServices::section(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:134`](../../include/lo6rs/stream/sections.hpp#L134)
+Source: [`include/lo6rs/stream/sections.hpp:210`](../../include/lo6rs/stream/sections.hpp#L210)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

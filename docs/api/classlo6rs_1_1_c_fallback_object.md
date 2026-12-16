@@ -17,6 +17,16 @@ It is not a reconstructed graph node or a separately serializable class. The ori
 
 ## Members
 
+<a name="classlo6rs_1_1_c_fallback_object_1a440e2e7ea3f1fb96ef48cf6684c0f583"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CFallbackObject::Lo6rsNativeCastSelf = CFallbackObject
+```
+
+Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_value.hpp#L37)
+
 <a name="classlo6rs_1_1_c_fallback_object_1a61958dc593065b89dcbbc3317dc6e0fa"></a>
 
 ### CFallbackObject
@@ -37,17 +47,27 @@ const CRuntimeValue & lo6rs::CFallbackObject::value() const noexcept
 
 Source: [`include/lo6rs/fallback_value.hpp:28`](../../include/lo6rs/fallback_value.hpp#L28)
 
-<a name="classlo6rs_1_1_c_fallback_object_1a5e1429ea3662654a2532a8368d82bca9"></a>
+<a name="classlo6rs_1_1_c_fallback_object_1a5023c9fc45d935ec18c82b8ef45934b9"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### nativeAddress
 
 ```cpp
-lo6rs::CFallbackObject::LO6RS_DECLARE_NATIVE_CAST(CFallbackObject, CObject)
+const void * lo6rs::CFallbackObject::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
 Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_value.hpp#L37)
 
-<a name="classlo6rs_1_1_c_fallback_object_1adf452c8248dd3809a571f896c1c73a77"></a>
+<a name="classlo6rs_1_1_c_fallback_object_1a4f995fd96b7a064a14279555db2fc632"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CFallbackObject::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/fallback_value.hpp:37`](../../include/lo6rs/fallback_value.hpp#L37)
+
+<a name="classlo6rs_1_1_c_fallback_object_1adda8bdfa7ddaf4483b1052cb9c85cb26"></a>
 
 ### GetClassInfo
 
@@ -57,7 +77,7 @@ const CClassInfo & lo6rs::CFallbackObject::GetClassInfo() const override
 
 Source: [`include/lo6rs/fallback_value.hpp:38`](../../include/lo6rs/fallback_value.hpp#L38)
 
-<a name="classlo6rs_1_1_c_fallback_object_1a6b1db6d32d239f653b422636c88196bb"></a>
+<a name="classlo6rs_1_1_c_fallback_object_1aed050a28d0b60d22dacc3361ceb8753b"></a>
 
 ### GetStaticClassInfo
 

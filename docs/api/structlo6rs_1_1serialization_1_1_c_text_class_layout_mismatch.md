@@ -17,6 +17,46 @@ The selected properties describe its current effective serialization profile, no
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a785c67be33e29dffb5496064d2d8fe04"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CTextClassLayoutMismatch::Lo6rsSelf = CTextClassLayoutMismatch
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab71308d12fb99b6cc74f3af981aab4ab"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CTextClassLayoutMismatch::Lo6rsParent = CEvent
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1aaa69f83b8610301e1d76accca009b1fc"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CTextClassLayoutMismatch::Lo6rsNativeCastSelf = CTextClassLayoutMismatch
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a541e9e4d5834e9648fcf68b6d42af742"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CTextClassLayoutMismatch::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
 <a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a2d6c258af3bff4fc3624e5c00102a70b"></a>
 
 ### m\_class
@@ -67,7 +107,7 @@ std::span<const CBinaryPropertyLayout> lo6rs::serialization::CTextClassLayoutMis
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:29`](../../include/lo6rs/detail/text_class_layouts.hpp#L29)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a93894ba0179a5329f5f691ba132cfc5b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab861f85c7d5ff3feba84936e497805a2"></a>
 
 ### GetStaticClassInfo
 
@@ -77,12 +117,52 @@ const CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::GetStaticClas
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
 
-<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab6c97e2446f1f21ed3df9c1d9145795e"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1aa3c93c4d5c3580d94001538f113e2a15"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CTextClassLayoutMismatch::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1ab9a91c07bf22e453fcbde5b7c13da49f"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CTextClassLayoutMismatch::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1afef812237bf2275904e3e18765e454bc"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CTextClassLayoutMismatch::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1a964042ad29cc229ccf6256166b02d801"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CTextClassLayoutMismatch::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)
+
+<a name="structlo6rs_1_1serialization_1_1_c_text_class_layout_mismatch_1aded45ddd0eeaedc470adbb40d78f5a43"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CTextClassLayoutMismatch::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/detail/text_class_layouts.hpp:24`](../../include/lo6rs/detail/text_class_layouts.hpp#L24)

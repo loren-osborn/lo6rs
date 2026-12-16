@@ -231,6 +231,7 @@ tryReadBase128Integer(std::istream& in, CStreamIntegerShape shape, StreamByteOrd
     return stream_detail::read_base128_integer_impl(in, shape, order, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline void writeFixedWidthInteger(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
                                    unsigned bytes, StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -238,6 +239,7 @@ inline void writeFixedWidthInteger(std::ostream& out, std::uint64_t bits, CStrea
         stream_detail::write_fixed_width_integer_impl(out, bits, shape, bytes, order, context);
     (void)result.value();
 }
+/// @throwingoptin
 inline std::uint64_t readFixedWidthInteger(std::istream& in, CStreamIntegerShape shape,
                                            unsigned bytes, StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -245,12 +247,14 @@ inline std::uint64_t readFixedWidthInteger(std::istream& in, CStreamIntegerShape
         stream_detail::read_fixed_width_integer_impl(in, shape, bytes, order, context);
     return result.value();
 }
+/// @throwingoptin
 inline void writeBase128Integer(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape,
                                 StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = stream_detail::write_base128_integer_impl(out, bits, shape, order, context);
     (void)result.value();
 }
+/// @throwingoptin
 inline std::uint64_t readBase128Integer(std::istream& in, CStreamIntegerShape shape,
                                         StreamByteOrder order) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);

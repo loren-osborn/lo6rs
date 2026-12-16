@@ -142,6 +142,19 @@ class ReferenceTests(unittest.TestCase):
             self.assertTrue(data.endswith(b"\n"))
             self.assertFalse(data.endswith(b"\n\n"))
 
+    def test_exception_availability_note_is_rendered(self):
+        doc = ET.fromstring(CLASS)
+        member = doc.find("compounddef/sectiondef/memberdef")
+        ET.SubElement(ET.SubElement(member.find("detaileddescription"), "para"),
+                      "simplesect", kind="note").append(ET.fromstring(
+                          "<para>Availability: requires compiler exception support "
+                          "(LO6RS_HAS_EXCEPTIONS).</para>"))
+        self.write("classlo6rs_1_1Example", ET.tostring(doc, encoding="unicode"))
+        self.generate()
+        page = (self.out / "classlo6rs_1_1Example.md").read_text()
+        self.assertIn("**Note:** Availability: requires compiler exception support", page)
+        self.assertIn("LO6RS\\_HAS\\_EXCEPTIONS", page)
+
     def test_repeated_member_ids_preserve_constrained_codec_declarations(self):
         # Doxygen 1.18 reported this ID twice for the two Codec<T,F>
         # partial specializations in formats/value_codecs.hpp.

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:27`](../../include/lo6rs/stream/bit_record_values.hpp#L27)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:33`](../../include/lo6rs/stream/bit_record_values.hpp#L33)
 
 ```cpp
 template <class T>
@@ -26,17 +26,105 @@ Read into private staging storage; callbacks may not retain cursor or context re
 using lo6rs::serialization::CBitRecordValue< T >::Value = T
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:32`](../../include/lo6rs/stream/bit_record_values.hpp#L32)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:35`](../../include/lo6rs/stream/bit_record_values.hpp#L35)
 
-<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1ac333e121354f5f0ba073ee285e24a791"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a41e6efde164a8ff62fdf4b2fbe8c6c85"></a>
+
+### Status
+
+```cpp
+using lo6rs::serialization::CBitRecordValue< T >::Status = stream_detail::RecordStatus
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:36`](../../include/lo6rs/stream/bit_record_values.hpp#L36)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a3dc1e27c363536b1a90d77c2559decb7"></a>
+
+### Reader
+
+```cpp
+using lo6rs::serialization::CBitRecordValue< T >::Reader = std::function<Status(CStreamBitReader&, T&, const CContext&, CCallStackDebugContext&)>
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:37`](../../include/lo6rs/stream/bit_record_values.hpp#L37)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a9f97457390120416e220a65607ddf0b2"></a>
+
+### Writer
+
+```cpp
+using lo6rs::serialization::CBitRecordValue< T >::Writer = std::function<Status(CStreamBitWriter&, const T&, const CContext&, CCallStackDebugContext&)>
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:38`](../../include/lo6rs/stream/bit_record_values.hpp#L38)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1aa545d8b8942ee91f544986c23551958e"></a>
+
+### LegacyReader
+
+```cpp
+using lo6rs::serialization::CBitRecordValue< T >::LegacyReader = std::function<void(CStreamBitReader&, T&, const CContext&)>
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:51`](../../include/lo6rs/stream/bit_record_values.hpp#L51)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1abd2c87adfce20208d3a7381492809cd4"></a>
+
+### LegacyWriter
+
+```cpp
+using lo6rs::serialization::CBitRecordValue< T >::LegacyWriter = std::function<void(CStreamBitWriter&, const T&, const CContext&)>
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:53`](../../include/lo6rs/stream/bit_record_values.hpp#L53)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a80dccf6e36e7cad2610828f6913dce8a"></a>
 
 ### CBitRecordValue
 
 ```cpp
-lo6rs::serialization::CBitRecordValue< T >::CBitRecordValue(decltype(m_read) read, decltype(m_write) write)
+template <class R, class W>
+lo6rs::serialization::CBitRecordValue< T >::CBitRecordValue(R read, W write)
+requires std::constructible_from<Reader, R> && std::constructible_from<Writer, W>
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:33`](../../include/lo6rs/stream/bit_record_values.hpp#L33)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:47`](../../include/lo6rs/stream/bit_record_values.hpp#L47)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a6720d1f5b01c4aa1e287d81ecf8f8a72"></a>
+
+### CBitRecordValue
+
+```cpp
+lo6rs::serialization::CBitRecordValue< T >::CBitRecordValue(LegacyReader read, LegacyWriter write)
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:55`](../../include/lo6rs/stream/bit_record_values.hpp#L55)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a0c6bf5ccc2ac86a73430e16ae3ee1da0"></a>
+
+### readImpl
+
+```cpp
+Status lo6rs::serialization::CBitRecordValue< T >::readImpl(CStreamBitReader &in, T &value, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:74`](../../include/lo6rs/stream/bit_record_values.hpp#L74)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a50742983f7a0cdba2e422f215a0cda86"></a>
+
+### writeImpl
+
+```cpp
+Status lo6rs::serialization::CBitRecordValue< T >::writeImpl(CStreamBitWriter &out, const T &value, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:80`](../../include/lo6rs/stream/bit_record_values.hpp#L80)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1ae71f72c34c10091797e2eac64f5e492d"></a>
 
@@ -46,7 +134,9 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:33`](../../include/lo6rs/st
 void lo6rs::serialization::CBitRecordValue< T >::read(CStreamBitReader &in, T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:38`](../../include/lo6rs/stream/bit_record_values.hpp#L38)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:88`](../../include/lo6rs/stream/bit_record_values.hpp#L88)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a3e44639a577456735df804dc19e9f059"></a>
 
@@ -56,4 +146,6 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:38`](../../include/lo6rs/st
 void lo6rs::serialization::CBitRecordValue< T >::write(CStreamBitWriter &out, const T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:41`](../../include/lo6rs/stream/bit_record_values.hpp#L41)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:93`](../../include/lo6rs/stream/bit_record_values.hpp#L93)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

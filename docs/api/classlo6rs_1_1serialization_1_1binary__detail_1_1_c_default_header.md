@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/header.hpp:35`](../../include/lo6rs/binary/header.hpp#L35)
+Source: [`include/lo6rs/binary/header.hpp:59`](../../include/lo6rs/binary/header.hpp#L59)
 
 
 ## Related declarations
@@ -15,17 +15,15 @@ Source: [`include/lo6rs/binary/header.hpp:35`](../../include/lo6rs/binary/header
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1addf725139f68826af38625c8ee8d78d7"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a287145c1243d397181fcf98d0d849466"></a>
 
-### extent
+### extentImpl
 
 ```cpp
-std::size_t lo6rs::serialization::binary_detail::CDefaultHeader::extent(std::size_t extra) const override
+CResult< std::size_t > lo6rs::serialization::binary_detail::CDefaultHeader::extentImpl(std::size_t extra, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:37`](../../include/lo6rs/binary/header.hpp#L37)
-
-Encoded byte extent for the agreed number of auxiliary sections.
+Source: [`include/lo6rs/binary/header.hpp:61`](../../include/lo6rs/binary/header.hpp#L61)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a3705aa825632a4c8cfc1b6d6bda02242"></a>
 
@@ -35,28 +33,24 @@ Encoded byte extent for the agreed number of auxiliary sections.
 StreamRepresentation lo6rs::serialization::binary_detail::CDefaultHeader::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:42`](../../include/lo6rs/binary/header.hpp#L42)
+Source: [`include/lo6rs/binary/header.hpp:66`](../../include/lo6rs/binary/header.hpp#L66)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a89adfe79ad373e6877bf936676106e64"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a7c6e6b4d951d65a38532a6fbf66f8c57"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::binary_detail::CDefaultHeader::write(std::ostream &out, const CStreamBinaryHeader &h) const override
-```
-
-Source: [`include/lo6rs/binary/header.hpp:45`](../../include/lo6rs/binary/header.hpp#L45)
-
-Write only the header; offsets and flags are computed by the document transport.
-
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a3ad15dd6e8e6a016d568c3da1ee55866"></a>
-
-### read
+### writeImpl
 
 ```cpp
-CStreamBinaryHeader lo6rs::serialization::binary_detail::CDefaultHeader::read(std::istream &in, std::size_t extra) const override
+CResult< std::monostate > lo6rs::serialization::binary_detail::CDefaultHeader::writeImpl(std::ostream &out, const CStreamBinaryHeader &h, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/binary/header.hpp:58`](../../include/lo6rs/binary/header.hpp#L58)
+Source: [`include/lo6rs/binary/header.hpp:69`](../../include/lo6rs/binary/header.hpp#L69)
 
-Decode exactly extent(extra\_sections) bytes. Common validation follows decoding.
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_default_header_1a05bcb8e9c38e4ac6922ec1b6bf6b4234"></a>
+
+### readImpl
+
+```cpp
+CResult< CStreamBinaryHeader > lo6rs::serialization::binary_detail::CDefaultHeader::readImpl(std::istream &in, std::size_t extra, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/binary/header.hpp:102`](../../include/lo6rs/binary/header.hpp#L102)

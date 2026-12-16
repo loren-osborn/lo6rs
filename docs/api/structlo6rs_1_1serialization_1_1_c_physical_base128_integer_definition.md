@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+Source: [`include/lo6rs/physical/declarations.hpp:150`](../../include/lo6rs/physical/declarations.hpp#L150)
 
 Canonical variable-length integer with selected group significance.
 
@@ -16,6 +16,36 @@ Canonical variable-length integer with selected group significance.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a20f27ab526613d127fd1cad048aa3fb0"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBase128IntegerDefinition::Lo6rsSelf = CPhysicalBase128IntegerDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1af78bcccc2195df70d178c164256def49"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalBase128IntegerDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a646767a3b2679811236e7a81b46e213c"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBase128IntegerDefinition::Lo6rsNativeCastSelf = CPhysicalBase128IntegerDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a9b14c28391a35dd63cc1c0717e2e9511"></a>
 
 ### m\_order
@@ -24,9 +54,19 @@ Canonical variable-length integer with selected group significance.
 StreamByteOrder lo6rs::serialization::CPhysicalBase128IntegerDefinition::m_order = StreamByteOrder::LITTLE_ENDIAN_ORDER
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:142`](../../include/lo6rs/physical/declarations.hpp#L142)
+Source: [`include/lo6rs/physical/declarations.hpp:151`](../../include/lo6rs/physical/declarations.hpp#L151)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a0b0ed88261a930535d9751d9da7a0ad9"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1aa7fc2421eacde874be3489f337594b34"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalBase128IntegerDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1aa1a3a563e8be50aea5b8519083296420"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:142`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalBase128IntegerDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:143`](../../include/lo6rs/physical/declarations.hpp#L143)
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1ab5b4a761956b9f0463c2ad87ea875bf2"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a017f8aa4c4c67865bf82437b1497aa5b"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase128IntegerDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBase128IntegerDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:143`](../../include/lo6rs/physical/declarations.hpp#L143)
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a4b57842363c7c72d35fd6cdb6af92a68"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBase128IntegerDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a7dd77e01073dee00e6ab6acf8ba4acf2"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalBase128IntegerDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1ac142417be07c4f47173910bb1a095313"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalBase128IntegerDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_base128_integer_definition_1a42c51938ffde8d8dc6f0b6bc433b84e8"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBase128IntegerDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)

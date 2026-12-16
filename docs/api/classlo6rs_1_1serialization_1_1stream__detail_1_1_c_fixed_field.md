@@ -6,24 +6,24 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:186`](../../include/lo6rs/stream/fields.hpp#L186)
+Source: [`include/lo6rs/stream/fields.hpp:383`](../../include/lo6rs/stream/fields.hpp#L383)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a77a886de49ceb8097edfa65ee22f9eb1"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a63e5e667ba3bfc592d395ba32133f24c"></a>
 
-### CFixedField
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CFixedField::CFixedField(std::size_t bytes)
+static FrameResult lo6rs::serialization::stream_detail::CFixedField::createImpl(std::size_t bytes, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:194`](../../include/lo6rs/stream/fields.hpp#L194)
+Source: [`include/lo6rs/stream/fields.hpp:393`](../../include/lo6rs/stream/fields.hpp#L393)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1ab2f4865ebbc3747a8459023abde6419a"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:194`](../../include/lo6rs/stream/field
 StreamRepresentation lo6rs::serialization::stream_detail::CFixedField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:197`](../../include/lo6rs/stream/fields.hpp#L197)
+Source: [`include/lo6rs/stream/fields.hpp:399`](../../include/lo6rs/stream/fields.hpp#L399)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1af265d55ace639552d96b4929aaca561b"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:197`](../../include/lo6rs/stream/field
 CStreamBoundary lo6rs::serialization::stream_detail::CFixedField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:200`](../../include/lo6rs/stream/fields.hpp#L200)
+Source: [`include/lo6rs/stream/fields.hpp:402`](../../include/lo6rs/stream/fields.hpp#L402)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a5d2e1779ac78d4d01487b0d55767182e"></a>
 
@@ -53,34 +53,34 @@ Source: [`include/lo6rs/stream/fields.hpp:200`](../../include/lo6rs/stream/field
 StreamFieldSkipping lo6rs::serialization::stream_detail::CFixedField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:203`](../../include/lo6rs/stream/fields.hpp#L203)
+Source: [`include/lo6rs/stream/fields.hpp:405`](../../include/lo6rs/stream/fields.hpp#L405)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1af3b45b6948bc1f04f38f147d20f327e9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1ad9e08680777b6056d6ccfd393499a0b9"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CFixedField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/fields.hpp:206`](../../include/lo6rs/stream/fields.hpp#L206)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a88ec01145405fed8c91fdae165f37ed9"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CFixedField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
+FieldStatus lo6rs::serialization::stream_detail::CFixedField::writeImpl(std::ostream &out, const CContext &c, const FieldWriter &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:216`](../../include/lo6rs/stream/fields.hpp#L216)
+Source: [`include/lo6rs/stream/fields.hpp:408`](../../include/lo6rs/stream/fields.hpp#L408)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a82fc5ad6530a6a66eed03ebbbdfc4726"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1aa42cd8ad4b27f99d97b40c7526767e97"></a>
 
-### skip
+### readImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CFixedField::skip(std::istream &in, const CContext &c) const override
+FieldStatus lo6rs::serialization::stream_detail::CFixedField::readImpl(std::istream &in, const CContext &c, const FieldReader &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:221`](../../include/lo6rs/stream/fields.hpp#L221)
+Source: [`include/lo6rs/stream/fields.hpp:422`](../../include/lo6rs/stream/fields.hpp#L422)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_field_1a114017788e17b2c9b772041997d23bfa"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CFixedField::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/fields.hpp:429`](../../include/lo6rs/stream/fields.hpp#L429)

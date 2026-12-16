@@ -51,18 +51,22 @@ struct CBinary {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for unmigrated callers.
+    /// @exceptionsonly
     template <class T> static void scalarWrite(std::ostream& s, T v) {
         CCallStackDebugContext context;
         detail::legacy_result_value(scalarWriteImpl(s, v, context));
     }
+    /// @exceptionsonly
     template <class T> static T scalarRead(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(scalarReadImpl<T>(s, context));
     }
+    /// @exceptionsonly
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         CCallStackDebugContext context;
         detail::legacy_result_value(sequenceBeginWriteImpl(s, n, context));
     }
+    /// @exceptionsonly
     static std::size_t sequenceBeginRead(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(sequenceBeginReadImpl(s, context));
@@ -84,14 +88,17 @@ struct CBinary {
             s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void stringWrite(std::ostream& s, std::string_view v) {
         CCallStackDebugContext context;
         detail::legacy_result_value(stringWriteImpl(s, v, context));
     }
+    /// @exceptionsonly
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(stringReadIntoImpl(s, max, std::move(v), context));
     }
+    /// @exceptionsonly
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});
     }
@@ -123,18 +130,22 @@ struct CWire : CBinary {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for unmigrated callers.
+    /// @exceptionsonly
     template <class T> static void scalarWrite(std::ostream& s, T v) {
         CCallStackDebugContext context;
         detail::legacy_result_value(scalarWriteImpl(s, v, context));
     }
+    /// @exceptionsonly
     template <class T> static T scalarRead(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(scalarReadImpl<T>(s, context));
     }
+    /// @exceptionsonly
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         CCallStackDebugContext context;
         detail::legacy_result_value(sequenceBeginWriteImpl(s, n, context));
     }
+    /// @exceptionsonly
     static std::size_t sequenceBeginRead(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(sequenceBeginReadImpl(s, context));
@@ -152,14 +163,17 @@ struct CWire : CBinary {
             s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void stringWrite(std::ostream& s, std::string_view v) {
         CCallStackDebugContext context;
         detail::legacy_result_value(stringWriteImpl(s, v, context));
     }
+    /// @exceptionsonly
     template <class S> static S stringReadInto(std::istream& s, std::size_t max, S v) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(stringReadIntoImpl(s, max, std::move(v), context));
     }
+    /// @exceptionsonly
     static std::string stringRead(std::istream& s, std::size_t max) {
         return stringReadInto(s, max, std::string{});
     }

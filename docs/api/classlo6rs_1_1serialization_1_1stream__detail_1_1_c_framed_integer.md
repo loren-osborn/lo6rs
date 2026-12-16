@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/framed_values.hpp:53`](../../include/lo6rs/stream/framed_values.hpp#L53)
+Source: [`include/lo6rs/stream/framed_values.hpp:68`](../../include/lo6rs/stream/framed_values.hpp#L68)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/framed_values.hpp:53`](../../include/lo6rs/stream
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1abfd404c54ffa809f92a6eed8c34852b9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1aa350de25fa57d8dcb0b40693be443aeb"></a>
 
-### CFramedInteger
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CFramedInteger::CFramedInteger(std::shared_ptr< const CStreamIntegerCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum)
+static CResult< std::shared_ptr< const CStreamIntegerCodec > > lo6rs::serialization::stream_detail::CFramedInteger::createImpl(std::shared_ptr< const CStreamIntegerCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:64`](../../include/lo6rs/stream/framed_values.hpp#L64)
+Source: [`include/lo6rs/stream/framed_values.hpp:83`](../../include/lo6rs/stream/framed_values.hpp#L83)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1ad22e1ec580324b6a72fd358f214ec889"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:64`](../../include/lo6rs/stream
 StreamRepresentation lo6rs::serialization::stream_detail::CFramedInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:76`](../../include/lo6rs/stream/framed_values.hpp#L76)
+Source: [`include/lo6rs/stream/framed_values.hpp:102`](../../include/lo6rs/stream/framed_values.hpp#L102)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a0ee80f0377b3f9c1295fbc64b9184e80"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/framed_values.hpp:76`](../../include/lo6rs/stream
 CStreamBoundary lo6rs::serialization::stream_detail::CFramedInteger::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:79`](../../include/lo6rs/stream/framed_values.hpp#L79)
+Source: [`include/lo6rs/stream/framed_values.hpp:105`](../../include/lo6rs/stream/framed_values.hpp#L105)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1ac05ed3cec164d0a37957306db1b90bcb"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a061b7ed09cab3afbf95de9d60a2d27c4"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CFramedInteger::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
-```
-
-Source: [`include/lo6rs/stream/framed_values.hpp:82`](../../include/lo6rs/stream/framed_values.hpp#L82)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1a86e9c6113b91c0e4c9764269977f8dbc"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::uint64_t lo6rs::serialization::stream_detail::CFramedInteger::read(std::istream &in, CStreamIntegerShape shape) const override
+FieldStatus lo6rs::serialization::stream_detail::CFramedInteger::writeImpl(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:86`](../../include/lo6rs/stream/framed_values.hpp#L86)
+Source: [`include/lo6rs/stream/framed_values.hpp:108`](../../include/lo6rs/stream/framed_values.hpp#L108)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_integer_1aacce570665f94bfc80450a059e3ab79b"></a>
+
+### readImpl
+
+```cpp
+CResult< std::uint64_t > lo6rs::serialization::stream_detail::CFramedInteger::readImpl(std::istream &in, CStreamIntegerShape shape, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/framed_values.hpp:115`](../../include/lo6rs/stream/framed_values.hpp#L115)

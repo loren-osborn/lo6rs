@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:10`](../../include/lo6rs/formats/legacy_text.hpp#L10)
+Source: [`include/lo6rs/formats/legacy_text.hpp:11`](../../include/lo6rs/formats/legacy_text.hpp#L11)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:10`](../../include/lo6rs/formats
 std::string_view lo6rs::serialization::CLegacyText::ID = "legacy-text"
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:11`](../../include/lo6rs/formats/legacy_text.hpp#L11)
+Source: [`include/lo6rs/formats/legacy_text.hpp:12`](../../include/lo6rs/formats/legacy_text.hpp#L12)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1abd1427f88f9fc035e98083ed0932ec44"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:11`](../../include/lo6rs/formats
 std::string_view lo6rs::serialization::CLegacyText::LABEL = "Legacy counted text"
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:11`](../../include/lo6rs/formats/legacy_text.hpp#L11)
+Source: [`include/lo6rs/formats/legacy_text.hpp:12`](../../include/lo6rs/formats/legacy_text.hpp#L12)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a11519080e90a08b9a6d631cd7afc4d33"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:11`](../../include/lo6rs/formats
 bool lo6rs::serialization::CLegacyText::HUMAN_READABLE = true
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:12`](../../include/lo6rs/formats/legacy_text.hpp#L12)
+Source: [`include/lo6rs/formats/legacy_text.hpp:13`](../../include/lo6rs/formats/legacy_text.hpp#L13)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1adb5bec2b5d982f3aa13931b93ff8fba0"></a>
 
@@ -53,7 +53,37 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:12`](../../include/lo6rs/formats
 bool lo6rs::serialization::CLegacyText::GENERIC_REFERENCE_SCAN = true
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:14`](../../include/lo6rs/formats/legacy_text.hpp#L14)
+Source: [`include/lo6rs/formats/legacy_text.hpp:15`](../../include/lo6rs/formats/legacy_text.hpp#L15)
+
+<a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1acd4da7dc59ac5d5089807b8f97b75e12"></a>
+
+### readGenericImpl
+
+```cpp
+static CResult< CGenericValue > lo6rs::serialization::CLegacyText::readGenericImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/legacy_text.hpp:16`](../../include/lo6rs/formats/legacy_text.hpp#L16)
+
+<a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a7cd94922604425b71bfda0b1eada84f2"></a>
+
+### writeGenericImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CLegacyText::writeGenericImpl(std::ostream &out, const CGenericValue &value, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/legacy_text.hpp:20`](../../include/lo6rs/formats/legacy_text.hpp#L20)
+
+<a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1af5a2c72abfa39fe45da570d488ba8d2e"></a>
+
+### completeGenericValueImpl
+
+```cpp
+static CResult< bool > lo6rs::serialization::CLegacyText::completeGenericValueImpl(std::istream &in, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/legacy_text.hpp:39`](../../include/lo6rs/formats/legacy_text.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aee8d0bd0ed699ce1cfe584c90561bb68"></a>
 
@@ -63,7 +93,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:14`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::beginWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:15`](../../include/lo6rs/formats/legacy_text.hpp#L15)
+Source: [`include/lo6rs/formats/legacy_text.hpp:52`](../../include/lo6rs/formats/legacy_text.hpp#L52)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aa1f88d920984b7f74208fa0f4c603101"></a>
 
@@ -73,7 +105,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:15`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::endWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:18`](../../include/lo6rs/formats/legacy_text.hpp#L18)
+Source: [`include/lo6rs/formats/legacy_text.hpp:58`](../../include/lo6rs/formats/legacy_text.hpp#L58)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aadc77d15d5f53b5d12c8c63dfa869bed"></a>
 
@@ -83,7 +117,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:18`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::fieldWrite(std::ostream &s, std::string_view n)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:21`](../../include/lo6rs/formats/legacy_text.hpp#L21)
+Source: [`include/lo6rs/formats/legacy_text.hpp:64`](../../include/lo6rs/formats/legacy_text.hpp#L64)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a1627be60457270c68a19abf38063c122"></a>
 
@@ -93,7 +129,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:21`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::fieldEndWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:26`](../../include/lo6rs/formats/legacy_text.hpp#L26)
+Source: [`include/lo6rs/formats/legacy_text.hpp:70`](../../include/lo6rs/formats/legacy_text.hpp#L70)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a56b6517d9ee77bd1880d29085bf01d5a"></a>
 
@@ -103,7 +141,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:26`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::beginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:29`](../../include/lo6rs/formats/legacy_text.hpp#L29)
+Source: [`include/lo6rs/formats/legacy_text.hpp:76`](../../include/lo6rs/formats/legacy_text.hpp#L76)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a90b50f5108e820d20d24ed290d4e089e"></a>
 
@@ -113,7 +153,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:29`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::endRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:32`](../../include/lo6rs/formats/legacy_text.hpp#L32)
+Source: [`include/lo6rs/formats/legacy_text.hpp:82`](../../include/lo6rs/formats/legacy_text.hpp#L82)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1ac1a449ab041187af4ad296f4f1167576"></a>
 
@@ -123,7 +165,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:32`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::fieldRead(std::istream &s, std::string_view n)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:35`](../../include/lo6rs/formats/legacy_text.hpp#L35)
+Source: [`include/lo6rs/formats/legacy_text.hpp:88`](../../include/lo6rs/formats/legacy_text.hpp#L88)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1ac6df3428e9304bf698d99d4b8a164985"></a>
 
@@ -133,7 +177,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:35`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::fieldEndRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:40`](../../include/lo6rs/formats/legacy_text.hpp#L40)
+Source: [`include/lo6rs/formats/legacy_text.hpp:94`](../../include/lo6rs/formats/legacy_text.hpp#L94)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aff747aa8d9c6cc4749e5873c1c48bab5"></a>
 
@@ -143,7 +189,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:40`](../../include/lo6rs/formats
 static std::optional< std::string > lo6rs::serialization::CLegacyText::nextField(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:43`](../../include/lo6rs/formats/legacy_text.hpp#L43)
+Source: [`include/lo6rs/formats/legacy_text.hpp:100`](../../include/lo6rs/formats/legacy_text.hpp#L100)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aa2d167db96d409df27cd30d579cfca81"></a>
 
@@ -153,7 +201,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:43`](../../include/lo6rs/formats
 static std::optional< CFieldHeader > lo6rs::serialization::CLegacyText::nextFieldHeader(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:55`](../../include/lo6rs/formats/legacy_text.hpp#L55)
+Source: [`include/lo6rs/formats/legacy_text.hpp:106`](../../include/lo6rs/formats/legacy_text.hpp#L106)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1ace58d5f960edc4de67d2a6bb4abfabd5"></a>
 
@@ -163,7 +213,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:55`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::validatePreservedHeader(std::string_view key, std::string_view spelling, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:93`](../../include/lo6rs/formats/legacy_text.hpp#L93)
+Source: [`include/lo6rs/formats/legacy_text.hpp:112`](../../include/lo6rs/formats/legacy_text.hpp#L112)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a124fe9c3d5531285dc842bea0ce28db4"></a>
 
@@ -173,7 +225,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:93`](../../include/lo6rs/formats
 static void lo6rs::serialization::CLegacyText::writePreservedHeader(std::ostream &s, std::string_view key, std::string_view spelling, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:103`](../../include/lo6rs/formats/legacy_text.hpp#L103)
+Source: [`include/lo6rs/formats/legacy_text.hpp:119`](../../include/lo6rs/formats/legacy_text.hpp#L119)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1ac8a28aeb092f422cbc811918fdee0269"></a>
 
@@ -183,7 +237,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:103`](../../include/lo6rs/format
 static std::string lo6rs::serialization::CLegacyText::readLayoutSpace(std::istream &s, std::size_t budget)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:109`](../../include/lo6rs/formats/legacy_text.hpp#L109)
+Source: [`include/lo6rs/formats/legacy_text.hpp:126`](../../include/lo6rs/formats/legacy_text.hpp#L126)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a6fc60ae8881e7371177cd4ff2ff97906"></a>
 
@@ -193,7 +249,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:109`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::writeLayoutSpace(std::ostream &s, std::string_view space, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:119`](../../include/lo6rs/formats/legacy_text.hpp#L119)
+Source: [`include/lo6rs/formats/legacy_text.hpp:132`](../../include/lo6rs/formats/legacy_text.hpp#L132)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a9a37779ed0709def571b532a3e5bbae3"></a>
 
@@ -203,7 +261,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:119`](../../include/lo6rs/format
 static const CNamedFieldLayoutCodec & lo6rs::serialization::CLegacyText::layoutCodec()
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:128`](../../include/lo6rs/formats/legacy_text.hpp#L128)
+Source: [`include/lo6rs/formats/legacy_text.hpp:138`](../../include/lo6rs/formats/legacy_text.hpp#L138)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a21ad0a9cb047860df091b733227393cc"></a>
 
@@ -213,7 +273,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:128`](../../include/lo6rs/format
 static CGenericValue lo6rs::serialization::CLegacyText::readGeneric(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:149`](../../include/lo6rs/formats/legacy_text.hpp#L149)
+Source: [`include/lo6rs/formats/legacy_text.hpp:163`](../../include/lo6rs/formats/legacy_text.hpp#L163)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a7d7c8684e5743288c2f1574633b61c78"></a>
 
@@ -223,7 +285,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:149`](../../include/lo6rs/format
 static bool lo6rs::serialization::CLegacyText::completeGenericValue(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:152`](../../include/lo6rs/formats/legacy_text.hpp#L152)
+Source: [`include/lo6rs/formats/legacy_text.hpp:168`](../../include/lo6rs/formats/legacy_text.hpp#L168)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a888918eaecec4e304bf445280ea32ed6"></a>
 
@@ -233,7 +297,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:152`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::writeGeneric(std::ostream &s, const CGenericValue &value, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:159`](../../include/lo6rs/formats/legacy_text.hpp#L159)
+Source: [`include/lo6rs/formats/legacy_text.hpp:173`](../../include/lo6rs/formats/legacy_text.hpp#L173)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a7304237db2d3ce310729266c4b0bb572"></a>
 
@@ -244,7 +310,9 @@ template <class T>
 static void lo6rs::serialization::CLegacyText::scalarWrite(std::ostream &s, T v)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:170`](../../include/lo6rs/formats/legacy_text.hpp#L170)
+Source: [`include/lo6rs/formats/legacy_text.hpp:178`](../../include/lo6rs/formats/legacy_text.hpp#L178)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a0aa36ef8cff799f89ed260a8a4cf1001"></a>
 
@@ -255,7 +323,9 @@ template <class T>
 static T lo6rs::serialization::CLegacyText::scalarRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:176`](../../include/lo6rs/formats/legacy_text.hpp#L176)
+Source: [`include/lo6rs/formats/legacy_text.hpp:185`](../../include/lo6rs/formats/legacy_text.hpp#L185)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1ae7d67306a1a130e0431d3da448234dda"></a>
 
@@ -265,7 +335,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:176`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:182`](../../include/lo6rs/formats/legacy_text.hpp#L182)
+Source: [`include/lo6rs/formats/legacy_text.hpp:192`](../../include/lo6rs/formats/legacy_text.hpp#L192)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a4bceaed9dedf80c4f56ba2250e913f7d"></a>
 
@@ -276,7 +348,9 @@ template <class S>
 static S lo6rs::serialization::CLegacyText::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:185`](../../include/lo6rs/formats/legacy_text.hpp#L185)
+Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/formats/legacy_text.hpp#L196)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a489c7fd511f9bb46b6b38f0389f27a17"></a>
 
@@ -286,7 +360,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:185`](../../include/lo6rs/format
 static std::string lo6rs::serialization::CLegacyText::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:188`](../../include/lo6rs/formats/legacy_text.hpp#L188)
+Source: [`include/lo6rs/formats/legacy_text.hpp:200`](../../include/lo6rs/formats/legacy_text.hpp#L200)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a73f66284b28b5d9b72209daa98f97807"></a>
 
@@ -296,7 +372,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:188`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:191`](../../include/lo6rs/formats/legacy_text.hpp#L191)
+Source: [`include/lo6rs/formats/legacy_text.hpp:204`](../../include/lo6rs/formats/legacy_text.hpp#L204)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a0ab320c4620416b2c4488be0c8ba63f2"></a>
 
@@ -306,7 +384,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:191`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceItemWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/formats/legacy_text.hpp#L196)
+Source: [`include/lo6rs/formats/legacy_text.hpp:211`](../../include/lo6rs/formats/legacy_text.hpp#L211)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1aab373de50364a60000175f550c081d0d"></a>
 
@@ -316,7 +396,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:196`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceEndWrite(std::ostream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:199`](../../include/lo6rs/formats/legacy_text.hpp#L199)
+Source: [`include/lo6rs/formats/legacy_text.hpp:217`](../../include/lo6rs/formats/legacy_text.hpp#L217)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a3b17d095d00946308a10fb42adcb3141"></a>
 
@@ -326,7 +408,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:199`](../../include/lo6rs/format
 static std::size_t lo6rs::serialization::CLegacyText::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:202`](../../include/lo6rs/formats/legacy_text.hpp#L202)
+Source: [`include/lo6rs/formats/legacy_text.hpp:223`](../../include/lo6rs/formats/legacy_text.hpp#L223)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1a7938aa78b6442aab40cbaba8619845a7"></a>
 
@@ -336,7 +420,9 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:202`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceItemRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:208`](../../include/lo6rs/formats/legacy_text.hpp#L208)
+Source: [`include/lo6rs/formats/legacy_text.hpp:231`](../../include/lo6rs/formats/legacy_text.hpp#L231)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_legacy_text_1afe551cbc7bd484b32bf65d94e40a68b9"></a>
 
@@ -346,4 +432,6 @@ Source: [`include/lo6rs/formats/legacy_text.hpp:208`](../../include/lo6rs/format
 static void lo6rs::serialization::CLegacyText::sequenceEndRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/legacy_text.hpp:211`](../../include/lo6rs/formats/legacy_text.hpp#L211)
+Source: [`include/lo6rs/formats/legacy_text.hpp:237`](../../include/lo6rs/formats/legacy_text.hpp#L237)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

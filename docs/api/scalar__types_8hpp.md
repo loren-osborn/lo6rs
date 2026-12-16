@@ -13,6 +13,8 @@ Integer, floating-point, Boolean and explicitly defaulted value descriptors.
 ## Related declarations
 
 - Class: [`lo6rs::CIntegerType`](classlo6rs_1_1_c_integer_type.md)
+- Class: [`lo6rs::CIntegerType::CValidated`](classlo6rs_1_1_c_integer_type_1_1_c_validated.md)
 - Class: [`lo6rs::CFloatType`](classlo6rs_1_1_c_float_type.md)
+- Class: [`lo6rs::CFloatType::CValidated`](classlo6rs_1_1_c_float_type_1_1_c_validated.md)
 - Class: [`lo6rs::CDefaultValueType`](classlo6rs_1_1_c_default_value_type.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)

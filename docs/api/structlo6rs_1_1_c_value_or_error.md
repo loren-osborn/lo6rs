@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/result.hpp:27`](../../include/lo6rs/result.hpp#L27)
+Source: [`include/lo6rs/result.hpp:34`](../../include/lo6rs/result.hpp#L34)
 
 ```cpp
 template <class T, class Err>
@@ -22,6 +22,17 @@ Copy construction shares immutable diagnostics and copies successful values acco
 
 ## Members
 
+<a name="structlo6rs_1_1_c_value_or_error_1a66e6b3583c0f8e7cf383f8e03a4ff4e4"></a>
+
+### detail::CReportedFailure
+
+```cpp
+template <class E>
+friend class detail::CReportedFailure
+```
+
+Source: [`include/lo6rs/result.hpp:41`](../../include/lo6rs/result.hpp#L41)
+
 <a name="structlo6rs_1_1_c_value_or_error_1adc55352ded43483c76f88e52f29b7b2a"></a>
 
 ### CValueOrError
@@ -30,7 +41,7 @@ Copy construction shares immutable diagnostics and copies successful values acco
 lo6rs::CValueOrError< T, Err >::CValueOrError(T value)
 ```
 
-Source: [`include/lo6rs/result.hpp:62`](../../include/lo6rs/result.hpp#L62)
+Source: [`include/lo6rs/result.hpp:73`](../../include/lo6rs/result.hpp#L73)
 
 <a name="structlo6rs_1_1_c_value_or_error_1aa3b319e3934a998ad5778990917ab711"></a>
 
@@ -40,7 +51,7 @@ Source: [`include/lo6rs/result.hpp:62`](../../include/lo6rs/result.hpp#L62)
 lo6rs::CValueOrError< T, Err >::CValueOrError(const CValueOrError &)=default
 ```
 
-Source: [`include/lo6rs/result.hpp:63`](../../include/lo6rs/result.hpp#L63)
+Source: [`include/lo6rs/result.hpp:74`](../../include/lo6rs/result.hpp#L74)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a42d9165c142d5b311702e936daad8186"></a>
 
@@ -50,7 +61,7 @@ Source: [`include/lo6rs/result.hpp:63`](../../include/lo6rs/result.hpp#L63)
 lo6rs::CValueOrError< T, Err >::CValueOrError(CValueOrError &&)=default
 ```
 
-Source: [`include/lo6rs/result.hpp:64`](../../include/lo6rs/result.hpp#L64)
+Source: [`include/lo6rs/result.hpp:75`](../../include/lo6rs/result.hpp#L75)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a447f0c78eb3665f2d5a80613ab0950a0"></a>
 
@@ -60,7 +71,7 @@ Source: [`include/lo6rs/result.hpp:64`](../../include/lo6rs/result.hpp#L64)
 CValueOrError & lo6rs::CValueOrError< T, Err >::operator=(const CValueOrError &)=delete
 ```
 
-Source: [`include/lo6rs/result.hpp:65`](../../include/lo6rs/result.hpp#L65)
+Source: [`include/lo6rs/result.hpp:76`](../../include/lo6rs/result.hpp#L76)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a28f2463238f119837bc098ba0ea25ef0"></a>
 
@@ -70,7 +81,7 @@ Source: [`include/lo6rs/result.hpp:65`](../../include/lo6rs/result.hpp#L65)
 CValueOrError & lo6rs::CValueOrError< T, Err >::operator=(CValueOrError &&)=delete
 ```
 
-Source: [`include/lo6rs/result.hpp:66`](../../include/lo6rs/result.hpp#L66)
+Source: [`include/lo6rs/result.hpp:77`](../../include/lo6rs/result.hpp#L77)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a4c1450537bf402d8af45c5e246c10b0b"></a>
 
@@ -80,7 +91,7 @@ Source: [`include/lo6rs/result.hpp:66`](../../include/lo6rs/result.hpp#L66)
 bool lo6rs::CValueOrError< T, Err >::encounteredError() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:68`](../../include/lo6rs/result.hpp#L68)
+Source: [`include/lo6rs/result.hpp:79`](../../include/lo6rs/result.hpp#L79)
 
 <a name="structlo6rs_1_1_c_value_or_error_1adfe5155fc6e72c25041dcc31454ab68d"></a>
 
@@ -90,7 +101,7 @@ Source: [`include/lo6rs/result.hpp:68`](../../include/lo6rs/result.hpp#L68)
 bool lo6rs::CValueOrError< T, Err >::hasValue() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:71`](../../include/lo6rs/result.hpp#L71)
+Source: [`include/lo6rs/result.hpp:82`](../../include/lo6rs/result.hpp#L82)
 
 <a name="structlo6rs_1_1_c_value_or_error_1aba9e17027efeb76fbdfca169fd3f23d4"></a>
 
@@ -100,7 +111,7 @@ Source: [`include/lo6rs/result.hpp:71`](../../include/lo6rs/result.hpp#L71)
 const T * lo6rs::CValueOrError< T, Err >::getValue() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:74`](../../include/lo6rs/result.hpp#L74)
+Source: [`include/lo6rs/result.hpp:85`](../../include/lo6rs/result.hpp#L85)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a28dde3e9c3d1c3e9f31aae4eb6bb52b0"></a>
 
@@ -110,7 +121,7 @@ Source: [`include/lo6rs/result.hpp:74`](../../include/lo6rs/result.hpp#L74)
 const Err * lo6rs::CValueOrError< T, Err >::getError() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:78`](../../include/lo6rs/result.hpp#L78)
+Source: [`include/lo6rs/result.hpp:89`](../../include/lo6rs/result.hpp#L89)
 
 The original typed diagnostic, without outer propagation frames.
 
@@ -122,7 +133,7 @@ The original typed diagnostic, without outer propagation frames.
 std::shared_ptr< const Err > lo6rs::CValueOrError< T, Err >::shareError() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:84`](../../include/lo6rs/result.hpp#L84)
+Source: [`include/lo6rs/result.hpp:95`](../../include/lo6rs/result.hpp#L95)
 
 Retain the original immutable diagnostic independently of this result.
 
@@ -134,9 +145,21 @@ Retain the original immutable diagnostic independently of this result.
 const CErrorContext * lo6rs::CValueOrError< T, Err >::context() const noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:90`](../../include/lo6rs/result.hpp#L90)
+Source: [`include/lo6rs/result.hpp:101`](../../include/lo6rs/result.hpp#L101)
 
 Complete diagnostic context for this outcome, outermost frame first.
+
+<a name="structlo6rs_1_1_c_value_or_error_1a8c1064d379dac6f6956e9c7ba4b23074"></a>
+
+### shareContext
+
+```cpp
+std::shared_ptr< const CErrorContext > lo6rs::CValueOrError< T, Err >::shareContext() const noexcept
+```
+
+Source: [`include/lo6rs/result.hpp:108`](../../include/lo6rs/result.hpp#L108)
+
+Retain full diagnostic context independently of the result, including any migration-era frames appended on ascent.
 
 <a name="structlo6rs_1_1_c_value_or_error_1ad3d019cf1e8cb5649401b8788fa9b5ae"></a>
 
@@ -146,7 +169,7 @@ Complete diagnostic context for this outcome, outermost frame first.
 std::string lo6rs::CValueOrError< T, Err >::describeError() const
 ```
 
-Source: [`include/lo6rs/result.hpp:96`](../../include/lo6rs/result.hpp#L96)
+Source: [`include/lo6rs/result.hpp:114`](../../include/lo6rs/result.hpp#L114)
 
 Render the complete failure, including context added by propagation.
 
@@ -158,7 +181,7 @@ Render the complete failure, including context added by propagation.
 const T & lo6rs::CValueOrError< T, Err >::value() const &noexcept
 ```
 
-Source: [`include/lo6rs/result.hpp:100`](../../include/lo6rs/result.hpp#L100)
+Source: [`include/lo6rs/result.hpp:118`](../../include/lo6rs/result.hpp#L118)
 
 Checked read-only success access; misuse is a programming error.
 
@@ -170,7 +193,7 @@ Checked read-only success access; misuse is a programming error.
 const T & lo6rs::CValueOrError< T, Err >::value() const &&=delete
 ```
 
-Source: [`include/lo6rs/result.hpp:106`](../../include/lo6rs/result.hpp#L106)
+Source: [`include/lo6rs/result.hpp:124`](../../include/lo6rs/result.hpp#L124)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a23f021e24d7b38e5f86b035054db237e"></a>
 
@@ -180,7 +203,7 @@ Source: [`include/lo6rs/result.hpp:106`](../../include/lo6rs/result.hpp#L106)
 static CValueOrError lo6rs::CValueOrError< T, Err >::failure(std::unique_ptr< Err > error_ptr)
 ```
 
-Source: [`include/lo6rs/result.hpp:109`](../../include/lo6rs/result.hpp#L109)
+Source: [`include/lo6rs/result.hpp:127`](../../include/lo6rs/result.hpp#L127)
 
 Publish an exclusively owned diagnostic as immutable shared state.
 
@@ -192,7 +215,7 @@ Publish an exclusively owned diagnostic as immutable shared state.
 static CValueOrError lo6rs::CValueOrError< T, Err >::failure(std::unique_ptr< Err > error_ptr, CErrorFrame frame)
 ```
 
-Source: [`include/lo6rs/result.hpp:116`](../../include/lo6rs/result.hpp#L116)
+Source: [`include/lo6rs/result.hpp:132`](../../include/lo6rs/result.hpp#L132)
 
 <a name="structlo6rs_1_1_c_value_or_error_1a151e1f6b8919dc0195c3ccce7177caa2"></a>
 
@@ -204,7 +227,7 @@ static CValueOrError lo6rs::CValueOrError< T, Err >::propagateFailure(const CVal
 requires std::derived_from<E, Err>
 ```
 
-Source: [`include/lo6rs/result.hpp:126`](../../include/lo6rs/result.hpp#L126)
+Source: [`include/lo6rs/result.hpp:142`](../../include/lo6rs/result.hpp#L142)
 
 Propagate a failure without consuming or changing its original result.
 
@@ -220,4 +243,4 @@ static CValueOrError lo6rs::CValueOrError< T, Err >::propagateFailure(const CVal
 requires std::derived_from<E, Err>
 ```
 
-Source: [`include/lo6rs/result.hpp:132`](../../include/lo6rs/result.hpp#L132)
+Source: [`include/lo6rs/result.hpp:148`](../../include/lo6rs/result.hpp#L148)

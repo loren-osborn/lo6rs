@@ -17,6 +17,7 @@ template <class Tag> class CContextListIndex;
 namespace detail {
 #if LO6RS_HAS_EXCEPTIONS
 // Only the legacy interface translates the new diagnostics to its historical catches.
+/// @exceptionsonly
 template <class T> T legacy_property_result(CResult<T> result) {
     if (const auto* error_ptr = result.getError()) {
         if (error_ptr->code() == ErrorCode::PROPERTY_RANGE_VIOLATION)
@@ -114,6 +115,7 @@ template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_
 /// The base deliberately retains generic lifetime hooks and identity-only equality.
 template <class T> class CNativeTypeBase : public CType {
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void restoreNative(void* ptr, const T& value) const {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(ptr);
@@ -132,6 +134,7 @@ protected:
         (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
          detail::CSafeCopyAssignment<T>::value);
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructNativeCopy(void* ptr, const T& value) const {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             if constexpr (memory::is_pmr_value<T>)
@@ -216,6 +219,7 @@ public:
         return fallbackFromDouble<false>(value);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     memory::any capFallbackFromDouble(double value) const
         requires(FALLBACK_DOUBLE)
     {
@@ -256,6 +260,7 @@ public:
         return fallbackFromWord<false>(bits);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     memory::any capFallbackFromWord(std::uint64_t bits) const
         requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
     {
@@ -467,7 +472,9 @@ public:
         return CType::writeImpl(out, ptr, f, c, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const void*) const override {}
+    /// @exceptionsonly
     memory::any defaultValue() const override {
         if constexpr (memory::is_pmr_value<T>) {
             T v(memory::resource());
@@ -480,12 +487,14 @@ public:
         } else
             throw std::logic_error("type has no copyable default");
     }
+    /// @exceptionsonly
     void validateBoxed(const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             validate(&memory::any_cast<const T&>(a));
         else
             throw std::logic_error("type has no boxed value");
     }
+    /// @exceptionsonly
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                             const serialization::CContext& c) const override {
         if (supportsResultIO(f, c)) {
@@ -503,6 +512,7 @@ public:
         } else
             throw std::logic_error("type has no default value");
     }
+    /// @exceptionsonly
     void writeValue(std::ostream& s, const memory::any& a, const serialization::CFormat& f,
                     const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
@@ -510,6 +520,7 @@ public:
         else
             throw std::logic_error("type has no copyable value");
     }
+    /// @exceptionsonly
     memory::any readValue(std::istream& s, const void* current_value_ptr,
                           const serialization::CFormat& f,
                           const serialization::CContext& c) const override {
@@ -528,6 +539,7 @@ public:
         } else
             throw std::logic_error("value is not copyable");
     }
+    /// @exceptionsonly
     memory::any copyValue(const void* ptr) const override {
         if constexpr (memory::is_pmr_value<T>)
             return memory::any(T(*static_cast<const T*>(ptr), memory::resource()));
@@ -536,6 +548,7 @@ public:
         else
             throw std::logic_error("value is not copyable");
     }
+    /// @exceptionsonly
     memory::any copyBoxed(const memory::any& value) const override {
         if constexpr (memory::is_pmr_value<T>)
             return copyValue(&memory::any_cast<const T&>(value));
@@ -547,6 +560,7 @@ public:
         return std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructOwnedValue(void* ptr, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validateBoxed(a);
@@ -562,6 +576,7 @@ public:
             std::terminate();
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void restoreValue(void* ptr, const memory::any& a) const override {
         if (supportsResultValueOperations()) {
             CCallStackDebugContext ctx;
@@ -574,6 +589,7 @@ public:
         else
             throw std::logic_error("value is not copy assignable");
     }
+    /// @exceptionsonly
     void assignValue(void* ptr, const memory::any& a) const override {
         if (supportsResultValueOperations()) {
             CCallStackDebugContext ctx;
@@ -590,12 +606,14 @@ public:
             throw memory::bad_any_cast();
         }
     }
+    /// @exceptionsonly
     void restoreNativeValue(void* ptr, const void* source_ptr) const override {
         if (supportsDirectNativeAssignment() && ptr != source_ptr)
             restoreNative(ptr, *static_cast<const T*>(source_ptr));
         else
             CType::restoreNativeValue(ptr, source_ptr);
     }
+    /// @exceptionsonly
     void assignNativeValue(void* ptr, const void* source_ptr) const override {
         if (supportsDirectNativeAssignment() && ptr != source_ptr) {
             validate(source_ptr);
@@ -603,6 +621,7 @@ public:
         } else
             CType::assignNativeValue(ptr, source_ptr);
     }
+    /// @exceptionsonly
     void write(std::ostream& s, const void* ptr, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (supportsResultIO(f, c)) {
@@ -617,6 +636,7 @@ public:
         } else
             throw serialization::CLegacyException("type has no serialization contract");
     }
+    /// @exceptionsonly
     void read(std::istream& s, void* ptr, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if (supportsResultIO(f, c)) {
@@ -664,6 +684,7 @@ public:
             return CType::defaultValueImpl(ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructDefaultOwnedValue(void* ptr) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
                       !std::is_same_v<T, memory::any>) {
@@ -677,6 +698,7 @@ public:
         }
         CType::constructDefaultOwnedValue(ptr);
     }
+    /// @exceptionsonly
     void copyConstructOwnedValue(void* destination_ptr, const void* source_ptr) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             this->validate(source_ptr);
@@ -744,30 +766,39 @@ public:
         return this == &r;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const void*) const override {}
+    /// @exceptionsonly
     memory::any readDefault(std::istream&, const serialization::CFormat&,
                             const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
+    /// @exceptionsonly
     void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
                     const serialization::CContext&) const override {}
+    /// @exceptionsonly
     memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
                           const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
+    /// @exceptionsonly
     memory::any copyValue(const void*) const override {
         return {};
     }
+    /// @exceptionsonly
     void assignValue(void*, const memory::any&) const override {
         throw std::logic_error("void is not assignable");
     }
+    /// @exceptionsonly
     void restoreValue(void*, const memory::any&) const override {
         throw std::logic_error("void is not assignable");
     }
+    /// @exceptionsonly
     void write(std::ostream&, const void*, const serialization::CFormat&,
                const serialization::CContext&) const override {
         throw serialization::CLegacyException("void cannot be serialized");
     }
+    /// @exceptionsonly
     void read(std::istream&, void*, const serialization::CFormat&,
               const serialization::CContext&) const override {
         throw serialization::CLegacyException("void cannot be deserialized");
@@ -808,6 +839,7 @@ template <class T> [[nodiscard]] CResult<TypedType<T>> tryCanonicalType(TypedTyp
     return detail::intern_type<T>(std::move(candidate));
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     const auto result = tryCanonicalType<T>(std::move(candidate));
     if (result.encounteredError())

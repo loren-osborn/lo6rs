@@ -14,6 +14,8 @@ Immutable compiled value bindings and per-document dispatch.
 
 - Class: [`lo6rs::serialization::CStreamValueConfiguration`](structlo6rs_1_1serialization_1_1_c_stream_value_configuration.md)
 - Class: [`lo6rs::serialization::CCompiledStreamValues`](classlo6rs_1_1serialization_1_1_c_compiled_stream_values.md)
+- Class: [`lo6rs::serialization::CCompiledStreamValues::CUnchecked`](structlo6rs_1_1serialization_1_1_c_compiled_stream_values_1_1_c_unchecked.md)
 - Class: [`lo6rs::serialization::CStreamValueSession`](classlo6rs_1_1serialization_1_1_c_stream_value_session.md)
+- Class: [`lo6rs::serialization::CStreamValueSession::CValidated`](structlo6rs_1_1serialization_1_1_c_stream_value_session_1_1_c_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

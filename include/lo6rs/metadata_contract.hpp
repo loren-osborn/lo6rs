@@ -71,10 +71,12 @@ public:
         return validateImpl(context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     [[nodiscard]] static CName create(std::string_view p, std::string_view h) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         return detail::take_fresh_success(createImpl(CName(CUnchecked{}, p, h), context));
     }
+    /// @throwingoptin
     [[nodiscard]] static CName create(std::string_view p) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
         return detail::take_fresh_success(createImpl(CName(CUnchecked{}, p), context));
@@ -144,6 +146,7 @@ public:
         return createImpl(definitions, context);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     [[nodiscard]] static CMetadataSchema
     create(std::initializer_list<CMetadataDefinition> definitions) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -228,11 +231,13 @@ tryRequireMetadataValue(const MetadataValues& values, std::string_view key) {
     return detail::append_metadata_impl(values, key, std::move(value), owner, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline const CMetadataValue& requireMetadataValue(const MetadataValues& values,
                                                   std::string_view key) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return *detail::take_fresh_success(detail::require_metadata_value_impl(values, key, context));
 }
+/// @throwingoptin
 inline void appendMetadata(MetadataValues& values, std::string_view key, memory::any value,
                            std::string_view owner) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -243,6 +248,7 @@ inline void appendMetadata(MetadataValues& values, std::string_view key, memory:
 // Legacy reflection callers still require these native exception categories.
 // Do not expose them in compiler-exception-disabled builds; callers must migrate.
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline const CMetadataValue& require_metadata_value(const MetadataValues& values,
                                                     std::string_view key) {
     auto result = tryRequireMetadataValue(values, key);
@@ -250,6 +256,7 @@ inline const CMetadataValue& require_metadata_value(const MetadataValues& values
         throw std::out_of_range(result.getError()->what());
     return *result.value();
 }
+/// @exceptionsonly
 inline void append_metadata(MetadataValues& values, std::string_view key, memory::any value,
                             std::string_view owner) {
     auto result = tryAppendMetadata(values, key, std::move(value), owner);

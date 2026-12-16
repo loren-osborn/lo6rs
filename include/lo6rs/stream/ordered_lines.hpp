@@ -72,10 +72,12 @@ public:
         return std::string_view(m_bytes).substr(m_value);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::string_view name() const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(nameImpl(ctx));
     }
+    /// @exceptionsonly
     std::string_view value() const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(valueImpl(ctx));
@@ -260,6 +262,7 @@ public:
         return grammar;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     explicit COrderedLineGrammar(COrderedLineOptions options) : m_options(std::move(options)) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateOptionsImpl(ctx));
@@ -523,48 +526,58 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional adapters for existing record and object consumers.
+    /// @exceptionsonly
     COrderedLineDocument read(std::istream& in, std::size_t size, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, size, c, ctx));
     }
+    /// @exceptionsonly
     void validateFieldName(std::string_view name) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateFieldNameImpl(name, ctx));
     }
+    /// @exceptionsonly
     std::size_t fieldValueBudget(std::string_view name, std::size_t remaining,
                                  const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(fieldValueBudgetImpl(name, remaining, c, ctx));
     }
+    /// @exceptionsonly
     COrderedLineRecord readField(std::istream& in, std::size_t remaining,
                                  const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readFieldImpl(in, remaining, c, ctx));
     }
+    /// @exceptionsonly
     COrderedLineDocument readBlock(std::istream& in, std::size_t remaining,
                                    const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readBlockImpl(in, remaining, c, ctx));
     }
+    /// @exceptionsonly
     std::string blockBody(const COrderedLineDocument& document, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(blockBodyImpl(document, c, ctx));
     }
+    /// @exceptionsonly
     std::string encodeBlock(std::string_view name, std::string_view tag, std::string_view body,
                             std::size_t remaining, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeBlockImpl(name, tag, body, remaining, c, ctx));
     }
+    /// @exceptionsonly
     std::string encodeField(std::string_view name, std::optional<std::string_view> value,
                             std::size_t remaining, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeFieldImpl(name, value, remaining, c, ctx));
     }
+    /// @exceptionsonly
     COrderedLineDocument withValue(const COrderedLineDocument& document, std::size_t index,
                                    std::string_view value, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(withValueImpl(document, index, value, c, ctx));
     }
+    /// @exceptionsonly
     void write(std::ostream& out, const COrderedLineDocument& document,
                const CContext& c = {}) const {
         CCallStackDebugContext ctx;

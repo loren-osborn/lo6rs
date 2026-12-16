@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/native_function.hpp:61`](../../include/ilcpl/native_function.hpp#L61)
+Source: [`include/ilcpl/native_function.hpp:57`](../../include/ilcpl/native_function.hpp#L57)
 
 ```cpp
 template <auto Function, ReturnLifetime Lifetime, class Pointer = decltype(Function)>

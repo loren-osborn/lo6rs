@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/numeric.hpp:142`](../../include/lo6rs/stream/numeric.hpp#L142)
+Source: [`include/lo6rs/stream/numeric.hpp:129`](../../include/lo6rs/stream/numeric.hpp#L129)
 
 ```cpp
 template <std::floating_point T>
@@ -26,7 +26,7 @@ The codec owns significance order and the cursor owns physical packing. No round
 lo6rs::serialization::CBitFloatingCodec< T >::CBitFloatingCodec(StreamValueBitOrder order)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:159`](../../include/lo6rs/stream/numeric.hpp#L159)
+Source: [`include/lo6rs/stream/numeric.hpp:146`](../../include/lo6rs/stream/numeric.hpp#L146)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a676115b7a2cf2e806969db35a7891285"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:159`](../../include/lo6rs/stream/nume
 StreamRepresentation lo6rs::serialization::CBitFloatingCodec< T >::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:160`](../../include/lo6rs/stream/numeric.hpp#L160)
+Source: [`include/lo6rs/stream/numeric.hpp:147`](../../include/lo6rs/stream/numeric.hpp#L147)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a7e56f2d3f8728fed9a71bcd30b3ae544"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:160`](../../include/lo6rs/stream/nume
 CStreamBoundary lo6rs::serialization::CBitFloatingCodec< T >::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:163`](../../include/lo6rs/stream/numeric.hpp#L163)
+Source: [`include/lo6rs/stream/numeric.hpp:150`](../../include/lo6rs/stream/numeric.hpp#L150)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a73041962ad0b4b4b7e5d62d12e3c1c4c"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:163`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::write(CBitWriter &writer, const T &value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:166`](../../include/lo6rs/stream/numeric.hpp#L166)
+Source: [`include/lo6rs/stream/numeric.hpp:153`](../../include/lo6rs/stream/numeric.hpp#L153)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1ada83f095899de7e2596cd24319de1b88"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:166`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::read(CBitReader &reader, T &value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:169`](../../include/lo6rs/stream/numeric.hpp#L169)
+Source: [`include/lo6rs/stream/numeric.hpp:156`](../../include/lo6rs/stream/numeric.hpp#L156)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a444c55a9be28cee25d41a2e917fdc5f0"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:169`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::skip(CBitReader &reader) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:172`](../../include/lo6rs/stream/numeric.hpp#L172)
+Source: [`include/lo6rs/stream/numeric.hpp:159`](../../include/lo6rs/stream/numeric.hpp#L159)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a32e5f6a9be22160c7f68e4ebd262292e"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:172`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::write(CStreamBitWriter &writer, const T &value) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:175`](../../include/lo6rs/stream/numeric.hpp#L175)
+Source: [`include/lo6rs/stream/numeric.hpp:162`](../../include/lo6rs/stream/numeric.hpp#L162)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1af9762b23ca5a6dfee677fb4a4eccb44f"></a>
 
@@ -96,7 +96,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:175`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::read(CStreamBitReader &reader, T &value) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:178`](../../include/lo6rs/stream/numeric.hpp#L178)
+Source: [`include/lo6rs/stream/numeric.hpp:165`](../../include/lo6rs/stream/numeric.hpp#L165)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_floating_codec_1a279e99a59312cef0302dc189c8423b0d"></a>
 
@@ -106,4 +106,4 @@ Source: [`include/lo6rs/stream/numeric.hpp:178`](../../include/lo6rs/stream/nume
 StreamBitError lo6rs::serialization::CBitFloatingCodec< T >::skip(CStreamBitReader &reader) const
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:181`](../../include/lo6rs/stream/numeric.hpp#L181)
+Source: [`include/lo6rs/stream/numeric.hpp:168`](../../include/lo6rs/stream/numeric.hpp#L168)

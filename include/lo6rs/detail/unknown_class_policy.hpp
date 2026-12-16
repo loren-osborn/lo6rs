@@ -21,6 +21,7 @@ narrow_unknown_base_impl(const CClassInfo*& base, bool hinted_bool, const CClass
     return true;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted_bool,
                                 const CClassInfo& expected, std::string_view error,
                                 std::string_view name) {

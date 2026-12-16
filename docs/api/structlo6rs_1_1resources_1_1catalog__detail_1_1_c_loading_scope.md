@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:39`](../../include/lo6rs/resources/detail/operations.hpp#L39)
+Source: [`include/lo6rs/resources/detail/operations.hpp:71`](../../include/lo6rs/resources/detail/operations.hpp#L71)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:39`](../../include/lo6rs
 const CResourceList* lo6rs::resources::catalog_detail::CLoadingScope::m_pPrevious
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:40`](../../include/lo6rs/resources/detail/operations.hpp#L40)
+Source: [`include/lo6rs/resources/detail/operations.hpp:72`](../../include/lo6rs/resources/detail/operations.hpp#L72)
 
 <a name="structlo6rs_1_1resources_1_1catalog__detail_1_1_c_loading_scope_1ada1a2963472eeeb0c3e262eb5bbbf00e"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:40`](../../include/lo6rs
 lo6rs::resources::catalog_detail::CLoadingScope::CLoadingScope(const CResourceList *list_ptr)
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:41`](../../include/lo6rs/resources/detail/operations.hpp#L41)
+Source: [`include/lo6rs/resources/detail/operations.hpp:73`](../../include/lo6rs/resources/detail/operations.hpp#L73)
 
 <a name="structlo6rs_1_1resources_1_1catalog__detail_1_1_c_loading_scope_1a82215ac3d4a42dbb2bf78cc4064b2062"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/resources/detail/operations.hpp:41`](../../include/lo6rs
 lo6rs::resources::catalog_detail::CLoadingScope::~CLoadingScope()
 ```
 
-Source: [`include/lo6rs/resources/detail/operations.hpp:43`](../../include/lo6rs/resources/detail/operations.hpp#L43)
+Source: [`include/lo6rs/resources/detail/operations.hpp:75`](../../include/lo6rs/resources/detail/operations.hpp#L75)

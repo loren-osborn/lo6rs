@@ -15,8 +15,25 @@ IDs identify an exact component contract, not a C++ type name or executable from
 
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies`](classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionPlan`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_plan.md)
 
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a27b395da235a8990ce7f932313576693"></a>
+
+### tryAddDefinitionFactory
+
+```cpp
+template <class Definition, class Interface>
+CResult< std::monostate > lo6rs::serialization::CPhysicalComponentRegistry::tryAddDefinitionFactory(std::function< std::vector< std::string >(const Definition &)> dependencies, std::function< CResult< std::shared_ptr< const Interface > >(const Definition &, const CDefinitionDependencies &, CCallStackDebugContext &)> construct)
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:310`](../../include/lo6rs/physical_profiles.hpp#L310)
+
+Register a trusted factory for an exact native reflected definition class.
+
+The first callback lists all named dependencies. The second constructs an immutable component using only those dependencies. Both must be pure with respect to registry/declaration state; do not retain callback inputs. Register custom native classes before decoding their declarations. Registration never replaces a previously allowed class.
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a196d82b95dd9af90ba208e80d1484317"></a>
 
@@ -27,11 +44,7 @@ template <class Definition, class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addDefinitionFactory(std::function< std::vector< std::string >(const Definition &)> dependencies, std::function< std::shared_ptr< const Interface >(const Definition &, const CDefinitionDependencies &)> construct)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:253`](../../include/lo6rs/physical_profiles.hpp#L253)
-
-Register a trusted factory for an exact native reflected definition class.
-
-The first callback lists all named dependencies. The second constructs an immutable component using only those dependencies. Both must be pure with respect to registry/declaration state; do not retain callback inputs. Register custom native classes before decoding their declarations. Registration never replaces a previously allowed class.
+Source: [`include/lo6rs/physical_profiles.hpp:345`](../../include/lo6rs/physical_profiles.hpp#L345)
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ae3a8f04cbc2219205aa7e5aed0875ae0"></a>
 
@@ -41,7 +54,33 @@ The first callback lists all named dependencies. The second constructs an immuta
 lo6rs::serialization::CPhysicalComponentRegistry::CPhysicalComponentRegistry()
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:280`](../../include/lo6rs/physical_profiles.hpp#L280)
+Source: [`include/lo6rs/physical_profiles.hpp:368`](../../include/lo6rs/physical_profiles.hpp#L368)
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1abe7a20444afe931c802579d40da32b1d"></a>
+
+### tryResolve
+
+```cpp
+template <class Interface>
+CResult< std::shared_ptr< const Interface > > lo6rs::serialization::CPhysicalComponentRegistry::tryResolve(std::string_view id) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:673`](../../include/lo6rs/physical_profiles.hpp#L673)
+
+Resolve a registered component without changing the registry on failure.
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1aac31fc17f41275cc747abe55146d65eb"></a>
+
+### tryAddComponent
+
+```cpp
+template <class Interface>
+CResult< std::monostate > lo6rs::serialization::CPhysicalComponentRegistry::tryAddComponent(std::string id, std::shared_ptr< const Interface > component_ptr)
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:686`](../../include/lo6rs/physical_profiles.hpp#L686)
+
+Register an application-owned component under its own stable namespace.
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a04fbc3df7374b7bb4d0d8305d965109d"></a>
 
@@ -52,9 +91,19 @@ template <class Interface>
 void lo6rs::serialization::CPhysicalComponentRegistry::addComponent(std::string id, std::shared_ptr< const Interface > component_ptr)
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:512`](../../include/lo6rs/physical_profiles.hpp#L512)
+Source: [`include/lo6rs/physical_profiles.hpp:693`](../../include/lo6rs/physical_profiles.hpp#L693)
 
-Register an application-owned component under its own stable namespace.
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a77f114c20793b7f9e730d8878f38f1bc"></a>
+
+### tryConfigureProfile
+
+```cpp
+CResult< CDocumentConfiguration > lo6rs::serialization::CPhysicalComponentRegistry::tryConfigureProfile(const CPhysicalProfile &profile, const CContext &limits={}) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:741`](../../include/lo6rs/physical_profiles.hpp#L741)
+
+Resolve all slots and immutable layout choices without invoking the executable document compiler or external dictionary providers.
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ac610f55ab4ea9385ef588cbe8b9aa324"></a>
 
@@ -64,11 +113,37 @@ Register an application-owned component under its own stable namespace.
 CPreparedSerializationPlan lo6rs::serialization::CPhysicalComponentRegistry::compile(const CPhysicalProfile &profile, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:519`](../../include/lo6rs/physical_profiles.hpp#L519)
+Source: [`include/lo6rs/physical_profiles.hpp:790`](../../include/lo6rs/physical_profiles.hpp#L790)
 
-Resolve the declaration, then reuse the existing executable compiler.
+Compile an already validated component configuration.
 
-No mutable registry state is retained by the returned format.
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ae85dc54e70cab46930cdd80c58d72904"></a>
+
+### tryValidateDefinitions
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CPhysicalComponentRegistry::tryValidateDefinitions(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:885`](../../include/lo6rs/physical_profiles.hpp#L885)
+
+Check dependency order and limits without constructing or publishing components.
+
+Dependency enumerators are trusted callbacks and may still raise application errors.
+
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1a52f766cdc349c836437a21de15b99c7c"></a>
+
+### tryConfigureProfile
+
+```cpp
+CResult< CDocumentConfiguration > lo6rs::serialization::CPhysicalComponentRegistry::tryConfigureProfile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:898`](../../include/lo6rs/physical_profiles.hpp#L898)
+
+Prepare a profile with local parameterized components.
+
+Preparation uses a private registry copy; neither success nor failure changes the host registry or any previously prepared plan. Only explicitly supported definition classes may construct executable components.
 
 <a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1ab9f9438c893b1813e343e6e10322a4c6"></a>
 
@@ -78,8 +153,16 @@ No mutable registry state is retained by the returned format.
 CPreparedSerializationPlan lo6rs::serialization::CPhysicalComponentRegistry::compile(const CParameterizedPhysicalProfile &declaration, const CContext &limits={}) const
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:581`](../../include/lo6rs/physical_profiles.hpp#L581)
+Source: [`include/lo6rs/physical_profiles.hpp:921`](../../include/lo6rs/physical_profiles.hpp#L921)
 
-Prepare a profile with local parameterized components.
+<a name="classlo6rs_1_1serialization_1_1_c_physical_component_registry_1aa8b2aa0930abac2ef6b69ae50143f8fd"></a>
 
-Preparation uses a private registry copy; neither success nor failure changes the host registry or any previously prepared plan. Only explicitly supported definition classes may construct executable components.
+### tryPrepareBase
+
+```cpp
+static CResult< CDocumentConfiguration > lo6rs::serialization::CPhysicalComponentRegistry::tryPrepareBase(const CPhysicalProfile &profile, const CContext &limits={})
+```
+
+Source: [`include/lo6rs/physical_profiles.hpp:699`](../../include/lo6rs/physical_profiles.hpp#L699)
+
+Validate the declaration's structure, limits and base without invoking component factories or applying executable layout policies.

@@ -13,5 +13,6 @@ Fixed-width bit codecs and bounded bridges to existing byte codecs.
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CBitUnsignedCodec`](classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec.md)
+- Class: [`lo6rs::serialization::CBitUnsignedCodec::CUnchecked`](structlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1_1_c_unchecked.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

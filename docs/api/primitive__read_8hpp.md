@@ -12,6 +12,7 @@ Result-first primitive reads without reflection or compiler RTTI.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::CInvalidBooleanError`](structlo6rs_1_1serialization_1_1_c_invalid_boolean_error.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

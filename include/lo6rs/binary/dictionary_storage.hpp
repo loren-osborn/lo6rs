@@ -41,6 +41,7 @@ validate_stored_dictionary_codecs_impl(const std::shared_ptr<const CStreamIndexC
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void
 validate_stored_dictionary_codecs(const std::shared_ptr<const CStreamIndexCodec>& count_ptr,
                                   const std::shared_ptr<const CStreamStringCodec>& entry_ptr) {
@@ -92,6 +93,7 @@ public:
                                             std::move(entry_ptr));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CStoredStringDictionaryCodec(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                                  std::shared_ptr<const CStreamStringCodec> entry_ptr)
         : CStoredStringDictionaryCodec(CValidated{}, std::move(count_ptr), std::move(entry_ptr)) {
@@ -198,20 +200,24 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary compatibility entry points for unmigrated document/Wire callers.
+    /// @exceptionsonly
     std::string encode(const memory::Vector<std::string>& entries, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(entries, c, ctx));
     }
+    /// @exceptionsonly
     void write(std::ostream& out, const memory::Vector<std::string>& entries,
                const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, entries, c, ctx));
     }
+    /// @exceptionsonly
     memory::Vector<std::string> read(std::istream& in, std::size_t extent,
                                      const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(readImpl(in, extent, c, ctx));
     }
+    /// @exceptionsonly
     memory::Vector<std::string> decode(std::string_view bytes, const CContext& c = {}) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(decodeImpl(bytes, c, ctx));
@@ -224,6 +230,7 @@ using CExternalDictionaryBytesProvider = std::function<std::optional<std::string
 /// Bridge independent storage to the existing external ordered string provider.
 /// Both callback and codec are retained; no I/O occurs during configuration.
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CExternalStringDictionaryProvider
 stored_string_dictionary_provider(std::shared_ptr<const CStoredStringDictionaryCodec> codec_ptr,
                                   CExternalDictionaryBytesProvider source) {

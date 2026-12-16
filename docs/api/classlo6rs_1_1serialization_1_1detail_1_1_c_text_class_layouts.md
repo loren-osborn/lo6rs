@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:203`](../../include/lo6rs/detail/text_class_layouts.hpp#L203)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:209`](../../include/lo6rs/detail/text_class_layouts.hpp#L209)
 
 Operation-local parent-first inventory of selected reflected class layouts.
 Text class/field spellings identify entries; type descriptions reuse the existing semantic shape vocabulary (including programmatic reference names). This is layout evidence, not a native binding or full [CType](classlo6rs_1_1_c_type.md) declaration.
@@ -21,7 +21,7 @@ Text class/field spellings identify entries; type descriptions reuse the existin
 lo6rs::serialization::detail::CTextClassLayouts::CTextClassLayouts(const CContext &c, TextLayoutEvidence evidence)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:320`](../../include/lo6rs/detail/text_class_layouts.hpp#L320)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:328`](../../include/lo6rs/detail/text_class_layouts.hpp#L328)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1a81aecd66e21d8b46373542cbdbac47c9"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:320`](../../include/lo6rs/
 lo6rs::serialization::detail::CTextClassLayouts::CTextClassLayouts(memory::Vector< CBinaryClassLayout > entries, const CContext &c, TextLayoutEvidence evidence, TextClassLayoutMismatchPolicy mismatch_policy=TextClassLayoutMismatchPolicy::REQUIRE_MATCH, TextClassLayoutMismatchHandler mismatch_handler={})
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:322`](../../include/lo6rs/detail/text_class_layouts.hpp#L322)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:330`](../../include/lo6rs/detail/text_class_layouts.hpp#L330)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1a4c58403848ce873052fde543efaa50f8"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:322`](../../include/lo6rs/
 const auto & lo6rs::serialization::detail::CTextClassLayouts::entries() const noexcept
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:332`](../../include/lo6rs/detail/text_class_layouts.hpp#L332)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:340`](../../include/lo6rs/detail/text_class_layouts.hpp#L340)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1ab9050ac044382557beef7e4f8170f383"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:332`](../../include/lo6rs/
 bool lo6rs::serialization::detail::CTextClassLayouts::captured(const CClassInfo &cls) const
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:335`](../../include/lo6rs/detail/text_class_layouts.hpp#L335)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:343`](../../include/lo6rs/detail/text_class_layouts.hpp#L343)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1ab9d8311187f8d1ba4a45bb6085f5b5da"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:335`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::captureIdentity(const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:340`](../../include/lo6rs/detail/text_class_layouts.hpp#L340)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:348`](../../include/lo6rs/detail/text_class_layouts.hpp#L348)
 
 Select only identities for portable declaration capture, without computing layout evidence which is not requested by the writer.
 
@@ -73,7 +73,7 @@ Select only identities for portable declaration capture, without computing layou
 void lo6rs::serialization::detail::CTextClassLayouts::capture(const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:353`](../../include/lo6rs/detail/text_class_layouts.hpp#L353)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:361`](../../include/lo6rs/detail/text_class_layouts.hpp#L361)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1ae3f1c825c4f217e44b7df068898bfaa4"></a>
 
@@ -83,7 +83,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:353`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::verify(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:358`](../../include/lo6rs/detail/text_class_layouts.hpp#L358)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:366`](../../include/lo6rs/detail/text_class_layouts.hpp#L366)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1a7d79dfedd1b3081c8832e533d828990e"></a>
 
@@ -93,7 +93,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:358`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::verifySupplementary(const CClassInfo &cls, const CContext &c, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:363`](../../include/lo6rs/detail/text_class_layouts.hpp#L363)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:371`](../../include/lo6rs/detail/text_class_layouts.hpp#L371)
 
 Verify available evidence for a selected class and its ancestry.
 
@@ -107,7 +107,7 @@ Missing descriptions are not evidence of a mismatch; unused entries are not visi
 void lo6rs::serialization::detail::CTextClassLayouts::captureSupplementary(const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:384`](../../include/lo6rs/detail/text_class_layouts.hpp#L384)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:393`](../../include/lo6rs/detail/text_class_layouts.hpp#L393)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1a87a973559868680aff55905e1f418c7a"></a>
 
@@ -117,7 +117,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:384`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::verifySupplementary(const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:387`](../../include/lo6rs/detail/text_class_layouts.hpp#L387)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:396`](../../include/lo6rs/detail/text_class_layouts.hpp#L396)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1ad99671aed028259a951bbeec055b179b"></a>
 
@@ -127,7 +127,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:387`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::verifySupplementary(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:390`](../../include/lo6rs/detail/text_class_layouts.hpp#L390)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:399`](../../include/lo6rs/detail/text_class_layouts.hpp#L399)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1affeb7f66b559dc527b2c0b0034a7c9c4"></a>
 
@@ -137,7 +137,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:390`](../../include/lo6rs/
 void lo6rs::serialization::detail::CTextClassLayouts::verifyAll(const CContext &c)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:393`](../../include/lo6rs/detail/text_class_layouts.hpp#L393)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:402`](../../include/lo6rs/detail/text_class_layouts.hpp#L402)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_text_class_layouts_1a4d962eca3f58c724f2f0ee34dd3654b6"></a>
 
@@ -147,7 +147,7 @@ Source: [`include/lo6rs/detail/text_class_layouts.hpp:393`](../../include/lo6rs/
 static const CClassInfo & lo6rs::serialization::detail::CTextClassLayouts::supplementaryClass(const CObject &object)
 ```
 
-Source: [`include/lo6rs/detail/text_class_layouts.hpp:376`](../../include/lo6rs/detail/text_class_layouts.hpp#L376)
+Source: [`include/lo6rs/detail/text_class_layouts.hpp:384`](../../include/lo6rs/detail/text_class_layouts.hpp#L384)
 
 A recovered object has a native base, not an authoritative layout of its unknown logical class.
 

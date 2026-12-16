@@ -59,10 +59,12 @@ struct CObjectMetadataCoverage {
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void requireDynamicProperties(const CObject& object) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateDynamicPropertiesImpl(object, ctx));
     }
+    /// @exceptionsonly
     void requireSupported(const CObject& object) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateSupportedImpl(object, ctx));

@@ -59,37 +59,44 @@ struct CText : CLegacyText {
         return detail::CMergeGraphScanner(in, c, false).opaqueImpl(out, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void line(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::text_line_impl(s, "    ", s.iword(depthSlot()), context));
     }
+    /// @exceptionsonly
     static void beginWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextFields<false>::beginWrite(s, CContext{}, context));
     }
+    /// @exceptionsonly
     static void endWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextFields<false>::endWrite(s, CContext{}, context));
     }
+    /// @exceptionsonly
     static void fieldWrite(std::ostream& s, std::string_view n) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextFields<false>::fieldWrite(s, n, CContext{}, context));
     }
+    /// @exceptionsonly
     static void fieldEndWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextFields<false>::fieldEndWrite(s, CContext{}, context));
     }
+    /// @exceptionsonly
     static void writePreservedHeader(std::ostream& s, std::string_view key,
                                      std::string_view spelling, const CContext& c) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextFields<false>::writeHeader(s, key, spelling, c, context));
     }
+    /// @exceptionsonly
     static const CNamedFieldLayoutCodec& layoutCodec() {
         using Grammar = detail::CNativeTextFields<false>;
         static const CNamedFieldLayoutCodec codec{
@@ -115,30 +122,35 @@ struct CText : CLegacyText {
             &fieldWrite};
         return codec;
     }
+    /// @exceptionsonly
     static void sequenceBeginWrite(std::ostream& s, std::size_t n) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextSequence<false>::instance().beginWriteImpl(s, n, CContext{},
                                                                           context));
     }
+    /// @exceptionsonly
     static void sequenceItemBeginWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextSequence<false>::instance().itemBeginWriteImpl(s, CContext{}, 0,
                                                                               context));
     }
+    /// @exceptionsonly
     static void sequenceItemWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextSequence<false>::instance().itemEndWriteImpl(s, CContext{},
                                                                             context));
     }
+    /// @exceptionsonly
     static void sequenceEndWrite(std::ostream& s) {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(
             detail::CNativeTextSequence<false>::instance().endWriteImpl(s, CContext{}, context));
     }
     // The count is unused whenever sequence_has_item is present.
+    /// @exceptionsonly
     static std::size_t sequenceBeginRead(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(
@@ -146,50 +158,62 @@ struct CText : CLegacyText {
                                                                                 context))
             .value_or(0);
     }
+    /// @exceptionsonly
     static bool sequenceHasItem(std::istream& s) {
         CCallStackDebugContext context;
         return detail::legacy_result_value(
             detail::CNativeTextSequence<false>::instance().hasItemImpl(s, CContext{}, context));
     }
+    /// @exceptionsonly
     static void treeClassWrite(std::ostream& s, std::string_view name, const CContext& c) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(treeClassWriteImpl(s, name, c, ctx));
     }
+    /// @exceptionsonly
     static std::string treeClassRead(std::istream& s, const CContext& c) {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(treeClassReadImpl(s, c, ctx));
     }
+    /// @exceptionsonly
     static void treeFinishWrite(std::ostream& s) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(treeFinishWriteImpl(s, CContext{}, ctx));
     }
+    /// @exceptionsonly
     static void treeSectionSeparatorRead(std::istream& s) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(treeSectionSeparatorReadImpl(s, CContext{}, ctx));
     }
+    /// @exceptionsonly
     static const CInlineGraphFraming& inlineGraphCodec();
+    /// @exceptionsonly
     static void writeGeneric(std::ostream&, const CGenericValue&, const CContext&);
 #endif
 };
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
+/// @exceptionsonly
 inline void text_line(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;
     (void)legacy_result_value(
         text_line_impl(s, text_syntax(c).m_indentation, s.iword(text_depth_slot()), context));
 }
+/// @exceptionsonly
 inline void text_object_begin(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;
     (void)legacy_result_value(CNativeTextFields<false>::beginWrite(s, c, context));
 }
+/// @exceptionsonly
 inline void text_object_end(std::ostream& s, const CContext& c) {
     CCallStackDebugContext context;
     (void)legacy_result_value(CNativeTextFields<false>::endWrite(s, c, context));
 }
+/// @exceptionsonly
 inline void text_object_field(std::ostream& s, std::string_view name, const CContext& c) {
     CCallStackDebugContext context;
     (void)legacy_result_value(CNativeTextFields<false>::fieldWrite(s, name, c, context));
 }
+/// @exceptionsonly
 inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CContext& c) {
     CCallStackDebugContext context;
     return legacy_result_value(CNativeTextFields<false>::nextHeader(in, c, context));

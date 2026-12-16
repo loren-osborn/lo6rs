@@ -6,22 +6,22 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:11`](../../include/lo6rs/binary/class_metadata_codec.hpp#L11)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:13`](../../include/lo6rs/binary/class_metadata_codec.hpp#L13)
 
 Borrows one document's prepared codecs and value session.
 Does not register classes, interpret native definitions or own dictionary state.
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a9e199d6ace8da9e832e3e1519ca34a78"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a3fccd27f2a6a653aef46abf2ca8a5620"></a>
 
 ### CClassMetadataCodec
 
 ```cpp
-lo6rs::serialization::binary_detail::CClassMetadataCodec::CClassMetadataCodec(const CBinaryConfiguration &configuration, const CStreamIndexCodec &index, const CStreamValueSession &values)
+lo6rs::serialization::binary_detail::CClassMetadataCodec::CClassMetadataCodec(const CStreamIndexCodec &index, const CStreamValueAccess &values, const CStreamIndexCodec *index_override_ptr=nullptr, const CStreamStringCodec *string_override_ptr=nullptr)
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:17`](../../include/lo6rs/binary/class_metadata_codec.hpp#L17)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:20`](../../include/lo6rs/binary/class_metadata_codec.hpp#L20)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a702b16fc7b947a8add5c8643c9d406fd"></a>
 
@@ -31,7 +31,73 @@ Source: [`include/lo6rs/binary/class_metadata_codec.hpp:17`](../../include/lo6rs
 const CStreamIndexCodec & lo6rs::serialization::binary_detail::CClassMetadataCodec::index() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:20`](../../include/lo6rs/binary/class_metadata_codec.hpp#L20)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:25`](../../include/lo6rs/binary/class_metadata_codec.hpp#L25)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1adcafaee2b004b1a89806dc1943118e0e"></a>
+
+### writeStringImpl
+
+```cpp
+Status lo6rs::serialization::binary_detail::CClassMetadataCodec::writeStringImpl(std::ostream &out, std::string_view value, const CContext &c, StreamStringRole role, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:28`](../../include/lo6rs/binary/class_metadata_codec.hpp#L28)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a639267927a84f85a964e8535c9d9c232"></a>
+
+### readStringImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::binary_detail::CClassMetadataCodec::readStringImpl(std::istream &in, const CContext &c, StreamStringRole role, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:43`](../../include/lo6rs/binary/class_metadata_codec.hpp#L43)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1af58a27dfa0df2b63c034c46f5e0436b8"></a>
+
+### writeTypeImpl
+
+```cpp
+Status lo6rs::serialization::binary_detail::CClassMetadataCodec::writeTypeImpl(std::ostream &out, const CBinaryTypeLayout &type, const CContext &c, std::size_t depth, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:54`](../../include/lo6rs/binary/class_metadata_codec.hpp#L54)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a1c981018220f88494f6c8ebe80ff7034"></a>
+
+### readTypeImpl
+
+```cpp
+CResult< CBinaryTypeLayout > lo6rs::serialization::binary_detail::CClassMetadataCodec::readTypeImpl(std::istream &in, const CContext &c, std::size_t depth, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:63`](../../include/lo6rs/binary/class_metadata_codec.hpp#L63)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a8f5c8303af4256c95285d5ab56bdaa4a"></a>
+
+### writeClassImpl
+
+```cpp
+Status lo6rs::serialization::binary_detail::CClassMetadataCodec::writeClassImpl(std::ostream &out, const CBinaryClassLayout &entry, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:74`](../../include/lo6rs/binary/class_metadata_codec.hpp#L74)
+
+Encode one already selected local class description.
+
+The enclosing section owns the stream and any staged dictionary session. No native registration.
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1aaf745d2fe35ee1e503a50e2f48de43ae"></a>
+
+### readClassImpl
+
+```cpp
+CResult< CBinaryClassLayout > lo6rs::serialization::binary_detail::CClassMetadataCodec::readClassImpl(std::istream &in, std::size_t slot, const CContext &c, std::string_view reserved_field, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:108`](../../include/lo6rs/binary/class_metadata_codec.hpp#L108)
+
+Stage one complete class record. Only preceding class indices may be parents.
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a55b9ad07f6aaf66fb02693585ede819e"></a>
 
@@ -41,7 +107,9 @@ Source: [`include/lo6rs/binary/class_metadata_codec.hpp:20`](../../include/lo6rs
 void lo6rs::serialization::binary_detail::CClassMetadataCodec::writeString(std::ostream &out, std::string_view value, const CContext &c, StreamStringRole role) const
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:24`](../../include/lo6rs/binary/class_metadata_codec.hpp#L24)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:148`](../../include/lo6rs/binary/class_metadata_codec.hpp#L148)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a4dcde578b465b3d288b9e61d78d154ae"></a>
 
@@ -51,17 +119,21 @@ Source: [`include/lo6rs/binary/class_metadata_codec.hpp:24`](../../include/lo6rs
 std::string lo6rs::serialization::binary_detail::CClassMetadataCodec::readString(std::istream &in, const CContext &c, StreamStringRole role) const
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:33`](../../include/lo6rs/binary/class_metadata_codec.hpp#L33)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:154`](../../include/lo6rs/binary/class_metadata_codec.hpp#L154)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1accd4904baccf54fc9c8d6702ea6bf205"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a8962fe6ead2d14c4c8fe8fed7c530141"></a>
 
 ### writeType
 
 ```cpp
-void lo6rs::serialization::binary_detail::CClassMetadataCodec::writeType(std::ostream &out, const CBinaryTypeLayout &t, const CContext &c, std::size_t depth) const
+void lo6rs::serialization::binary_detail::CClassMetadataCodec::writeType(std::ostream &out, const CBinaryTypeLayout &type, const CContext &c, std::size_t depth) const
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:42`](../../include/lo6rs/binary/class_metadata_codec.hpp#L42)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:159`](../../include/lo6rs/binary/class_metadata_codec.hpp#L159)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_class_metadata_codec_1a113a2137fd79d340249499d0ab4c18e2"></a>
 
@@ -71,4 +143,6 @@ Source: [`include/lo6rs/binary/class_metadata_codec.hpp:42`](../../include/lo6rs
 CBinaryTypeLayout lo6rs::serialization::binary_detail::CClassMetadataCodec::readType(std::istream &in, const CContext &c, std::size_t depth) const
 ```
 
-Source: [`include/lo6rs/binary/class_metadata_codec.hpp:55`](../../include/lo6rs/binary/class_metadata_codec.hpp#L55)
+Source: [`include/lo6rs/binary/class_metadata_codec.hpp:165`](../../include/lo6rs/binary/class_metadata_codec.hpp#L165)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

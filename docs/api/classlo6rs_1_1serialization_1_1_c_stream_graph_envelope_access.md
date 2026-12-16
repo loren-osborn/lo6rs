@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sessions.hpp:87`](../../include/lo6rs/formats/sessions.hpp#L87)
+Source: [`include/lo6rs/formats/sessions.hpp:200`](../../include/lo6rs/formats/sessions.hpp#L200)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/sessions.hpp:87`](../../include/lo6rs/formats/se
 virtual lo6rs::serialization::CStreamGraphEnvelopeAccess::~CStreamGraphEnvelopeAccess()=default
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:89`](../../include/lo6rs/formats/sessions.hpp#L89)
+Source: [`include/lo6rs/formats/sessions.hpp:202`](../../include/lo6rs/formats/sessions.hpp#L202)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1ac4ec9906de34572125d234aab9ce2a84"></a>
 
@@ -33,27 +33,83 @@ Source: [`include/lo6rs/formats/sessions.hpp:89`](../../include/lo6rs/formats/se
 virtual StreamGraphBodyMode lo6rs::serialization::CStreamGraphEnvelopeAccess::bodyMode() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:90`](../../include/lo6rs/formats/sessions.hpp#L90)
+Source: [`include/lo6rs/formats/sessions.hpp:203`](../../include/lo6rs/formats/sessions.hpp#L203)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a02e4b900cdb95ea891eef81b39bed3ab"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a9751a2923801943724781c8f3aec18d6"></a>
+
+### supportsResultRead
+
+```cpp
+virtual bool lo6rs::serialization::CStreamGraphEnvelopeAccess::supportsResultRead(const CFormat &, const CContext &) const noexcept
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:208`](../../include/lo6rs/formats/sessions.hpp#L208)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a821d8a969cd88569de247b5d153db675"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< memory::Vector< CInlineGraphRecord > > lo6rs::serialization::CStreamGraphEnvelopeAccess::readImpl(std::istream &, const CFormat &, const CContext &, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:212`](../../include/lo6rs/formats/sessions.hpp#L212)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a03d8c8dd8c2b2967ac9250851afdea51"></a>
+
+### finishBodyImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamGraphEnvelopeAccess::finishBodyImpl(std::istream &, const CFormat &, const CContext &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:213`](../../include/lo6rs/formats/sessions.hpp#L213)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1abf5ce870ae143c22b325ec9571f1ff9a"></a>
+
+### finishImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamGraphEnvelopeAccess::finishImpl(std::istream &, const CFormat &, const CContext &, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:218`](../../include/lo6rs/formats/sessions.hpp#L218)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a2517910a2d44ebc66781c4c1f1332a37"></a>
+
+### read
+
+```cpp
+virtual memory::Vector< CInlineGraphRecord > lo6rs::serialization::CStreamGraphEnvelopeAccess::read(std::istream &in, const CFormat &f, const CContext &c) const
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:227`](../../include/lo6rs/formats/sessions.hpp#L227)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1ae751d7ff3d318a67ecf5b8f671222a8e"></a>
 
 ### finishBody
 
 ```cpp
-virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finishBody(std::istream &, const CFormat &, const CContext &) const
+virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finishBody(std::istream &in, const CFormat &f, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:95`](../../include/lo6rs/formats/sessions.hpp#L95)
+Source: [`include/lo6rs/formats/sessions.hpp:233`](../../include/lo6rs/formats/sessions.hpp#L233)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a978fa8284cdc68ccebd81e466adf9af6"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1a26a26c7875025b71d5f9f0557897f86e"></a>
 
 ### finish
 
 ```cpp
-virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finish(std::istream &, const CFormat &, const CContext &) const
+virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::finish(std::istream &in, const CFormat &f, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:98`](../../include/lo6rs/formats/sessions.hpp#L98)
+Source: [`include/lo6rs/formats/sessions.hpp:238`](../../include/lo6rs/formats/sessions.hpp#L238)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1af029c39520bbef9605493b9eca4263ab"></a>
 
@@ -63,14 +119,6 @@ Source: [`include/lo6rs/formats/sessions.hpp:98`](../../include/lo6rs/formats/se
 virtual void lo6rs::serialization::CStreamGraphEnvelopeAccess::write(std::ostream &, std::span< const CInlineGraphRecord >, const CFormat &, const CContext &) const =0
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:101`](../../include/lo6rs/formats/sessions.hpp#L101)
+Source: [`include/lo6rs/formats/sessions.hpp:244`](../../include/lo6rs/formats/sessions.hpp#L244)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_graph_envelope_access_1afb5afaafec4ee5dc8087d877aba4f665"></a>
-
-### read
-
-```cpp
-virtual memory::Vector< CInlineGraphRecord > lo6rs::serialization::CStreamGraphEnvelopeAccess::read(std::istream &, const CFormat &, const CContext &) const =0
-```
-
-Source: [`include/lo6rs/formats/sessions.hpp:103`](../../include/lo6rs/formats/sessions.hpp#L103)
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

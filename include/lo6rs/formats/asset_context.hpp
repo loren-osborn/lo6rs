@@ -70,10 +70,12 @@ class CAssetContext {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for the unmigrated profile/definition operations.
+    /// @exceptionsonly
     void requireMutable() const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(checkMutable(context));
     }
+    /// @exceptionsonly
     void requireIdle() const {
         CCallStackDebugContext context;
         (void)detail::legacy_result_value(checkIdle(context));
@@ -152,6 +154,7 @@ class CAssetContext {
                  std::function<std::unique_ptr<CObject>(const CClassInfo&)>,
                  CCallStackDebugContext&, bool);
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static const CClassInfo& addClass(CState&, std::unique_ptr<CClassInfo>,
                                       std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
 #endif
@@ -169,7 +172,9 @@ public:
                         4096) {}
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional constructor for existing callers. Prefer tryCreate().
+    /// @exceptionsonly
     explicit CAssetContext(CompatibilityMode mode) : CAssetContext(mode, mode) {}
+    /// @exceptionsonly
     CAssetContext(CompatibilityMode mode, CompatibilityMode ceiling,
                   std::size_t max_observations = 4096)
         : CAssetContext(CValidatedMode{mode, ceiling}, max_observations) {
@@ -187,6 +192,7 @@ public:
         return tryCreate(mode, mode);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     static std::shared_ptr<CAssetContext> create(CompatibilityMode mode, CompatibilityMode ceiling,
                                                  std::size_t max_observations = 4096) {
         CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -208,10 +214,13 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Existing consumers still catch CLegacyException. Remove on call-chain migration.
+    /// @exceptionsonly
     void transitionTo(CompatibilityMode mode) {
         (void)detail::legacy_result_value(tryTransitionTo(mode));
     }
+    /// @exceptionsonly
     void select(const CClassInfo&, std::string);
+    /// @exceptionsonly
     void select(const CClassInfo&, CCompatibilityProfile);
 #endif
     /// Select an exclusive named or contextual profile. Changes are checked
@@ -227,6 +236,7 @@ public:
         tryAddClass(std::unique_ptr<CClassInfo>,
                     std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
                                std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
 #endif
@@ -238,6 +248,7 @@ public:
         return bindCatalogImpl(std::move(list_ptr), context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class List> void bindCatalog(std::shared_ptr<List> list_ptr) {
         (void)detail::legacy_result_value(tryBindCatalog(std::move(list_ptr)));
     }
@@ -255,6 +266,7 @@ public:
         return freezeImpl(context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::shared_ptr<CAssetContext> freeze() const {
         return detail::legacy_result_value(tryFreeze());
     }

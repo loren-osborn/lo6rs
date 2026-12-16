@@ -42,14 +42,17 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional graph writer entry points share the checked implementation.
+    /// @exceptionsonly
     void reserve(std::uint32_t id) {
         CCallStackDebugContext ctx;
         (void)legacy_result_value(reserveImpl(id, ctx));
     }
+    /// @exceptionsonly
     void reserveSpelling(std::string_view id) {
         CCallStackDebugContext ctx;
         (void)legacy_result_value(reserveSpellingImpl(id, ctx));
     }
+    /// @exceptionsonly
     std::uint32_t assign(std::uint64_t address) {
         CCallStackDebugContext ctx;
         return legacy_result_value(assignImpl(address, ctx));
@@ -66,6 +69,7 @@ graph_index_impl(std::string_view id, const GraphIndices& indices, CCallStackDeb
     return i->second;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::size_t graph_index(std::string_view id, const GraphIndices& indices) {
     CCallStackDebugContext ctx;
     return legacy_result_value(graph_index_impl(id, indices, ctx));

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:56`](../../include/lo6rs/stream/strings.hpp#L56)
+Source: [`include/lo6rs/stream/strings.hpp:119`](../../include/lo6rs/stream/strings.hpp#L119)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/strings.hpp:56`](../../include/lo6rs/stream/strin
 CStreamBoundary lo6rs::serialization::stream_detail::CTerminatedString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:58`](../../include/lo6rs/stream/strings.hpp#L58)
+Source: [`include/lo6rs/stream/strings.hpp:121`](../../include/lo6rs/stream/strings.hpp#L121)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string_1a71a3a1caa4360d529114df34b6390dfa"></a>
 
@@ -33,24 +33,24 @@ Source: [`include/lo6rs/stream/strings.hpp:58`](../../include/lo6rs/stream/strin
 StreamRepresentation lo6rs::serialization::stream_detail::CTerminatedString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:61`](../../include/lo6rs/stream/strings.hpp#L61)
+Source: [`include/lo6rs/stream/strings.hpp:124`](../../include/lo6rs/stream/strings.hpp#L124)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string_1ab65ec381924d2ad3260c234cdfe41dde"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string_1a72cd5b384bf8d8ea02b42655be101d7a"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CTerminatedString::write(std::ostream &out, std::string_view value, const CContext &, const CStreamStringServices &) const override
-```
-
-Source: [`include/lo6rs/stream/strings.hpp:64`](../../include/lo6rs/stream/strings.hpp#L64)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string_1a0c0d74a9a425a3f4593d2f6c5b98a00c"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::string lo6rs::serialization::stream_detail::CTerminatedString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CTerminatedString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:71`](../../include/lo6rs/stream/strings.hpp#L71)
+Source: [`include/lo6rs/stream/strings.hpp:127`](../../include/lo6rs/stream/strings.hpp#L127)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_terminated_string_1a233cd0de7d1e9d070b9dc5515a99b4e9"></a>
+
+### readImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::stream_detail::CTerminatedString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:140`](../../include/lo6rs/stream/strings.hpp#L140)

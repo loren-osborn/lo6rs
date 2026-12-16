@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/binary.hpp:15`](../../include/lo6rs/formats/binary.hpp#L15)
+Source: [`include/lo6rs/formats/binary.hpp:16`](../../include/lo6rs/formats/binary.hpp#L16)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/binary.hpp:15`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CBinary::ID = "binary"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:16`](../../include/lo6rs/formats/binary.hpp#L16)
+Source: [`include/lo6rs/formats/binary.hpp:17`](../../include/lo6rs/formats/binary.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a8dd56e2d0dd540b6ac4922c9981c56e7"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/formats/binary.hpp:16`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CBinary::LABEL = "Packed Binary"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:16`](../../include/lo6rs/formats/binary.hpp#L16)
+Source: [`include/lo6rs/formats/binary.hpp:17`](../../include/lo6rs/formats/binary.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a41d157fddf763d2c7f79a700f9447d42"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/formats/binary.hpp:16`](../../include/lo6rs/formats/bina
 bool lo6rs::serialization::CBinary::HUMAN_READABLE = false
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:17`](../../include/lo6rs/formats/binary.hpp#L17)
+Source: [`include/lo6rs/formats/binary.hpp:18`](../../include/lo6rs/formats/binary.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a0f3c1b99ec06851f7e0bdd7c8ccfc304"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/formats/binary.hpp:17`](../../include/lo6rs/formats/bina
 bool lo6rs::serialization::CBinary::NAMED_ENUMERATIONS = true
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:19`](../../include/lo6rs/formats/binary.hpp#L19)
+Source: [`include/lo6rs/formats/binary.hpp:20`](../../include/lo6rs/formats/binary.hpp#L20)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a6da3d1e3d548346ba10d05bb306694c9"></a>
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/formats/binary.hpp:19`](../../include/lo6rs/formats/bina
 bool lo6rs::serialization::CBinary::SELF_DESCRIBING_TREE = true
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:20`](../../include/lo6rs/formats/binary.hpp#L20)
+Source: [`include/lo6rs/formats/binary.hpp:21`](../../include/lo6rs/formats/binary.hpp#L21)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a29d455d7a544a9565d1161c09afbbd5e"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/formats/binary.hpp:20`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::beginWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:21`](../../include/lo6rs/formats/binary.hpp#L21)
+Source: [`include/lo6rs/formats/binary.hpp:22`](../../include/lo6rs/formats/binary.hpp#L22)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1ae58967042080981fd391a7862d99a0c7"></a>
 
@@ -83,7 +83,7 @@ Source: [`include/lo6rs/formats/binary.hpp:21`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::endWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:22`](../../include/lo6rs/formats/binary.hpp#L22)
+Source: [`include/lo6rs/formats/binary.hpp:23`](../../include/lo6rs/formats/binary.hpp#L23)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a79806db1626a21cad128de5328c94730"></a>
 
@@ -93,7 +93,7 @@ Source: [`include/lo6rs/formats/binary.hpp:22`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::fieldWrite(std::ostream &, std::string_view)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:23`](../../include/lo6rs/formats/binary.hpp#L23)
+Source: [`include/lo6rs/formats/binary.hpp:24`](../../include/lo6rs/formats/binary.hpp#L24)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a17436a7921b6e7e9af93f614865f7921"></a>
 
@@ -103,7 +103,7 @@ Source: [`include/lo6rs/formats/binary.hpp:23`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::fieldEndWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:24`](../../include/lo6rs/formats/binary.hpp#L24)
+Source: [`include/lo6rs/formats/binary.hpp:25`](../../include/lo6rs/formats/binary.hpp#L25)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a1a0796773d44144dabad8e21a43feef0"></a>
 
@@ -113,7 +113,7 @@ Source: [`include/lo6rs/formats/binary.hpp:24`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::beginRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:25`](../../include/lo6rs/formats/binary.hpp#L25)
+Source: [`include/lo6rs/formats/binary.hpp:26`](../../include/lo6rs/formats/binary.hpp#L26)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a6be17695e6382eec30070b8f75d77f65"></a>
 
@@ -123,7 +123,7 @@ Source: [`include/lo6rs/formats/binary.hpp:25`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::endRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:26`](../../include/lo6rs/formats/binary.hpp#L26)
+Source: [`include/lo6rs/formats/binary.hpp:27`](../../include/lo6rs/formats/binary.hpp#L27)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1abae3121ea6e014a8dcfcd7fe0af78a9d"></a>
 
@@ -133,7 +133,7 @@ Source: [`include/lo6rs/formats/binary.hpp:26`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::fieldRead(std::istream &, std::string_view)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:27`](../../include/lo6rs/formats/binary.hpp#L27)
+Source: [`include/lo6rs/formats/binary.hpp:28`](../../include/lo6rs/formats/binary.hpp#L28)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a7e36e9a17cac6287a666cbf31c09550a"></a>
 
@@ -143,7 +143,49 @@ Source: [`include/lo6rs/formats/binary.hpp:27`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::fieldEndRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:28`](../../include/lo6rs/formats/binary.hpp#L28)
+Source: [`include/lo6rs/formats/binary.hpp:29`](../../include/lo6rs/formats/binary.hpp#L29)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1a7239fa96574df7afba70aa185b0ee468"></a>
+
+### scalarWriteImpl
+
+```cpp
+template <detail::NativeBinaryScalar T>
+static CResult< std::monostate > lo6rs::serialization::CBinary::scalarWriteImpl(std::ostream &s, T value, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:31`](../../include/lo6rs/formats/binary.hpp#L31)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1a1e7ae5972c2c9155cfcec0934cc8a742"></a>
+
+### scalarReadImpl
+
+```cpp
+template <detail::NativeBinaryScalar T>
+static CResult< T > lo6rs::serialization::CBinary::scalarReadImpl(std::istream &s, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:36`](../../include/lo6rs/formats/binary.hpp#L36)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1a9729266ad9c69d1781ab26c57144efb0"></a>
+
+### sequenceBeginWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CBinary::sequenceBeginWriteImpl(std::ostream &s, std::size_t n, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:39`](../../include/lo6rs/formats/binary.hpp#L39)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1ab390a292c92be82f61df318f5235361f"></a>
+
+### sequenceBeginReadImpl
+
+```cpp
+static CResult< std::size_t > lo6rs::serialization::CBinary::sequenceBeginReadImpl(std::istream &s, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:43`](../../include/lo6rs/formats/binary.hpp#L43)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a1227c12c54a56e9161afa1b837d9ccdd"></a>
 
@@ -154,7 +196,9 @@ template <class T>
 static void lo6rs::serialization::CBinary::scalarWrite(std::ostream &s, T v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:29`](../../include/lo6rs/formats/binary.hpp#L29)
+Source: [`include/lo6rs/formats/binary.hpp:55`](../../include/lo6rs/formats/binary.hpp#L55)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1ac0578d474ab38e80f9e9454915b5601a"></a>
 
@@ -165,7 +209,9 @@ template <class T>
 static T lo6rs::serialization::CBinary::scalarRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:32`](../../include/lo6rs/formats/binary.hpp#L32)
+Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/binary.hpp#L60)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1ac7b97888a6f44688712f73868501abe2"></a>
 
@@ -175,7 +221,9 @@ Source: [`include/lo6rs/formats/binary.hpp:32`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:35`](../../include/lo6rs/formats/binary.hpp#L35)
+Source: [`include/lo6rs/formats/binary.hpp:65`](../../include/lo6rs/formats/binary.hpp#L65)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1add82ba522293cf1de7a34c28eae2af68"></a>
 
@@ -185,7 +233,9 @@ Source: [`include/lo6rs/formats/binary.hpp:35`](../../include/lo6rs/formats/bina
 static std::size_t lo6rs::serialization::CBinary::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:38`](../../include/lo6rs/formats/binary.hpp#L38)
+Source: [`include/lo6rs/formats/binary.hpp:70`](../../include/lo6rs/formats/binary.hpp#L70)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a34a5cffc11b0d762374e74ee43b8f23f"></a>
 
@@ -195,7 +245,7 @@ Source: [`include/lo6rs/formats/binary.hpp:38`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceItemWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:41`](../../include/lo6rs/formats/binary.hpp#L41)
+Source: [`include/lo6rs/formats/binary.hpp:75`](../../include/lo6rs/formats/binary.hpp#L75)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1aa15990468ab6d3d5c951a49bd6d36a81"></a>
 
@@ -205,7 +255,7 @@ Source: [`include/lo6rs/formats/binary.hpp:41`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceEndWrite(std::ostream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:42`](../../include/lo6rs/formats/binary.hpp#L42)
+Source: [`include/lo6rs/formats/binary.hpp:76`](../../include/lo6rs/formats/binary.hpp#L76)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a4e77ffeb1b8b234096c0c2f278adf210"></a>
 
@@ -215,7 +265,7 @@ Source: [`include/lo6rs/formats/binary.hpp:42`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceItemRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:43`](../../include/lo6rs/formats/binary.hpp#L43)
+Source: [`include/lo6rs/formats/binary.hpp:77`](../../include/lo6rs/formats/binary.hpp#L77)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1ac665890ff19c907e9d5b4050d0bddcd9"></a>
 
@@ -225,7 +275,28 @@ Source: [`include/lo6rs/formats/binary.hpp:43`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::sequenceEndRead(std::istream &)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:44`](../../include/lo6rs/formats/binary.hpp#L44)
+Source: [`include/lo6rs/formats/binary.hpp:78`](../../include/lo6rs/formats/binary.hpp#L78)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1a6e312cef6ea69e3af0fbadb09131e89f"></a>
+
+### stringWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CBinary::stringWriteImpl(std::ostream &s, std::string_view v, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:79`](../../include/lo6rs/formats/binary.hpp#L79)
+
+<a name="structlo6rs_1_1serialization_1_1_c_binary_1afb11d6faaec2b61640eff7615225a69f"></a>
+
+### stringReadIntoImpl
+
+```cpp
+template <class S>
+static CResult< S > lo6rs::serialization::CBinary::stringReadIntoImpl(std::istream &s, std::size_t max, S v, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:85`](../../include/lo6rs/formats/binary.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a7eb004a9e04397c24bcc1800fcf69fc5"></a>
 
@@ -235,7 +306,9 @@ Source: [`include/lo6rs/formats/binary.hpp:44`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CBinary::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:45`](../../include/lo6rs/formats/binary.hpp#L45)
+Source: [`include/lo6rs/formats/binary.hpp:92`](../../include/lo6rs/formats/binary.hpp#L92)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a0a43cef09ef449ecb8e992443959c176"></a>
 
@@ -246,7 +319,9 @@ template <class S>
 static S lo6rs::serialization::CBinary::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:48`](../../include/lo6rs/formats/binary.hpp#L48)
+Source: [`include/lo6rs/formats/binary.hpp:97`](../../include/lo6rs/formats/binary.hpp#L97)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_binary_1a90f2c5690a9d3798bcc523a789e1cef7"></a>
 
@@ -256,4 +331,6 @@ Source: [`include/lo6rs/formats/binary.hpp:48`](../../include/lo6rs/formats/bina
 static std::string lo6rs::serialization::CBinary::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:51`](../../include/lo6rs/formats/binary.hpp#L51)
+Source: [`include/lo6rs/formats/binary.hpp:102`](../../include/lo6rs/formats/binary.hpp#L102)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

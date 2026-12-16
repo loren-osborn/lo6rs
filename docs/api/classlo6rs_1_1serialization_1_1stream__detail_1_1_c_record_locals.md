@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/record_locals.hpp:31`](../../include/lo6rs/stream/record_locals.hpp#L31)
+Source: [`include/lo6rs/stream/record_locals.hpp:32`](../../include/lo6rs/stream/record_locals.hpp#L32)
 
 Private frame shared by the fields of one record, not by nested records.
 A typed key is the only way to insert or retrieve its corresponding value.
@@ -17,24 +17,24 @@ A typed key is the only way to insert or retrieve its corresponding value.
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_locals_1acefa84a884f194d813ebd9982dfa3e60"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_locals_1a81e3847a3ec6a3ec80ff73f7fecefc4b"></a>
 
-### set
-
-```cpp
-template <class T>
-void lo6rs::serialization::stream_detail::CRecordLocals::set(const CStreamRecordLocal< T > &key, T value)
-```
-
-Source: [`include/lo6rs/stream/record_locals.hpp:39`](../../include/lo6rs/stream/record_locals.hpp#L39)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_locals_1ade066a2476e191773ddba8ae099e752f"></a>
-
-### get
+### setImpl
 
 ```cpp
 template <class T>
-const T & lo6rs::serialization::stream_detail::CRecordLocals::get(const CStreamRecordLocal< T > &key) const
+CResult< std::monostate > lo6rs::serialization::stream_detail::CRecordLocals::setImpl(const CStreamRecordLocal< T > &key, T value, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_locals.hpp:47`](../../include/lo6rs/stream/record_locals.hpp#L47)
+Source: [`include/lo6rs/stream/record_locals.hpp:41`](../../include/lo6rs/stream/record_locals.hpp#L41)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_locals_1a4d1ecce08c2481babba462987e862e07"></a>
+
+### find
+
+```cpp
+template <class T>
+const T * lo6rs::serialization::stream_detail::CRecordLocals::find(const CStreamRecordLocal< T > &key) const noexcept
+```
+
+Source: [`include/lo6rs/stream/record_locals.hpp:51`](../../include/lo6rs/stream/record_locals.hpp#L51)

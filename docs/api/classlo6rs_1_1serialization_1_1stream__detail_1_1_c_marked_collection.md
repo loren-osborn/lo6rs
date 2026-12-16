@@ -6,24 +6,25 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/collections.hpp:62`](../../include/lo6rs/stream/collections.hpp#L62)
+Source: [`include/lo6rs/stream/collections.hpp:99`](../../include/lo6rs/stream/collections.hpp#L99)
 
 
 ## Related declarations
 
 - Base class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
+- Class: [`lo6rs::serialization::stream_detail::CMarkedCollection::Validated`](structlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1_1_validated.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a2532d406ebc0e1cfe818bc5e2f236f37"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a9b14092e21a1324c3242ae849b5795e2"></a>
 
 ### CMarkedCollection
 
 ```cpp
-lo6rs::serialization::stream_detail::CMarkedCollection::CMarkedCollection(char begin, char item, char end)
+lo6rs::serialization::stream_detail::CMarkedCollection::CMarkedCollection(Validated, char begin, char item, char end)
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:70`](../../include/lo6rs/stream/collections.hpp#L70)
+Source: [`include/lo6rs/stream/collections.hpp:113`](../../include/lo6rs/stream/collections.hpp#L113)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a4bbce9a37b496097b9a6ccecc88504bb"></a>
 
@@ -33,7 +34,7 @@ Source: [`include/lo6rs/stream/collections.hpp:70`](../../include/lo6rs/stream/c
 StreamRepresentation lo6rs::serialization::stream_detail::CMarkedCollection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:74`](../../include/lo6rs/stream/collections.hpp#L74)
+Source: [`include/lo6rs/stream/collections.hpp:122`](../../include/lo6rs/stream/collections.hpp#L122)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a5e660cf95d8d9655b5893208ab5ba530"></a>
 
@@ -43,94 +44,104 @@ Source: [`include/lo6rs/stream/collections.hpp:74`](../../include/lo6rs/stream/c
 CStreamBoundary lo6rs::serialization::stream_detail::CMarkedCollection::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:77`](../../include/lo6rs/stream/collections.hpp#L77)
+Source: [`include/lo6rs/stream/collections.hpp:125`](../../include/lo6rs/stream/collections.hpp#L125)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1af5be804a6bcfc14c4660b0ee39ead7cc"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a7f013ce4b6f90ff46186b0a5fdca2e01"></a>
 
-### beginWrite
-
-```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::beginWrite(std::ostream &out, std::size_t n, const CContext &c) const override
-```
-
-Source: [`include/lo6rs/stream/collections.hpp:80`](../../include/lo6rs/stream/collections.hpp#L80)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a8b5498b7ac8750413c2495cfcfd81088"></a>
-
-### itemBeginWrite
+### beginWriteImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::itemBeginWrite(std::ostream &out, const CContext &, std::size_t) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::beginWriteImpl(std::ostream &out, std::size_t n, const CContext &c, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:85`](../../include/lo6rs/stream/collections.hpp#L85)
+Source: [`include/lo6rs/stream/collections.hpp:128`](../../include/lo6rs/stream/collections.hpp#L128)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a337d05549f49964f9911bd8a6d7806a5"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1ab321d0ab765ee26e801e2ca743fa002a"></a>
 
-### itemEndWrite
+### itemBeginWriteImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::itemEndWrite(std::ostream &, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::itemBeginWriteImpl(std::ostream &out, const CContext &, std::size_t, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:88`](../../include/lo6rs/stream/collections.hpp#L88)
+Source: [`include/lo6rs/stream/collections.hpp:134`](../../include/lo6rs/stream/collections.hpp#L134)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1abf322ab11fa1bd0824f5b5560a494497"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a181b89ec330b08433a9d8e6b7e2b51b7"></a>
 
-### endWrite
+### itemEndWriteImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::endWrite(std::ostream &out, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::itemEndWriteImpl(std::ostream &, const CContext &, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:89`](../../include/lo6rs/stream/collections.hpp#L89)
+Source: [`include/lo6rs/stream/collections.hpp:138`](../../include/lo6rs/stream/collections.hpp#L138)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a810ab6a6f192960e2741c312460b9c0a"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a51566d3b90e342608a3285b5f64dc594"></a>
 
-### beginRead
+### endWriteImpl
 
 ```cpp
-std::optional< std::size_t > lo6rs::serialization::stream_detail::CMarkedCollection::beginRead(std::istream &in, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::endWriteImpl(std::ostream &out, const CContext &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:92`](../../include/lo6rs/stream/collections.hpp#L92)
+Source: [`include/lo6rs/stream/collections.hpp:142`](../../include/lo6rs/stream/collections.hpp#L142)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1aa619bf36f08695b12fb533032c8be770"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1ad7812eb1ccfd6f6153b2fede612595c7"></a>
 
-### hasItem
+### beginReadImpl
 
 ```cpp
-bool lo6rs::serialization::stream_detail::CMarkedCollection::hasItem(std::istream &in, const CContext &) const override
+CollectionCount lo6rs::serialization::stream_detail::CMarkedCollection::beginReadImpl(std::istream &in, const CContext &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:96`](../../include/lo6rs/stream/collections.hpp#L96)
+Source: [`include/lo6rs/stream/collections.hpp:146`](../../include/lo6rs/stream/collections.hpp#L146)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1ac7f847d55291e2567184fa49770605d2"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1afe68495fea1d174f08d85440c24d45fb"></a>
 
-### itemBeginRead
+### hasItemImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::itemBeginRead(std::istream &in, const CContext &, std::size_t) const override
+CResult< bool > lo6rs::serialization::stream_detail::CMarkedCollection::hasItemImpl(std::istream &in, const CContext &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:104`](../../include/lo6rs/stream/collections.hpp#L104)
+Source: [`include/lo6rs/stream/collections.hpp:153`](../../include/lo6rs/stream/collections.hpp#L153)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a75f682a2a392ef624f99917b4d672652"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a327c886ff2af4442596f79e9329e68f4"></a>
 
-### itemEndRead
+### itemBeginReadImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::itemEndRead(std::istream &, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::itemBeginReadImpl(std::istream &in, const CContext &, std::size_t, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:107`](../../include/lo6rs/stream/collections.hpp#L107)
+Source: [`include/lo6rs/stream/collections.hpp:164`](../../include/lo6rs/stream/collections.hpp#L164)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1afb50e7d988e9b481864353dec4c8a34f"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a7faa224269195cc512e1e9b91dd74e2b"></a>
 
-### endRead
+### itemEndReadImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CMarkedCollection::endRead(std::istream &in, const CContext &) const override
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::itemEndReadImpl(std::istream &, const CContext &, CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:108`](../../include/lo6rs/stream/collections.hpp#L108)
+Source: [`include/lo6rs/stream/collections.hpp:168`](../../include/lo6rs/stream/collections.hpp#L168)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1a258ef76a638f9b82e49cbee0df906472"></a>
+
+### endReadImpl
+
+```cpp
+CollectionStatus lo6rs::serialization::stream_detail::CMarkedCollection::endReadImpl(std::istream &in, const CContext &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:172`](../../include/lo6rs/stream/collections.hpp#L172)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_marked_collection_1accdacfb02ea77ae3e79cdae59c37d998"></a>
+
+### createImpl
+
+```cpp
+static CollectionCodecResult lo6rs::serialization::stream_detail::CMarkedCollection::createImpl(char begin, char item, char end, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/stream/collections.hpp:115`](../../include/lo6rs/stream/collections.hpp#L115)

@@ -27,7 +27,7 @@ Each operation owns a fresh session. The legacy `format<Binary>()` remains a sep
 lo6rs::serialization::CCompiledBinaryFormat::CCompiledBinaryFormat(CBinaryConfiguration f)
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:172`](../../include/lo6rs/binary/document.hpp#L172)
+Source: [`include/lo6rs/binary/document.hpp:174`](../../include/lo6rs/binary/document.hpp#L174)
 
 Validate component boundaries, dependencies and the selected physical layout.
 
@@ -39,7 +39,7 @@ Validate component boundaries, dependencies and the selected physical layout.
 CKnowledgePlan lo6rs::serialization::CCompiledBinaryFormat::readerKnowledge() const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:232`](../../include/lo6rs/binary/document.hpp#L232)
+Source: [`include/lo6rs/binary/document.hpp:234`](../../include/lo6rs/binary/document.hpp#L234)
 
 Structural knowledge contract of this prepared Binary configuration.
 
@@ -53,7 +53,7 @@ Assumes the reader already knows the physical format and has access to the docum
 CObjectMetadataCoverage lo6rs::serialization::CCompiledBinaryFormat::metadataCoverage(const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:237`](../../include/lo6rs/binary/document.hpp#L237)
+Source: [`include/lo6rs/binary/document.hpp:239`](../../include/lo6rs/binary/document.hpp#L239)
 
 Dynamic entries use tagged values; opaque replay is conditional on the supported recovery profile and operation environment.
 
@@ -65,7 +65,7 @@ Dynamic entries use tagged values; opaque replay is conditional on the supported
 bool lo6rs::serialization::CCompiledBinaryFormat::dictionaryInlineBodies() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:246`](../../include/lo6rs/binary/document.hpp#L246)
+Source: [`include/lo6rs/binary/document.hpp:248`](../../include/lo6rs/binary/document.hpp#L248)
 
 Embedded schemas and the standard section codecs are required for dictionary selection.
 
@@ -79,7 +79,7 @@ External/recovery and custom schema descriptions remain separate representation 
 bool lo6rs::serialization::CCompiledBinaryFormat::binaryInlineBodies() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:255`](../../include/lo6rs/binary/document.hpp#L255)
+Source: [`include/lo6rs/binary/document.hpp:257`](../../include/lo6rs/binary/document.hpp#L257)
 
 Bare positional or qualified embedded dictionary Binary.
 
@@ -91,7 +91,7 @@ Bare positional or qualified embedded dictionary Binary.
 const CBinaryConfiguration & lo6rs::serialization::CCompiledBinaryFormat::configuration() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:262`](../../include/lo6rs/binary/document.hpp#L262)
+Source: [`include/lo6rs/binary/document.hpp:264`](../../include/lo6rs/binary/document.hpp#L264)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a5b5827cdf9780cf71791ccc4365a7346"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/binary/document.hpp:262`](../../include/lo6rs/binary/doc
 void lo6rs::serialization::CCompiledBinaryFormat::writeGraph(std::ostream &out, const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:265`](../../include/lo6rs/binary/document.hpp#L265)
+Source: [`include/lo6rs/binary/document.hpp:267`](../../include/lo6rs/binary/document.hpp#L267)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a10999f4f1b471cf4bf7e95fcbb8091bb"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/binary/document.hpp:265`](../../include/lo6rs/binary/doc
 void lo6rs::serialization::CCompiledBinaryFormat::writeGraph(std::ostream &out, const CObjectGraph &graph, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:270`](../../include/lo6rs/binary/document.hpp#L270)
+Source: [`include/lo6rs/binary/document.hpp:272`](../../include/lo6rs/binary/document.hpp#L272)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a4f72f637f4b66717c03afc3fad3d00c8"></a>
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/binary/document.hpp:270`](../../include/lo6rs/binary/doc
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::encodeGraphSections(const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:280`](../../include/lo6rs/binary/document.hpp#L280)
+Source: [`include/lo6rs/binary/document.hpp:282`](../../include/lo6rs/binary/document.hpp#L282)
 
 Stage one graph traversal into independently owned header and named sections.
 
@@ -135,7 +135,7 @@ Bare profiles have no physical section directory and are not supported here.
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::encodeGraphSections(const CObjectGraph &graph, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:290`](../../include/lo6rs/binary/document.hpp#L290)
+Source: [`include/lo6rs/binary/document.hpp:292`](../../include/lo6rs/binary/document.hpp#L292)
 
 Stage an owning graph, retaining its normal opaque recovery constraints.
 
@@ -147,7 +147,7 @@ Stage an owning graph, retaining its normal opaque recovery constraints.
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::encodeTreeSections(const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:304`](../../include/lo6rs/binary/document.hpp#L304)
+Source: [`include/lo6rs/binary/document.hpp:306`](../../include/lo6rs/binary/document.hpp#L306)
 
 Stage a tree into independent physical buffers with ordinary recovery provenance.
 
@@ -159,7 +159,7 @@ Stage a tree into independent physical buffers with ordinary recovery provenance
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::encodeForestSections(std::span< const CObject *const > roots, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:317`](../../include/lo6rs/binary/document.hpp#L317)
+Source: [`include/lo6rs/binary/document.hpp:319`](../../include/lo6rs/binary/document.hpp#L319)
 
 Stage a forest (including an empty forest) with shared dictionaries.
 
@@ -171,7 +171,7 @@ Stage a forest (including an empty forest) with shared dictionaries.
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::encodeObjectSections(const CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:332`](../../include/lo6rs/binary/document.hpp#L332)
+Source: [`include/lo6rs/binary/document.hpp:334`](../../include/lo6rs/binary/document.hpp#L334)
 
 Stage an authoritative native object with its class identity.
 
@@ -183,7 +183,7 @@ Stage an authoritative native object with its class identity.
 std::string lo6rs::serialization::CCompiledBinaryFormat::joinSections(const CBinarySectionBuffers &buffers, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:349`](../../include/lo6rs/binary/document.hpp#L349)
+Source: [`include/lo6rs/binary/document.hpp:351`](../../include/lo6rs/binary/document.hpp#L351)
 
 Reassemble independent physical buffers into the original document bytes.
 
@@ -197,7 +197,7 @@ This validates the header directory and extents, not native content.
 CBinarySectionBuffers lo6rs::serialization::CCompiledBinaryFormat::loadSections(std::string header, const BinarySectionSource &source, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:355`](../../include/lo6rs/binary/document.hpp#L355)
+Source: [`include/lo6rs/binary/document.hpp:357`](../../include/lo6rs/binary/document.hpp#L357)
 
 Validate a host-supplied header and retrieve each bounded named section.
 
@@ -211,7 +211,7 @@ The callback owns physical routing and must respect the requested allocation bou
 void lo6rs::serialization::CCompiledBinaryFormat::publishSections(const CBinarySectionBuffers &buffers, CBinarySectionDestination &destination, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:361`](../../include/lo6rs/binary/document.hpp#L361)
+Source: [`include/lo6rs/binary/document.hpp:363`](../../include/lo6rs/binary/document.hpp#L363)
 
 Publish a validated physical snapshot using a trusted host transaction.
 
@@ -225,13 +225,13 @@ No destinations are touched until the complete physical inventory is valid.
 CObjectGraph lo6rs::serialization::CCompiledBinaryFormat::readGraphSections(const CBinarySectionBuffers &buffers, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:367`](../../include/lo6rs/binary/document.hpp#L367)
+Source: [`include/lo6rs/binary/document.hpp:369`](../../include/lo6rs/binary/document.hpp#L369)
 
 Reconstruct through the ordinary graph reader after validating physical extents.
 
 The application chooses how to retrieve each named buffer; no path is opened.
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1aad6754a250d6d2a2f68201b5bae06321"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a23849f8407d8fd274f47317485f23799"></a>
 
 ### readTreeSections
 
@@ -239,11 +239,11 @@ The application chooses how to retrieve each named buffer; no path is opened.
 std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:375`](../../include/lo6rs/binary/document.hpp#L375)
+Source: [`include/lo6rs/binary/document.hpp:377`](../../include/lo6rs/binary/document.hpp#L377)
 
 Read independent tree buffers using ordinary tree reconstruction.
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1afc51a62e6d50d63ff962e4c9fe945c25"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a7118191cd4740f723da6d32988a0dfbf"></a>
 
 ### readForestSections
 
@@ -251,7 +251,7 @@ Read independent tree buffers using ordinary tree reconstruction.
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readForestSections(const CBinarySectionBuffers &buffers, const CContext &c={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:383`](../../include/lo6rs/binary/document.hpp#L383)
+Source: [`include/lo6rs/binary/document.hpp:385`](../../include/lo6rs/binary/document.hpp#L385)
 
 Read independent forest buffers, using the exact total extent.
 
@@ -263,7 +263,7 @@ Read independent forest buffers, using the exact total extent.
 void lo6rs::serialization::CCompiledBinaryFormat::readObjectSections(const CBinarySectionBuffers &buffers, CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:390`](../../include/lo6rs/binary/document.hpp#L390)
+Source: [`include/lo6rs/binary/document.hpp:392`](../../include/lo6rs/binary/document.hpp#L392)
 
 Read independent direct-object buffers with ordinary destination rollback.
 
@@ -275,7 +275,7 @@ Read independent direct-object buffers with ordinary destination rollback.
 CObjectGraph lo6rs::serialization::CCompiledBinaryFormat::readGraph(std::istream &in, const CContext &input_options={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:398`](../../include/lo6rs/binary/document.hpp#L398)
+Source: [`include/lo6rs/binary/document.hpp:400`](../../include/lo6rs/binary/document.hpp#L400)
 
 Reconstruct an owning graph with the supplied unknown-field policy.
 
@@ -289,7 +289,7 @@ Preserved opaque graph identities are retained by the returned graph.
 CObjectGraph lo6rs::serialization::CCompiledBinaryFormat::readGraphStrict(std::istream &in, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:422`](../../include/lo6rs/binary/document.hpp#L422)
+Source: [`include/lo6rs/binary/document.hpp:424`](../../include/lo6rs/binary/document.hpp#L424)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1ad737bcff004502374c5ae211c27009c5"></a>
 
@@ -299,11 +299,11 @@ Source: [`include/lo6rs/binary/document.hpp:422`](../../include/lo6rs/binary/doc
 void lo6rs::serialization::CCompiledBinaryFormat::writeTree(std::ostream &out, const CObject &root, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:426`](../../include/lo6rs/binary/document.hpp#L426)
+Source: [`include/lo6rs/binary/document.hpp:428`](../../include/lo6rs/binary/document.hpp#L428)
 
 Encode an owning tree, rejecting graph sharing through the tree engine.
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a17c411df98708713abb54a87a9b76e1d"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a27653991a469bd7fd98ed1fa77f8ecb2"></a>
 
 ### readTree
 
@@ -311,9 +311,9 @@ Encode an owning tree, rejecting graph sharing through the tree engine.
 std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTree(std::istream &in, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:435`](../../include/lo6rs/binary/document.hpp#L435)
+Source: [`include/lo6rs/binary/document.hpp:437`](../../include/lo6rs/binary/document.hpp#L437)
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a3e1490498dce2b5dbdf254780a23a654"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1ae6d488700881137f62af1913ef81bf40"></a>
 
 ### readTreeStrict
 
@@ -321,7 +321,7 @@ Source: [`include/lo6rs/binary/document.hpp:435`](../../include/lo6rs/binary/doc
 std::shared_ptr< CObject > lo6rs::serialization::CCompiledBinaryFormat::readTreeStrict(std::istream &in, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:460`](../../include/lo6rs/binary/document.hpp#L460)
+Source: [`include/lo6rs/binary/document.hpp:462`](../../include/lo6rs/binary/document.hpp#L462)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a3018b577ae26ab8a8b3604a73f3f21ab"></a>
 
@@ -331,11 +331,11 @@ Source: [`include/lo6rs/binary/document.hpp:460`](../../include/lo6rs/binary/doc
 std::string lo6rs::serialization::CCompiledBinaryFormat::encodeTreeSection(std::span< const CObject *const > roots, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:465`](../../include/lo6rs/binary/document.hpp#L465)
+Source: [`include/lo6rs/binary/document.hpp:467`](../../include/lo6rs/binary/document.hpp#L467)
 
 Encode a forest as one document with shared dictionaries. Empty forests are valid.
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a70ab202d341e26be254f7e031eb804c9"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1afb6573f272e4ca0d7257c1e17159ea2f"></a>
 
 ### readTreeSection
 
@@ -343,9 +343,9 @@ Encode a forest as one document with shared dictionaries. Empty forests are vali
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSection(std::istream &in, std::size_t size, const CContext &input_options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:478`](../../include/lo6rs/binary/document.hpp#L478)
+Source: [`include/lo6rs/binary/document.hpp:480`](../../include/lo6rs/binary/document.hpp#L480)
 
-<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a04974490bf01b99ea72274d87f65dbeb"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a02a1a6e9311c99bd3374b5db5bf390db"></a>
 
 ### readTreeSectionStrict
 
@@ -353,7 +353,7 @@ Source: [`include/lo6rs/binary/document.hpp:478`](../../include/lo6rs/binary/doc
 memory::Vector< std::shared_ptr< CObject > > lo6rs::serialization::CCompiledBinaryFormat::readTreeSectionStrict(std::istream &in, std::size_t size, const CContext &options={}, const CClassInfo &expected=CObject::GetStaticClassInfo()) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:511`](../../include/lo6rs/binary/document.hpp#L511)
+Source: [`include/lo6rs/binary/document.hpp:513`](../../include/lo6rs/binary/document.hpp#L513)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a4b5d63e8baaf7a3c511a01811901d6c5"></a>
 
@@ -363,7 +363,7 @@ Source: [`include/lo6rs/binary/document.hpp:511`](../../include/lo6rs/binary/doc
 std::string lo6rs::serialization::CCompiledBinaryFormat::encodeObject(const CObject &object, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:516`](../../include/lo6rs/binary/document.hpp#L516)
+Source: [`include/lo6rs/binary/document.hpp:518`](../../include/lo6rs/binary/document.hpp#L518)
 
 Encode a direct native object body; external identity bindings are caller-owned.
 
@@ -375,7 +375,7 @@ Encode a direct native object body; external identity bindings are caller-owned.
 void lo6rs::serialization::CCompiledBinaryFormat::readObject(std::istream &in, std::size_t size, CObject &object, const CContext &input_options={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:531`](../../include/lo6rs/binary/document.hpp#L531)
+Source: [`include/lo6rs/binary/document.hpp:533`](../../include/lo6rs/binary/document.hpp#L533)
 
 Restore an authoritative destination from exactly size bytes.
 
@@ -389,7 +389,7 @@ Malformed bodies or failed assignments must not publish partial object changes.
 void lo6rs::serialization::CCompiledBinaryFormat::readObjectStrict(std::istream &in, std::size_t size, CObject &object, const CContext &options={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:573`](../../include/lo6rs/binary/document.hpp#L573)
+Source: [`include/lo6rs/binary/document.hpp:575`](../../include/lo6rs/binary/document.hpp#L575)
 
 <a name="classlo6rs_1_1serialization_1_1_c_compiled_binary_format_1a26dfb3d3d3798cb09659baa80217259f"></a>
 
@@ -399,7 +399,7 @@ Source: [`include/lo6rs/binary/document.hpp:573`](../../include/lo6rs/binary/doc
 CBinaryDocumentInfo lo6rs::serialization::CCompiledBinaryFormat::inspect(std::istream &in, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/document.hpp:579`](../../include/lo6rs/binary/document.hpp#L579)
+Source: [`include/lo6rs/binary/document.hpp:581`](../../include/lo6rs/binary/document.hpp#L581)
 
 Read section metadata and dictionaries without constructing native objects.
 

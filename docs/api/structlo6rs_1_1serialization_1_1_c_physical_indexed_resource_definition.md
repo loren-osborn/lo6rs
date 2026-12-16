@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:203`](../../include/lo6rs/physical/declarations.hpp#L203)
+Source: [`include/lo6rs/physical/declarations.hpp:212`](../../include/lo6rs/physical/declarations.hpp#L212)
 
 Indexed resource section using a trusted mapping provider and a digest component.
 
@@ -16,6 +16,36 @@ Indexed resource section using a trusted mapping provider and a digest component
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a66cb8187292852f3fd4958cabeb720f8"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalIndexedResourceDefinition::Lo6rsSelf = CPhysicalIndexedResourceDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a6fc4ccb0005ef99f00e4feac7ca2f08e"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalIndexedResourceDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a103443c3ad68a1c6e2ecdd7a857c2970"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalIndexedResourceDefinition::Lo6rsNativeCastSelf = CPhysicalIndexedResourceDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a47f91bf18dda0cc3429f8ced94110401"></a>
 
 ### m\_name
@@ -24,7 +54,7 @@ Indexed resource section using a trusted mapping provider and a digest component
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_name
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
+Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1ae2c24f6b6a7d451fe7c77ba4353b951e"></a>
 
@@ -34,7 +64,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/phys
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_catalog
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
+Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a39d75cf02ff27cffefdd913a0fee7f89"></a>
 
@@ -44,7 +74,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/phys
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_digest
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
+Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1ab1af6ecc3b5be4655ed9c0fe51d35fe9"></a>
 
@@ -54,9 +84,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/phys
 std::string lo6rs::serialization::CPhysicalIndexedResourceDefinition::m_source
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
+Source: [`include/lo6rs/physical/declarations.hpp:213`](../../include/lo6rs/physical/declarations.hpp#L213)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a47318da8c03af0e6ad96ac16fc37b29d"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1ac1c4b617d467d2642b6edea073780664"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalIndexedResourceDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a2512f9c9c6cba13ccd09baef9c23c859"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +104,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalIndexedResourceDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:206`](../../include/lo6rs/physical/declarations.hpp#L206)
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a3ee92b52cfd90b3ffbbd4aebe1fcb08b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a030132cd75cb89ed58a1540aa5b4d4ca"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndexedResourceDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalIndexedResourceDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:206`](../../include/lo6rs/physical/declarations.hpp#L206)
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a8de2eca7355259d7ec7f602f98df3477"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalIndexedResourceDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a0a46579fa68b014b511ba5210f518579"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalIndexedResourceDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1af2ee34feb621cd9d4f78968f925237da"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalIndexedResourceDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_indexed_resource_definition_1a7190067548f6fd47017dce896d7905ec"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalIndexedResourceDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:215`](../../include/lo6rs/physical/declarations.hpp#L215)

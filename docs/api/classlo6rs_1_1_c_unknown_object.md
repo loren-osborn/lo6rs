@@ -15,7 +15,17 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:8`](../../include/lo6rs/re
 
 ## Members
 
-<a name="classlo6rs_1_1_c_unknown_object_1a151bde0cfe275aa8e6665d7d6dd28735"></a>
+<a name="classlo6rs_1_1_c_unknown_object_1a66ee048c6252d00e0ae375fa153cf3f9"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CUnknownObject::Lo6rsNativeCastSelf = CUnknownObject
+```
+
+Source: [`include/lo6rs/reflection/unknown_object.hpp:27`](../../include/lo6rs/reflection/unknown_object.hpp#L27)
+
+<a name="classlo6rs_1_1_c_unknown_object_1a8afc698a26a80e2bfcfcabec9bcf0165"></a>
 
 ### GetStaticClassInfo
 
@@ -25,17 +35,27 @@ static const CClassInfo & lo6rs::CUnknownObject::GetStaticClassInfo()
 
 Source: [`include/lo6rs/reflection/unknown_object.hpp:10`](../../include/lo6rs/reflection/unknown_object.hpp#L10)
 
-<a name="classlo6rs_1_1_c_unknown_object_1a3e277839dddfad06047524b00cb5b813"></a>
+<a name="classlo6rs_1_1_c_unknown_object_1ab11340e1fe964763938619651655f776"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### nativeAddress
 
 ```cpp
-lo6rs::CUnknownObject::LO6RS_DECLARE_NATIVE_CAST(CUnknownObject, CObject)
+const void * lo6rs::CUnknownObject::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/reflection/unknown_object.hpp#L21)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:27`](../../include/lo6rs/reflection/unknown_object.hpp#L27)
 
-<a name="classlo6rs_1_1_c_unknown_object_1a94bf176f5801ea41a21713ec3a4b45aa"></a>
+<a name="classlo6rs_1_1_c_unknown_object_1ab05723019e54eef888c3dbc9b9347291"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CUnknownObject::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/unknown_object.hpp:27`](../../include/lo6rs/reflection/unknown_object.hpp#L27)
+
+<a name="classlo6rs_1_1_c_unknown_object_1a9b82868920fde228c44eed1c67d91a50"></a>
 
 ### GetClassInfo
 
@@ -43,4 +63,4 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:21`](../../include/lo6rs/r
 const CClassInfo & lo6rs::CUnknownObject::GetClassInfo() const override
 ```
 
-Source: [`include/lo6rs/reflection/unknown_object.hpp:22`](../../include/lo6rs/reflection/unknown_object.hpp#L22)
+Source: [`include/lo6rs/reflection/unknown_object.hpp:28`](../../include/lo6rs/reflection/unknown_object.hpp#L28)

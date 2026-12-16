@@ -77,17 +77,20 @@ template <class S = std::string>
         s, max, std::move(v), detail::read_varint_impl<std::uint32_t>, "Wire string", context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <class S = std::string>
 S readSizedString(std::istream& s, std::size_t n, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(
         detail::read_sized_string_impl(s, n, max, std::move(v), context));
 }
+/// @throwingoptin
 template <class S = std::string> S readBinaryString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
         s, max, std::move(v), detail::read_fixed_impl<std::uint32_t>, "Binary string", context));
 }
+/// @throwingoptin
 template <class S = std::string> S readWireString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_prefixed_string(
@@ -180,6 +183,7 @@ template <class S = std::string>
     return detail::read_quoted_string_impl(s, max, std::move(v), context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <class S = std::string> S readQuotedString(std::istream& s, std::size_t max, S v = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(

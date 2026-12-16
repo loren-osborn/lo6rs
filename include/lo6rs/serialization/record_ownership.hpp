@@ -82,6 +82,7 @@ replaceable_record_value_impl(const CType& type, const void* storage_ptr,
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void require_replaceable_record_value(const CType& type, const void* storage_ptr,
                                              const CContext& c,
                                              memory::UnorderedSet<const CObject*>& seen) {

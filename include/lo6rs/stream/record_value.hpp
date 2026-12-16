@@ -51,6 +51,7 @@ auto record_callback_impl(CCallStackDebugContext& ctx, Operation&& operation)
 }
 
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T>
 T legacy_record_value(CResult<T> result) {
     // Preserve the field path in what(), but never serialize the entire cause
@@ -95,8 +96,11 @@ public:
         : m_read(std::move(read)), m_write(std::move(write)),
           m_description(std::move(description)) {}
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     using LegacyReader = std::function<void(stream_detail::CRecordInput&, T&, const CContext&)>;
+    /// @exceptionsonly
     using LegacyWriter = std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)>;
+    /// @exceptionsonly
     CStreamRecordValue(LegacyReader read, LegacyWriter write,
                        std::optional<CBinaryTypeLayout> description = {})
         : m_description(std::move(description)) {
@@ -144,10 +148,12 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void read(stream_detail::CRecordInput& in, T& value, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)stream_detail::legacy_record_value(readImpl(in, value, c, ctx));
     }
+    /// @exceptionsonly
     void write(stream_detail::CRecordOutput& out, const T& value, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)stream_detail::legacy_record_value(writeImpl(out, value, c, ctx));

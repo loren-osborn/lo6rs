@@ -40,6 +40,7 @@ tryAuthorizeBinaryVersion(const CBinaryVersionMismatch& evidence,
     return detail::authorize_binary_version_impl(evidence, resolver, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline void authorizeBinaryVersion(const CBinaryVersionMismatch& evidence,
                                    const BinaryVersionResolver& resolver = {}) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);

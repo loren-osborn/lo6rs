@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:87`](../../include/lo6rs/formats/text_evidence.hpp#L87)
+Source: [`include/lo6rs/formats/text_evidence.hpp:134`](../../include/lo6rs/formats/text_evidence.hpp#L134)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/formats/text_evidence.hpp:87`](../../include/lo6rs/forma
 bool lo6rs::serialization::detail::CDecimalEvidence::m_bNegative {}
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:88`](../../include/lo6rs/formats/text_evidence.hpp#L88)
+Source: [`include/lo6rs/formats/text_evidence.hpp:135`](../../include/lo6rs/formats/text_evidence.hpp#L135)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_decimal_evidence_1a1c5b8dd360819b7e393dee73b051203c"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/formats/text_evidence.hpp:88`](../../include/lo6rs/forma
 memory::String lo6rs::serialization::detail::CDecimalEvidence::m_digits
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:89`](../../include/lo6rs/formats/text_evidence.hpp#L89)
+Source: [`include/lo6rs/formats/text_evidence.hpp:136`](../../include/lo6rs/formats/text_evidence.hpp#L136)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_decimal_evidence_1a1693fc9d8455ac4f9d8888f7b0cef151"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/formats/text_evidence.hpp:89`](../../include/lo6rs/forma
 std::int64_t lo6rs::serialization::detail::CDecimalEvidence::m_exponent {}
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:90`](../../include/lo6rs/formats/text_evidence.hpp#L90)
+Source: [`include/lo6rs/formats/text_evidence.hpp:137`](../../include/lo6rs/formats/text_evidence.hpp#L137)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_decimal_evidence_1ac93fcc234e5445a143aefdccd4cc4dde"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/formats/text_evidence.hpp:90`](../../include/lo6rs/forma
 bool lo6rs::serialization::detail::CDecimalEvidence::operator==(const CDecimalEvidence &) const =default
 ```
 
-Source: [`include/lo6rs/formats/text_evidence.hpp:91`](../../include/lo6rs/formats/text_evidence.hpp#L91)
+Source: [`include/lo6rs/formats/text_evidence.hpp:138`](../../include/lo6rs/formats/text_evidence.hpp#L138)

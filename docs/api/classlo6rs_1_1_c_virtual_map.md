@@ -67,84 +67,74 @@ virtual bool lo6rs::CVirtualMap::orderedKeys() const noexcept=0
 
 Source: [`include/lo6rs/maps/virtual_map.hpp:16`](../../include/lo6rs/maps/virtual_map.hpp#L16)
 
-<a name="classlo6rs_1_1_c_virtual_map_1abe1f6b9af6902b791b3f041adc2789c2"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a330e1ba8857158a3643b05acf36272a7"></a>
 
-### contains
+### containsUntyped
 
 ```cpp
-virtual bool lo6rs::CVirtualMap::contains(const memory::any &key) const =0
+virtual bool lo6rs::CVirtualMap::containsUntyped(const memory::any &key) const =0
 ```
 
 Source: [`include/lo6rs/maps/virtual_map.hpp:17`](../../include/lo6rs/maps/virtual_map.hpp#L17)
 
-<a name="classlo6rs_1_1_c_virtual_map_1af7770a4c5134de4b2bc24e2ca3ea68fc"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a898e79959a22b459b13e2f4340cd71bc"></a>
 
-### mappedAddress
+### mappedAddressUntyped
 
 ```cpp
-virtual const void * lo6rs::CVirtualMap::mappedAddress(const memory::any &key) const =0
+virtual const void * lo6rs::CVirtualMap::mappedAddressUntyped(const memory::any &key) const =0
 ```
 
 Source: [`include/lo6rs/maps/virtual_map.hpp:18`](../../include/lo6rs/maps/virtual_map.hpp#L18)
 
-<a name="classlo6rs_1_1_c_virtual_map_1a94807050564e6857da6827a1bad3fb87"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a860d0ed130da14725411c76bf164634a"></a>
 
-### entries
+### entriesUntyped
 
 ```cpp
-virtual AssociativeEntries lo6rs::CVirtualMap::entries() const =0
+virtual AssociativeEntries lo6rs::CVirtualMap::entriesUntyped() const =0
 ```
 
 Source: [`include/lo6rs/maps/virtual_map.hpp:19`](../../include/lo6rs/maps/virtual_map.hpp#L19)
 
-<a name="classlo6rs_1_1_c_virtual_map_1ae7c6eef5f645c7cfbf720e838052de74"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a3f4e3c7ec33fd7ab691104ad723c4336"></a>
 
-### copyMapped
+### getUntyped
 
 ```cpp
-memory::any lo6rs::CVirtualMap::copyMapped(const memory::any &key) const
+memory::any lo6rs::CVirtualMap::getUntyped(const memory::any &key) const
 ```
 
 Source: [`include/lo6rs/maps/virtual_map.hpp:20`](../../include/lo6rs/maps/virtual_map.hpp#L20)
 
-<a name="classlo6rs_1_1_c_virtual_map_1a7d64a0b0616ff329446bdcbd69c3ad13"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1ac74e0c2aed2d68e7173bf8f180bb12d3"></a>
 
-### editable
-
-```cpp
-virtual bool lo6rs::CVirtualMap::editable() const noexcept
-```
-
-Source: [`include/lo6rs/maps/virtual_map.hpp:23`](../../include/lo6rs/maps/virtual_map.hpp#L23)
-
-<a name="classlo6rs_1_1_c_virtual_map_1a21c983e9276a7c02061ab6ec0d015ec9"></a>
-
-### set
+### setUntyped
 
 ```cpp
-virtual void lo6rs::CVirtualMap::set(const memory::any &, const memory::any &)
+virtual void lo6rs::CVirtualMap::setUntyped(const memory::any &key, const memory::any &value)=0
 ```
 
-Source: [`include/lo6rs/maps/virtual_map.hpp:27`](../../include/lo6rs/maps/virtual_map.hpp#L27)
+Source: [`include/lo6rs/maps/virtual_map.hpp:24`](../../include/lo6rs/maps/virtual_map.hpp#L24)
 
-Insert or replace a mapped value, preserving key uniqueness.
+All concrete implementations supply edits. Use const [CVirtualMap](classlo6rs_1_1_c_virtual_map.md)&amp; for inspection.
 
-<a name="classlo6rs_1_1_c_virtual_map_1a055f3736398a6e8b19636c0fc941d958"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a65fe1aa42877be73699d8dc0d86935f8"></a>
 
-### erase
+### eraseUntyped
 
 ```cpp
-virtual void lo6rs::CVirtualMap::erase(const memory::any &)
+virtual void lo6rs::CVirtualMap::eraseUntyped(const memory::any &key)=0
 ```
 
-Source: [`include/lo6rs/maps/virtual_map.hpp:30`](../../include/lo6rs/maps/virtual_map.hpp#L30)
+Source: [`include/lo6rs/maps/virtual_map.hpp:25`](../../include/lo6rs/maps/virtual_map.hpp#L25)
 
-<a name="classlo6rs_1_1_c_virtual_map_1a35196477fa8a8a8430cafe55bc411cae"></a>
+<a name="classlo6rs_1_1_c_virtual_map_1a264542bd17a0f73a524187f5316b591a"></a>
 
-### rename
+### renameUntyped
 
 ```cpp
-virtual void lo6rs::CVirtualMap::rename(const memory::any &, const memory::any &)
+virtual void lo6rs::CVirtualMap::renameUntyped(const memory::any &old_key, const memory::any &new_key)=0
 ```
 
-Source: [`include/lo6rs/maps/virtual_map.hpp:33`](../../include/lo6rs/maps/virtual_map.hpp#L33)
+Source: [`include/lo6rs/maps/virtual_map.hpp:26`](../../include/lo6rs/maps/virtual_map.hpp#L26)

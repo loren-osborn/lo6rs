@@ -212,8 +212,6 @@ bool lo6rs::CPositionalList< Storage >::editable() const noexcept override
 
 Source: [`include/lo6rs/lists/positional_list.hpp:120`](../../include/lo6rs/lists/positional_list.hpp#L120)
 
-Generic replacement of an existing value; not a claim of resize support.
-
 <a name="classlo6rs_1_1_c_positional_list_1a893548c80209d10aaa8ae7668e41bbae"></a>
 
 ### canInsertAt
@@ -253,8 +251,6 @@ void lo6rs::CPositionalList< Storage >::insertAt(std::int32_t id, const memory::
 ```
 
 Source: [`include/lo6rs/lists/positional_list.hpp:132`](../../include/lo6rs/lists/positional_list.hpp#L132)
-
-Insert before a positional ID ([size()](classlo6rs_1_1_c_positional_list.md#classlo6rs_1_1_c_positional_list_1a710d7a07acfdef6ad8d5cca5988916f6) appends). Named lists use their own API.
 
 <a name="classlo6rs_1_1_c_positional_list_1ae2681a16a9055c23e49011a1fa9dc50c"></a>
 

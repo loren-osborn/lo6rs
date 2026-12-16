@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/graph/read_session.hpp:15`](../../include/lo6rs/graph/read_session.hpp#L15)
+Source: [`include/lo6rs/graph/read_session.hpp:56`](../../include/lo6rs/graph/read_session.hpp#L56)
 
 One synchronous reconstruction.
 Nested Context copies borrow this session; no callback or unpublished population may escape the operation.
@@ -17,6 +17,20 @@ Nested Context copies borrow this session; no callback or unpublished population
 
 ## Members
 
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_graph_read_session_1aa2b1aafa03d04f461ef32bfdc7fb2c85"></a>
+
+### reconstructImpl
+
+```cpp
+static CResult< CObjectGraph > lo6rs::serialization::detail::CGraphReadSession::reconstructImpl(std::istream &source, const CFormat &format, const CContext &options, CGraphOperationPlan plan, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/graph/read_session.hpp:555`](../../include/lo6rs/graph/read_session.hpp#L555)
+
+Reconstruct under an already validated physical plan.
+
+Native population failures are returned unchanged after rollback; legacy callbacks can still throw until their own contracts migrate.
+
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_graph_read_session_1a46776cf4a97520cdef9bbea49a9a6e62"></a>
 
 ### reconstruct
@@ -25,6 +39,8 @@ Nested Context copies borrow this session; no callback or unpublished population
 static CObjectGraph lo6rs::serialization::detail::CGraphReadSession::reconstruct(std::istream &source, const CFormat &format, const CContext &options, CGraphOperationPlan plan)
 ```
 
-Source: [`include/lo6rs/graph/read_session.hpp:364`](../../include/lo6rs/graph/read_session.hpp#L364)
+Source: [`include/lo6rs/graph/read_session.hpp:564`](../../include/lo6rs/graph/read_session.hpp#L564)
 
-A session is single-use and cannot be retained by the caller.
+Transitional adapter: preserve historical factory and nested rollback exceptions.
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

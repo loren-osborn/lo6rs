@@ -64,8 +64,8 @@ diagnostics, propagation and recovery without mandatory compiler exceptions.
 When native exception propagation is enabled and selected, migrated operations
 throw at the original failure site, preserving the debugger's opportunity to
 inspect the native stack and local state before unwinding. See
-[error handling](docs/error-handling.md) and
-[portability guidance](docs/development/portability-restoration.md) for the
+[error handling](https://github.com/loren-osborn/lo6rs/blob/main/docs/error-handling.md) and
+[portability guidance](https://github.com/loren-osborn/lo6rs/blob/main/docs/development/portability-restoration.md) for the
 architecture and current migration limits.
 
 ## Build and try it
@@ -90,7 +90,7 @@ On macOS choose `ninja-appleclang-debug-err_as_val_only-rtti`; on Windows choose
 `ninja-msvc-debug-err_as_val_only-rtti` in Developer PowerShell, or the native Visual
 Studio generator preset. The shared CMake presets isolate different compilers,
 build types, exception and RTTI modes. `make test PRESET=...` is an optional
-Unix launcher. See the [IDE setup guide](docs/ide-setup.md) for VS, VS Code,
+Unix launcher. See the [IDE setup guide](https://github.com/loren-osborn/lo6rs/blob/main/docs/ide-setup.md) for VS, VS Code,
 Xcode, Qt Creator, CLion, KDevelop, Eclipse and other editors.
 
 On a fresh standalone build, CMake automatically discovers optional scripting

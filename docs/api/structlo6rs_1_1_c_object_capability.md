@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:111`](../../include/lo6rs/reflection/type_capabilities.hpp#L111)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:138`](../../include/lo6rs/reflection/type_capabilities.hpp#L138)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:111`](../../include/lo6
 ObjectReferenceKind(*) lo6rs::CObjectCapability::m_pObjectReferenceKind(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:112`](../../include/lo6rs/reflection/type_capabilities.hpp#L112)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:139`](../../include/lo6rs/reflection/type_capabilities.hpp#L139)
 
 <a name="structlo6rs_1_1_c_object_capability_1a8796eda017ddd16a8363a5c6f156badb"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:112`](../../include/lo6
 ClassAccessor(*) lo6rs::CObjectCapability::m_pClassAccessor(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:113`](../../include/lo6rs/reflection/type_capabilities.hpp#L113)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:140`](../../include/lo6rs/reflection/type_capabilities.hpp#L140)
 
 <a name="structlo6rs_1_1_c_object_capability_1a633c49fe9ca5f65b88aee1b9bf8cb1e6"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:113`](../../include/lo6
 const CObject *(*) lo6rs::CObjectCapability::m_pObjectTarget(const CType &, const void *)(const CType &, const void *) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:114`](../../include/lo6rs/reflection/type_capabilities.hpp#L114)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:141`](../../include/lo6rs/reflection/type_capabilities.hpp#L141)
 
 <a name="structlo6rs_1_1_c_object_capability_1a9a4276f327e99b80ed0533118245306c"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:114`](../../include/lo6
 bool(*) lo6rs::CObjectCapability::m_pCanFollowUnboundObject(const CType &) noexcept(const CType &) noexcept = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:115`](../../include/lo6rs/reflection/type_capabilities.hpp#L115)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:142`](../../include/lo6rs/reflection/type_capabilities.hpp#L142)
 
 <a name="structlo6rs_1_1_c_object_capability_1a554f7c924f02e35d18b2550ff7bb2fe3"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:115`](../../include/lo6
 const CObject *(*) lo6rs::CObjectCapability::m_pObjectFromValue(const CType &, const memory::any &)(const CType &, const memory::any &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:116`](../../include/lo6rs/reflection/type_capabilities.hpp#L116)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:143`](../../include/lo6rs/reflection/type_capabilities.hpp#L143)
 
 <a name="structlo6rs_1_1_c_object_capability_1ad6d2fc9f0688324ab0d482e40340af70"></a>
 
@@ -69,4 +69,24 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:116`](../../include/lo6
 memory::any(*) lo6rs::CObjectCapability::m_pObjectValue(const CType &, const CObject *, bool)(const CType &, const CObject *, bool) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:117`](../../include/lo6rs/reflection/type_capabilities.hpp#L117)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:144`](../../include/lo6rs/reflection/type_capabilities.hpp#L144)
+
+<a name="structlo6rs_1_1_c_object_capability_1a17f2ab78a59d972104d8b3939517412a"></a>
+
+### m\_pObjectFromValueImpl
+
+```cpp
+CResult< const CObject * >(*) lo6rs::CObjectCapability::m_pObjectFromValueImpl(const CType &, const memory::any &, CCallStackDebugContext &)(const CType &, const memory::any &, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:144`](../../include/lo6rs/reflection/type_capabilities.hpp#L144)
+
+<a name="structlo6rs_1_1_c_object_capability_1aefe3de32c18879eb6e3826a0c84c38e3"></a>
+
+### m\_pObjectValueImpl
+
+```cpp
+CResult< memory::any >(*) lo6rs::CObjectCapability::m_pObjectValueImpl(const CType &, const CObject *, bool, CCallStackDebugContext &)(const CType &, const CObject *, bool, CCallStackDebugContext &) = nullptr
+```
+
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:144`](../../include/lo6rs/reflection/type_capabilities.hpp#L144)

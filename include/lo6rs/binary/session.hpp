@@ -213,11 +213,13 @@ public:
         return name;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void writeResourceName(std::ostream& out, std::string_view catalog, std::string_view name,
                            const CContext& c) override {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeResourceNameImpl(out, catalog, name, c, ctx));
     }
+    /// @exceptionsonly
     std::string readResourceName(std::istream& in, std::string_view catalog,
                                  const CContext& c) override {
         CCallStackDebugContext ctx;

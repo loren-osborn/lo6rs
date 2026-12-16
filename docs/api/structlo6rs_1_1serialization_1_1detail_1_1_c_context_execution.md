@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/context.hpp:59`](../../include/lo6rs/formats/context.hpp#L59)
+Source: [`include/lo6rs/formats/context.hpp:68`](../../include/lo6rs/formats/context.hpp#L68)
 
 Operation-local services. Never an application options value.
 
@@ -20,7 +20,7 @@ Operation-local services. Never an application options value.
 bool lo6rs::serialization::detail::CContextExecution::m_bRequireOriginalGraphForOpaque = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:61`](../../include/lo6rs/formats/context.hpp#L61)
+Source: [`include/lo6rs/formats/context.hpp:70`](../../include/lo6rs/formats/context.hpp#L70)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a0ba885d51d8a9b2c4e916968a07fc3dc"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/formats/context.hpp:61`](../../include/lo6rs/formats/con
 bool lo6rs::serialization::detail::CContextExecution::m_bDeferUnknownPopulation = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:64`](../../include/lo6rs/formats/context.hpp#L64)
+Source: [`include/lo6rs/formats/context.hpp:73`](../../include/lo6rs/formats/context.hpp#L73)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a8e6af5188f618cd06a2b2354b2442fd3"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/formats/context.hpp:64`](../../include/lo6rs/formats/con
 std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_writeObjectEdge
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:69`](../../include/lo6rs/formats/context.hpp#L69)
+Source: [`include/lo6rs/formats/context.hpp:78`](../../include/lo6rs/formats/context.hpp#L78)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a12fa2ac385d978c07bb5330913b10963"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/formats/context.hpp:69`](../../include/lo6rs/formats/con
 std::function<void(const CObject&, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_observeObjectLayout
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:72`](../../include/lo6rs/formats/context.hpp#L72)
+Source: [`include/lo6rs/formats/context.hpp:81`](../../include/lo6rs/formats/context.hpp#L81)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a4be3eca9f6eed0a68dfce1cfad996094"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/formats/context.hpp:72`](../../include/lo6rs/formats/con
 std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_readObjectEdge
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:76`](../../include/lo6rs/formats/context.hpp#L76)
+Source: [`include/lo6rs/formats/context.hpp:85`](../../include/lo6rs/formats/context.hpp#L85)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a35d49c0f4e4301d60e8969762a7d91e2"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/formats/context.hpp:76`](../../include/lo6rs/formats/con
 std::function<void(std::istream&, CObject&, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_readObjectValue
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:77`](../../include/lo6rs/formats/context.hpp#L77)
+Source: [`include/lo6rs/formats/context.hpp:86`](../../include/lo6rs/formats/context.hpp#L86)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a206d632448e41815c3827f0efc635266"></a>
 
@@ -80,17 +80,17 @@ Source: [`include/lo6rs/formats/context.hpp:77`](../../include/lo6rs/formats/con
 std::function<std::string(std::istream&, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_readGraphReference
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:79`](../../include/lo6rs/formats/context.hpp#L79)
+Source: [`include/lo6rs/formats/context.hpp:88`](../../include/lo6rs/formats/context.hpp#L88)
 
-<a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1ad2989af658f1d3f3b27bc32cbc7e3d44"></a>
+<a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a8b11bcbba98c2511bc21093aa25ea874"></a>
 
 ### m\_writeOpaqueGraphReference
 
 ```cpp
-std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_writeOpaqueGraphReference
+std::function<CResult<std::monostate>(std::ostream&, const CInlineGraphReference&, std::string_view, bool, const CContext&, CCallStackDebugContext&)> lo6rs::serialization::detail::CContextExecution::m_writeOpaqueGraphReference
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:82`](../../include/lo6rs/formats/context.hpp#L82)
+Source: [`include/lo6rs/formats/context.hpp:92`](../../include/lo6rs/formats/context.hpp#L92)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a2a8949ae293b2319533b7ad6ba4c1b12"></a>
 
@@ -100,7 +100,7 @@ Source: [`include/lo6rs/formats/context.hpp:82`](../../include/lo6rs/formats/con
 std::shared_ptr<const CTextClassBodyDispatch> lo6rs::serialization::detail::CContextExecution::m_pTextClassBodies {}
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:84`](../../include/lo6rs/formats/context.hpp#L84)
+Source: [`include/lo6rs/formats/context.hpp:94`](../../include/lo6rs/formats/context.hpp#L94)
 
 Explicit prepared class-body selection for native Text documents.
 
@@ -112,7 +112,7 @@ Explicit prepared class-body selection for native Text documents.
 std::shared_ptr<const CBinaryInlineBodyDispatch> lo6rs::serialization::detail::CContextExecution::m_pBinaryInlineBodies {}
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:86`](../../include/lo6rs/formats/context.hpp#L86)
+Source: [`include/lo6rs/formats/context.hpp:96`](../../include/lo6rs/formats/context.hpp#L96)
 
 Explicit prepared selection of bounded Binary/Wire embedded bodies.
 
@@ -124,7 +124,7 @@ Explicit prepared selection of bounded Binary/Wire embedded bodies.
 bool lo6rs::serialization::detail::CContextExecution::m_bStructuralTextDocumentBody = false
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:89`](../../include/lo6rs/formats/context.hpp#L89)
+Source: [`include/lo6rs/formats/context.hpp:99`](../../include/lo6rs/formats/context.hpp#L99)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1ad61c48afa9ce4d7b251b8cad6f75825c"></a>
 
@@ -134,7 +134,7 @@ Source: [`include/lo6rs/formats/context.hpp:89`](../../include/lo6rs/formats/con
 std::function<void(const CObject&, const CContext&)> lo6rs::serialization::detail::CContextExecution::m_observeStructuralEmbedded
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:90`](../../include/lo6rs/formats/context.hpp#L90)
+Source: [`include/lo6rs/formats/context.hpp:100`](../../include/lo6rs/formats/context.hpp#L100)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1ad247d7762e5afaf277d30b960a63cee8"></a>
 
@@ -144,7 +144,7 @@ Source: [`include/lo6rs/formats/context.hpp:90`](../../include/lo6rs/formats/con
 CSerializationFieldContext lo6rs::serialization::detail::CContextExecution::m_field {}
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:91`](../../include/lo6rs/formats/context.hpp#L91)
+Source: [`include/lo6rs/formats/context.hpp:101`](../../include/lo6rs/formats/context.hpp#L101)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a20a6ae9d582a1d91ae1bd83ac4ea9094"></a>
 
@@ -154,7 +154,7 @@ Source: [`include/lo6rs/formats/context.hpp:91`](../../include/lo6rs/formats/con
 CBinaryDocumentSession* lo6rs::serialization::detail::CContextExecution::m_pBinaryDocument = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:93`](../../include/lo6rs/formats/context.hpp#L93)
+Source: [`include/lo6rs/formats/context.hpp:103`](../../include/lo6rs/formats/context.hpp#L103)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1ab524c893a06ca25350d41a2613e5ba93"></a>
 
@@ -164,7 +164,7 @@ Source: [`include/lo6rs/formats/context.hpp:93`](../../include/lo6rs/formats/con
 const CStreamValueAccess* lo6rs::serialization::detail::CContextExecution::m_pStreamValues = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:94`](../../include/lo6rs/formats/context.hpp#L94)
+Source: [`include/lo6rs/formats/context.hpp:104`](../../include/lo6rs/formats/context.hpp#L104)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a8c5235b2b6637e02a4b78a9c6e8b9a2d"></a>
 
@@ -174,7 +174,7 @@ Source: [`include/lo6rs/formats/context.hpp:94`](../../include/lo6rs/formats/con
 const CStreamCollectionAccess* lo6rs::serialization::detail::CContextExecution::m_pStreamCollections = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:95`](../../include/lo6rs/formats/context.hpp#L95)
+Source: [`include/lo6rs/formats/context.hpp:105`](../../include/lo6rs/formats/context.hpp#L105)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a7126583d6c21b38b7c77f02c41e6de56"></a>
 
@@ -185,7 +185,7 @@ const CStreamGraphEnvelopeAccess* lo6rs::serialization::detail::CContextExecutio
 nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:96`](../../include/lo6rs/formats/context.hpp#L96)
+Source: [`include/lo6rs/formats/context.hpp:106`](../../include/lo6rs/formats/context.hpp#L106)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_context_execution_1a8cdc6d0568ab1a9062e8b93bae6d581a"></a>
 
@@ -195,4 +195,4 @@ Source: [`include/lo6rs/formats/context.hpp:96`](../../include/lo6rs/formats/con
 const CTextSyntax* lo6rs::serialization::detail::CContextExecution::m_pStreamTextSyntax = nullptr
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:98`](../../include/lo6rs/formats/context.hpp#L98)
+Source: [`include/lo6rs/formats/context.hpp:108`](../../include/lo6rs/formats/context.hpp#L108)

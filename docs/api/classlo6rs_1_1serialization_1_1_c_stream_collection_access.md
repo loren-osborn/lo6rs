@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/sessions.hpp:71`](../../include/lo6rs/formats/sessions.hpp#L71)
+Source: [`include/lo6rs/formats/sessions.hpp:123`](../../include/lo6rs/formats/sessions.hpp#L123)
 
 Physical property-collection framing, not graph-table framing or byte length.
 A missing read count selects item probing; callers probe only between items.
@@ -14,6 +14,7 @@ A missing read count selects item probing; callers probe only between items.
 ## Related declarations
 
 - Derived class: [`lo6rs::serialization::CStreamCollectionCodec`](classlo6rs_1_1serialization_1_1_c_stream_collection_codec.md)
+- Derived class: [`lo6rs::serialization::detail::CNativeTextSequence< Counted >`](classlo6rs_1_1serialization_1_1detail_1_1_c_native_text_sequence.md)
 
 ## Members
 
@@ -25,94 +26,202 @@ A missing read count selects item probing; callers probe only between items.
 virtual lo6rs::serialization::CStreamCollectionAccess::~CStreamCollectionAccess()=default
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:73`](../../include/lo6rs/formats/sessions.hpp#L73)
+Source: [`include/lo6rs/formats/sessions.hpp:125`](../../include/lo6rs/formats/sessions.hpp#L125)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a2bde4451f653629d0f51926d42b61504"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a45945cccd85da64d8a41830090faf0bb"></a>
+
+### beginWriteImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::beginWriteImpl(std::ostream &out, std::size_t n, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:127`](../../include/lo6rs/formats/sessions.hpp#L127)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ad88c679308f0c8c2bbdbbbae05d0e164"></a>
+
+### itemBeginWriteImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::itemBeginWriteImpl(std::ostream &out, const CContext &c, std::size_t index, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:130`](../../include/lo6rs/formats/sessions.hpp#L130)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a7c398ab1828111c9daa6f13b7718d418"></a>
+
+### itemEndWriteImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::itemEndWriteImpl(std::ostream &out, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:133`](../../include/lo6rs/formats/sessions.hpp#L133)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a7f1a5048d15c5ddeb89b389e6beaaddb"></a>
+
+### endWriteImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::endWriteImpl(std::ostream &out, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:135`](../../include/lo6rs/formats/sessions.hpp#L135)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a9a7cd6f3dbe5b878cb8b063df7d0e8f1"></a>
+
+### beginReadImpl
+
+```cpp
+virtual CResult< std::optional< std::size_t > > lo6rs::serialization::CStreamCollectionAccess::beginReadImpl(std::istream &in, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:137`](../../include/lo6rs/formats/sessions.hpp#L137)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ab66ed032c071b47b6d858b5190f4b974"></a>
+
+### hasItemImpl
+
+```cpp
+virtual CResult< bool > lo6rs::serialization::CStreamCollectionAccess::hasItemImpl(std::istream &in, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:139`](../../include/lo6rs/formats/sessions.hpp#L139)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1afcfb916f31ae356727bc9d6accc054dc"></a>
+
+### itemBeginReadImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::itemBeginReadImpl(std::istream &in, const CContext &c, std::size_t index, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:141`](../../include/lo6rs/formats/sessions.hpp#L141)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a409601a7433089db969ba18e1fcc66f7"></a>
+
+### itemEndReadImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::itemEndReadImpl(std::istream &in, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:144`](../../include/lo6rs/formats/sessions.hpp#L144)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ae3ed88df4c802cc352e646ad99e162af"></a>
+
+### endReadImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::serialization::CStreamCollectionAccess::endReadImpl(std::istream &in, const CContext &c, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/formats/sessions.hpp:146`](../../include/lo6rs/formats/sessions.hpp#L146)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a6743e1787964948b763d38d3b45988a6"></a>
 
 ### beginWrite
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::beginWrite(std::ostream &, std::size_t, const CContext &) const =0
+void lo6rs::serialization::CStreamCollectionAccess::beginWrite(std::ostream &out, std::size_t n, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:74`](../../include/lo6rs/formats/sessions.hpp#L74)
+Source: [`include/lo6rs/formats/sessions.hpp:151`](../../include/lo6rs/formats/sessions.hpp#L151)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1af55f9adff24f1c51e87062d9a8d47445"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a946cdda55a1899383413a9ec30a0e15a"></a>
 
 ### itemBeginWrite
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::itemBeginWrite(std::ostream &, const CContext &, std::size_t) const =0
+void lo6rs::serialization::CStreamCollectionAccess::itemBeginWrite(std::ostream &out, const CContext &c, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:75`](../../include/lo6rs/formats/sessions.hpp#L75)
+Source: [`include/lo6rs/formats/sessions.hpp:156`](../../include/lo6rs/formats/sessions.hpp#L156)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ad153576abd3322cee8588ee22fb41c3a"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a1806307c1f5d0cafc06be049fecb3921"></a>
 
 ### itemEndWrite
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::itemEndWrite(std::ostream &, const CContext &) const =0
+void lo6rs::serialization::CStreamCollectionAccess::itemEndWrite(std::ostream &out, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:76`](../../include/lo6rs/formats/sessions.hpp#L76)
+Source: [`include/lo6rs/formats/sessions.hpp:161`](../../include/lo6rs/formats/sessions.hpp#L161)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a4d5f84e16cdba5a75f1061ccc225afe5"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ab4dbdfa23a109df80bc5ac68aa5a46a1"></a>
 
 ### endWrite
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::endWrite(std::ostream &, const CContext &) const =0
+void lo6rs::serialization::CStreamCollectionAccess::endWrite(std::ostream &out, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:77`](../../include/lo6rs/formats/sessions.hpp#L77)
+Source: [`include/lo6rs/formats/sessions.hpp:166`](../../include/lo6rs/formats/sessions.hpp#L166)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a38b6318b24cb6aca2e76edc60605ad75"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a12a44e2320633c3d97930048feb7d6bf"></a>
 
 ### beginRead
 
 ```cpp
-virtual std::optional< std::size_t > lo6rs::serialization::CStreamCollectionAccess::beginRead(std::istream &, const CContext &) const =0
+std::optional< std::size_t > lo6rs::serialization::CStreamCollectionAccess::beginRead(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:78`](../../include/lo6rs/formats/sessions.hpp#L78)
+Source: [`include/lo6rs/formats/sessions.hpp:171`](../../include/lo6rs/formats/sessions.hpp#L171)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a95feba000980ae25d4f740362e6c3145"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a41827d1e5a2bf847dfc7a0fc58daf7c7"></a>
 
 ### hasItem
 
 ```cpp
-virtual bool lo6rs::serialization::CStreamCollectionAccess::hasItem(std::istream &, const CContext &) const =0
+bool lo6rs::serialization::CStreamCollectionAccess::hasItem(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:79`](../../include/lo6rs/formats/sessions.hpp#L79)
+Source: [`include/lo6rs/formats/sessions.hpp:176`](../../include/lo6rs/formats/sessions.hpp#L176)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1af32cbe50cc35e08b6145f2631e79f655"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ac755e1e477fb32446b04eae86f5a1fcb"></a>
 
 ### itemBeginRead
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::itemBeginRead(std::istream &, const CContext &, std::size_t) const =0
+void lo6rs::serialization::CStreamCollectionAccess::itemBeginRead(std::istream &in, const CContext &c, std::size_t index) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:80`](../../include/lo6rs/formats/sessions.hpp#L80)
+Source: [`include/lo6rs/formats/sessions.hpp:181`](../../include/lo6rs/formats/sessions.hpp#L181)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a2ac21bf3389ae4e623bf624e78702d22"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1ac8871ef59658e37ebff8e1e55e61337f"></a>
 
 ### itemEndRead
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::itemEndRead(std::istream &, const CContext &) const =0
+void lo6rs::serialization::CStreamCollectionAccess::itemEndRead(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:81`](../../include/lo6rs/formats/sessions.hpp#L81)
+Source: [`include/lo6rs/formats/sessions.hpp:186`](../../include/lo6rs/formats/sessions.hpp#L186)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a9473656680ceb2e780b3c5b76fc8688a"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_collection_access_1a76ab9b689ee9e30c8fd677d2e8d7d02f"></a>
 
 ### endRead
 
 ```cpp
-virtual void lo6rs::serialization::CStreamCollectionAccess::endRead(std::istream &, const CContext &) const =0
+void lo6rs::serialization::CStreamCollectionAccess::endRead(std::istream &in, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/formats/sessions.hpp:82`](../../include/lo6rs/formats/sessions.hpp#L82)
+Source: [`include/lo6rs/formats/sessions.hpp:191`](../../include/lo6rs/formats/sessions.hpp#L191)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

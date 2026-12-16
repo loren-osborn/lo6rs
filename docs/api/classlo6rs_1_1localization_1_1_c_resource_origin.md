@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/localization.hpp:128`](../../include/lo6rs/localization.hpp#L128)
+Source: [`include/lo6rs/localization.hpp:135`](../../include/lo6rs/localization.hpp#L135)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/localization.hpp:128`](../../include/lo6rs/localization.
 lo6rs::localization::CResourceOrigin::CResourceOrigin(std::string name)
 ```
 
-Source: [`include/lo6rs/localization.hpp:132`](../../include/lo6rs/localization.hpp#L132)
+Source: [`include/lo6rs/localization.hpp:139`](../../include/lo6rs/localization.hpp#L139)
 
 <a name="classlo6rs_1_1localization_1_1_c_resource_origin_1a0d0b5b1ec8d564b067a0fbe49ff95d6e"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/localization.hpp:132`](../../include/lo6rs/localization.
 lo6rs::localization::CResourceOrigin::~CResourceOrigin()
 ```
 
-Source: [`include/lo6rs/localization.hpp:138`](../../include/lo6rs/localization.hpp#L138)
+Source: [`include/lo6rs/localization.hpp:145`](../../include/lo6rs/localization.hpp#L145)
 
 <a name="classlo6rs_1_1localization_1_1_c_resource_origin_1a2fff457cc54fcb938f3feb8b78623a5e"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/localization.hpp:138`](../../include/lo6rs/localization.
 lo6rs::localization::CResourceOrigin::CResourceOrigin(const CResourceOrigin &)=delete
 ```
 
-Source: [`include/lo6rs/localization.hpp:141`](../../include/lo6rs/localization.hpp#L141)
+Source: [`include/lo6rs/localization.hpp:148`](../../include/lo6rs/localization.hpp#L148)
 
 <a name="classlo6rs_1_1localization_1_1_c_resource_origin_1a69484cbd0a0d54d3b4099f5529724ba8"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/localization.hpp:141`](../../include/lo6rs/localization.
 CResourceOrigin & lo6rs::localization::CResourceOrigin::operator=(const CResourceOrigin &)=delete
 ```
 
-Source: [`include/lo6rs/localization.hpp:142`](../../include/lo6rs/localization.hpp#L142)
+Source: [`include/lo6rs/localization.hpp:149`](../../include/lo6rs/localization.hpp#L149)

@@ -25,6 +25,7 @@ inline CResult<const CContext*> strict_read_options_impl(const CContext& options
     return &options;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline const CContext& strict_read_options(const CContext& options) {
     CCallStackDebugContext ctx;
     return *legacy_result_value(strict_read_options_impl(options, ctx));

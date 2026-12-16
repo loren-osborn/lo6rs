@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:83`](../../include/lo6rs/detail/merge_text_graph.hpp#L83)
+Source: [`include/lo6rs/formats/text_graph_scan.hpp:12`](../../include/lo6rs/formats/text_graph_scan.hpp#L12)
 
 
 ## Members
@@ -19,24 +19,24 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp:83`](../../include/lo6rs/det
 lo6rs::serialization::detail::CMergeGraphScanner::CMergeGraphScanner(std::istream &in, const CContext &c, bool reading_bool)
 ```
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:233`](../../include/lo6rs/detail/merge_text_graph.hpp#L233)
+Source: [`include/lo6rs/formats/text_graph_scan.hpp:266`](../../include/lo6rs/formats/text_graph_scan.hpp#L266)
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1ad6676306f51a20756bbe783657e63285"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1a05caa4ea8e32153f704ac6ea6c2d1c29"></a>
 
-### document
-
-```cpp
-memory::Vector< CInlineGraphRecord > lo6rs::serialization::detail::CMergeGraphScanner::document()
-```
-
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:235`](../../include/lo6rs/detail/merge_text_graph.hpp#L235)
-
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1a39cd1facd6045da9464373bf133caaeb"></a>
-
-### opaque
+### documentImpl
 
 ```cpp
-void lo6rs::serialization::detail::CMergeGraphScanner::opaque(std::ostream &out)
+Records lo6rs::serialization::detail::CMergeGraphScanner::documentImpl(CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/detail/merge_text_graph.hpp:244`](../../include/lo6rs/detail/merge_text_graph.hpp#L244)
+Source: [`include/lo6rs/formats/text_graph_scan.hpp:268`](../../include/lo6rs/formats/text_graph_scan.hpp#L268)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner_1a7bbe6a67723394ece486d2578c39b30b"></a>
+
+### opaqueImpl
+
+```cpp
+Status lo6rs::serialization::detail::CMergeGraphScanner::opaqueImpl(std::ostream &out, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/text_graph_scan.hpp:283`](../../include/lo6rs/formats/text_graph_scan.hpp#L283)

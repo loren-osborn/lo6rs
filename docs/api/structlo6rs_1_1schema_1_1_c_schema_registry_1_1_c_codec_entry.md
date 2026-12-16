@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/schema_definitions.hpp:158`](../../include/lo6rs/schema_definitions.hpp#L158)
+Source: [`include/lo6rs/schema_definitions.hpp:245`](../../include/lo6rs/schema_definitions.hpp#L245)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:158`](../../include/lo6rs/schema_
 std::string lo6rs::schema::CSchemaRegistry::CCodecEntry::m_kind
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:159`](../../include/lo6rs/schema_definitions.hpp#L159)
+Source: [`include/lo6rs/schema_definitions.hpp:246`](../../include/lo6rs/schema_definitions.hpp#L246)
 
 <a name="structlo6rs_1_1schema_1_1_c_schema_registry_1_1_c_codec_entry_1ad19f640961fbc95909b6e0e5ba7111ca"></a>
 
@@ -29,24 +29,24 @@ Source: [`include/lo6rs/schema_definitions.hpp:159`](../../include/lo6rs/schema_
 std::function<std::optional<SchemaArguments>(const CType&)> lo6rs::schema::CSchemaRegistry::CCodecEntry::m_capture
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:160`](../../include/lo6rs/schema_definitions.hpp#L160)
+Source: [`include/lo6rs/schema_definitions.hpp:247`](../../include/lo6rs/schema_definitions.hpp#L247)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_registry_1_1_c_codec_entry_1a10cfec4877d9accf8e033fa3b704a176"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_registry_1_1_c_codec_entry_1aab411b83058278e49ce8334ac4f2ac9a"></a>
 
 ### m\_rebuild
 
 ```cpp
-std::function<TypePtr(const SchemaArguments&)> lo6rs::schema::CSchemaRegistry::CCodecEntry::m_rebuild
+std::function<CResult<TypePtr>(const SchemaArguments&, CCallStackDebugContext&, bool)> lo6rs::schema::CSchemaRegistry::CCodecEntry::m_rebuild
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:161`](../../include/lo6rs/schema_definitions.hpp#L161)
+Source: [`include/lo6rs/schema_definitions.hpp:248`](../../include/lo6rs/schema_definitions.hpp#L248)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_registry_1_1_c_codec_entry_1a0250f4830ad29d307028db6e5981c472"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_registry_1_1_c_codec_entry_1a8c3ebae2abf81635c98e2b24e4c373e3"></a>
 
 ### m\_add
 
 ```cpp
-std::function<void(CRuntimeDefinedClass&, CName, const SchemaArguments&, PropertyPresentation)> lo6rs::schema::CSchemaRegistry::CCodecEntry::m_add
+std::function<Status(CRuntimeDefinedClass&, CName, const SchemaArguments&, PropertyPresentation, CCallStackDebugContext&, bool)> lo6rs::schema::CSchemaRegistry::CCodecEntry::m_add
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:164`](../../include/lo6rs/schema_definitions.hpp#L164)
+Source: [`include/lo6rs/schema_definitions.hpp:250`](../../include/lo6rs/schema_definitions.hpp#L250)

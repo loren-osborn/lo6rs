@@ -16,6 +16,7 @@ class CRuntimeValue {
     CRuntimeValue(CUninitialized, TypePtr type) noexcept : m_pType(std::move(type)) {}
 
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void check(const TypePtr& type) {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
@@ -34,6 +35,7 @@ class CRuntimeValue {
                                                                 release_storage);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class Construct> void initializeWith(Construct construct) {
         auto storage_ptr = allocateStorage();
         construct(storage_ptr.get());
@@ -54,6 +56,7 @@ class CRuntimeValue {
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void initialize(const memory::any& value) {
         initializeWith([&](void* ptr) { m_pType->constructOwnedValue(ptr, value); });
     }
@@ -136,14 +139,17 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     explicit CRuntimeValue(TypePtr type_ptr) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initializeWith([&](void* ptr) { m_pType->constructDefaultOwnedValue(ptr); });
     }
+    /// @exceptionsonly
     CRuntimeValue(TypePtr type_ptr, const memory::any& value) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initialize(value);
     }
+    /// @exceptionsonly
     CRuntimeValue(const CRuntimeValue& other) : m_pType(other.m_pType) {
         if (other)
             initializeWith(
@@ -162,6 +168,7 @@ public:
         std::swap(m_pStorage, other.m_pStorage);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CRuntimeValue& operator=(const CRuntimeValue& other) {
         if (this != &other) {
             CRuntimeValue next(other);
@@ -201,28 +208,34 @@ public:
         return m_pType;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     const CType& type() const {
         if (!m_pStorage)
             throw std::logic_error("empty runtime value");
         return *m_pType;
     }
+    /// @exceptionsonly
     const void* address() const {
         (void)type();
         return m_pStorage;
     }
+    /// @exceptionsonly
     memory::any boxed() const {
         return type().copyValue(address());
     }
+    /// @exceptionsonly
     template <class T> const T& get() const {
         if (type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
             throw std::invalid_argument("runtime value native type mismatch");
         return *static_cast<const T*>(address());
     }
+    /// @exceptionsonly
     void assign(const memory::any& value) {
         (void)type();
         CRuntimeValue next(m_pType, value);
         swap(next);
     }
+    /// @exceptionsonly
     void reset() {
         (void)type();
         CRuntimeValue next(m_pType);

@@ -26,4 +26,4 @@ template <class Roots>
 static void lo6rs::serialization::detail::CUnknownPopulationBuilder::finalize(const Roots &owned, const CFormat &f, const CContext &c, memory::Vector< std::shared_ptr< const CUnknownClass > > &m_unknown_classes, memory::Vector< std::shared_ptr< const CUnknownPropertySet > > &m_unknown_property_sets)
 ```
 
-Source: [`include/lo6rs/serialization/population.hpp:260`](../../include/lo6rs/serialization/population.hpp#L260)
+Source: [`include/lo6rs/serialization/population.hpp:261`](../../include/lo6rs/serialization/population.hpp#L261)

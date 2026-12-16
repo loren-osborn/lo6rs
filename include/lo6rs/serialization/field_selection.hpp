@@ -75,6 +75,7 @@ inline CResult<std::monostate> CAssetContext::trySelect(const CClassInfo& cls,
 }
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
+/// @exceptionsonly
 inline void legacy_profile_status(CResult<std::monostate> result) {
     if (const auto* err = result.getError()) {
         if (err->code() == ErrorCode::UNKNOWN_COMPATIBILITY_PROFILE)
@@ -154,6 +155,7 @@ CAssetContext::tryAddClass(std::unique_ptr<CClassInfo> info_ptr,
 }
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
+/// @exceptionsonly
 inline const CClassInfo& legacy_contextual_class(CResult<const CClassInfo*> result) {
     if (const auto* error_ptr = result.getError()) {
         // Legacy metadata and runtime-definition validation had distinct
@@ -385,6 +387,7 @@ inline CResult<memory::Vector<CBoundField>> fieldsImpl(const CClassInfo& cls, co
     return result;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {
     CCallStackDebugContext ctx;
     return legacy_result_value(fieldsImpl(cls, c, ctx));

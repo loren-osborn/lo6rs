@@ -130,10 +130,6 @@ void lo6rs::detail::CComponentsType< Semantic, D, T, Members >::requireReadRepla
 
 Source: [`include/lo6rs/geometry.hpp:141`](../../include/lo6rs/geometry.hpp#L141)
 
-Reject replacing initialized storage whose metadata cannot be retained by this descriptor.
-
-Independent of ordinary value validation: a read may correct an otherwise invalid scalar value. The address is non-null.
-
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a635677351c81c99359304ba750055ff9"></a>
 
 ### validate

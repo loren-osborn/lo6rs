@@ -17,4 +17,6 @@ Lossless evidence and metadata for classes/properties unknown at read time.
 - Class: [`lo6rs::CUnknownProperty`](structlo6rs_1_1_c_unknown_property.md)
 - Class: [`lo6rs::CUnknownPropertySet`](structlo6rs_1_1_c_unknown_property_set.md)
 - Class: [`lo6rs::CUnknownClass`](structlo6rs_1_1_c_unknown_class.md)
+- Class: [`lo6rs::CUnknownClass::CValidated`](classlo6rs_1_1_c_unknown_class_1_1_c_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

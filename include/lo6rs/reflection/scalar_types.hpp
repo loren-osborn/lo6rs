@@ -33,6 +33,7 @@ public:
         return make_type<CIntegerType>(CValidated{}, min, max, value);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CIntegerType(T min, T max, std::optional<T> initial = {})
         : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
                                                              : max < 0 ? max
@@ -41,6 +42,7 @@ public:
             throw std::invalid_argument("inverted bounds");
         validate(&m_default);
     }
+    /// @exceptionsonly
     memory::any defaultValue() const override {
         return m_default;
     }
@@ -51,6 +53,7 @@ public:
         return memory::any(m_default);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructDefaultOwnedValue(void* ptr) const override {
         this->constructNativeCopy(ptr, m_default);
     }
@@ -91,6 +94,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const void* value_ptr) const override {
         const T v = *static_cast<const T*>(value_ptr);
         if (v < m_min || v > m_max)
@@ -107,6 +111,7 @@ tryIntegerType(T min = std::numeric_limits<T>::lowest(),
     return CIntegerType<T>::tryCreate(min, max, initial);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <std::integral T>
     requires(!std::same_as<T, bool>)
 TypedType<T> integer_type(T min = std::numeric_limits<T>::lowest(),
@@ -144,6 +149,7 @@ public:
         return make_type<CFloatType>(CValidated{}, min, max, value);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CFloatType(T min, T max, std::optional<T> initial = {})
         : m_min(min), m_max(max), m_default(initial.value_or(min > 0   ? min
                                                              : max < 0 ? max
@@ -152,6 +158,7 @@ public:
             throw std::invalid_argument("invalid floating bounds");
         validate(&m_default);
     }
+    /// @exceptionsonly
     memory::any defaultValue() const override {
         return m_default;
     }
@@ -162,6 +169,7 @@ public:
         return memory::any(m_default);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructDefaultOwnedValue(void* ptr) const override {
         this->constructNativeCopy(ptr, m_default);
     }
@@ -202,6 +210,7 @@ public:
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const void* v_ptr) const override {
         auto x = *static_cast<const T*>(v_ptr);
         if (!(x >= m_min && x <= m_max))
@@ -217,6 +226,7 @@ tryFloatType(T min = std::numeric_limits<T>::lowest(),
     return CFloatType<T>::tryCreate(min, max, initial);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <std::floating_point T>
 TypedType<T> float_type(T min = std::numeric_limits<T>::lowest(),
                         T max = std::numeric_limits<T>::max(),
@@ -246,6 +256,7 @@ public:
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
     const T& initialValue() const noexcept { return m_default; }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);
     }
@@ -254,6 +265,7 @@ public:
         return this->copyValueImpl(&m_default, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void constructDefaultOwnedValue(void* ptr) const override {
         if constexpr (std::is_same_v<T, memory::any>)
             CType::constructDefaultOwnedValue(ptr);

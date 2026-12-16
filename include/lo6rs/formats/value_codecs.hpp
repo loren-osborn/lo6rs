@@ -38,6 +38,7 @@ template <class F> struct CCodec<std::string, F> {
         return detail::read_native_string_result(s, std::string{}, ilcpl::type_id<F>(), c, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void write(std::ostream& s, const std::string& v, const CContext& c) {
         if constexpr (native_scalar_format<F>) {
             CCallStackDebugContext context;
@@ -48,6 +49,7 @@ template <class F> struct CCodec<std::string, F> {
             F::stringWrite(s, v);
         }
     }
+    /// @exceptionsonly
     static std::string read(std::istream& s, const CContext& c) {
         if constexpr (native_scalar_format<F>) {
             CCallStackDebugContext context;
@@ -82,6 +84,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
         return detail::read_native_string_result(s, emptyString(), ilcpl::type_id<F>(), c, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void write(std::ostream& s, const S& v, const CContext& c) {
         if constexpr (native_scalar_format<F>) {
             CCallStackDebugContext context;
@@ -92,6 +95,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
             CCodec<std::string, F>::write(s, std::string(v), c);
         }
     }
+    /// @exceptionsonly
     static S read(std::istream& s, const CContext& c) {
         if constexpr (native_scalar_format<F>) {
             CCallStackDebugContext context;
@@ -142,9 +146,11 @@ struct CCodec<T, F> {
     }
 
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     static void write(std::ostream& s, const T& v, const CContext& c) {
         CCodec<U, F>::write(s, static_cast<U>(v), c);
     }
+    /// @exceptionsonly
     static T read(std::istream& s, const CContext& c) {
         return static_cast<T>(CCodec<U, F>::read(s, c));
     }

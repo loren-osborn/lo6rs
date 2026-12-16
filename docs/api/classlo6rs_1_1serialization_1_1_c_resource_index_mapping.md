@@ -23,6 +23,30 @@ lo6rs::serialization::CResourceIndexMapping::CResourceIndexMapping(std::string_v
 
 Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:25`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L25)
 
+<a name="classlo6rs_1_1serialization_1_1_c_resource_index_mapping_1a6a907e1df77705f61d452f957fc779a2"></a>
+
+### codeForImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CResourceIndexMapping::codeForImpl(std::string_view name, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:40`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L40)
+
+Empty name is the null reference, never a present mapping entry.
+
+<a name="classlo6rs_1_1serialization_1_1_c_resource_index_mapping_1a8ed6206a16a38a0da9d48fe4aa32cec6"></a>
+
+### nameForImpl
+
+```cpp
+CResult< std::string_view > lo6rs::serialization::CResourceIndexMapping::nameForImpl(std::size_t code, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:50`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L50)
+
+Returned view borrows this immutable snapshot.
+
 <a name="classlo6rs_1_1serialization_1_1_c_resource_index_mapping_1a7d739cb60fc35c68512de040a8e20605"></a>
 
 ### codeFor
@@ -31,9 +55,9 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:25`](../../includ
 std::size_t lo6rs::serialization::CResourceIndexMapping::codeFor(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:40`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L40)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:60`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L60)
 
-Empty name is the null reference, never a present mapping entry.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_resource_index_mapping_1a48f1e8066980fc641e82b28a1e6726e2"></a>
 
@@ -43,9 +67,9 @@ Empty name is the null reference, never a present mapping entry.
 std::string_view lo6rs::serialization::CResourceIndexMapping::nameFor(std::size_t code) const
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:49`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L49)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:65`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L65)
 
-Returned view borrows this immutable snapshot.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_resource_index_mapping_1ade3efd7414db349d848fda279369a489"></a>
 
@@ -55,4 +79,4 @@ Returned view borrows this immutable snapshot.
 const std::string & lo6rs::serialization::CResourceIndexMapping::fingerprintInput() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:56`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L56)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:70`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L70)

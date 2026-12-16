@@ -36,6 +36,7 @@ inline CResult<std::monostate> check_format_impl(const CFormat& f, CCallStackDeb
     LO6RS_FAIL(ctx, CError("format not configured"));
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void check_format(const CFormat& f) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(check_format_impl(f, ctx));
@@ -61,6 +62,7 @@ CResult<T> read_dispatch_impl(const CFormat& f, std::istream& in, const CContext
     return detail::read_result_dispatch<T>(static_cast<ConfiguredFormats*>(nullptr), f, in, c, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const T& v,
                     const CContext& c) {
@@ -69,6 +71,7 @@ void write_dispatch(std::tuple<F...>*, const CFormat& f, std::ostream& s, const 
     if (!matched_bool)
         throw CLegacyException("format not configured");
 }
+/// @exceptionsonly
 template <class T, class... F>
 T read_dispatch(std::tuple<F...>*, const CFormat& f, std::istream& s, const CContext& c) {
     // Direct return via a temporary optional avoids requiring a default constructor.

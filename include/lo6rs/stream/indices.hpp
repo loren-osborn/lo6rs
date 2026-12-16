@@ -21,9 +21,11 @@ public:
     virtual CResult<std::size_t> readImpl(std::istream&, CCallStackDebugContext&) const = 0;
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary legacy adapters for consumers of the old CError convention.
+    /// @exceptionsonly
     virtual void write(std::ostream& out, std::size_t value) const {
         (void)detail::legacy_result_value(tryWrite(out, value));
     }
+    /// @exceptionsonly
     virtual std::size_t read(std::istream& in) const {
         return detail::legacy_result_value(tryRead(in));
     }
@@ -45,10 +47,14 @@ namespace stream_detail {
 // Explicit transitional base for the few unmigrated index implementations.
 // Their existing CError failure convention is preserved, but the live failure
 // stack cannot be recovered. Delete this base after those codecs migrate.
+/// @exceptionsonly
 class CLegacyIndexCodec : public CStreamIndexCodec {
 public:
+    /// @exceptionsonly
     void write(std::ostream&, std::size_t) const override = 0;
+    /// @exceptionsonly
     std::size_t read(std::istream&) const override = 0;
+    /// @exceptionsonly
     CResult<std::monostate> writeImpl(std::ostream& out, std::size_t value,
                                       CCallStackDebugContext& context) const final {
         try {
@@ -58,6 +64,7 @@ public:
             LO6RS_FAIL(context, error.diagnostic());
         }
     }
+    /// @exceptionsonly
     CResult<std::size_t> readImpl(std::istream& in, CCallStackDebugContext& context) const final {
         try {
             return read(in);

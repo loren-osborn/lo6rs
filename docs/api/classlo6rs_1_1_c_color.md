@@ -17,6 +17,36 @@ Color-space policy belongs to the application. Direct Text, Binary and Wire defa
 
 ## Members
 
+<a name="classlo6rs_1_1_c_color_1a4c8a46f385e128a595e1ad7e7a8c4d39"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::CColor::Lo6rsSelf = CColor
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
+<a name="classlo6rs_1_1_c_color_1a734102a78703c7e74adabf791e75e922"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::CColor::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
+<a name="classlo6rs_1_1_c_color_1a89dcb3186c4f3336fe96c49bd16bb4fa"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CColor::Lo6rsNativeCastSelf = CColor
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
 <a name="classlo6rs_1_1_c_color_1a97ffc0d1a0d9ca3ab7bbfe0f26a1201f"></a>
 
 ### m\_r
@@ -57,6 +87,16 @@ std::uint8_t lo6rs::CColor::m_a = 255
 
 Source: [`include/lo6rs/color.hpp:15`](../../include/lo6rs/color.hpp#L15)
 
+<a name="classlo6rs_1_1_c_color_1a0e688380d3a434b34ad55a8954a3f8a6"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::CColor::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::AUTOMATIC
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
 <a name="classlo6rs_1_1_c_color_1abdbe23891c3bbf5f1b456da7fdf30541"></a>
 
 ### CColor
@@ -87,6 +127,36 @@ bool lo6rs::CColor::operator==(const CColor &other) const noexcept
 
 Source: [`include/lo6rs/color.hpp:19`](../../include/lo6rs/color.hpp#L19)
 
+<a name="classlo6rs_1_1_c_color_1a45d30c79de3b0977aa446a9d6b24ef8d"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CColor::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
+<a name="classlo6rs_1_1_c_color_1a7aeb2754f246dd744024429fd967c12c"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CColor::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
+<a name="classlo6rs_1_1_c_color_1ad43b583268542e91c16c2e705d3547ef"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::CColor::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
 <a name="classlo6rs_1_1_c_color_1a096b260be6e1882e49ab5a78d13a91b0"></a>
 
 ### selectSerialization
@@ -97,7 +167,7 @@ serialization::CSerializationRegistry::Plan lo6rs::CColor::selectSerialization(u
 
 Source: [`include/lo6rs/color.hpp:24`](../../include/lo6rs/color.hpp#L24)
 
-<a name="classlo6rs_1_1_c_color_1ae0a84db3dcabb489d703f3b1dc1d1ab5"></a>
+<a name="classlo6rs_1_1_c_color_1a24c0ae02ce2d7c465799384cb7de052f"></a>
 
 ### GetStaticClassInfo
 
@@ -107,12 +177,22 @@ const CClassInfo & lo6rs::CColor::GetStaticClassInfo()
 
 Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
 
-<a name="classlo6rs_1_1_c_color_1a834f58ac308df50cf5990b400a0b7d15"></a>
+<a name="classlo6rs_1_1_c_color_1a9d04724335373f715282078530507eb2"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::CColor::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CColor::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)
+
+<a name="classlo6rs_1_1_c_color_1a82a9322fed2214bc4347ac7aae2008cb"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::CColor::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/color.hpp:22`](../../include/lo6rs/color.hpp#L22)

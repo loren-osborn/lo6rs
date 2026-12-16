@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/editor/detail/change.hpp:15`](../../include/lo6rs/editor/detail/change.hpp#L15)
+Source: [`include/lo6rs/editor/detail/change.hpp:122`](../../include/lo6rs/editor/detail/change.hpp#L122)
 
 A change owns snapshots but only borrows the target object.
 The target kind determines the snapshot type; structural changes use whole-bag snapshots.
@@ -21,7 +21,7 @@ The target kind determines the snapshot type; structural changes use whole-bag s
 CObjectView lo6rs::editor::internal::CChange::m_object
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:16`](../../include/lo6rs/editor/detail/change.hpp#L16)
+Source: [`include/lo6rs/editor/detail/change.hpp:123`](../../include/lo6rs/editor/detail/change.hpp#L123)
 
 <a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a1167f4195e8371bbbfad048d9950a509"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/editor/detail/change.hpp:16`](../../include/lo6rs/editor
 std::variant<const CProperty*, std::string, CGenericStructure, CDynamicStructure> lo6rs::editor::internal::CChange::m_target
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:17`](../../include/lo6rs/editor/detail/change.hpp#L17)
+Source: [`include/lo6rs/editor/detail/change.hpp:124`](../../include/lo6rs/editor/detail/change.hpp#L124)
 
 <a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1ab97cc9b1afc12c64a64d038b18ca98c3"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/editor/detail/change.hpp:17`](../../include/lo6rs/editor
 memory::any lo6rs::editor::internal::CChange::m_before
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:18`](../../include/lo6rs/editor/detail/change.hpp#L18)
+Source: [`include/lo6rs/editor/detail/change.hpp:125`](../../include/lo6rs/editor/detail/change.hpp#L125)
 
 <a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a87a070fc9ff2ecd286d71799e905c506"></a>
 
@@ -51,19 +51,47 @@ Source: [`include/lo6rs/editor/detail/change.hpp:18`](../../include/lo6rs/editor
 memory::any lo6rs::editor::internal::CChange::m_after
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:18`](../../include/lo6rs/editor/detail/change.hpp#L18)
+Source: [`include/lo6rs/editor/detail/change.hpp:125`](../../include/lo6rs/editor/detail/change.hpp#L125)
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a29f8896b728cd902704f323815981f7a"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a017cbaeeda27f7b748aaf783d6f810aa"></a>
 
-### snapshot
+### snapshotImpl
 
 ```cpp
-memory::any lo6rs::editor::internal::CChange::snapshot() const
+CEditAttempt< memory::any > lo6rs::editor::internal::CChange::snapshotImpl(CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:20`](../../include/lo6rs/editor/detail/change.hpp#L20)
+Source: [`include/lo6rs/editor/detail/change.hpp:128`](../../include/lo6rs/editor/detail/change.hpp#L128)
 
 Capture the actual current value; replay may follow external native edits.
+
+<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1a89afa05616403f37d181edb9fe52e7fe"></a>
+
+### applyValueImpl
+
+```cpp
+CEditAttempt< std::monostate > lo6rs::editor::internal::CChange::applyValueImpl(const memory::any &value, bool restore_bool, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/editor/detail/change.hpp:131`](../../include/lo6rs/editor/detail/change.hpp#L131)
+
+One assignment or exact restoration, without recursively rolling back a failed restoration.
+
+The transaction owner decides which snapshots to restore.
+
+<a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1ad8598b02c0f242bfd35b083f75061cc0"></a>
+
+### applyImpl
+
+```cpp
+std::optional< CEditFailure > lo6rs::editor::internal::CChange::applyImpl(const memory::any &value, const memory::any &current, bool restore_bool, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/editor/detail/change.hpp:135`](../../include/lo6rs/editor/detail/change.hpp#L135)
+
+Apply a checked edit, or restore an exact snapshot during rollback.
+
+On a partially failed assignment restore the previous native value.
 
 <a name="structlo6rs_1_1editor_1_1internal_1_1_c_change_1aaa4074600ac996cdfbcca37505d3121c"></a>
 
@@ -73,8 +101,6 @@ Capture the actual current value; replay may follow external native edits.
 void lo6rs::editor::internal::CChange::apply(const memory::any &value, const memory::any &current, bool restore_bool=false) const
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:23`](../../include/lo6rs/editor/detail/change.hpp#L23)
+Source: [`include/lo6rs/editor/detail/change.hpp:139`](../../include/lo6rs/editor/detail/change.hpp#L139)
 
-Apply a checked edit, or restore an exact snapshot during rollback.
-
-Restore the current native value if the operation throws.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,24 +6,24 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/base64.hpp:75`](../../include/lo6rs/stream/base64.hpp#L75)
+Source: [`include/lo6rs/stream/base64.hpp:97`](../../include/lo6rs/stream/base64.hpp#L97)
 
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1ae9722900a23442e0609cccab6297413f"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a90c5457760ee116b124e832044528674"></a>
 
-### CBase64Field
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CBase64Field::CBase64Field(std::shared_ptr< const CStreamFieldCodec > frame_ptr)
+static FrameResult lo6rs::serialization::stream_detail::CBase64Field::createImpl(std::shared_ptr< const CStreamFieldCodec > frame_ptr, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:79`](../../include/lo6rs/stream/base64.hpp#L79)
+Source: [`include/lo6rs/stream/base64.hpp:104`](../../include/lo6rs/stream/base64.hpp#L104)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1ad020b2ddb97135b6d0e527b8610fdd42"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/base64.hpp:79`](../../include/lo6rs/stream/base64
 StreamRepresentation lo6rs::serialization::stream_detail::CBase64Field::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:84`](../../include/lo6rs/stream/base64.hpp#L84)
+Source: [`include/lo6rs/stream/base64.hpp:115`](../../include/lo6rs/stream/base64.hpp#L115)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1afdcb172ccf91fdba769c8d04dad02d82"></a>
 
@@ -43,11 +43,7 @@ Source: [`include/lo6rs/stream/base64.hpp:84`](../../include/lo6rs/stream/base64
 StreamRepresentation lo6rs::serialization::stream_detail::CBase64Field::payloadRepresentation(StreamRepresentation) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:87`](../../include/lo6rs/stream/base64.hpp#L87)
-
-Representation of the complete framed payload.
-
-Ordinary framing cannot make arbitrary binary bytes text-compatible; transforming frames may override this to describe the representation they actually expose.
+Source: [`include/lo6rs/stream/base64.hpp:118`](../../include/lo6rs/stream/base64.hpp#L118)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a943138544322932f5cf793765bdd9823"></a>
 
@@ -57,11 +53,7 @@ Ordinary framing cannot make arbitrary binary bytes text-compatible; transformin
 std::size_t lo6rs::serialization::stream_detail::CBase64Field::payloadByteBudget(std::size_t decoded_limit) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:90`](../../include/lo6rs/stream/base64.hpp#L90)
-
-Staging budget sufficient for a decoded payload of at most this size.
-
-Transforming frames account for expansion; framing metadata is excluded. Saturate at the maximum size\_t when the bound cannot be represented.
+Source: [`include/lo6rs/stream/base64.hpp:121`](../../include/lo6rs/stream/base64.hpp#L121)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a1d10d8aecc82830a211a1930ab26a922"></a>
 
@@ -71,7 +63,7 @@ Transforming frames account for expansion; framing metadata is excluded. Saturat
 CStreamBoundary lo6rs::serialization::stream_detail::CBase64Field::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:97`](../../include/lo6rs/stream/base64.hpp#L97)
+Source: [`include/lo6rs/stream/base64.hpp:128`](../../include/lo6rs/stream/base64.hpp#L128)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1afe77eebf934861e30badb312370a0d61"></a>
 
@@ -81,34 +73,34 @@ Source: [`include/lo6rs/stream/base64.hpp:97`](../../include/lo6rs/stream/base64
 StreamFieldSkipping lo6rs::serialization::stream_detail::CBase64Field::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:100`](../../include/lo6rs/stream/base64.hpp#L100)
+Source: [`include/lo6rs/stream/base64.hpp:131`](../../include/lo6rs/stream/base64.hpp#L131)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a70a1d7f52b009a9636951721266e60bf"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1aaff7dbeeb1c579455727bee22876da52"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CBase64Field::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/base64.hpp:103`](../../include/lo6rs/stream/base64.hpp#L103)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a6c19dbdcbf263ee8284f1d7173a0f950"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CBase64Field::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
+FieldStatus lo6rs::serialization::stream_detail::CBase64Field::writeImpl(std::ostream &out, const CContext &c, const FieldWriter &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:113`](../../include/lo6rs/stream/base64.hpp#L113)
+Source: [`include/lo6rs/stream/base64.hpp:134`](../../include/lo6rs/stream/base64.hpp#L134)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a33010cfb6c60ff16b93e5305e606d353"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1a7510375a2687663a55b1ee82d265be1e"></a>
 
-### skip
+### readImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CBase64Field::skip(std::istream &in, const CContext &c) const override
+FieldStatus lo6rs::serialization::stream_detail::CBase64Field::readImpl(std::istream &in, const CContext &c, const FieldReader &value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/base64.hpp:124`](../../include/lo6rs/stream/base64.hpp#L124)
+Source: [`include/lo6rs/stream/base64.hpp:147`](../../include/lo6rs/stream/base64.hpp#L147)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base64_field_1ae2b4897226aed478cd4c2ef239c59468"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CBase64Field::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/base64.hpp:168`](../../include/lo6rs/stream/base64.hpp#L168)

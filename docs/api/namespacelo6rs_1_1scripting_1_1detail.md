@@ -145,3 +145,16 @@ bool lo6rs::scripting::detail::allows_custom_conversion(TypeKind kind)
 Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:13`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L13)
 
 Only value families without built-in conversions may use custom converters.
+
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a835a681b3889531bbe4d232c00a179c1"></a>
+
+### legacy\_boundary\_value
+
+```cpp
+template <class T>
+T lo6rs::scripting::detail::legacy_boundary_value(CResult< T > result)
+```
+
+Source: [`include/lo6rs/scripting/native_boundary.hpp:85`](../../include/lo6rs/scripting/native_boundary.hpp#L85)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

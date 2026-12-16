@@ -16,5 +16,7 @@ Portable physical profile declarations and allowlisted component selection.
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry`](classlo6rs_1_1serialization_1_1_c_physical_component_registry.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionDependencies`](classlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_dependencies.md)
 - Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionFactory`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_factory.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node.md)
+- Class: [`lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionPlan`](structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_plan.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

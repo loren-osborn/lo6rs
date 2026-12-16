@@ -41,6 +41,7 @@ private:
     friend class detail::CReportedFailure;
     template <class U, class E> friend U detail::take_fresh_success(CResult<U, E> result);
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     template <class U, class E>
     friend U serialization::detail::legacy_result_value(CResult<U, E> result);
 #endif
@@ -171,6 +172,7 @@ namespace serialization::detail {
 // by-value result is not exposed to callers; moving its private success avoids
 // copying strings (and preserves their allocator). The original diagnostic is retained without
 // slicing.
+/// @exceptionsonly
 template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
     if (result.encounteredError())
         throw CLegacyException(result.shareError(), result.shareContext());
@@ -183,6 +185,7 @@ template <class T, class Err> T legacy_result_value(CResult<T, Err> result) {
 /// the original live failure stack; prefer the operation's throwing entry
 /// point. Share the original typed diagnostic and its full result context.
 /// Move-only successful values are inspectable but cannot be extracted here.
+/// @throwingoptin
 template <class T, class Err>
     requires std::copy_constructible<T>
 T valueOrThrow(const CResult<T, Err>& result) {

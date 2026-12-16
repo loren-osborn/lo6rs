@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/framed_values.hpp:93`](../../include/lo6rs/stream/framed_values.hpp#L93)
+Source: [`include/lo6rs/stream/framed_values.hpp:133`](../../include/lo6rs/stream/framed_values.hpp#L133)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/framed_values.hpp:93`](../../include/lo6rs/stream
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1adbd5c841297de9d9caafa672d6038c63"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a3e89bf1c7638110a4c6f06762e4b667e"></a>
 
-### CFramedIndex
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CFramedIndex::CFramedIndex(std::shared_ptr< const CStreamIndexCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum)
+static CResult< std::shared_ptr< const CStreamIndexCodec > > lo6rs::serialization::stream_detail::CFramedIndex::createImpl(std::shared_ptr< const CStreamIndexCodec > inner_ptr, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:104`](../../include/lo6rs/stream/framed_values.hpp#L104)
+Source: [`include/lo6rs/stream/framed_values.hpp:148`](../../include/lo6rs/stream/framed_values.hpp#L148)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a03e86398ad41abbf0825a73b56ff54eb"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/framed_values.hpp:104`](../../include/lo6rs/strea
 StreamRepresentation lo6rs::serialization::stream_detail::CFramedIndex::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:113`](../../include/lo6rs/stream/framed_values.hpp#L113)
+Source: [`include/lo6rs/stream/framed_values.hpp:165`](../../include/lo6rs/stream/framed_values.hpp#L165)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a9b6887381c0425823e58e04f282d8d17"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/framed_values.hpp:113`](../../include/lo6rs/strea
 CStreamBoundary lo6rs::serialization::stream_detail::CFramedIndex::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:116`](../../include/lo6rs/stream/framed_values.hpp#L116)
+Source: [`include/lo6rs/stream/framed_values.hpp:168`](../../include/lo6rs/stream/framed_values.hpp#L168)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a1db2d6a51baea98a05c810219e0c9a51"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1aa0e730d1c78eb6498c74a871291b7e9e"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CFramedIndex::write(std::ostream &out, std::size_t value) const override
-```
-
-Source: [`include/lo6rs/stream/framed_values.hpp:119`](../../include/lo6rs/stream/framed_values.hpp#L119)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a4be2f037f6a5235ed8cd321a0759bc11"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::size_t lo6rs::serialization::stream_detail::CFramedIndex::read(std::istream &in) const override
+FieldStatus lo6rs::serialization::stream_detail::CFramedIndex::writeImpl(std::ostream &out, std::size_t value, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/stream/framed_values.hpp:123`](../../include/lo6rs/stream/framed_values.hpp#L123)
+Source: [`include/lo6rs/stream/framed_values.hpp:171`](../../include/lo6rs/stream/framed_values.hpp#L171)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_framed_index_1a4ca8bb06cefdb5f67f3e6e08ea38d4a5"></a>
+
+### readImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::stream_detail::CFramedIndex::readImpl(std::istream &in, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/framed_values.hpp:177`](../../include/lo6rs/stream/framed_values.hpp#L177)

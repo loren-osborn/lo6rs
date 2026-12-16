@@ -118,6 +118,7 @@ template <class T>
 }
 #if LO6RS_ENABLE_EXCEPTIONS
 /// Same grammar as tryReadTextNumber; report a terminal failure at its source.
+/// @throwingoptin
 template <class T>
     requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 T readTextNumber(std::istream& s) {
@@ -125,6 +126,7 @@ T readTextNumber(std::istream& s) {
     const auto result = detail::read_text_number_impl<T>(s, context);
     return result.value();
 }
+/// @throwingoptin
 inline bool readTextBoolean(std::istream& s) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::read_text_boolean_impl(s, context);

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/maps/map.hpp:104`](../../include/lo6rs/maps/map.hpp#L104)
+Source: [`include/lo6rs/maps/map.hpp:179`](../../include/lo6rs/maps/map.hpp#L179)
 
 ```cpp
 template <class K, class V, class F>
@@ -26,7 +26,7 @@ Reflected map properties use [CMapType](classlo6rs_1_1_c_map_type.md) so the act
 using lo6rs::serialization::CCodec< CMap< K, V >, F >::Map = CMap<K, V>
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:105`](../../include/lo6rs/maps/map.hpp#L105)
+Source: [`include/lo6rs/maps/map.hpp:180`](../../include/lo6rs/maps/map.hpp#L180)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_map_3_01_k_00_01_v_01_4_00_01_f_01_4_1a471d42129b75d0e646a1f2e3d603f272"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/maps/map.hpp:105`](../../include/lo6rs/maps/map.hpp#L105
 using lo6rs::serialization::CCodec< CMap< K, V >, F >::Storage = typename Map::NativeStorage
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:106`](../../include/lo6rs/maps/map.hpp#L106)
+Source: [`include/lo6rs/maps/map.hpp:181`](../../include/lo6rs/maps/map.hpp#L181)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_map_3_01_k_00_01_v_01_4_00_01_f_01_4_1a1db317866ae5d8b65fe4b818a3fa1741"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/maps/map.hpp:106`](../../include/lo6rs/maps/map.hpp#L106
 static void lo6rs::serialization::CCodec< CMap< K, V >, F >::write(std::ostream &out, const Map &map, const CContext &context)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:107`](../../include/lo6rs/maps/map.hpp#L107)
+Source: [`include/lo6rs/maps/map.hpp:182`](../../include/lo6rs/maps/map.hpp#L182)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01_c_map_3_01_k_00_01_v_01_4_00_01_f_01_4_1ac1b8a3c9bf437b59f5439d41f237fad9"></a>
 
@@ -56,4 +56,4 @@ Source: [`include/lo6rs/maps/map.hpp:107`](../../include/lo6rs/maps/map.hpp#L107
 static Map lo6rs::serialization::CCodec< CMap< K, V >, F >::read(std::istream &in, const CContext &context)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:112`](../../include/lo6rs/maps/map.hpp#L112)
+Source: [`include/lo6rs/maps/map.hpp:187`](../../include/lo6rs/maps/map.hpp#L187)

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/memory.hpp:52`](../../include/lo6rs/memory.hpp#L52)
+Source: [`include/lo6rs/memory.hpp:56`](../../include/lo6rs/memory.hpp#L56)
 
 
 ## Related declarations

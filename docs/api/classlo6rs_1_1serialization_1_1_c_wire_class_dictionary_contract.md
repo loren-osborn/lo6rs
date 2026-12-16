@@ -6,11 +6,11 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:50`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L50)
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:76`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L76)
 
 Agreed class-dictionary scope, digest, storage codec and resource ceilings.
 The canonical evidence excludes physical encoding and native implementations.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryContract< CBinaryClassLayout, CStoredClassDictionaryCodec, wire_detail::CClassCanonical >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryContract< CWireClassDictionaryContract, CBinaryClassLayout, CStoredClassDictionaryCodec, wire_detail::CClassCanonical >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_contract.md)

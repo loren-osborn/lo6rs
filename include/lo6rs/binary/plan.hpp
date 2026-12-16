@@ -369,27 +369,33 @@ inline CResult<std::monostate> validate_impl(const CBinaryConfiguration& f,
 }
 #if LO6RS_HAS_EXCEPTIONS
 // Existing compiled document construction consumes the same checked plan.
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIndexCodec> index_component(BinaryIndexEncoding mode) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(index_component_impl(mode, ctx));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec> string_component(StringRepresentation mode) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(string_component_impl(mode, ctx));
 }
+/// @exceptionsonly
 inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration& f) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(value_configuration_impl(f, ctx));
 }
+/// @exceptionsonly
 inline CSectionLayout section_layout(const CBinaryConfiguration& f,
                                      const CCompiledStreamValues& values) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(section_layout_impl(f, values, ctx));
 }
+/// @exceptionsonly
 inline std::size_t slot(BinarySection section) {
     CCallStackDebugContext ctx;
     return detail::legacy_result_value(slot_impl(section, ctx));
 }
+/// @exceptionsonly
 inline void validate(const CBinaryConfiguration& f) {
     CCallStackDebugContext ctx;
     (void)detail::legacy_result_value(validate_impl(f, ctx));

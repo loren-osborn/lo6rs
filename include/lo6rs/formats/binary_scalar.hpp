@@ -108,10 +108,12 @@ template <detail::NativeBinaryScalar T>
     return detail::write_binary_scalar_impl(s, value, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <detail::NativeBinaryScalar T> T readBinaryScalar(std::istream& s) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_binary_scalar_impl<T>(s, context));
 }
+/// @throwingoptin
 template <detail::NativeBinaryScalar T> void writeBinaryScalar(std::ostream& s, T value) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(detail::write_binary_scalar_impl(s, value, context));
@@ -130,10 +132,12 @@ template <detail::NativeBinaryScalar T>
     return detail::write_wire_scalar_impl(s, value, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <detail::NativeBinaryScalar T> T readWireScalar(std::istream& s) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return ::lo6rs::detail::take_fresh_success(detail::read_wire_scalar_impl<T>(s, context));
 }
+/// @throwingoptin
 template <detail::NativeBinaryScalar T> void writeWireScalar(std::ostream& s, T value) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(detail::write_wire_scalar_impl(s, value, context));

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/asset_context.hpp:23`](../../include/lo6rs/formats/asset_context.hpp#L23)
+Source: [`include/lo6rs/formats/asset_context.hpp:25`](../../include/lo6rs/formats/asset_context.hpp#L25)
 
 A reusable asset environment.
 Native descriptors are never mutated. Reads stage their changes until the enclosing document succeeds. Single-threaded.
@@ -14,6 +14,7 @@ Native descriptors are never mutated. Reads stage their changes until the enclos
 ## Related declarations
 
 - Class: [`lo6rs::serialization::CAssetContext::CState`](structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state.md)
+- Class: [`lo6rs::serialization::CAssetContext::CValidatedMode`](classlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_validated_mode.md)
 
 ## Members
 
@@ -25,7 +26,7 @@ Native descriptors are never mutated. Reads stage their changes until the enclos
 friend class detail::CAssetReadScope
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:25`](../../include/lo6rs/formats/asset_context.hpp#L25)
+Source: [`include/lo6rs/formats/asset_context.hpp:27`](../../include/lo6rs/formats/asset_context.hpp#L27)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1aba73517a4203172a124d3a70fe675d99"></a>
 
@@ -35,17 +36,39 @@ Source: [`include/lo6rs/formats/asset_context.hpp:25`](../../include/lo6rs/forma
 friend class detail::CAssetClassBatch
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:26`](../../include/lo6rs/formats/asset_context.hpp#L26)
+Source: [`include/lo6rs/formats/asset_context.hpp:28`](../../include/lo6rs/formats/asset_context.hpp#L28)
 
-<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a280a26db8cd436e0310de976c02c3261"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a83a373224247ea55621b52d51e870392"></a>
 
 ### CAssetContext
 
 ```cpp
-lo6rs::serialization::CAssetContext::CAssetContext(CompatibilityMode mode=CompatibilityMode::STRICT)
+lo6rs::serialization::CAssetContext::CAssetContext(CValidatedMode modes, std::size_t max_observations)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:66`](../../include/lo6rs/formats/asset_context.hpp#L66)
+Source: [`include/lo6rs/formats/asset_context.hpp:167`](../../include/lo6rs/formats/asset_context.hpp#L167)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a7ddf073717ffd559a5c61963d3bd3cb8"></a>
+
+### CAssetContext
+
+```cpp
+lo6rs::serialization::CAssetContext::CAssetContext()
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:170`](../../include/lo6rs/formats/asset_context.hpp#L170)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a7a856a8f8562cbaeffedb2532d195192"></a>
+
+### CAssetContext
+
+```cpp
+lo6rs::serialization::CAssetContext::CAssetContext(CompatibilityMode mode)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:176`](../../include/lo6rs/formats/asset_context.hpp#L176)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1af6ce6b7f931322b395e047e479a5573c"></a>
 
@@ -55,7 +78,9 @@ Source: [`include/lo6rs/formats/asset_context.hpp:66`](../../include/lo6rs/forma
 lo6rs::serialization::CAssetContext::CAssetContext(CompatibilityMode mode, CompatibilityMode ceiling, std::size_t max_observations=4096)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:68`](../../include/lo6rs/formats/asset_context.hpp#L68)
+Source: [`include/lo6rs/formats/asset_context.hpp:178`](../../include/lo6rs/formats/asset_context.hpp#L178)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a881aeb9ba88505b983c1d997389650d8"></a>
 
@@ -65,7 +90,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:68`](../../include/lo6rs/forma
 lo6rs::serialization::CAssetContext::CAssetContext(const CAssetContext &)=delete
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:76`](../../include/lo6rs/formats/asset_context.hpp#L76)
+Source: [`include/lo6rs/formats/asset_context.hpp:203`](../../include/lo6rs/formats/asset_context.hpp#L203)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a5d1209dd3847b67a5b5496b9933677b9"></a>
 
@@ -75,7 +100,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:76`](../../include/lo6rs/forma
 CAssetContext & lo6rs::serialization::CAssetContext::operator=(const CAssetContext &)=delete
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:77`](../../include/lo6rs/formats/asset_context.hpp#L77)
+Source: [`include/lo6rs/formats/asset_context.hpp:204`](../../include/lo6rs/formats/asset_context.hpp#L204)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a6c2640da62d7319ddfb433a5930be656"></a>
 
@@ -85,7 +110,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:77`](../../include/lo6rs/forma
 CompatibilityMode lo6rs::serialization::CAssetContext::mode() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:78`](../../include/lo6rs/formats/asset_context.hpp#L78)
+Source: [`include/lo6rs/formats/asset_context.hpp:205`](../../include/lo6rs/formats/asset_context.hpp#L205)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a9c639c29eaf07c0933c42a604c47a664"></a>
 
@@ -95,7 +120,17 @@ Source: [`include/lo6rs/formats/asset_context.hpp:78`](../../include/lo6rs/forma
 CompatibilityMode lo6rs::serialization::CAssetContext::ceiling() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:81`](../../include/lo6rs/formats/asset_context.hpp#L81)
+Source: [`include/lo6rs/formats/asset_context.hpp:208`](../../include/lo6rs/formats/asset_context.hpp#L208)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a02ab89b9a050737db890e4a37ab3c852"></a>
+
+### tryTransitionTo
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CAssetContext::tryTransitionTo(CompatibilityMode mode)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:211`](../../include/lo6rs/formats/asset_context.hpp#L211)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a3c003e8e939818e2a3e7af9bf254fb0d"></a>
 
@@ -105,17 +140,21 @@ Source: [`include/lo6rs/formats/asset_context.hpp:81`](../../include/lo6rs/forma
 void lo6rs::serialization::CAssetContext::transitionTo(CompatibilityMode mode)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:84`](../../include/lo6rs/formats/asset_context.hpp#L84)
+Source: [`include/lo6rs/formats/asset_context.hpp:218`](../../include/lo6rs/formats/asset_context.hpp#L218)
 
-<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1aee903c881dc9949ef36681be1e396105"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a35a4799070b07366d4096556bbc2154b"></a>
 
 ### select
 
 ```cpp
-void lo6rs::serialization::CAssetContext::select(const CClassInfo &cls, std::string profile)
+void lo6rs::serialization::CAssetContext::select(const CClassInfo &, std::string)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:89`](../../include/lo6rs/formats/asset_context.hpp#L89)
+Source: [`include/lo6rs/formats/asset_context.hpp:222`](../../include/lo6rs/formats/asset_context.hpp#L222)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a5681a56e19573b367bbd3496d91e8c67"></a>
 
@@ -125,9 +164,67 @@ Source: [`include/lo6rs/formats/asset_context.hpp:89`](../../include/lo6rs/forma
 void lo6rs::serialization::CAssetContext::select(const CClassInfo &, CCompatibilityProfile)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:96`](../../include/lo6rs/formats/asset_context.hpp#L96)
+Source: [`include/lo6rs/formats/asset_context.hpp:224`](../../include/lo6rs/formats/asset_context.hpp#L224)
 
-Install a context-specific bidirectional field/class migration without altering the compiled [CClassInfo](classlo6rs_1_1_c_class_info.md) or its registered profiles.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1adbe7e248977b86107f8d3392b720a9cb"></a>
+
+### selectImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CAssetContext::selectImpl(const CClassInfo &, std::string, CCallStackDebugContext &)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:228`](../../include/lo6rs/formats/asset_context.hpp#L228)
+
+Select an exclusive named or contextual profile.
+
+Changes are checked before publication and cannot bypass strict/frozen/active-read policy.
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a1f972304dae2b4aafbbe08aef05098c1"></a>
+
+### selectImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CAssetContext::selectImpl(const CClassInfo &, CCompatibilityProfile, CCallStackDebugContext &)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:229`](../../include/lo6rs/formats/asset_context.hpp#L229)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1ab64933481ff1942e122cdd4c9e4960c8"></a>
+
+### trySelect
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CAssetContext::trySelect(const CClassInfo &, std::string)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:231`](../../include/lo6rs/formats/asset_context.hpp#L231)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a8f19a94f6775941f2c7667698ad6bcfa"></a>
+
+### trySelect
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CAssetContext::trySelect(const CClassInfo &, CCompatibilityProfile)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:232`](../../include/lo6rs/formats/asset_context.hpp#L232)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a5357855bf4db5e0c2ae6e3632d15c8e0"></a>
+
+### tryAddClass
+
+```cpp
+CResult< const CClassInfo * > lo6rs::serialization::CAssetContext::tryAddClass(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:236`](../../include/lo6rs/formats/asset_context.hpp#L236)
+
+Publish a runtime definition in this environment only.
+
+The descriptor and its parent remain alive while any constructed instance needs them.
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a568bc3126df12ce31420b79c7c7f4605"></a>
 
@@ -137,11 +234,24 @@ Install a context-specific bidirectional field/class migration without altering 
 const CClassInfo & lo6rs::serialization::CAssetContext::addClass(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:99`](../../include/lo6rs/formats/asset_context.hpp#L99)
+Source: [`include/lo6rs/formats/asset_context.hpp:240`](../../include/lo6rs/formats/asset_context.hpp#L240)
 
-Publish a runtime definition in this environment only.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-The descriptor and its parent remain alive while any constructed instance needs them.
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1ac08576b70116a3e50499a7e8aea0fb17"></a>
+
+### tryBindCatalog
+
+```cpp
+template <class List>
+CResult< std::monostate > lo6rs::serialization::CAssetContext::tryBindCatalog(std::shared_ptr< List > list_ptr)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:246`](../../include/lo6rs/formats/asset_context.hpp#L246)
+
+Bind a concrete, owned catalog (including its tag) to this environment.
+
+Bindings are fixed; a different source uses a different context.
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1aefdefca5ab7c1cbd96e00b389a2ad700"></a>
 
@@ -152,11 +262,9 @@ template <class List>
 void lo6rs::serialization::CAssetContext::bindCatalog(std::shared_ptr< List > list_ptr)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:103`](../../include/lo6rs/formats/asset_context.hpp#L103)
+Source: [`include/lo6rs/formats/asset_context.hpp:252`](../../include/lo6rs/formats/asset_context.hpp#L252)
 
-Bind a concrete, owned catalog (including its tag) to this environment.
-
-Bindings are fixed; a different source uses a different context.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1ae5c04246101e14edb68e90454ad61ba6"></a>
 
@@ -167,7 +275,7 @@ template <class List>
 std::shared_ptr< List > lo6rs::serialization::CAssetContext::catalog() const
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:108`](../../include/lo6rs/formats/asset_context.hpp#L108)
+Source: [`include/lo6rs/formats/asset_context.hpp:256`](../../include/lo6rs/formats/asset_context.hpp#L256)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1aa19687196ed40feae1a28f16e0380de7"></a>
 
@@ -177,11 +285,25 @@ Source: [`include/lo6rs/formats/asset_context.hpp:108`](../../include/lo6rs/form
 void lo6rs::serialization::CAssetContext::allowPropertyOverride(const CClassInfo &, std::string_view, std::shared_ptr< const CType >)
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:113`](../../include/lo6rs/formats/asset_context.hpp#L113)
+Source: [`include/lo6rs/formats/asset_context.hpp:261`](../../include/lo6rs/formats/asset_context.hpp#L261)
 
 Add a trusted, value-only alternate descriptor for one property of one class in this permissive environment.
 
 Order is significant.
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a6080e0af75b4529e149c4886e4cad3b8"></a>
+
+### tryFreeze
+
+```cpp
+CResult< std::shared_ptr< CAssetContext > > lo6rs::serialization::CAssetContext::tryFreeze() const
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:264`](../../include/lo6rs/formats/asset_context.hpp#L264)
+
+Create a non-learning compatibility snapshot.
+
+Definitions remain shared and immutable; future observations in this bubble do not change it.
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a497baa97628114e979078121f3b3634d"></a>
 
@@ -191,11 +313,9 @@ Order is significant.
 std::shared_ptr< CAssetContext > lo6rs::serialization::CAssetContext::freeze() const
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:116`](../../include/lo6rs/formats/asset_context.hpp#L116)
+Source: [`include/lo6rs/formats/asset_context.hpp:270`](../../include/lo6rs/formats/asset_context.hpp#L270)
 
-Create a non-learning compatibility snapshot.
-
-Definitions remain shared and immutable; future observations in this bubble do not change it.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a2d618d158263e93c64f065af3b37d233"></a>
 
@@ -205,7 +325,7 @@ Definitions remain shared and immutable; future observations in this bubble do n
 bool lo6rs::serialization::CAssetContext::frozen() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:124`](../../include/lo6rs/formats/asset_context.hpp#L124)
+Source: [`include/lo6rs/formats/asset_context.hpp:274`](../../include/lo6rs/formats/asset_context.hpp#L274)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1aa3046719adc642fb97a72bb6e3de5582"></a>
 
@@ -215,7 +335,7 @@ Source: [`include/lo6rs/formats/asset_context.hpp:124`](../../include/lo6rs/form
 const auto & lo6rs::serialization::CAssetContext::classes() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:127`](../../include/lo6rs/formats/asset_context.hpp#L127)
+Source: [`include/lo6rs/formats/asset_context.hpp:277`](../../include/lo6rs/formats/asset_context.hpp#L277)
 
 <a name="classlo6rs_1_1serialization_1_1_c_asset_context_1ae8297b20b60290f702e00dce90e0c86c"></a>
 
@@ -225,4 +345,36 @@ Source: [`include/lo6rs/formats/asset_context.hpp:127`](../../include/lo6rs/form
 const auto & lo6rs::serialization::CAssetContext::observations() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/asset_context.hpp:130`](../../include/lo6rs/formats/asset_context.hpp#L130)
+Source: [`include/lo6rs/formats/asset_context.hpp:280`](../../include/lo6rs/formats/asset_context.hpp#L280)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a130822e7f0b3b4e721dc2d5539c06e9e"></a>
+
+### tryCreate
+
+```cpp
+static CResult< std::shared_ptr< CAssetContext > > lo6rs::serialization::CAssetContext::tryCreate(CompatibilityMode mode, CompatibilityMode ceiling, std::size_t max_observations=4096)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:186`](../../include/lo6rs/formats/asset_context.hpp#L186)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1ad8058f0238c9959c764830e767c292cb"></a>
+
+### tryCreate
+
+```cpp
+static CResult< std::shared_ptr< CAssetContext > > lo6rs::serialization::CAssetContext::tryCreate(CompatibilityMode mode)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:191`](../../include/lo6rs/formats/asset_context.hpp#L191)
+
+<a name="classlo6rs_1_1serialization_1_1_c_asset_context_1a73a8b10a7361af0509a222a0ae5129bc"></a>
+
+### create
+
+```cpp
+static std::shared_ptr< CAssetContext > lo6rs::serialization::CAssetContext::create(CompatibilityMode mode, CompatibilityMode ceiling, std::size_t max_observations=4096)
+```
+
+Source: [`include/lo6rs/formats/asset_context.hpp:196`](../../include/lo6rs/formats/asset_context.hpp#L196)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.

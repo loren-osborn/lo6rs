@@ -58,14 +58,17 @@ CResult<std::monostate> number_write_impl(std::ostream& s, T value,
     return write_text_number_impl(s, value, context);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <std::floating_point T> void exact_float_write(std::ostream& s, T value) {
     CCallStackDebugContext context;
     legacy_result_value(exact_float_write_impl(s, value, context));
 }
+/// @exceptionsonly
 template <class T> void number_write(std::ostream& s, T value) {
     CCallStackDebugContext context;
     legacy_result_value(number_write_impl(s, value, context));
 }
+/// @exceptionsonly
 template <class T> T number_read(std::istream& s) {
     return legacy_result_value(tryReadTextNumber<T>(s));
 }
@@ -81,6 +84,7 @@ template <std::floating_point T>
     return detail::exact_float_write_impl(s, value, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <std::floating_point T> void writeExactFloat(std::ostream& s, T value) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(detail::exact_float_write_impl(s, value, context));

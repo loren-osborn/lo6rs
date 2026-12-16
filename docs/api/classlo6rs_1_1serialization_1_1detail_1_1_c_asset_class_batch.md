@@ -6,22 +6,25 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:425`](../../include/lo6rs/formats/context.hpp#L425)
+Source: [`include/lo6rs/formats/context.hpp:541`](../../include/lo6rs/formats/context.hpp#L541)
 
-A class-only savepoint.
-Build a batch against a private class inventory, retaining existing definitions so parent/duplicate checks work normally. Commit only that inventory, preserving the enclosing transaction object, mode, profiles, observations and catalog bindings. The working inventory is never exposed through a [CContext](structlo6rs_1_1serialization_1_1_c_context.md) while it is incomplete.
+A class-only savepoint. Build against a private class inventory.
+
+## Related declarations
+
+- Class: [`lo6rs::serialization::detail::CAssetClassBatch::CChecked`](structlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1_1_c_checked.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a48ab9e32007623bec43c8359398c1291"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1aa66d1dabbb14627f4c821e1258a182a2"></a>
 
-### CAssetClassBatch
+### beginImpl
 
 ```cpp
-lo6rs::serialization::detail::CAssetClassBatch::CAssetClassBatch(const CContext &active)
+static CResult< std::unique_ptr< CAssetClassBatch > > lo6rs::serialization::detail::CAssetClassBatch::beginImpl(const CContext &active, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:439`](../../include/lo6rs/formats/context.hpp#L439)
+Source: [`include/lo6rs/formats/context.hpp:565`](../../include/lo6rs/formats/context.hpp#L565)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a8cfec52b2433ecf12650f190111a8ea5"></a>
 
@@ -31,7 +34,7 @@ Source: [`include/lo6rs/formats/context.hpp:439`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetClassBatch::CAssetClassBatch(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:446`](../../include/lo6rs/formats/context.hpp#L446)
+Source: [`include/lo6rs/formats/context.hpp:572`](../../include/lo6rs/formats/context.hpp#L572)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a5903b4b5589fdb866cbd50b9d91c5106"></a>
 
@@ -41,24 +44,24 @@ Source: [`include/lo6rs/formats/context.hpp:446`](../../include/lo6rs/formats/co
 CAssetClassBatch & lo6rs::serialization::detail::CAssetClassBatch::operator=(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:447`](../../include/lo6rs/formats/context.hpp#L447)
+Source: [`include/lo6rs/formats/context.hpp:573`](../../include/lo6rs/formats/context.hpp#L573)
 
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a1c598fe015fefbfd34f724394576e541"></a>
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a0f3d15f3e57520a92a6a3be7d92af636"></a>
 
-### addClass
-
-```cpp
-const CClassInfo & lo6rs::serialization::detail::CAssetClassBatch::addClass(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>)
-```
-
-Source: [`include/lo6rs/formats/context.hpp:448`](../../include/lo6rs/formats/context.hpp#L448)
-
-<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a763e67817188fc07caa8f7f00a18c8f1"></a>
-
-### commit
+### addClassImpl
 
 ```cpp
-void lo6rs::serialization::detail::CAssetClassBatch::commit()
+CResult< const CClassInfo * > lo6rs::serialization::detail::CAssetClassBatch::addClassImpl(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>, CCallStackDebugContext &, bool allow_legacy=false)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:450`](../../include/lo6rs/formats/context.hpp#L450)
+Source: [`include/lo6rs/formats/context.hpp:574`](../../include/lo6rs/formats/context.hpp#L574)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a473ec411d16973ac3f0bb367f2ac4566"></a>
+
+### commitImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::detail::CAssetClassBatch::commitImpl(CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/context.hpp:577`](../../include/lo6rs/formats/context.hpp#L577)

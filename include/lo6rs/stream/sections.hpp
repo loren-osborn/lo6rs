@@ -69,6 +69,7 @@ public:
         return createImpl(std::move(sections), ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     explicit CStreamSectionPlan(memory::Vector<CStreamSectionSpec> sections)
         : CStreamSectionPlan(detail::legacy_result_value(tryCreate(std::move(sections)))) {}
 #endif
@@ -119,9 +120,11 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy resource services may still override these during migration.
+    /// @exceptionsonly
     virtual std::size_t resourceCode(std::string_view) const {
         throw CLegacyException("section does not provide indexed resource codes");
     }
+    /// @exceptionsonly
     virtual std::string resourceName(std::size_t) const {
         throw CLegacyException("section does not provide indexed resource names");
     }
@@ -177,9 +180,11 @@ public:
         return atImpl(name, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void add(std::string name, std::unique_ptr<CStreamSectionState> state_ptr) {
         (void)detail::legacy_result_value(tryAdd(std::move(name), std::move(state_ptr)));
     }
+    /// @exceptionsonly
     CStreamSectionState& at(std::string_view name) const {
         return *detail::legacy_result_value(tryAt(name));
     }
@@ -201,6 +206,7 @@ struct CStreamStringServices {
         return sectionImpl(name, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CStreamSectionState& section(std::string_view name) const {
         return *detail::legacy_result_value(trySection(name));
     }

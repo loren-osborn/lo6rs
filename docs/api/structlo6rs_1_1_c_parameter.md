@@ -16,6 +16,16 @@ A named invocation parameter; an absent default makes the argument required.
 
 ## Members
 
+<a name="structlo6rs_1_1_c_parameter_1ae960651f32855bee7e98e1f864dba0ec"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CParameter::Lo6rsNativeCastSelf = CParameter
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:40`](../../include/lo6rs/reflection/method_parameters.hpp#L40)
+
 <a name="structlo6rs_1_1_c_parameter_1a67ca0a2589039dd6a39334ffb6fe951c"></a>
 
 ### m\_pType
@@ -76,17 +86,27 @@ lo6rs::CParameter::CParameter(TypePtr type_ptr={}, Passing passing=Passing::VALU
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:31`](../../include/lo6rs/reflection/method_parameters.hpp#L31)
 
-<a name="structlo6rs_1_1_c_parameter_1a388e01f3f9311ddab369b0f08657b329"></a>
+<a name="structlo6rs_1_1_c_parameter_1aeedc9bd7e578291012fc7c85111bc545"></a>
 
-### LO6RS\_DECLARE\_NATIVE\_CAST
+### nativeAddress
 
 ```cpp
-lo6rs::CParameter::LO6RS_DECLARE_NATIVE_CAST(CParameter, CObject)
+const void * lo6rs::CParameter::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:40`](../../include/lo6rs/reflection/method_parameters.hpp#L40)
 
-<a name="structlo6rs_1_1_c_parameter_1a54b6952a2f7f4dd2ecc3402eb3a4dfa2"></a>
+<a name="structlo6rs_1_1_c_parameter_1ae473ff0cc719e701cd47a875aca90e7a"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CParameter::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/method_parameters.hpp:40`](../../include/lo6rs/reflection/method_parameters.hpp#L40)
+
+<a name="structlo6rs_1_1_c_parameter_1a882db8c6b94e9edddde05b13d50ba651"></a>
 
 ### GetClassInfo
 
@@ -118,7 +138,7 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:48`](../../include/lo6r
 
 Owned snapshot, preserving the method's established copy contract.
 
-<a name="structlo6rs_1_1_c_parameter_1a4beaa65253b539f2ad7dec89bb0d3331"></a>
+<a name="structlo6rs_1_1_c_parameter_1a74fd8e46a154d59ff0e9be7a2884cc9c"></a>
 
 ### GetStaticClassInfo
 

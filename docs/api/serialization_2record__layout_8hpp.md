@@ -12,6 +12,7 @@ Bind ordered structural values to authoritative reflected properties.
 
 ## Related declarations
 
+- Class: [`lo6rs::serialization::detail::CRecordAppendCheckpoint`](classlo6rs_1_1serialization_1_1detail_1_1_c_record_append_checkpoint.md)
 - Class: [`lo6rs::serialization::detail::CRecordInitial`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial.md)
 - Class: [`lo6rs::serialization::detail::CRecordInitial< std::array< T, N > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_record_initial_3_01std_1_1array_3_01_t_00_01_n_01_4_01_4.md)
 - Class: [`lo6rs::serialization::CReflectedRecordLayout`](classlo6rs_1_1serialization_1_1_c_reflected_record_layout.md)

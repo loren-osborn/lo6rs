@@ -11,7 +11,31 @@ Source: [`include/lo6rs/stream/bit_components.hpp:16`](../../include/lo6rs/strea
 Immutable unsigned integer encoding with an independent fixed-bit extent.
 The value significance order belongs to the codec; physical packing order belongs to the shared cursor. This is not a std::istream index codec.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CBitUnsignedCodec::CUnchecked`](structlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1_1_c_unchecked.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1a320cb97dfe8d3b221be2c390ede7a222"></a>
+
+### createImpl
+
+```cpp
+static CResult< CBitUnsignedCodec > lo6rs::serialization::CBitUnsignedCodec::createImpl(unsigned width, StreamValueBitOrder order, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:25`](../../include/lo6rs/stream/bit_components.hpp#L25)
+
+<a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1aedcff66762b94fda47afe45386412398"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CBitUnsignedCodec > lo6rs::serialization::CBitUnsignedCodec::tryCreate(unsigned width, StreamValueBitOrder order)
+```
+
+Source: [`include/lo6rs/stream/bit_components.hpp:34`](../../include/lo6rs/stream/bit_components.hpp#L34)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1ab78416dbfd799038dfecd85680e0162c"></a>
 
@@ -21,7 +45,9 @@ The value significance order belongs to the codec; physical packing order belong
 lo6rs::serialization::CBitUnsignedCodec::CBitUnsignedCodec(unsigned width, StreamValueBitOrder order)
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:21`](../../include/lo6rs/stream/bit_components.hpp#L21)
+Source: [`include/lo6rs/stream/bit_components.hpp:41`](../../include/lo6rs/stream/bit_components.hpp#L41)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1acddcf1a82d55951c85ecc2746df798de"></a>
 
@@ -31,7 +57,7 @@ Source: [`include/lo6rs/stream/bit_components.hpp:21`](../../include/lo6rs/strea
 StreamRepresentation lo6rs::serialization::CBitUnsignedCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:28`](../../include/lo6rs/stream/bit_components.hpp#L28)
+Source: [`include/lo6rs/stream/bit_components.hpp:44`](../../include/lo6rs/stream/bit_components.hpp#L44)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1aa291f8734f87d69b04f9d5eb1c4f756f"></a>
 
@@ -41,7 +67,7 @@ Source: [`include/lo6rs/stream/bit_components.hpp:28`](../../include/lo6rs/strea
 CStreamBoundary lo6rs::serialization::CBitUnsignedCodec::boundaryContract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:31`](../../include/lo6rs/stream/bit_components.hpp#L31)
+Source: [`include/lo6rs/stream/bit_components.hpp:47`](../../include/lo6rs/stream/bit_components.hpp#L47)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1a3d5385e6b7d84014f27c7ef2a6aa47d9"></a>
 
@@ -51,7 +77,7 @@ Source: [`include/lo6rs/stream/bit_components.hpp:31`](../../include/lo6rs/strea
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::write(CBitWriter &writer, std::uint64_t value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:34`](../../include/lo6rs/stream/bit_components.hpp#L34)
+Source: [`include/lo6rs/stream/bit_components.hpp:50`](../../include/lo6rs/stream/bit_components.hpp#L50)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1a0db54ed4ffb60412067109b1cbefbfed"></a>
 
@@ -61,7 +87,7 @@ Source: [`include/lo6rs/stream/bit_components.hpp:34`](../../include/lo6rs/strea
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::read(CBitReader &reader, std::uint64_t &value) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:37`](../../include/lo6rs/stream/bit_components.hpp#L37)
+Source: [`include/lo6rs/stream/bit_components.hpp:53`](../../include/lo6rs/stream/bit_components.hpp#L53)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1a4c47b5b459bf5e7d9b183e5ad13df8c5"></a>
 
@@ -71,7 +97,7 @@ Source: [`include/lo6rs/stream/bit_components.hpp:37`](../../include/lo6rs/strea
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::skip(CBitReader &reader) const noexcept
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:41`](../../include/lo6rs/stream/bit_components.hpp#L41)
+Source: [`include/lo6rs/stream/bit_components.hpp:57`](../../include/lo6rs/stream/bit_components.hpp#L57)
 
 Skip exactly the known extent without decoding its value.
 
@@ -83,7 +109,7 @@ Skip exactly the known extent without decoding its value.
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::write(CStreamBitWriter &writer, std::uint64_t value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:45`](../../include/lo6rs/stream/bit_components.hpp#L45)
+Source: [`include/lo6rs/stream/bit_components.hpp:61`](../../include/lo6rs/stream/bit_components.hpp#L61)
 
 Same physical encoding on a nonseekable bounded stream.
 
@@ -95,7 +121,7 @@ Same physical encoding on a nonseekable bounded stream.
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::read(CStreamBitReader &reader, std::uint64_t &value) const
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:48`](../../include/lo6rs/stream/bit_components.hpp#L48)
+Source: [`include/lo6rs/stream/bit_components.hpp:64`](../../include/lo6rs/stream/bit_components.hpp#L64)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_unsigned_codec_1aa0fbddc42645460dbafbfcc9aa8c014d"></a>
 
@@ -105,4 +131,4 @@ Source: [`include/lo6rs/stream/bit_components.hpp:48`](../../include/lo6rs/strea
 StreamBitError lo6rs::serialization::CBitUnsignedCodec::skip(CStreamBitReader &reader) const
 ```
 
-Source: [`include/lo6rs/stream/bit_components.hpp:51`](../../include/lo6rs/stream/bit_components.hpp#L51)
+Source: [`include/lo6rs/stream/bit_components.hpp:67`](../../include/lo6rs/stream/bit_components.hpp#L67)

@@ -41,17 +41,21 @@ public:
         return detail::finish_graph_table_impl(in, f, c, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
         detail::write_graph_table(out, records, f, c);
     }
+    /// @exceptionsonly
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
                                             const CContext& c) const override {
         return detail::read_graph_table(in, f, c);
     }
+    /// @exceptionsonly
     void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
         detail::finish_graph_table_body(in, f, c);
     }
+    /// @exceptionsonly
     void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
         detail::finish_graph_table(in, f, c);
     }
@@ -172,6 +176,7 @@ public:
         return records;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
         if (records.empty() || records.size() > c.limits().m_maxCollection)
@@ -189,6 +194,7 @@ public:
             });
         }
     }
+    /// @exceptionsonly
     memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
                                             const CContext& c) const override {
         if (supportsResultRead(f, c))
@@ -241,6 +247,7 @@ tryFramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                                                            std::move(body_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
 framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> count_ptr,
                       std::shared_ptr<const CStreamFieldCodec> body_ptr) {

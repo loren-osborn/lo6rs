@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:144`](../../include/lo6rs/reflection/type_capabilities.hpp#L144)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:187`](../../include/lo6rs/reflection/type_capabilities.hpp#L187)
 
 
 ## Members
@@ -19,4 +19,4 @@ Source: [`include/lo6rs/reflection/type_capabilities.hpp:144`](../../include/lo6
 void(*) lo6rs::CResourceTraversalCapability::m_pVisitResourceReferences(const CType &, const void *, const ResourceReferenceVisitor &)(const CType &, const void *, const ResourceReferenceVisitor &) = nullptr
 ```
 
-Source: [`include/lo6rs/reflection/type_capabilities.hpp:145`](../../include/lo6rs/reflection/type_capabilities.hpp#L145)
+Source: [`include/lo6rs/reflection/type_capabilities.hpp:188`](../../include/lo6rs/reflection/type_capabilities.hpp#L188)

@@ -195,6 +195,7 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
     LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "no stable binary description for property type; configure describe_type"));
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const CContext& c,
                                   std::size_t depth) {
     CCallStackDebugContext ctx;

@@ -14,6 +14,7 @@ Long-lived, isolated compatibility policy and reconstruction evidence.
 
 - Class: [`lo6rs::serialization::CAssetContext`](classlo6rs_1_1serialization_1_1_c_asset_context.md)
 - Class: [`lo6rs::serialization::CAssetContext::CState`](structlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_state.md)
+- Class: [`lo6rs::serialization::CAssetContext::CValidatedMode`](classlo6rs_1_1serialization_1_1_c_asset_context_1_1_c_validated_mode.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
 - Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

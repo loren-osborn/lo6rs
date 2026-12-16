@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/record_locals.hpp:21`](../../include/lo6rs/stream/record_locals.hpp#L21)
+Source: [`include/lo6rs/stream/record_locals.hpp:22`](../../include/lo6rs/stream/record_locals.hpp#L22)
 
 ```cpp
 template <class T>
@@ -26,4 +26,4 @@ Copies identify the same slot. Independently constructed keys identify different
 friend class stream_detail::CRecordLocals
 ```
 
-Source: [`include/lo6rs/stream/record_locals.hpp:24`](../../include/lo6rs/stream/record_locals.hpp#L24)
+Source: [`include/lo6rs/stream/record_locals.hpp:25`](../../include/lo6rs/stream/record_locals.hpp#L25)

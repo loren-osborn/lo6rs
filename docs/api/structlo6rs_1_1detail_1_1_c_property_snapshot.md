@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/property_snapshot.hpp:16`](../../include/lo6rs/detail/property_snapshot.hpp#L16)
+Source: [`include/lo6rs/detail/property_snapshot.hpp:30`](../../include/lo6rs/detail/property_snapshot.hpp#L30)
 
 A saved value borrows its stable descriptor, not an object.
 The transaction owner chooses the live destination, restore order and failure policy.
@@ -21,7 +21,7 @@ The transaction owner chooses the live destination, restore order and failure po
 const CProperty* lo6rs::detail::CPropertySnapshot::m_pProperty
 ```
 
-Source: [`include/lo6rs/detail/property_snapshot.hpp:17`](../../include/lo6rs/detail/property_snapshot.hpp#L17)
+Source: [`include/lo6rs/detail/property_snapshot.hpp:31`](../../include/lo6rs/detail/property_snapshot.hpp#L31)
 
 <a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1aebd954cfb33b87832653446a934f85c7"></a>
 
@@ -31,7 +31,19 @@ Source: [`include/lo6rs/detail/property_snapshot.hpp:17`](../../include/lo6rs/de
 memory::any lo6rs::detail::CPropertySnapshot::m_value
 ```
 
-Source: [`include/lo6rs/detail/property_snapshot.hpp:18`](../../include/lo6rs/detail/property_snapshot.hpp#L18)
+Source: [`include/lo6rs/detail/property_snapshot.hpp:32`](../../include/lo6rs/detail/property_snapshot.hpp#L32)
+
+<a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1a8fd03dd36b38171c0417381ad0b47463"></a>
+
+### captureImpl
+
+```cpp
+static CResult< CPropertySnapshot > lo6rs::detail::CPropertySnapshot::captureImpl(const CProperty &property, const CObject &object, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/detail/property_snapshot.hpp:37`](../../include/lo6rs/detail/property_snapshot.hpp#L37)
+
+Capture only through an explicitly migrated property contract; never invoke a legacy custom descriptor from a result operation.
 
 <a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1a780dbd0b8b968f17ab7040c652957bd6"></a>
 
@@ -41,7 +53,33 @@ Source: [`include/lo6rs/detail/property_snapshot.hpp:18`](../../include/lo6rs/de
 static CPropertySnapshot lo6rs::detail::CPropertySnapshot::capture(const CProperty &property, CObject &object)
 ```
 
-Source: [`include/lo6rs/detail/property_snapshot.hpp:20`](../../include/lo6rs/detail/property_snapshot.hpp#L20)
+Source: [`include/lo6rs/detail/property_snapshot.hpp:91`](../../include/lo6rs/detail/property_snapshot.hpp#L91)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1ab2d2638f3243b366e0e472fa9b3b5106"></a>
+
+### restoreImpl
+
+```cpp
+CResult< std::monostate > lo6rs::detail::CPropertySnapshot::restoreImpl(CObject &object, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/detail/property_snapshot.hpp:43`](../../include/lo6rs/detail/property_snapshot.hpp#L43)
+
+<a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1afd18eae87762a6403a210aae1c98f2bb"></a>
+
+### restoreForRollbackImpl
+
+```cpp
+CResult< std::monostate > lo6rs::detail::CPropertySnapshot::restoreForRollbackImpl(CObject &object, CCallStackDebugContext &ctx, bool raw_storage_bool=false) const
+```
+
+Source: [`include/lo6rs/detail/property_snapshot.hpp:52`](../../include/lo6rs/detail/property_snapshot.hpp#L52)
+
+Restore an independent transaction snapshot.
+
+Native result failures preserve their identity. Legacy setters are isolated at this boundary so a rejected restoration cannot stop subsequent independent cleanup. Supplementary record snapshots may explicitly restore raw native storage.
 
 <a name="structlo6rs_1_1detail_1_1_c_property_snapshot_1aa8e39fdd9593b2e65a51e89b0cb98587"></a>
 
@@ -51,4 +89,6 @@ Source: [`include/lo6rs/detail/property_snapshot.hpp:20`](../../include/lo6rs/de
 void lo6rs::detail::CPropertySnapshot::restore(CObject &object) const
 ```
 
-Source: [`include/lo6rs/detail/property_snapshot.hpp:23`](../../include/lo6rs/detail/property_snapshot.hpp#L23)
+Source: [`include/lo6rs/detail/property_snapshot.hpp:101`](../../include/lo6rs/detail/property_snapshot.hpp#L101)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

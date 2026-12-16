@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:342`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L342)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:546`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L546)
 
 Receiver compares against one immutable candidate.
 Patch application uses a private mapping and publishes it only after complete raw-value evidence matches the original offer. The old candidate is never modified in place.
@@ -19,6 +19,16 @@ Patch application uses a private mapping and publishes it only after complete ra
 
 ## Members
 
+<a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a13ef165ec8e5babc1d822fb427ec54eb"></a>
+
+### tryCreate
+
+```cpp
+static CResult< std::unique_ptr< CWireReconciliationReceiver > > lo6rs::serialization::CWireReconciliationReceiver::tryCreate(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:560`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L560)
+
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a39643d1c1c08f072bb4dc004f5f7a438"></a>
 
 ### CWireReconciliationReceiver
@@ -27,7 +37,9 @@ Patch application uses a private mapping and publishes it only after complete ra
 lo6rs::serialization::CWireReconciliationReceiver::CWireReconciliationReceiver(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:351`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L351)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:570`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L570)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a182017693c3d04c4e83fe97e5698d418"></a>
 
@@ -37,7 +49,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:351`](../../inclu
 lo6rs::serialization::CWireReconciliationReceiver::CWireReconciliationReceiver(const CWireReconciliationReceiver &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:354`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L354)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:574`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L574)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a98f83d631e72d0d294b4a88f216857c8"></a>
 
@@ -47,7 +59,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:354`](../../inclu
 CWireReconciliationReceiver & lo6rs::serialization::CWireReconciliationReceiver::operator=(const CWireReconciliationReceiver &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:355`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L355)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:575`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L575)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1ab0be03376ff32ff40c55d6c0c849cca6"></a>
 
@@ -57,7 +69,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:355`](../../inclu
 std::string_view lo6rs::serialization::CWireReconciliationReceiver::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:356`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L356)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:576`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L576)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a8de33602d1f0fcc819f3314e8946f733"></a>
 
@@ -67,7 +79,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:356`](../../inclu
 bool lo6rs::serialization::CWireReconciliationReceiver::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:359`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L359)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:579`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L579)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a1c8266681bbc0d7f165fefe626a51e43"></a>
 
@@ -77,7 +89,17 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:359`](../../inclu
 bool lo6rs::serialization::CWireReconciliationReceiver::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:362`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L362)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:582`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L582)
+
+<a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a8e708d5b8a78d1c116f766fed7441132"></a>
+
+### tryMapping
+
+```cpp
+CResult< const CReconciliationSnapshot::Entries * > lo6rs::serialization::CWireReconciliationReceiver::tryMapping() const
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:585`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L585)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1ab1daecdc559a248d401b9ba2cdf3a268"></a>
 
@@ -87,7 +109,19 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:362`](../../inclu
 const CReconciliationSnapshot::Entries & lo6rs::serialization::CWireReconciliationReceiver::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:365`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L365)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:593`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L593)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a69f80efd3766a8576bd97b521d04dc22"></a>
+
+### tryAnswer
+
+```cpp
+CResult< CWireDictionaryReply > lo6rs::serialization::CWireReconciliationReceiver::tryAnswer(const CWireDictionaryToken &token)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:597`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L597)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a46d86456f576e79f5b14cf4b4a365545"></a>
 
@@ -97,7 +131,19 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:365`](../../inclu
 CWireDictionaryReply lo6rs::serialization::CWireReconciliationReceiver::answer(const CWireDictionaryToken &token)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:370`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L370)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:613`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L613)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1af6a40a51465ec7fb564228d3d830bf42"></a>
+
+### tryAnswer
+
+```cpp
+CResult< CWireReconciliationReply > lo6rs::serialization::CWireReconciliationReceiver::tryAnswer(const CWireReconciliationBatch &batch)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:617`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L617)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a474866af00d194309794f0082575eb59"></a>
 
@@ -107,7 +153,19 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:370`](../../inclu
 CWireReconciliationReply lo6rs::serialization::CWireReconciliationReceiver::answer(const CWireReconciliationBatch &batch)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:381`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L381)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:644`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L644)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a615894eb8c7af5737b0413acf0f2c563"></a>
+
+### tryAccept
+
+```cpp
+CResult< CWireDictionaryToken > lo6rs::serialization::CWireReconciliationReceiver::tryAccept(const CWireReconciliationPatch &patch)
+```
+
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:648`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L648)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_receiver_1a6938dad2296d14da6d5a7fd745eeabdf"></a>
 
@@ -117,4 +175,6 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:381`](../../inclu
 CWireDictionaryToken lo6rs::serialization::CWireReconciliationReceiver::accept(const CWireReconciliationPatch &patch)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:397`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L397)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:685`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L685)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

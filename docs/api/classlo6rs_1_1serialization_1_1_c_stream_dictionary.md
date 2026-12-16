@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/dictionary.hpp:13`](../../include/lo6rs/stream/dictionary.hpp#L13)
+Source: [`include/lo6rs/stream/dictionary.hpp:14`](../../include/lo6rs/stream/dictionary.hpp#L14)
 
 ```cpp
 template <class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>>
@@ -18,6 +18,16 @@ append rejects duplicate keys and an exhausted caller-supplied limit.
 
 ## Members
 
+<a name="classlo6rs_1_1serialization_1_1_c_stream_dictionary_1aed343c80d0262a122f27e0c7603a8170"></a>
+
+### empty
+
+```cpp
+bool lo6rs::serialization::CStreamDictionary< Key, Hash, Equal >::empty() const noexcept
+```
+
+Source: [`include/lo6rs/stream/dictionary.hpp:18`](../../include/lo6rs/stream/dictionary.hpp#L18)
+
 <a name="classlo6rs_1_1serialization_1_1_c_stream_dictionary_1a69af41fbf1f4a14bab2c7195e991cc89"></a>
 
 ### find
@@ -27,7 +37,27 @@ template <class Lookup>
 std::optional< std::size_t > lo6rs::serialization::CStreamDictionary< Key, Hash, Equal >::find(const Lookup &key) const
 ```
 
-Source: [`include/lo6rs/stream/dictionary.hpp:17`](../../include/lo6rs/stream/dictionary.hpp#L17)
+Source: [`include/lo6rs/stream/dictionary.hpp:21`](../../include/lo6rs/stream/dictionary.hpp#L21)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_dictionary_1aeaeb88162517d679dbbd4fc837022d9f"></a>
+
+### appendImpl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CStreamDictionary< Key, Hash, Equal >::appendImpl(Key key, std::size_t limit, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/stream/dictionary.hpp:25`](../../include/lo6rs/stream/dictionary.hpp#L25)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_dictionary_1a009815dce7a273bdc0e4950b554a2cb7"></a>
+
+### tryAppend
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CStreamDictionary< Key, Hash, Equal >::tryAppend(Key key, std::size_t limit)
+```
+
+Source: [`include/lo6rs/stream/dictionary.hpp:31`](../../include/lo6rs/stream/dictionary.hpp#L31)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_dictionary_1afeae4e461b032e9eec24b8498cf59f2c"></a>
 
@@ -37,4 +67,6 @@ Source: [`include/lo6rs/stream/dictionary.hpp:17`](../../include/lo6rs/stream/di
 std::size_t lo6rs::serialization::CStreamDictionary< Key, Hash, Equal >::append(Key key, std::size_t limit)
 ```
 
-Source: [`include/lo6rs/stream/dictionary.hpp:21`](../../include/lo6rs/stream/dictionary.hpp#L21)
+Source: [`include/lo6rs/stream/dictionary.hpp:38`](../../include/lo6rs/stream/dictionary.hpp#L38)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -12,6 +12,7 @@ Source: [`include/lo6rs/localization.hpp`](../../include/lo6rs/localization.hpp)
 ## Related declarations
 
 - Class: [`lo6rs::localization::CLocalizedString`](classlo6rs_1_1localization_1_1_c_localized_string.md)
+- Class: [`lo6rs::detail::CResultNativeStorage< localization::CLocalizedString >`](structlo6rs_1_1detail_1_1_c_result_native_storage_3_01localization_1_1_c_localized_string_01_4.md)
 - Class: [`lo6rs::serialization::CCodec< localization::CLocalizedString, F >`](structlo6rs_1_1serialization_1_1_c_codec_3_01localization_1_1_c_localized_string_00_01_f_01_4.md)
 - Class: [`lo6rs::localization::CLocalizedStringType`](classlo6rs_1_1localization_1_1_c_localized_string_type.md)
 - Class: [`lo6rs::localization::CTranslationEntry`](structlo6rs_1_1localization_1_1_c_translation_entry.md)
@@ -23,4 +24,5 @@ Source: [`include/lo6rs/localization.hpp`](../../include/lo6rs/localization.hpp)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::localization`](namespacelo6rs_1_1localization.md)
 - Namespace: [`lo6rs::localization::detail`](namespacelo6rs_1_1localization_1_1detail.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

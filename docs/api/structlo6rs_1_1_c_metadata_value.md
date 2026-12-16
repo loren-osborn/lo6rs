@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/metadata_contract.hpp:94`](../../include/lo6rs/metadata_contract.hpp#L94)
+Source: [`include/lo6rs/metadata_contract.hpp:186`](../../include/lo6rs/metadata_contract.hpp#L186)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:94`](../../include/lo6rs/metadata_
 memory::String lo6rs::CMetadataValue::m_key
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:95`](../../include/lo6rs/metadata_contract.hpp#L95)
+Source: [`include/lo6rs/metadata_contract.hpp:187`](../../include/lo6rs/metadata_contract.hpp#L187)
 
 <a name="structlo6rs_1_1_c_metadata_value_1af64c08d08a9214bb1aa41c38e670bcd0"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:95`](../../include/lo6rs/metadata_
 memory::any lo6rs::CMetadataValue::m_value
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:96`](../../include/lo6rs/metadata_contract.hpp#L96)
+Source: [`include/lo6rs/metadata_contract.hpp:188`](../../include/lo6rs/metadata_contract.hpp#L188)
 
 <a name="structlo6rs_1_1_c_metadata_value_1a296ea859c8a6db80a6ef4497c67f66c6"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/metadata_contract.hpp:96`](../../include/lo6rs/metadata_
 TypePtr lo6rs::CMetadataValue::m_pType
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:97`](../../include/lo6rs/metadata_contract.hpp#L97)
+Source: [`include/lo6rs/metadata_contract.hpp:189`](../../include/lo6rs/metadata_contract.hpp#L189)

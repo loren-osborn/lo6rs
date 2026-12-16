@@ -12,5 +12,7 @@ Class publication, runtime factory ownership and root class identity.
 
 ## Related declarations
 
+- Class: [`lo6rs::detail::CNativeClassBuildGuard`](structlo6rs_1_1detail_1_1_c_native_class_build_guard.md)
+- Class: [`lo6rs::detail::CStaticClassBuild`](classlo6rs_1_1detail_1_1_c_static_class_build.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

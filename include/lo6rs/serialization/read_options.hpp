@@ -35,6 +35,7 @@ CResult<CContext> permissive_read_options_impl(const CContext& options,
     return permissive_policy_impl(options, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class... Bases> CContext permissive_read_options(const CContext& options) {
     CCallStackDebugContext ctx;
     return legacy_result_value(permissive_read_options_impl<Bases...>(options, ctx));

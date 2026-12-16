@@ -48,10 +48,12 @@ public:
         return readImpl(in, c, services, context);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     virtual void write(std::ostream& out, std::string_view value, const CContext& c,
                        const CStreamStringServices& services) const {
         (void)detail::legacy_result_value(tryWrite(out, value, c, services));
     }
+    /// @exceptionsonly
     virtual std::string read(std::istream& in, const CContext& c,
                              const CStreamStringServices& services) const {
         return detail::legacy_result_value(tryRead(in, c, services));
@@ -61,12 +63,16 @@ public:
 namespace stream_detail {
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary boundary for legacy field-framing and consumer codecs.
+/// @exceptionsonly
 class CLegacyStringCodec : public CStreamStringCodec {
 public:
+    /// @exceptionsonly
     void write(std::ostream&, std::string_view, const CContext&,
                const CStreamStringServices&) const override = 0;
+    /// @exceptionsonly
     std::string read(std::istream&, const CContext&,
                      const CStreamStringServices&) const override = 0;
+    /// @exceptionsonly
     CResult<std::monostate> writeImpl(std::ostream& out, std::string_view value, const CContext& c,
                                       const CStreamStringServices& services,
                                       CCallStackDebugContext& context) const final {
@@ -77,6 +83,7 @@ public:
             LO6RS_FAIL(context, error.diagnostic());
         }
     }
+    /// @exceptionsonly
     CResult<std::string> readImpl(std::istream& in, const CContext& c,
                                   const CStreamStringServices& services,
                                   CCallStackDebugContext& context) const final {
@@ -445,10 +452,12 @@ inline auto tryHexTextString(std::shared_ptr<const CStreamStringCodec> inner_ptr
     return stream_detail::CHexString::createImpl(std::move(inner_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
     return detail::legacy_result_value(tryLengthPrefixedString(std::move(length_ptr)));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 length_prefixed_terminated_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                                   EmbeddedNulPolicy policy = EmbeddedNulPolicy::REJECT) {
@@ -461,6 +470,7 @@ inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
     return v_ptr;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 hex_text_string(std::shared_ptr<const CStreamStringCodec> inner_ptr) {
     return detail::legacy_result_value(tryHexTextString(std::move(inner_ptr)));

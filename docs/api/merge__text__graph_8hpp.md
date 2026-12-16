@@ -11,7 +11,5 @@ Source: [`include/lo6rs/detail/merge_text_graph.hpp`](../../include/lo6rs/detail
 
 ## Related declarations
 
-- Class: [`lo6rs::serialization::detail::CMergeGraphScanner`](classlo6rs_1_1serialization_1_1detail_1_1_c_merge_graph_scanner.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
-- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

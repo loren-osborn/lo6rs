@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:47`](../../include/lo6rs/stream/wire_reconciliation.hpp#L47)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:48`](../../include/lo6rs/stream/wire_reconciliation.hpp#L48)
 
 
 ## Members
@@ -19,37 +19,37 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:47`](../../include/lo6rs/
 lo6rs::serialization::reconciliation_detail::CCanonicalInput::CCanonicalInput(std::size_t limit)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:52`](../../include/lo6rs/stream/wire_reconciliation.hpp#L52)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:53`](../../include/lo6rs/stream/wire_reconciliation.hpp#L53)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1ad834e5280d931e043f7ce1478d520aab"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1a244d78ea90807d2fd8e14cc06bb0d037"></a>
 
 ### append
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CCanonicalInput::append(std::string_view bytes)
+bool lo6rs::serialization::reconciliation_detail::CCanonicalInput::append(std::string_view bytes)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:53`](../../include/lo6rs/stream/wire_reconciliation.hpp#L53)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:54`](../../include/lo6rs/stream/wire_reconciliation.hpp#L54)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1a5a2eee2a7f34d464eb855a9970127363"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1a0a50447e2a3d8d0e9f11a07540f9bc87"></a>
 
 ### count
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CCanonicalInput::count(std::size_t size)
+bool lo6rs::serialization::reconciliation_detail::CCanonicalInput::count(std::size_t size)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:58`](../../include/lo6rs/stream/wire_reconciliation.hpp#L58)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:60`](../../include/lo6rs/stream/wire_reconciliation.hpp#L60)
 
-<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1ad0cf11b7cd677d2b07e17591ffe0caa2"></a>
+<a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1a0490f757a5d537bd8af475382a9bedb3"></a>
 
 ### text
 
 ```cpp
-void lo6rs::serialization::reconciliation_detail::CCanonicalInput::text(std::string_view bytes)
+bool lo6rs::serialization::reconciliation_detail::CCanonicalInput::text(std::string_view bytes)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:65`](../../include/lo6rs/stream/wire_reconciliation.hpp#L65)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:67`](../../include/lo6rs/stream/wire_reconciliation.hpp#L67)
 
 <a name="classlo6rs_1_1serialization_1_1reconciliation__detail_1_1_c_canonical_input_1aa4e9d62398a94430c5471c35fa61ab18"></a>
 
@@ -59,4 +59,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:65`](../../include/lo6rs/
 std::string_view lo6rs::serialization::reconciliation_detail::CCanonicalInput::bytes() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:69`](../../include/lo6rs/stream/wire_reconciliation.hpp#L69)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:70`](../../include/lo6rs/stream/wire_reconciliation.hpp#L70)

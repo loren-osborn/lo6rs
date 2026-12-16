@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/metadata.hpp:47`](../../include/lo6rs/metadata.hpp#L47)
+Source: [`include/lo6rs/metadata.hpp:50`](../../include/lo6rs/metadata.hpp#L50)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/metadata.hpp:47`](../../include/lo6rs/metadata.hpp#L47)
 lo6rs::metadata::CSnapshot::CSnapshot()
 ```
 
-Source: [`include/lo6rs/metadata.hpp:212`](../../include/lo6rs/metadata.hpp#L212)
+Source: [`include/lo6rs/metadata.hpp:215`](../../include/lo6rs/metadata.hpp#L215)
 
 <a name="classlo6rs_1_1metadata_1_1_c_snapshot_1acb1e06c9e6ca43a34de8413469a4c0b5"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/metadata.hpp:212`](../../include/lo6rs/metadata.hpp#L212
 lo6rs::metadata::CSnapshot::CSnapshot(const CObject &recovered)
 ```
 
-Source: [`include/lo6rs/metadata.hpp:343`](../../include/lo6rs/metadata.hpp#L343)
+Source: [`include/lo6rs/metadata.hpp:347`](../../include/lo6rs/metadata.hpp#L347)
 
 <a name="classlo6rs_1_1metadata_1_1_c_snapshot_1ad77084038c755374ef6b288ab4b2a2a0"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/metadata.hpp:343`](../../include/lo6rs/metadata.hpp#L343
 const CNode & lo6rs::metadata::CSnapshot::root() const
 ```
 
-Source: [`include/lo6rs/metadata.hpp:369`](../../include/lo6rs/metadata.hpp#L369)
+Source: [`include/lo6rs/metadata.hpp:373`](../../include/lo6rs/metadata.hpp#L373)
 
 <a name="classlo6rs_1_1metadata_1_1_c_snapshot_1a281581e7b49aa88726591e64f44499f9"></a>
 
@@ -49,4 +49,4 @@ Source: [`include/lo6rs/metadata.hpp:369`](../../include/lo6rs/metadata.hpp#L369
 void lo6rs::metadata::CSnapshot::attach(editor::CSession &session, std::string prefix="metadata") const
 ```
 
-Source: [`include/lo6rs/metadata.hpp:372`](../../include/lo6rs/metadata.hpp#L372)
+Source: [`include/lo6rs/metadata.hpp:376`](../../include/lo6rs/metadata.hpp#L376)

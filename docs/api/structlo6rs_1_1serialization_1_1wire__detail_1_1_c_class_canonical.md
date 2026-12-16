@@ -11,25 +11,45 @@ Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:10`](../../include/lo6r
 
 ## Members
 
-<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1a2cccf1f949de7469bc011fdc824e9f9c"></a>
+<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1a94b4af366e802777565826c81f6389f2"></a>
 
-### text
+### Status
 
 ```cpp
-static void lo6rs::serialization::wire_detail::CClassCanonical::text(std::string_view value, const CContext &limits)
+using lo6rs::serialization::wire_detail::CClassCanonical::Status = CResult<std::monostate>
 ```
 
 Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:11`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L11)
 
-<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1adb039499405359b2f9e69ebb10e129f8"></a>
+<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1a16b29cad63f2d6315f0c64302b88734a"></a>
+
+### text
+
+```cpp
+static Status lo6rs::serialization::wire_detail::CClassCanonical::text(std::string_view value, const CContext &limits, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:12`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L12)
+
+<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1aff8e0ebb2655ce28896c12f9fa6f4a7c"></a>
 
 ### type
 
 ```cpp
-static void lo6rs::serialization::wire_detail::CClassCanonical::type(const CBinaryTypeLayout &value, const CContext &limits, std::size_t depth)
+static Status lo6rs::serialization::wire_detail::CClassCanonical::type(const CBinaryTypeLayout &value, const CContext &limits, std::size_t depth, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:15`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L15)
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:19`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L19)
+
+<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1ad29cc950b386d2fed6c67d7b58ccef3d"></a>
+
+### operator()
+
+```cpp
+CResult< std::string > lo6rs::serialization::wire_detail::CClassCanonical::operator()(const memory::Vector< CBinaryClassLayout > &entries, const CContext &limits, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:34`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L34)
 
 <a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_class_canonical_1aa1615ba822a54b2973d3992d409acc98"></a>
 
@@ -39,4 +59,6 @@ Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:15`](../../include/lo6r
 std::string lo6rs::serialization::wire_detail::CClassCanonical::operator()(const memory::Vector< CBinaryClassLayout > &entries, const CContext &limits) const
 ```
 
-Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:25`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L25)
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:65`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L65)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

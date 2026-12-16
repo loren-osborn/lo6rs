@@ -16,6 +16,36 @@ One named binding to a trusted, already configured physical component.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1adc883e6722b1ab682b10b5b100e772fb"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBinding::Lo6rsSelf = CPhysicalBinding
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a3f2a9456a1c4f3138e877234c78b9afe"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalBinding::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a6787fbbf259c025d56f0f3c9459934aa"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBinding::Lo6rsNativeCastSelf = CPhysicalBinding
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a707cdf57168596abd7b8ddfc59d951f7"></a>
 
 ### m\_slot
@@ -35,6 +65,16 @@ std::string lo6rs::serialization::CPhysicalBinding::m_component
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:14`](../../include/lo6rs/physical/declarations.hpp#L14)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1ac21278aec61a1a7378c67a45b221aeae"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalBinding::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a12ea49b2a216bce0d11f10bfbcb20a68"></a>
 
@@ -56,7 +96,37 @@ lo6rs::serialization::CPhysicalBinding::CPhysicalBinding(std::string slot, std::
 
 Source: [`include/lo6rs/physical/declarations.hpp:16`](../../include/lo6rs/physical/declarations.hpp#L16)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1acb5d525c45735be314e3efabb4d9912b"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1aa4f3762e9a7a8a028da69665b18d7c12"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalBinding::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a037a8625b95bb76b2e9a7fe22ddaa89f"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalBinding::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a54ad843199055434bf299c8c8203b329"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinding::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a2599c5cf9660a95967728930a18cc1e9"></a>
 
 ### GetStaticClassInfo
 
@@ -66,12 +136,22 @@ const CClassInfo & lo6rs::serialization::CPhysicalBinding::GetStaticClassInfo()
 
 Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a6e45fc16a29ef2909655053d815a5937"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1ad3660349b5cc302dfa65f3d9e42b8da3"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinding::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBinding::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binding_1a3f76475afc83eaf19d45a7013325be43"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBinding::lo6rsMakeUnknown()
 ```
 
 Source: [`include/lo6rs/physical/declarations.hpp:18`](../../include/lo6rs/physical/declarations.hpp#L18)

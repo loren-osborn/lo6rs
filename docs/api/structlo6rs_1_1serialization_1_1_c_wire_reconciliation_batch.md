@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:11`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L11)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:12`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L12)
 
 A refinement round contains all currently mismatching nonempty ranges.
 
@@ -20,7 +20,7 @@ A refinement round contains all currently mismatching nonempty ranges.
 CWireDictionaryToken lo6rs::serialization::CWireReconciliationBatch::m_token
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:12`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L12)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:13`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L13)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_batch_1a50e0f5acc285abd707744253737711be"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:12`](../../includ
 std::size_t lo6rs::serialization::CWireReconciliationBatch::m_sequence
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:13`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L13)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:14`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_reconciliation_batch_1af5a86cb40e5463946a048b36a81e8bcc"></a>
 
@@ -40,4 +40,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:13`](../../includ
 std::vector<CReconciliationQuery> lo6rs::serialization::CWireReconciliationBatch::m_queries
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:14`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L14)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:15`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L15)

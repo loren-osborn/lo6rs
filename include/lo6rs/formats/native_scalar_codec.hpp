@@ -131,9 +131,11 @@ struct CCodec<T, F> {
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy reflection contract. Remove once all callers use result dispatch.
+    /// @exceptionsonly
     static void write(std::ostream& s, const T& v, const CContext& c) {
         detail::legacy_result_value(tryWrite(s, v, c));
     }
+    /// @exceptionsonly
     static T read(std::istream& s, const CContext& c) {
         return detail::legacy_result_value(tryRead(s, c));
     }

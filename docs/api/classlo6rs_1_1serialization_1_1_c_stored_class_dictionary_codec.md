@@ -6,12 +6,26 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:15`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L15)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:16`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L16)
 
 Counted parent-first class layouts with independently chosen metadata codecs.
 This representation contains class descriptions, not native factories or the separate dynamic-property vocabulary. Parent references are slot plus one, zero for no parent. The enclosing application selects the agreed codec and physical extent. Loading a dictionary does not install any native classes.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::CStoredClassDictionaryCodec::CValidated`](structlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1_1_c_validated.md)
+
 ## Members
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a71b5317763d44d3f87cd321863a0ba76"></a>
+
+### createImpl
+
+```cpp
+static CResult< CStoredClassDictionaryCodec > lo6rs::serialization::CStoredClassDictionaryCodec::createImpl(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamStringCodec > text_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:90`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L90)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1abdd8005a5ddcd2b890058c63e07ab92c"></a>
 
@@ -21,7 +35,9 @@ This representation contains class descriptions, not native factories or the sep
 lo6rs::serialization::CStoredClassDictionaryCodec::CStoredClassDictionaryCodec(std::shared_ptr< const CStreamIndexCodec > count_ptr, std::shared_ptr< const CStreamStringCodec > text_ptr)
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:87`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L87)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:100`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L100)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a903ba0ade5a9ad868ad5bef6ccf78e93"></a>
 
@@ -31,48 +47,96 @@ Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:87`](../../include/l
 StreamRepresentation lo6rs::serialization::CStoredClassDictionaryCodec::representation() const noexcept
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:92`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L92)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:106`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L106)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a474f6ff5705f0acc0157fd6f30a1e148"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1aa2ea60724317238a8b2bfc4a01bccdd4"></a>
+
+### encodeImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::CStoredClassDictionaryCodec::encodeImpl(const Mapping &entries, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:109`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L109)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a70880770319167e0245dc0a912ab8a56"></a>
+
+### writeImpl
+
+```cpp
+Status lo6rs::serialization::CStoredClassDictionaryCodec::writeImpl(std::ostream &out, const Mapping &entries, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:147`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L147)
+
+Stage before output; transport failure may publish a partial byte sequence.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a620d22ef79340e23e946f871a7473819"></a>
+
+### readImpl
+
+```cpp
+MappingResult lo6rs::serialization::CStoredClassDictionaryCodec::readImpl(std::istream &in, std::size_t extent, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:155`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L155)
+
+Read exactly one bounded extent; no seek or native class installation.
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1aefc643c4854be16cd5cb07871382b391"></a>
+
+### decodeImpl
+
+```cpp
+MappingResult lo6rs::serialization::CStoredClassDictionaryCodec::decodeImpl(std::string_view bytes, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:205`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L205)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a831f5c30c52177aaeb79e4c2195610bf"></a>
 
 ### encode
 
 ```cpp
-std::string lo6rs::serialization::CStoredClassDictionaryCodec::encode(const memory::Vector< CBinaryClassLayout > &entries, const CContext &c={}) const
+std::string lo6rs::serialization::CStoredClassDictionaryCodec::encode(const Mapping &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:95`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L95)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:214`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L214)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a57cd98b0fbeb6ff2620e52f791af13a6"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1aa3a601db2c79791c087e0062b15da473"></a>
 
 ### write
 
 ```cpp
-void lo6rs::serialization::CStoredClassDictionaryCodec::write(std::ostream &out, const memory::Vector< CBinaryClassLayout > &entries, const CContext &c={}) const
+void lo6rs::serialization::CStoredClassDictionaryCodec::write(std::ostream &out, const Mapping &entries, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:115`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L115)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:219`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L219)
 
-Stage before output; transport failure may publish a partial byte sequence.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1aa944394d220c0a579828dd50328ffd28"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a88670889b5146e962c81350ed54663e3"></a>
 
 ### read
 
 ```cpp
-memory::Vector< CBinaryClassLayout > lo6rs::serialization::CStoredClassDictionaryCodec::read(std::istream &in, std::size_t extent, const CContext &c={}) const
+Mapping lo6rs::serialization::CStoredClassDictionaryCodec::read(std::istream &in, std::size_t extent, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:122`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L122)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:224`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L224)
 
-Read exactly one bounded extent; no seek or native class installation.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1affe8e6fdb9b77f78e712a5f47581f49c"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stored_class_dictionary_codec_1a3f86640788e693052fc4efe1d8734f6b"></a>
 
 ### decode
 
 ```cpp
-memory::Vector< CBinaryClassLayout > lo6rs::serialization::CStoredClassDictionaryCodec::decode(std::string_view bytes, const CContext &c={}) const
+Mapping lo6rs::serialization::CStoredClassDictionaryCodec::decode(std::string_view bytes, const CContext &c={}) const
 ```
 
-Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:150`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L150)
+Source: [`include/lo6rs/binary/class_dictionary_storage.hpp:229`](../../include/lo6rs/binary/class_dictionary_storage.hpp#L229)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

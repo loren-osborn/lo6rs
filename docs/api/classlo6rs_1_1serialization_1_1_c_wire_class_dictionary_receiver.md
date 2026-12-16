@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:66`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L66)
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:96`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L96)
 
 Receiver-side class layout candidate or verified synchronized snapshot.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryReceiver< CWireClassDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryReceiver< CWireClassDictionaryReceiver, CWireClassDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver.md)

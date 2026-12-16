@@ -6,9 +6,13 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/unknown_definitions.hpp:73`](../../include/lo6rs/unknown_definitions.hpp#L73)
+Source: [`include/lo6rs/unknown_definitions.hpp:119`](../../include/lo6rs/unknown_definitions.hpp#L119)
 
 Unresolved logical class with a compatible native base; not a registry definition.
+
+## Related declarations
+
+- Class: [`lo6rs::CUnknownClass::CValidated`](classlo6rs_1_1_c_unknown_class_1_1_c_validated.md)
 
 ## Members
 
@@ -20,7 +24,7 @@ Unresolved logical class with a compatible native base; not a registry definitio
 const std::shared_ptr<const CUnknownPropertySet> lo6rs::CUnknownClass::m_pDefinitions
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:74`](../../include/lo6rs/unknown_definitions.hpp#L74)
+Source: [`include/lo6rs/unknown_definitions.hpp:120`](../../include/lo6rs/unknown_definitions.hpp#L120)
 
 <a name="structlo6rs_1_1_c_unknown_class_1a12d3faedd138d730ad10f3c28ffdfab6"></a>
 
@@ -30,7 +34,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:74`](../../include/lo6rs/unknown
 const memory::Vector<memory::String> lo6rs::CUnknownClass::m_missingRequiredMetadata
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:75`](../../include/lo6rs/unknown_definitions.hpp#L75)
+Source: [`include/lo6rs/unknown_definitions.hpp:121`](../../include/lo6rs/unknown_definitions.hpp#L121)
 
 <a name="structlo6rs_1_1_c_unknown_class_1a5b2c3be529d008034e1c53511ba575c3"></a>
 
@@ -40,7 +44,17 @@ Source: [`include/lo6rs/unknown_definitions.hpp:75`](../../include/lo6rs/unknown
 const RecoveredMetadata lo6rs::CUnknownClass::m_metadata
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:76`](../../include/lo6rs/unknown_definitions.hpp#L76)
+Source: [`include/lo6rs/unknown_definitions.hpp:122`](../../include/lo6rs/unknown_definitions.hpp#L122)
+
+<a name="structlo6rs_1_1_c_unknown_class_1a4a440f4e0da3096256f0138aaa9a275a"></a>
+
+### CUnknownClass
+
+```cpp
+lo6rs::CUnknownClass::CUnknownClass(CValidated, std::shared_ptr< const CUnknownPropertySet > properties_ptr, memory::Vector< memory::String > missing, RecoveredMetadata captured)
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:152`](../../include/lo6rs/unknown_definitions.hpp#L152)
 
 <a name="structlo6rs_1_1_c_unknown_class_1a3f8f59bca5ae1775761596e612964f19"></a>
 
@@ -50,7 +64,9 @@ Source: [`include/lo6rs/unknown_definitions.hpp:76`](../../include/lo6rs/unknown
 lo6rs::CUnknownClass::CUnknownClass(std::shared_ptr< const CUnknownPropertySet > properties_ptr, memory::Vector< memory::String > missing, RecoveredMetadata captured={})
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:77`](../../include/lo6rs/unknown_definitions.hpp#L77)
+Source: [`include/lo6rs/unknown_definitions.hpp:177`](../../include/lo6rs/unknown_definitions.hpp#L177)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1_c_unknown_class_1a535a2271a969792f3e420843a5eb64a8"></a>
 
@@ -60,7 +76,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:77`](../../include/lo6rs/unknown
 const CMetadataValue * lo6rs::CUnknownClass::findMetadata(std::string_view key) const noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:85`](../../include/lo6rs/unknown_definitions.hpp#L85)
+Source: [`include/lo6rs/unknown_definitions.hpp:185`](../../include/lo6rs/unknown_definitions.hpp#L185)
 
 <a name="structlo6rs_1_1_c_unknown_class_1ad673ebf61eb81beb0e876f6bab4fccea"></a>
 
@@ -70,7 +86,7 @@ Source: [`include/lo6rs/unknown_definitions.hpp:85`](../../include/lo6rs/unknown
 std::string_view lo6rs::CUnknownClass::name() const noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:88`](../../include/lo6rs/unknown_definitions.hpp#L88)
+Source: [`include/lo6rs/unknown_definitions.hpp:188`](../../include/lo6rs/unknown_definitions.hpp#L188)
 
 <a name="structlo6rs_1_1_c_unknown_class_1a1d5db977b9cb3bfc1148ef9b5aab1644"></a>
 
@@ -80,4 +96,28 @@ Source: [`include/lo6rs/unknown_definitions.hpp:88`](../../include/lo6rs/unknown
 const CClassInfo & lo6rs::CUnknownClass::nativeBase() const noexcept
 ```
 
-Source: [`include/lo6rs/unknown_definitions.hpp:91`](../../include/lo6rs/unknown_definitions.hpp#L91)
+Source: [`include/lo6rs/unknown_definitions.hpp:191`](../../include/lo6rs/unknown_definitions.hpp#L191)
+
+<a name="structlo6rs_1_1_c_unknown_class_1a8f6c95ca143b9d2c30a721127f45f8fe"></a>
+
+### tryCreate
+
+```cpp
+static CResult< std::shared_ptr< const CUnknownClass > > lo6rs::CUnknownClass::tryCreate(std::shared_ptr< const CUnknownPropertySet > properties_ptr, memory::Vector< memory::String > missing={}, RecoveredMetadata captured={})
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:158`](../../include/lo6rs/unknown_definitions.hpp#L158)
+
+Retain immutable read-scoped observations; never publish a global class.
+
+<a name="structlo6rs_1_1_c_unknown_class_1a49bb30345bec2afe1e711b5dcbb4cf79"></a>
+
+### create
+
+```cpp
+static std::shared_ptr< const CUnknownClass > lo6rs::CUnknownClass::create(std::shared_ptr< const CUnknownPropertySet > properties_ptr, memory::Vector< memory::String > missing={}, RecoveredMetadata captured={})
+```
+
+Source: [`include/lo6rs/unknown_definitions.hpp:167`](../../include/lo6rs/unknown_definitions.hpp#L167)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.

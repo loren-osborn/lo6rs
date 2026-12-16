@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:37`](../../include/lo6rs/stream/wire_reconciliation.hpp#L37)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:38`](../../include/lo6rs/stream/wire_reconciliation.hpp#L38)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:37`](../../include/lo6rs/
 std::vector<std::string> lo6rs::serialization::CReconciliationAnswer::m_ranges
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:38`](../../include/lo6rs/stream/wire_reconciliation.hpp#L38)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:39`](../../include/lo6rs/stream/wire_reconciliation.hpp#L39)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_answer_1a3140bdccbc97104d9dd95ffe008537e2"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:38`](../../include/lo6rs/
 std::vector<bool> lo6rs::serialization::CReconciliationAnswer::m_matches
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:39`](../../include/lo6rs/stream/wire_reconciliation.hpp#L39)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:40`](../../include/lo6rs/stream/wire_reconciliation.hpp#L40)

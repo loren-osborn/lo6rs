@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:60`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L60)
+Source: [`include/lo6rs/stream/wire_class_dictionary.hpp:88`](../../include/lo6rs/stream/wire_class_dictionary.hpp#L88)
 
 Immutable ordered class layouts supplied by the authority after agreement.
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::wire_detail::CDictionaryAuthority< CWireClassDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority.md)
+- Base class: [`lo6rs::serialization::wire_detail::CDictionaryAuthority< CWireClassDictionaryAuthority, CWireClassDictionaryContract >`](classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_authority.md)

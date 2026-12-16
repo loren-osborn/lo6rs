@@ -11,6 +11,36 @@ Source: [`include/lo6rs/graph/identity.hpp:11`](../../include/lo6rs/graph/identi
 
 ## Members
 
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1a792fa11ababf764042d8bafd71b4c390"></a>
+
+### reserveImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::detail::CAddressIdentity32::reserveImpl(std::uint32_t id, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/graph/identity.hpp:15`](../../include/lo6rs/graph/identity.hpp#L15)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1aa8310fb75ac3589f89c34c5feadc2803"></a>
+
+### reserveSpellingImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::detail::CAddressIdentity32::reserveSpellingImpl(std::string_view id, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/graph/identity.hpp:23`](../../include/lo6rs/graph/identity.hpp#L23)
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1ad0f3358235925d2e83993d098aeb9d11"></a>
+
+### assignImpl
+
+```cpp
+CResult< std::uint32_t > lo6rs::serialization::detail::CAddressIdentity32::assignImpl(std::uint64_t address, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/graph/identity.hpp:30`](../../include/lo6rs/graph/identity.hpp#L30)
+
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1a3ee92e7b00280a69f0efc57629bc31ec"></a>
 
 ### reserve
@@ -19,7 +49,21 @@ Source: [`include/lo6rs/graph/identity.hpp:11`](../../include/lo6rs/graph/identi
 void lo6rs::serialization::detail::CAddressIdentity32::reserve(std::uint32_t id)
 ```
 
-Source: [`include/lo6rs/graph/identity.hpp:15`](../../include/lo6rs/graph/identity.hpp#L15)
+Source: [`include/lo6rs/graph/identity.hpp:46`](../../include/lo6rs/graph/identity.hpp#L46)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1a561d2aa3e3178c692fe90a00f2683c47"></a>
+
+### reserveSpelling
+
+```cpp
+void lo6rs::serialization::detail::CAddressIdentity32::reserveSpelling(std::string_view id)
+```
+
+Source: [`include/lo6rs/graph/identity.hpp:51`](../../include/lo6rs/graph/identity.hpp#L51)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_address_identity32_1ab56084749be0456c09fbbf2443db9bc2"></a>
 
@@ -29,4 +73,6 @@ Source: [`include/lo6rs/graph/identity.hpp:15`](../../include/lo6rs/graph/identi
 std::uint32_t lo6rs::serialization::detail::CAddressIdentity32::assign(std::uint64_t address)
 ```
 
-Source: [`include/lo6rs/graph/identity.hpp:19`](../../include/lo6rs/graph/identity.hpp#L19)
+Source: [`include/lo6rs/graph/identity.hpp:56`](../../include/lo6rs/graph/identity.hpp#L56)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

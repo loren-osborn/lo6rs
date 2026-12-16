@@ -91,6 +91,16 @@ bool lo6rs::serialization::CTextSyntax::nativeGrammar() const noexcept
 
 Source: [`include/lo6rs/formats/context.hpp:18`](../../include/lo6rs/formats/context.hpp#L18)
 
+<a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a8a6992f7e56553d7842ec6427f5f1a52"></a>
+
+### tryValidate
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CTextSyntax::tryValidate() const
+```
+
+Source: [`include/lo6rs/formats/context.hpp:22`](../../include/lo6rs/formats/context.hpp#L22)
+
 <a name="structlo6rs_1_1serialization_1_1_c_text_syntax_1a826e5d88ec702e59c14fc69a6cbc5587"></a>
 
 ### validate
@@ -99,4 +109,6 @@ Source: [`include/lo6rs/formats/context.hpp:18`](../../include/lo6rs/formats/con
 void lo6rs::serialization::CTextSyntax::validate() const
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:22`](../../include/lo6rs/formats/context.hpp#L22)
+Source: [`include/lo6rs/formats/context.hpp:38`](../../include/lo6rs/formats/context.hpp#L38)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

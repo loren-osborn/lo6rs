@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/record_values.hpp:50`](../../include/lo6rs/stream/record_values.hpp#L50)
+Source: [`include/lo6rs/stream/record_values.hpp:35`](../../include/lo6rs/stream/record_values.hpp#L35)
 
 
 ## Members
@@ -19,7 +19,17 @@ Source: [`include/lo6rs/stream/record_values.hpp:50`](../../include/lo6rs/stream
 lo6rs::serialization::stream_detail::CRecordTreeWriteScope::CRecordTreeWriteScope(const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:55`](../../include/lo6rs/stream/record_values.hpp#L55)
+Source: [`include/lo6rs/stream/record_values.hpp:40`](../../include/lo6rs/stream/record_values.hpp#L40)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope_1ab7b42b788d796bf70e97184c8b98beb1"></a>
+
+### valid
+
+```cpp
+bool lo6rs::serialization::stream_detail::CRecordTreeWriteScope::valid() const noexcept
+```
+
+Source: [`include/lo6rs/stream/record_values.hpp:46`](../../include/lo6rs/stream/record_values.hpp#L46)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope_1a8233e4eb7454987773ea687096b0db9b"></a>
 
@@ -29,7 +39,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:55`](../../include/lo6rs/stream
 lo6rs::serialization::stream_detail::CRecordTreeWriteScope::~CRecordTreeWriteScope()
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:62`](../../include/lo6rs/stream/record_values.hpp#L62)
+Source: [`include/lo6rs/stream/record_values.hpp:49`](../../include/lo6rs/stream/record_values.hpp#L49)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope_1ab0f9a872a4a470e39b691dcb12e820d1"></a>
 
@@ -39,7 +49,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:62`](../../include/lo6rs/stream
 lo6rs::serialization::stream_detail::CRecordTreeWriteScope::CRecordTreeWriteScope(const CRecordTreeWriteScope &)=delete
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:66`](../../include/lo6rs/stream/record_values.hpp#L66)
+Source: [`include/lo6rs/stream/record_values.hpp:53`](../../include/lo6rs/stream/record_values.hpp#L53)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope_1a4e801ce92d70a7879298d79d5c141a1b"></a>
 
@@ -49,7 +59,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:66`](../../include/lo6rs/stream
 CRecordTreeWriteScope & lo6rs::serialization::stream_detail::CRecordTreeWriteScope::operator=(const CRecordTreeWriteScope &)=delete
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:67`](../../include/lo6rs/stream/record_values.hpp#L67)
+Source: [`include/lo6rs/stream/record_values.hpp:54`](../../include/lo6rs/stream/record_values.hpp#L54)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_record_tree_write_scope_1a7f0139cc6bf274ac83ce2bbcf1a89539"></a>
 
@@ -59,4 +69,4 @@ Source: [`include/lo6rs/stream/record_values.hpp:67`](../../include/lo6rs/stream
 const CContext & lo6rs::serialization::stream_detail::CRecordTreeWriteScope::options() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:68`](../../include/lo6rs/stream/record_values.hpp#L68)
+Source: [`include/lo6rs/stream/record_values.hpp:55`](../../include/lo6rs/stream/record_values.hpp#L55)

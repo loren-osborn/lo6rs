@@ -24,10 +24,12 @@ public:
 
 private:
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     ErrorPropagation m_propagation;
 #endif
     std::vector<CErrorFrame> m_frames;
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     std::size_t m_modeDepth{};
 #endif
 
@@ -96,20 +98,28 @@ public:
 
 #if LO6RS_ENABLE_EXCEPTIONS
     /// Temporarily override mode without losing active diagnostic frames.
+    /// @throwingoptin
     class CPropagationScope {
+        /// @throwingoptin
         CCallStackDebugContext& m_context;
+        /// @throwingoptin
         const std::size_t m_depth;
+        /// @throwingoptin
         const ErrorPropagation m_previous;
 
     public:
+        /// @throwingoptin
         CPropagationScope(CCallStackDebugContext& context, ErrorPropagation propagation) noexcept
             : m_context(context), m_depth(context.m_modeDepth), m_previous(context.m_propagation) {
             validateMode(propagation);
             m_context.m_propagation = propagation;
             ++m_context.m_modeDepth;
         }
+        /// @throwingoptin
         CPropagationScope(const CPropagationScope&) = delete;
+        /// @throwingoptin
         CPropagationScope& operator=(const CPropagationScope&) = delete;
+        /// @throwingoptin
         ~CPropagationScope() {
             if (m_context.m_modeDepth != m_depth + 1)
                 std::terminate();
@@ -135,7 +145,9 @@ public:
 /// Use as a declaration statement in a braced scope. This changes LO6RS
 /// reporting policy, not compiler exception handling or foreign exceptions.
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 #define LO6RS_DETAIL_PROPAGATION_JOIN2(a, b) a##b
+/// @throwingoptin
 #define LO6RS_DETAIL_PROPAGATION_JOIN(a, b) LO6RS_DETAIL_PROPAGATION_JOIN2(a, b)
 #define LO6RS_DISABLE_EXCEPTIONS_IN_SCOPE(context)                                                 \
     [[maybe_unused]] ::lo6rs::CCallStackDebugContext::CPropagationScope                            \

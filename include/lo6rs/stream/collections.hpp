@@ -308,14 +308,17 @@ tryTextCollection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) 
 }
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary construction adapters for legacy format configuration consumers.
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamCollectionCodec>
 counted_collection(std::shared_ptr<const CStreamIndexCodec> count_ptr) {
     return detail::legacy_result_value(tryCountedCollection(std::move(count_ptr)));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
                                                                        char end) {
     return detail::legacy_result_value(tryMarkedCollection(begin, item, end));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamCollectionCodec>
 text_collection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
     return detail::legacy_result_value(tryTextCollection(layout));

@@ -11,19 +11,19 @@ Source: [`include/lo6rs/stream/checksum_fields.hpp:16`](../../include/lo6rs/stre
 
 ## Related declarations
 
-- Base class: [`lo6rs::serialization::CStreamFieldCodec`](classlo6rs_1_1serialization_1_1_c_stream_field_codec.md)
+- Base class: [`lo6rs::serialization::CNativeFieldCodec`](classlo6rs_1_1serialization_1_1_c_native_field_codec.md)
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a6fd03d444c962256a9e32cc9426737ce"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a77ca1886188e4a8656da8bc6406f4e70"></a>
 
-### CChecksumField
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CChecksumField::CChecksumField(std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::shared_ptr< const CStreamDigest > digest_ptr, std::size_t digest_bytes, DigestPlacement placement, DigestByteOrder byte_order)
+static FrameResult lo6rs::serialization::stream_detail::CChecksumField::createImpl(std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::shared_ptr< const CStreamDigest > digest_ptr, std::size_t digest_bytes, DigestPlacement placement, DigestByteOrder byte_order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:58`](../../include/lo6rs/stream/checksum_fields.hpp#L58)
+Source: [`include/lo6rs/stream/checksum_fields.hpp:77`](../../include/lo6rs/stream/checksum_fields.hpp#L77)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1abbb63a52c1475dc9fa064b7f42fe0da4"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/checksum_fields.hpp:58`](../../include/lo6rs/stre
 StreamRepresentation lo6rs::serialization::stream_detail::CChecksumField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:69`](../../include/lo6rs/stream/checksum_fields.hpp#L69)
+Source: [`include/lo6rs/stream/checksum_fields.hpp:91`](../../include/lo6rs/stream/checksum_fields.hpp#L91)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1af520d7c963f7943c93d0252b44e5ddde"></a>
 
@@ -43,11 +43,7 @@ Source: [`include/lo6rs/stream/checksum_fields.hpp:69`](../../include/lo6rs/stre
 StreamRepresentation lo6rs::serialization::stream_detail::CChecksumField::payloadRepresentation(StreamRepresentation) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:72`](../../include/lo6rs/stream/checksum_fields.hpp#L72)
-
-Representation of the complete framed payload.
-
-Ordinary framing cannot make arbitrary binary bytes text-compatible; transforming frames may override this to describe the representation they actually expose.
+Source: [`include/lo6rs/stream/checksum_fields.hpp:94`](../../include/lo6rs/stream/checksum_fields.hpp#L94)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1ade7bf7eb1fb82a4dbf3d0209c2edf655"></a>
 
@@ -57,11 +53,7 @@ Ordinary framing cannot make arbitrary binary bytes text-compatible; transformin
 std::size_t lo6rs::serialization::stream_detail::CChecksumField::payloadByteBudget(std::size_t decoded_limit) const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:75`](../../include/lo6rs/stream/checksum_fields.hpp#L75)
-
-Staging budget sufficient for a decoded payload of at most this size.
-
-Transforming frames account for expansion; framing metadata is excluded. Saturate at the maximum size\_t when the bound cannot be represented.
+Source: [`include/lo6rs/stream/checksum_fields.hpp:97`](../../include/lo6rs/stream/checksum_fields.hpp#L97)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1aa9f1fe719f27b301f62b059b1608c6e4"></a>
 
@@ -71,7 +63,7 @@ Transforming frames account for expansion; framing metadata is excluded. Saturat
 CStreamBoundary lo6rs::serialization::stream_detail::CChecksumField::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:81`](../../include/lo6rs/stream/checksum_fields.hpp#L81)
+Source: [`include/lo6rs/stream/checksum_fields.hpp:103`](../../include/lo6rs/stream/checksum_fields.hpp#L103)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a00da0dcf9c25b90ea231ff2ebb4689b6"></a>
 
@@ -81,34 +73,34 @@ Source: [`include/lo6rs/stream/checksum_fields.hpp:81`](../../include/lo6rs/stre
 StreamFieldSkipping lo6rs::serialization::stream_detail::CChecksumField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/checksum_fields.hpp:84`](../../include/lo6rs/stream/checksum_fields.hpp#L84)
+Source: [`include/lo6rs/stream/checksum_fields.hpp:106`](../../include/lo6rs/stream/checksum_fields.hpp#L106)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1add01d21afd018a43950bae186d0a8fa9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1adc89a0d3a8c4f3333ef37409b200bcb4"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CChecksumField::write(std::ostream &out, const CContext &c, const std::function< void(std::ostream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/checksum_fields.hpp:87`](../../include/lo6rs/stream/checksum_fields.hpp#L87)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a86656e827c8a4f2bef7542598644c9c4"></a>
-
-### read
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CChecksumField::read(std::istream &in, const CContext &c, const std::function< void(std::istream &)> &value) const override
-```
-
-Source: [`include/lo6rs/stream/checksum_fields.hpp:102`](../../include/lo6rs/stream/checksum_fields.hpp#L102)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a8f3265da41cf69276efb756d68acb5cc"></a>
-
-### skip
-
-```cpp
-void lo6rs::serialization::stream_detail::CChecksumField::skip(std::istream &in, const CContext &c) const override
+FieldStatus lo6rs::serialization::stream_detail::CChecksumField::writeImpl(std::ostream &out, const CContext &c, const FieldWriter &value, CCallStackDebugContext &ctx) const override
 ```
 
 Source: [`include/lo6rs/stream/checksum_fields.hpp:109`](../../include/lo6rs/stream/checksum_fields.hpp#L109)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a6b6e4db618497841084f6ef6b35e2342"></a>
+
+### readImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CChecksumField::readImpl(std::istream &in, const CContext &c, const FieldReader &value, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/checksum_fields.hpp:139`](../../include/lo6rs/stream/checksum_fields.hpp#L139)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_checksum_field_1a46e195ec90c4c5ce2908ab01c33deaf6"></a>
+
+### skipImpl
+
+```cpp
+FieldStatus lo6rs::serialization::stream_detail::CChecksumField::skipImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx) const override
+```
+
+Source: [`include/lo6rs/stream/checksum_fields.hpp:152`](../../include/lo6rs/stream/checksum_fields.hpp#L152)

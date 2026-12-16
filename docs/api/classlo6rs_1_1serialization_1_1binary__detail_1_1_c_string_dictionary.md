@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:15`](../../include/lo6rs/binary/string_dictionary.hpp#L15)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:14`](../../include/lo6rs/binary/string_dictionary.hpp#L14)
 
 Document-local ordered string pool. Views are borrowed until the pool changes.
 
@@ -24,17 +24,99 @@ Document-local ordered string pool. Views are borrowed until the pool changes.
 lo6rs::serialization::binary_detail::CStringDictionary::CStringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec &index)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:27`](../../include/lo6rs/binary/string_dictionary.hpp#L27)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:51`](../../include/lo6rs/binary/string_dictionary.hpp#L51)
 
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1ade95129b9ae824d48e4246e8ccf881dd"></a>
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1abca3e504e2e8fd5cfb2fca738c93c098"></a>
 
-### internString
+### internStringImpl
 
 ```cpp
-std::size_t lo6rs::serialization::binary_detail::CStringDictionary::internString(std::string_view value, const CContext &c) override
+CResult< std::size_t > lo6rs::serialization::binary_detail::CStringDictionary::internStringImpl(std::string_view value, const CContext &c, CCallStackDebugContext &context) override
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:29`](../../include/lo6rs/binary/string_dictionary.hpp#L29)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:53`](../../include/lo6rs/binary/string_dictionary.hpp#L53)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a0509a9875328dcb24a384706fdd97563"></a>
+
+### installFixedImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::CStringDictionary::installFixedImpl(const memory::Vector< std::string > &entries, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:102`](../../include/lo6rs/binary/string_dictionary.hpp#L102)
+
+Install an ordered, immutable logical mapping in a fresh session.
+
+Reject duplicates and limits before publishing the candidate.
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a1ec1ea4f558ad246e9bc9ca34a922b20"></a>
+
+### lookupStringImpl
+
+```cpp
+CResult< std::string_view > lo6rs::serialization::binary_detail::CStringDictionary::lookupStringImpl(std::size_t id, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:120`](../../include/lo6rs/binary/string_dictionary.hpp#L120)
+
+Borrow the exact byte spelling associated with an encounter-order ID.
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1af97b57be197e363db8e27eeb23d55006"></a>
+
+### encodeStringsImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::binary_detail::CStringDictionary::encodeStringsImpl(const CContext &c, CCallStackDebugContext &context) const
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:127`](../../include/lo6rs/binary/string_dictionary.hpp#L127)
+
+Encode the count, offset directory and blob within the complete section budget.
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a161ff556cb9fdc50b8949faf33e40b02"></a>
+
+### decodeStringsImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::CStringDictionary::decodeStringsImpl(std::string_view bytes, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:168`](../../include/lo6rs/binary/string_dictionary.hpp#L168)
+
+Decode and validate a complete section before publishing a fixed reader pool.
+
+Failure leaves the original pool untouched, including its initialization state.
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1ab74e90f13484fd873c97670d1c50990d"></a>
+
+### tryInstallFixed
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::CStringDictionary::tryInstallFixed(const memory::Vector< std::string > &entries, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:232`](../../include/lo6rs/binary/string_dictionary.hpp#L232)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1ad3737f5d0c2bc56831c9aa8e040b4ccb"></a>
+
+### tryEncodeStrings
+
+```cpp
+CResult< std::string > lo6rs::serialization::binary_detail::CStringDictionary::tryEncodeStrings(const CContext &c) const
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:236`](../../include/lo6rs/binary/string_dictionary.hpp#L236)
+
+<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a3911b2e89f189bc3b7c4c0a26662597b"></a>
+
+### tryDecodeStrings
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::CStringDictionary::tryDecodeStrings(std::string_view bytes, const CContext &c)
+```
+
+Source: [`include/lo6rs/binary/string_dictionary.hpp:240`](../../include/lo6rs/binary/string_dictionary.hpp#L240)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1aababd75896cef0fa7e063988c27d077a"></a>
 
@@ -44,23 +126,9 @@ Source: [`include/lo6rs/binary/string_dictionary.hpp:29`](../../include/lo6rs/bi
 void lo6rs::serialization::binary_detail::CStringDictionary::installFixed(const memory::Vector< std::string > &entries, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:47`](../../include/lo6rs/binary/string_dictionary.hpp#L47)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:248`](../../include/lo6rs/binary/string_dictionary.hpp#L248)
 
-Install an ordered, immutable logical mapping in a fresh session.
-
-Reject duplicates and limits before publishing the candidate.
-
-<a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a3a9c2aa5109c93d359b1155bbc15c276"></a>
-
-### lookupString
-
-```cpp
-std::string_view lo6rs::serialization::binary_detail::CStringDictionary::lookupString(std::size_t id) const override
-```
-
-Source: [`include/lo6rs/binary/string_dictionary.hpp:62`](../../include/lo6rs/binary/string_dictionary.hpp#L62)
-
-Borrow the exact byte spelling associated with an encounter-order ID.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1ac91e08a87a831ebc2eb359e89ab5527c"></a>
 
@@ -70,9 +138,9 @@ Borrow the exact byte spelling associated with an encounter-order ID.
 std::string lo6rs::serialization::binary_detail::CStringDictionary::encodeStrings(const CContext &c) const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:70`](../../include/lo6rs/binary/string_dictionary.hpp#L70)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:252`](../../include/lo6rs/binary/string_dictionary.hpp#L252)
 
-Encode the count, offset directory and blob within the complete section budget.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a249bbb5d85228532162b9a2856bfe0bd"></a>
 
@@ -82,9 +150,9 @@ Encode the count, offset directory and blob within the complete section budget.
 void lo6rs::serialization::binary_detail::CStringDictionary::decodeStrings(std::string_view bytes, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:96`](../../include/lo6rs/binary/string_dictionary.hpp#L96)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:256`](../../include/lo6rs/binary/string_dictionary.hpp#L256)
 
-Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_string_dictionary_1a6ef38f44bc2c512e233e939f856726ef"></a>
 
@@ -94,6 +162,6 @@ Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
 memory::Vector< std::string > lo6rs::serialization::binary_detail::CStringDictionary::snapshot() const
 ```
 
-Source: [`include/lo6rs/binary/string_dictionary.hpp:129`](../../include/lo6rs/binary/string_dictionary.hpp#L129)
+Source: [`include/lo6rs/binary/string_dictionary.hpp:261`](../../include/lo6rs/binary/string_dictionary.hpp#L261)
 
 Copy ordered dictionary evidence for inspection or lossless replay.

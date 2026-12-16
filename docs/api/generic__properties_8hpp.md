@@ -8,8 +8,9 @@ Kind: file
 
 Source: [`include/lo6rs/reflection/generic_properties.hpp`](../../include/lo6rs/reflection/generic_properties.hpp)
 
-Checked retained opaque-property editing and legacy adapters.
+Checked retained opaque-property editing and transitional internal adapters.
 
 ## Related declarations
 
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)

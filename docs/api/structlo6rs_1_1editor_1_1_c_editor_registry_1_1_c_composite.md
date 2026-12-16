@@ -11,12 +11,12 @@ Source: [`include/lo6rs/editor/registry.hpp:16`](../../include/lo6rs/editor/regi
 
 ## Members
 
-<a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite_1a07b0ebc3ea1d0cf472a64e1efa2f411d"></a>
+<a name="structlo6rs_1_1editor_1_1_c_editor_registry_1_1_c_composite_1ab29c27f35e81789ee0ba1f93da0840b7"></a>
 
-### m\_pOwner
+### m\_owner
 
 ```cpp
-const CClassInfo* lo6rs::editor::CEditorRegistry::CComposite::m_pOwner
+CClassReference lo6rs::editor::CEditorRegistry::CComposite::m_owner
 ```
 
 Source: [`include/lo6rs/editor/registry.hpp:17`](../../include/lo6rs/editor/registry.hpp#L17)

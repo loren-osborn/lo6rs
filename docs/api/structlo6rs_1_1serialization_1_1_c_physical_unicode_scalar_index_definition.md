@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:151`](../../include/lo6rs/physical/declarations.hpp#L151)
+Source: [`include/lo6rs/physical/declarations.hpp:160`](../../include/lo6rs/physical/declarations.hpp#L160)
 
 A numeric Unicode scalar encoded in the selected character encoding.
 
@@ -16,6 +16,36 @@ A numeric Unicode scalar encoded in the selected character encoding.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1ab804efb32a9bd6b0b815c69d48605829"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::Lo6rsSelf = CPhysicalUnicodeScalarIndexDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1acc41c6d589a09e15014767bf2357a4e1"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1aa7868ef94179f449e45ddf0a233e282d"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::Lo6rsNativeCastSelf = CPhysicalUnicodeScalarIndexDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a88c3837ce2abc1a52b53933ff9fc29f5"></a>
 
 ### m\_encoding
@@ -24,9 +54,19 @@ A numeric Unicode scalar encoded in the selected character encoding.
 StreamCharacterEncoding lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::m_encoding = StreamCharacterEncoding::UTF8
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/physical/declarations.hpp#L152)
+Source: [`include/lo6rs/physical/declarations.hpp:161`](../../include/lo6rs/physical/declarations.hpp#L161)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a8b8eb897c7d37ce04c3af690096c6f86"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1aebdf59aa33e371d6c0abf52bac9d8ad2"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a27582439086ec4a087c91e1df16e7cd4"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:152`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1aa7caaadc35fb3b8a3da0884c74fec4a8"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a19b19dc83287ead56ad673ef646fe787"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:154`](../../include/lo6rs/physical/declarations.hpp#L154)
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a232b6fcfbde29635fb958dbdb512a1d0"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a7d3a8219d0017710bf158cde73094d1b"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1a29190b0ba49ac54fa9fd9eb08feb455d"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_unicode_scalar_index_definition_1ad744435076f8397609605c07306ff2a5"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalUnicodeScalarIndexDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:163`](../../include/lo6rs/physical/declarations.hpp#L163)

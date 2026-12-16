@@ -6,21 +6,76 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/error.hpp:47`](../../include/lo6rs/error.hpp#L47)
+Source: [`include/lo6rs/error.hpp:107`](../../include/lo6rs/error.hpp#L107)
 
 Immutable, shared diagnostic context, outermost operation first.
+Only captured frames are reflected objects; live stack frames remain lightweight.
+
+## Related declarations
+
+- Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
 
 ## Members
 
-<a name="structlo6rs_1_1_c_error_context_1a5453754fd7daa0b751ffd8d6021ae37c"></a>
+<a name="structlo6rs_1_1_c_error_context_1a253c21353ccd8fb5b1b517d687cb614f"></a>
 
-### m\_frame
+### Lo6rsParent
 
 ```cpp
-CErrorFrame lo6rs::CErrorContext::m_frame
+using lo6rs::CErrorContext::Lo6rsParent = CObject
 ```
 
-Source: [`include/lo6rs/error.hpp:48`](../../include/lo6rs/error.hpp#L48)
+Source: [`include/lo6rs/error.hpp:144`](../../include/lo6rs/error.hpp#L144)
+
+<a name="structlo6rs_1_1_c_error_context_1a10b6c8571e564a44b90e37362b37e122"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::CErrorContext::Lo6rsNativeCastSelf = CErrorContext
+```
+
+Source: [`include/lo6rs/error.hpp:145`](../../include/lo6rs/error.hpp#L145)
+
+<a name="structlo6rs_1_1_c_error_context_1a435e9f764d67fc6695b558bffe1f642a"></a>
+
+### m\_operation
+
+```cpp
+std::string lo6rs::CErrorContext::m_operation
+```
+
+Source: [`include/lo6rs/error.hpp:108`](../../include/lo6rs/error.hpp#L108)
+
+<a name="structlo6rs_1_1_c_error_context_1ab7bd1a4a5738711810953c33940423fc"></a>
+
+### m\_bytesConsumed
+
+```cpp
+std::optional<std::size_t> lo6rs::CErrorContext::m_bytesConsumed
+```
+
+Source: [`include/lo6rs/error.hpp:109`](../../include/lo6rs/error.hpp#L109)
+
+<a name="structlo6rs_1_1_c_error_context_1ab3a701b8da9ea11518ae925ee37cc924"></a>
+
+### m\_fieldName
+
+```cpp
+std::string lo6rs::CErrorContext::m_fieldName
+```
+
+Source: [`include/lo6rs/error.hpp:110`](../../include/lo6rs/error.hpp#L110)
+
+<a name="structlo6rs_1_1_c_error_context_1a786310c94bba81e6221302fa8b52b900"></a>
+
+### m\_className
+
+```cpp
+std::string lo6rs::CErrorContext::m_className
+```
+
+Source: [`include/lo6rs/error.hpp:111`](../../include/lo6rs/error.hpp#L111)
 
 <a name="structlo6rs_1_1_c_error_context_1a601cb73e3f91f6c0b8f59b17fedcf7fe"></a>
 
@@ -30,4 +85,154 @@ Source: [`include/lo6rs/error.hpp:48`](../../include/lo6rs/error.hpp#L48)
 std::shared_ptr<const CErrorContext> lo6rs::CErrorContext::m_pInner
 ```
 
-Source: [`include/lo6rs/error.hpp:49`](../../include/lo6rs/error.hpp#L49)
+Source: [`include/lo6rs/error.hpp:112`](../../include/lo6rs/error.hpp#L112)
+
+<a name="structlo6rs_1_1_c_error_context_1a652a7878e2775b258c64dcedadc857ba"></a>
+
+### CErrorContext
+
+```cpp
+lo6rs::CErrorContext::CErrorContext()=default
+```
+
+Source: [`include/lo6rs/error.hpp:114`](../../include/lo6rs/error.hpp#L114)
+
+<a name="structlo6rs_1_1_c_error_context_1a682d26d95b07fb1d056c095c2d8bda72"></a>
+
+### CErrorContext
+
+```cpp
+lo6rs::CErrorContext::CErrorContext(CErrorFrame frame, std::shared_ptr< const CErrorContext > inner_ptr={})
+```
+
+Source: [`include/lo6rs/error.hpp:115`](../../include/lo6rs/error.hpp#L115)
+
+<a name="structlo6rs_1_1_c_error_context_1a527d7b9eedffae04874617cc1cfeddf1"></a>
+
+### frame
+
+```cpp
+CErrorFrame lo6rs::CErrorContext::frame() const
+```
+
+Source: [`include/lo6rs/error.hpp:119`](../../include/lo6rs/error.hpp#L119)
+
+<a name="structlo6rs_1_1_c_error_context_1a6a1bab7d27e0d6289b5cf3aa6ad9ce56"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::CErrorContext::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/error.hpp:145`](../../include/lo6rs/error.hpp#L145)
+
+<a name="structlo6rs_1_1_c_error_context_1a4bbdb0497332c03d138beac5526dd561"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::CErrorContext::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/error.hpp:145`](../../include/lo6rs/error.hpp#L145)
+
+<a name="structlo6rs_1_1_c_error_context_1a8eac26781968a3eacf9b60ba41c2ab7a"></a>
+
+### GetClassInfo
+
+```cpp
+const CClassInfo & lo6rs::CErrorContext::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/error.hpp:149`](../../include/lo6rs/error.hpp#L149)
+
+<a name="structlo6rs_1_1_c_error_context_1acf4bdfcc4ea721dcf7be0ddee879409d"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::CErrorContext::operator new(std::size_t n)
+```
+
+Source: [`include/lo6rs/error.hpp:124`](../../include/lo6rs/error.hpp#L124)
+
+<a name="structlo6rs_1_1_c_error_context_1aa3bd5963a9d7963e438c44e54d184a1f"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::CErrorContext::operator delete(void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:127`](../../include/lo6rs/error.hpp#L127)
+
+<a name="structlo6rs_1_1_c_error_context_1a0b31889ea67a25729b0bd2d2df540da1"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::CErrorContext::operator new(std::size_t n, std::align_val_t align)
+```
+
+Source: [`include/lo6rs/error.hpp:130`](../../include/lo6rs/error.hpp#L130)
+
+<a name="structlo6rs_1_1_c_error_context_1a6ff042ce8a1cb11c68bc7df8306f2e9f"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::CErrorContext::operator delete(void *ptr, std::align_val_t align) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:133`](../../include/lo6rs/error.hpp#L133)
+
+<a name="structlo6rs_1_1_c_error_context_1af124115648e96bcbfb8de49b0458a8f0"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::CErrorContext::operator new(std::size_t, void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:136`](../../include/lo6rs/error.hpp#L136)
+
+<a name="structlo6rs_1_1_c_error_context_1a6841a9925cf07de58ec68aa1d743774a"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::CErrorContext::operator delete(void *, void *) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:139`](../../include/lo6rs/error.hpp#L139)
+
+<a name="structlo6rs_1_1_c_error_context_1accd244d0bf5e20b9ea2177f5e5e0260d"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::CErrorContext::operator new(std::size_t, std::align_val_t, void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:140`](../../include/lo6rs/error.hpp#L140)
+
+<a name="structlo6rs_1_1_c_error_context_1a24373e8f7b2dd670bf299c4a9318c709"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::CErrorContext::operator delete(void *, std::align_val_t, void *) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:143`](../../include/lo6rs/error.hpp#L143)
+
+<a name="structlo6rs_1_1_c_error_context_1ab7123fb6aaf3507453bfae16a1bb1fc8"></a>
+
+### GetStaticClassInfo
+
+```cpp
+static const CClassInfo & lo6rs::CErrorContext::GetStaticClassInfo()
+```
+
+Source: [`include/lo6rs/error.hpp:146`](../../include/lo6rs/error.hpp#L146)

@@ -9,7 +9,7 @@ Kind: file
 Source: [`include/lo6rs/self_reflection.hpp`](../../include/lo6rs/self_reflection.hpp)
 
 Live, read-only reflection of LO6RS's authoritative descriptors.
-This header is opt-in: value-only programs need neither the registry nor an application metadata provider. Initialize before sharing descriptor views.
+This header is opt-in: value-only programs need neither the registry nor an application metadata provider. Including this implementation establishes the standard metaclasses during startup.
 
 ## Related declarations
 

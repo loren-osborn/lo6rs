@@ -266,6 +266,7 @@ inline CResult<bool> text_candidate_equivalent_impl(std::string_view original,
     }
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view original,
                                       std::string_view witness, const CContext& c) {
     CCallStackDebugContext context;

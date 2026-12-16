@@ -6,10 +6,10 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/integers.hpp:51`](../../include/lo6rs/stream/integers.hpp#L51)
+Source: [`include/lo6rs/stream/integers.hpp:69`](../../include/lo6rs/stream/integers.hpp#L69)
 
 ```cpp
-template <class F>
+template <IntegerMode Mode>
 class lo6rs::serialization::stream_detail::CIntegerCodec
 ```
 
@@ -20,52 +20,52 @@ class lo6rs::serialization::stream_detail::CIntegerCodec
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a78773a99bf5e2fdef66550138fd8317c"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a277841b2f0a2da91f59a127ad6a45602"></a>
 
 ### representation
 
 ```cpp
-StreamRepresentation lo6rs::serialization::stream_detail::CIntegerCodec< F >::representation() const noexcept override
+StreamRepresentation lo6rs::serialization::stream_detail::CIntegerCodec< Mode >::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:66`](../../include/lo6rs/stream/integers.hpp#L66)
+Source: [`include/lo6rs/stream/integers.hpp:113`](../../include/lo6rs/stream/integers.hpp#L113)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a971bd280208f26869a10556c90ede3b9"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a1b35dbdf52ceeecf3cc38fe6e072bae8"></a>
 
 ### boundary
 
 ```cpp
-StreamTokenBoundary lo6rs::serialization::stream_detail::CIntegerCodec< F >::boundary() const noexcept override
+StreamTokenBoundary lo6rs::serialization::stream_detail::CIntegerCodec< Mode >::boundary() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:70`](../../include/lo6rs/stream/integers.hpp#L70)
+Source: [`include/lo6rs/stream/integers.hpp:117`](../../include/lo6rs/stream/integers.hpp#L117)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1abc1887ab643fafb0c4fe207b73fc6071"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a7c97d91973885c6f3997bdf863de97ff"></a>
 
 ### boundaryContract
 
 ```cpp
-CStreamBoundary lo6rs::serialization::stream_detail::CIntegerCodec< F >::boundaryContract() const noexcept override
+CStreamBoundary lo6rs::serialization::stream_detail::CIntegerCodec< Mode >::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:74`](../../include/lo6rs/stream/integers.hpp#L74)
+Source: [`include/lo6rs/stream/integers.hpp:121`](../../include/lo6rs/stream/integers.hpp#L121)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1af192d44bb0ee3f0b727473c801547b80"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a566878ddcf43a065cefb1f2ebed42836"></a>
 
-### write
+### writeImpl
 
 ```cpp
-void lo6rs::serialization::stream_detail::CIntegerCodec< F >::write(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CIntegerCodec< Mode >::writeImpl(std::ostream &out, std::uint64_t bits, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:82`](../../include/lo6rs/stream/integers.hpp#L82)
+Source: [`include/lo6rs/stream/integers.hpp:129`](../../include/lo6rs/stream/integers.hpp#L129)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1a412cbdce1468a25a7dbf779625c5c591"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_codec_1aab42664f0a582c7f2f3ab5db454684ee"></a>
 
-### read
+### readImpl
 
 ```cpp
-std::uint64_t lo6rs::serialization::stream_detail::CIntegerCodec< F >::read(std::istream &in, CStreamIntegerShape shape) const override
+CResult< std::uint64_t > lo6rs::serialization::stream_detail::CIntegerCodec< Mode >::readImpl(std::istream &in, CStreamIntegerShape shape, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:100`](../../include/lo6rs/stream/integers.hpp#L100)
+Source: [`include/lo6rs/stream/integers.hpp:151`](../../include/lo6rs/stream/integers.hpp#L151)

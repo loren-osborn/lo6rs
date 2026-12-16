@@ -15,6 +15,36 @@ Source: [`include/lo6rs/schema_definitions.hpp:21`](../../include/lo6rs/schema_d
 
 ## Members
 
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a1802c0eadf5821b615207c4432852540"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::schema::CSchemaProperty::Lo6rsSelf = CSchemaProperty
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a6b60ae50c98b55346497ee876ead9451"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::schema::CSchemaProperty::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1ac782ab70a8a9389a04344ca61118bc3e"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::schema::CSchemaProperty::Lo6rsNativeCastSelf = CSchemaProperty
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
 <a name="structlo6rs_1_1schema_1_1_c_schema_property_1aa4be7bd4bff27f02a99f39e010c624e6"></a>
 
 ### m\_programmatic
@@ -55,7 +85,17 @@ CSchemaType lo6rs::schema::CSchemaProperty::m_type
 
 Source: [`include/lo6rs/schema_definitions.hpp:24`](../../include/lo6rs/schema_definitions.hpp#L24)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_property_1ac7169c5888f23dc8c4573b9618238a72"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1ae872f811c6371678d88e4c815a80c187"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::schema::CSchemaProperty::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a946cf9e42ebbc9d69ab5ceb11be2aa3d"></a>
 
 ### GetStaticClassInfo
 
@@ -65,12 +105,52 @@ const CClassInfo & lo6rs::schema::CSchemaProperty::GetStaticClassInfo()
 
 Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
 
-<a name="structlo6rs_1_1schema_1_1_c_schema_property_1adce205f31e610707a121b3e378fb5fbd"></a>
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a6263153b5877c8c1920a76b1ff8d3021"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaProperty::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::schema::CSchemaProperty::lo6rsMakeCustomUnknown()
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1ab004d2df4aff819f254552adcaa2b237"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::schema::CSchemaProperty::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a0c8767b3a3a2d6b3264721e17c2910fe"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::schema::CSchemaProperty::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1a859c89d2738ad67953199b6933c09d8a"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::schema::CSchemaProperty::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)
+
+<a name="structlo6rs_1_1schema_1_1_c_schema_property_1acda349aa0e0f7a8fcec84e1b0c664301"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::schema::CSchemaProperty::GetClassInfo() const override
 ```
 
 Source: [`include/lo6rs/schema_definitions.hpp:25`](../../include/lo6rs/schema_definitions.hpp#L25)

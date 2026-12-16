@@ -67,6 +67,7 @@ inline void CObject::replaceGenericProperty(serialization::CGenericProperty valu
 namespace detail {
 // Internal migration scaffolding for the still-throwing editor/scripting paths.
 // Do not expose these legacy exception categories on the public CObject API.
+/// @exceptionsonly
 inline void legacy_edit_generic_property(CObject& object, std::string_view key,
                                          serialization::CGenericValue value) {
     auto result = object.tryEditGenericProperty(key, std::move(value));
@@ -81,6 +82,7 @@ inline void legacy_edit_generic_property(CObject& object, std::string_view key,
         throw CLegacyException(result.shareError(), result.shareContext());
     }
 }
+/// @exceptionsonly
 inline void legacy_replace_generic_property(CObject& object,
                                             serialization::CGenericProperty value) {
     auto result = object.tryReplaceGenericProperty(std::move(value));

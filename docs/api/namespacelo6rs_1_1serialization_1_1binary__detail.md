@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/binary/class_dictionary.hpp:18`](../../include/lo6rs/binary/class_dictionary.hpp#L18)
+Source: [`include/lo6rs/binary/class_dictionary.hpp:19`](../../include/lo6rs/binary/class_dictionary.hpp#L19)
 
 
 ## Related declarations
@@ -210,6 +210,16 @@ std::uint32_t lo6rs::serialization::binary_detail::INDEPENDENT_CLASS_DICTIONARY_
 
 Source: [`include/lo6rs/binary/document_transport.hpp:22`](../../include/lo6rs/binary/document_transport.hpp#L22)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ad1af2cc870cbd8e7ac3f58397de11c1d"></a>
+
+### validate\_stored\_dictionary\_codecs\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::validate_stored_dictionary_codecs_impl(const std::shared_ptr< const CStreamIndexCodec > &count_ptr, const std::shared_ptr< const CStreamStringCodec > &entry_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:14`](../../include/lo6rs/binary/dictionary_storage.hpp#L14)
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1adb296eab3f4f478a95774967561ebcdf"></a>
 
 ### validate\_stored\_dictionary\_codecs
@@ -218,7 +228,9 @@ Source: [`include/lo6rs/binary/document_transport.hpp:22`](../../include/lo6rs/b
 void lo6rs::serialization::binary_detail::validate_stored_dictionary_codecs(const std::shared_ptr< const CStreamIndexCodec > &count_ptr, const std::shared_ptr< const CStreamStringCodec > &entry_ptr)
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:13`](../../include/lo6rs/binary/dictionary_storage.hpp#L13)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:46`](../../include/lo6rs/binary/dictionary_storage.hpp#L46)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a6044a194888f5c93f2c5ed5825afdeb2"></a>
 
@@ -228,7 +240,55 @@ Source: [`include/lo6rs/binary/dictionary_storage.hpp:13`](../../include/lo6rs/b
 StreamRepresentation lo6rs::serialization::binary_detail::stored_dictionary_representation(const CStreamIndexCodec &count, const CStreamStringCodec &entry) noexcept
 ```
 
-Source: [`include/lo6rs/binary/dictionary_storage.hpp:28`](../../include/lo6rs/binary/dictionary_storage.hpp#L28)
+Source: [`include/lo6rs/binary/dictionary_storage.hpp:54`](../../include/lo6rs/binary/dictionary_storage.hpp#L54)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a97f355e3fdf26a6ac50d23373c3a7de1"></a>
+
+### write\_digest\_record\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::write_digest_record_impl(std::ostream &out, const CDigestEvidence &evidence, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:13`](../../include/lo6rs/binary/digest_io.hpp#L13)
+
+Evidence is two fixed little-endian uint32-length byte strings, independent of the document's dictionaries.
+
+Scope is fixed by the enclosing field.
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a1e7097c72fd5424cb58ecf1ac7de29e2"></a>
+
+### write\_digest\_evidence\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::write_digest_evidence_impl(std::ostream &out, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:33`](../../include/lo6rs/binary/digest_io.hpp#L33)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1aa2698c560cbdf352517f925a7773b55a"></a>
+
+### read\_digest\_record\_impl
+
+```cpp
+CResult< CDigestEvidence > lo6rs::serialization::binary_detail::read_digest_record_impl(std::istream &in, const CStreamDigest &algorithm, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:43`](../../include/lo6rs/binary/digest_io.hpp#L43)
+
+Read structurally valid evidence, without claiming a candidate was verified.
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ae6b6cac326505434f89ef6f1477c6129"></a>
+
+### read\_verified\_digest\_impl
+
+```cpp
+CResult< CDigestEvidence > lo6rs::serialization::binary_detail::read_verified_digest_impl(std::istream &in, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/digest_io.hpp:68`](../../include/lo6rs/binary/digest_io.hpp#L68)
+
+Verify the explicitly selected algorithm against the candidate; never resolve a digest implementation from a document-supplied identifier.
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a11e666f269928540faecbafb1dfb2aaf"></a>
 
@@ -238,11 +298,9 @@ Source: [`include/lo6rs/binary/dictionary_storage.hpp:28`](../../include/lo6rs/b
 void lo6rs::serialization::binary_detail::write_digest_record(std::ostream &out, const CDigestEvidence &evidence, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/digest_io.hpp:12`](../../include/lo6rs/binary/digest_io.hpp#L12)
+Source: [`include/lo6rs/binary/digest_io.hpp:82`](../../include/lo6rs/binary/digest_io.hpp#L82)
 
-Evidence is two fixed little-endian uint32-length byte strings, independent of the document's dictionaries.
-
-Scope is fixed by the enclosing field.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac564cfb54ad90044e74799fb7789b8d5"></a>
 
@@ -252,7 +310,9 @@ Scope is fixed by the enclosing field.
 void lo6rs::serialization::binary_detail::write_digest_evidence(std::ostream &out, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/digest_io.hpp:24`](../../include/lo6rs/binary/digest_io.hpp#L24)
+Source: [`include/lo6rs/binary/digest_io.hpp:88`](../../include/lo6rs/binary/digest_io.hpp#L88)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a435b976dc2cbf167b9e7fa20cf4ec007"></a>
 
@@ -262,9 +322,9 @@ Source: [`include/lo6rs/binary/digest_io.hpp:24`](../../include/lo6rs/binary/dig
 CDigestEvidence lo6rs::serialization::binary_detail::read_digest_record(std::istream &in, const CStreamDigest &algorithm, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/digest_io.hpp:29`](../../include/lo6rs/binary/digest_io.hpp#L29)
+Source: [`include/lo6rs/binary/digest_io.hpp:95`](../../include/lo6rs/binary/digest_io.hpp#L95)
 
-Read structurally valid evidence, without claiming a candidate was verified.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a92822d114e0c1a81e25e233787c0d96d"></a>
 
@@ -274,9 +334,9 @@ Read structurally valid evidence, without claiming a candidate was verified.
 CDigestEvidence lo6rs::serialization::binary_detail::read_verified_digest(std::istream &in, const CStreamDigest &algorithm, std::string_view candidate, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/digest_io.hpp:41`](../../include/lo6rs/binary/digest_io.hpp#L41)
+Source: [`include/lo6rs/binary/digest_io.hpp:101`](../../include/lo6rs/binary/digest_io.hpp#L101)
 
-Verify the explicitly selected algorithm against the candidate; never resolve a digest implementation from a document-supplied identifier.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a10ade7f7bddfb71453d8e6b63547f2df"></a>
 
@@ -288,6 +348,36 @@ std::uint32_t lo6rs::serialization::binary_detail::flags(const CBinaryConfigurat
 
 Source: [`include/lo6rs/binary/document_transport.hpp:23`](../../include/lo6rs/binary/document_transport.hpp#L23)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ad01352991056ea1bc8e91b80b2272396"></a>
+
+### read\_dictionary\_count\_impl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::binary_detail::read_dictionary_count_impl(std::istream &in, const CStreamIndexCodec &index, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/io.hpp:11`](../../include/lo6rs/binary/io.hpp#L11)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ab64bfa92e4c97cf93d570280371d0231"></a>
+
+### bytes\_read\_impl
+
+```cpp
+CResult< std::string > lo6rs::serialization::binary_detail::bytes_read_impl(std::istream &in, std::size_t n, std::size_t limit, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/io.hpp:20`](../../include/lo6rs/binary/io.hpp#L20)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1af94810215deb11adf118fa5ab85a56fa"></a>
+
+### require\_end\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::require_end_impl(std::istream &in, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/binary/io.hpp:25`](../../include/lo6rs/binary/io.hpp#L25)
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac29863cb05f708293d7e0eb8d76770cc"></a>
 
 ### read\_dictionary\_count
@@ -296,7 +386,9 @@ Source: [`include/lo6rs/binary/document_transport.hpp:23`](../../include/lo6rs/b
 std::size_t lo6rs::serialization::binary_detail::read_dictionary_count(std::istream &in, const CStreamIndexCodec &index, const CContext &c)
 ```
 
-Source: [`include/lo6rs/binary/io.hpp:10`](../../include/lo6rs/binary/io.hpp#L10)
+Source: [`include/lo6rs/binary/io.hpp:46`](../../include/lo6rs/binary/io.hpp#L46)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a2ee123cc732550892ad6f3fa77d8545e"></a>
 
@@ -306,7 +398,9 @@ Source: [`include/lo6rs/binary/io.hpp:10`](../../include/lo6rs/binary/io.hpp#L10
 std::string lo6rs::serialization::binary_detail::bytes_read(std::istream &in, std::size_t n, std::size_t limit)
 ```
 
-Source: [`include/lo6rs/binary/io.hpp:17`](../../include/lo6rs/binary/io.hpp#L17)
+Source: [`include/lo6rs/binary/io.hpp:52`](../../include/lo6rs/binary/io.hpp#L52)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a16a06df3d154ef7bf348137c47d31f10"></a>
 
@@ -316,7 +410,69 @@ Source: [`include/lo6rs/binary/io.hpp:17`](../../include/lo6rs/binary/io.hpp#L17
 void lo6rs::serialization::binary_detail::require_end(std::istream &in)
 ```
 
-Source: [`include/lo6rs/binary/io.hpp:20`](../../include/lo6rs/binary/io.hpp#L20)
+Source: [`include/lo6rs/binary/io.hpp:57`](../../include/lo6rs/binary/io.hpp#L57)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1aae7861809adc738d61f350bff6facf2a"></a>
+
+### index\_component\_impl
+
+```cpp
+CResult< std::shared_ptr< const CStreamIndexCodec > > lo6rs::serialization::binary_detail::index_component_impl(BinaryIndexEncoding mode, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:9`](../../include/lo6rs/binary/plan.hpp#L9)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a571a37b3cef488c0776a82012f62e4c0"></a>
+
+### string\_component\_impl
+
+```cpp
+CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::binary_detail::string_component_impl(StringRepresentation mode, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:19`](../../include/lo6rs/binary/plan.hpp#L19)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3bd7af4238f2ae8c7f40516fa813b67e"></a>
+
+### value\_configuration\_impl
+
+```cpp
+CResult< CStreamValueConfiguration > lo6rs::serialization::binary_detail::value_configuration_impl(const CBinaryConfiguration &f, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:32`](../../include/lo6rs/binary/plan.hpp#L32)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1acc8d6260b7b02b0f4164f3dba31885ff"></a>
+
+### section\_layout\_impl
+
+```cpp
+CResult< CSectionLayout > lo6rs::serialization::binary_detail::section_layout_impl(const CBinaryConfiguration &f, const CCompiledStreamValues &values, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:60`](../../include/lo6rs/binary/plan.hpp#L60)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a5269ac87df18f6b9d359b48fbed2e30e"></a>
+
+### slot\_impl
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::binary_detail::slot_impl(BinarySection s, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:186`](../../include/lo6rs/binary/plan.hpp#L186)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a623ac2a310a499fa07e978c5d5ba27db"></a>
+
+### validate\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::validate_impl(const CBinaryConfiguration &f, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/plan.hpp:197`](../../include/lo6rs/binary/plan.hpp#L197)
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1abe77e1c6b199c6a30929734bbbe42d30"></a>
 
@@ -326,7 +482,9 @@ Source: [`include/lo6rs/binary/io.hpp:20`](../../include/lo6rs/binary/io.hpp#L20
 std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::binary_detail::index_component(BinaryIndexEncoding mode)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:8`](../../include/lo6rs/binary/plan.hpp#L8)
+Source: [`include/lo6rs/binary/plan.hpp:373`](../../include/lo6rs/binary/plan.hpp#L373)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a9e7d4efb8d5fc66a1288bddf87e752f7"></a>
 
@@ -336,7 +494,9 @@ Source: [`include/lo6rs/binary/plan.hpp:8`](../../include/lo6rs/binary/plan.hpp#
 std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::binary_detail::string_component(StringRepresentation mode)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:17`](../../include/lo6rs/binary/plan.hpp#L17)
+Source: [`include/lo6rs/binary/plan.hpp:378`](../../include/lo6rs/binary/plan.hpp#L378)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a5e14cc839f49e846c52ccbbe541eed77"></a>
 
@@ -346,7 +506,9 @@ Source: [`include/lo6rs/binary/plan.hpp:17`](../../include/lo6rs/binary/plan.hpp
 CStreamValueConfiguration lo6rs::serialization::binary_detail::value_configuration(const CBinaryConfiguration &f)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:30`](../../include/lo6rs/binary/plan.hpp#L30)
+Source: [`include/lo6rs/binary/plan.hpp:383`](../../include/lo6rs/binary/plan.hpp#L383)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a5a85095c64d349b00873d65eec3944d9"></a>
 
@@ -356,17 +518,21 @@ Source: [`include/lo6rs/binary/plan.hpp:30`](../../include/lo6rs/binary/plan.hpp
 CSectionLayout lo6rs::serialization::binary_detail::section_layout(const CBinaryConfiguration &f, const CCompiledStreamValues &values)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:46`](../../include/lo6rs/binary/plan.hpp#L46)
+Source: [`include/lo6rs/binary/plan.hpp:388`](../../include/lo6rs/binary/plan.hpp#L388)
 
-<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ad0fc5a1732eabcc7e6ee95731a8712a7"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3d8b43b15f81cfa6eee3e425a006a4bc"></a>
 
 ### slot
 
 ```cpp
-std::size_t lo6rs::serialization::binary_detail::slot(BinarySection s)
+std::size_t lo6rs::serialization::binary_detail::slot(BinarySection section)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:147`](../../include/lo6rs/binary/plan.hpp#L147)
+Source: [`include/lo6rs/binary/plan.hpp:394`](../../include/lo6rs/binary/plan.hpp#L394)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ab92233ffbc63d1b50128b722ff6dcbda"></a>
 
@@ -376,7 +542,9 @@ Source: [`include/lo6rs/binary/plan.hpp:147`](../../include/lo6rs/binary/plan.hp
 void lo6rs::serialization::binary_detail::validate(const CBinaryConfiguration &f)
 ```
 
-Source: [`include/lo6rs/binary/plan.hpp:158`](../../include/lo6rs/binary/plan.hpp#L158)
+Source: [`include/lo6rs/binary/plan.hpp:399`](../../include/lo6rs/binary/plan.hpp#L399)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1af2cf4acb74b5256fb3b8a5e064a7d7b1"></a>
 
@@ -420,6 +588,44 @@ TypePtr lo6rs::serialization::binary_detail::scalar_descriptor(const CBinaryType
 
 Source: [`include/lo6rs/binary/scalar_description.hpp:11`](../../include/lo6rs/binary/scalar_description.hpp#L11)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac738e46a71c4d2444b1f8a53864c58a1"></a>
+
+### validate\_string\_section\_codecs\_impl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::binary_detail::validate_string_section_codecs_impl(const CStreamIndexCodec *count_ptr, const CStreamStringCodec *entry_ptr, const CStreamDigest *digest_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/string_section.hpp:14`](../../include/lo6rs/binary/string_section.hpp#L14)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1aedfa8bdff97cb9fc63caf4f5050ce187"></a>
+
+### encode\_string\_section\_impl
+
+```cpp
+CResult< std::string > lo6rs::serialization::binary_detail::encode_string_section_impl(const CStringDictionary &strings, const CStreamIndexCodec *count_ptr, const CStreamStringCodec *entry_ptr, const CStreamDigest *digest_ptr, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/string_section.hpp:26`](../../include/lo6rs/binary/string_section.hpp#L26)
+
+Build a complete section before exposing its bytes.
+
+A digest denotes an external fixed mapping; a count/entry pair denotes a counted embedded pool.
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3c3c5d0e65609996af72aac66765a624"></a>
+
+### decode\_string\_section\_impl
+
+```cpp
+CResult< std::optional< CDigestEvidence > > lo6rs::serialization::binary_detail::decode_string_section_impl(CStringDictionary &strings, std::string_view bytes, const CStreamIndexCodec *count_ptr, const CStreamStringCodec *entry_ptr, const CStreamDigest *digest_ptr, const memory::Vector< std::string > *external_ptr, const CContext &c, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/string_section.hpp:78`](../../include/lo6rs/binary/string_section.hpp#L78)
+
+Decode a complete section.
+
+The dictionary remains unchanged on a rejected counted section or external digest, including trailing data. The external entries come from the trusted host, never from the evidence record itself.
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a1897f8e2f663355277f0ace992bda91b"></a>
 
 ### class\_name
@@ -430,6 +636,20 @@ std::string lo6rs::serialization::binary_detail::class_name(const CClassInfo &cl
 
 Source: [`include/lo6rs/binary/type_description.hpp:15`](../../include/lo6rs/binary/type_description.hpp#L15)
 
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1ac80d36f170ac44543600b78cec7d22b2"></a>
+
+### describeImpl
+
+```cpp
+CResult< CBinaryTypeLayout > lo6rs::serialization::binary_detail::describeImpl(const CType &t, const CBinaryConfiguration &f, const CContext &c, std::size_t depth, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/type_description.hpp:20`](../../include/lo6rs/binary/type_description.hpp#L20)
+
+Describe the native shape recursively with explicit depth and completeness failures.
+
+Consumer-provided descriptor callbacks retain their contracts.
+
 <a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a478ee36339538501b50307c2e4270469"></a>
 
 ### describe
@@ -438,4 +658,28 @@ Source: [`include/lo6rs/binary/type_description.hpp:15`](../../include/lo6rs/bin
 CBinaryTypeLayout lo6rs::serialization::binary_detail::describe(const CType &t, const CBinaryConfiguration &f, const CContext &c, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:18`](../../include/lo6rs/binary/type_description.hpp#L18)
+Source: [`include/lo6rs/binary/type_description.hpp:199`](../../include/lo6rs/binary/type_description.hpp#L199)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a5baec7643e5ca7ec9cf471c0c679fe25"></a>
+
+### write\_type\_layout\_impl
+
+```cpp
+template <class WriteText>
+CResult< std::monostate > lo6rs::serialization::binary_detail::write_type_layout_impl(std::ostream &out, const CBinaryTypeLayout &type, const CStreamIndexCodec &count, const CContext &c, std::size_t depth, const WriteText &write_text, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/type_layout_codec.hpp:12`](../../include/lo6rs/binary/type_layout_codec.hpp#L12)
+
+<a name="namespacelo6rs_1_1serialization_1_1binary__detail_1a3fdf2770f58a049a7ca184497e24df90"></a>
+
+### read\_type\_layout\_impl
+
+```cpp
+template <class ReadText>
+CResult< CBinaryTypeLayout > lo6rs::serialization::binary_detail::read_type_layout_impl(std::istream &in, const CStreamIndexCodec &count, const CContext &c, std::size_t depth, const ReadText &read_text, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/binary/type_layout_codec.hpp:48`](../../include/lo6rs/binary/type_layout_codec.hpp#L48)

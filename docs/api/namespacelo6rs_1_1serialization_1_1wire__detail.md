@@ -35,6 +35,17 @@ std::size_t lo6rs::serialization::wire_detail::GRAPH_HEADER_BYTES = 8
 
 Source: [`include/lo6rs/stream/wire_graph.hpp:21`](../../include/lo6rs/stream/wire_graph.hpp#L21)
 
+<a name="namespacelo6rs_1_1serialization_1_1wire__detail_1a1e246ddadaa87c1294176574fa0c9f3b"></a>
+
+### provider\_impl
+
+```cpp
+template <class Entry, class Endpoint>
+CResult< std::function< std::optional< memory::Vector< Entry > >(const CContext &)> > lo6rs::serialization::wire_detail::provider_impl(std::shared_ptr< const Endpoint > endpoint_ptr, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:454`](../../include/lo6rs/stream/wire_dictionary.hpp#L454)
+
 <a name="namespacelo6rs_1_1serialization_1_1wire__detail_1ab5d6089e4e9a92d798720fed51e571cf"></a>
 
 ### provider
@@ -44,7 +55,9 @@ template <class Entry, class Endpoint>
 std::function< std::optional< memory::Vector< Entry > >(const CContext &)> lo6rs::serialization::wire_detail::provider(std::shared_ptr< const Endpoint > endpoint_ptr)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:253`](../../include/lo6rs/stream/wire_dictionary.hpp#L253)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:469`](../../include/lo6rs/stream/wire_dictionary.hpp#L469)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="namespacelo6rs_1_1serialization_1_1wire__detail_1a3f2147e85a3d559caad804556dd33ecc"></a>
 

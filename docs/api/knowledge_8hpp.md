@@ -17,5 +17,6 @@ Declarative reader knowledge and dependency analysis, independent of transport.
 - Class: [`lo6rs::serialization::CKnowledgeStep`](structlo6rs_1_1serialization_1_1_c_knowledge_step.md)
 - Class: [`lo6rs::serialization::CKnowledgeReport`](structlo6rs_1_1serialization_1_1_c_knowledge_report.md)
 - Class: [`lo6rs::serialization::CKnowledgePlan`](classlo6rs_1_1serialization_1_1_c_knowledge_plan.md)
+- Class: [`lo6rs::serialization::CKnowledgePlan::CValidated`](structlo6rs_1_1serialization_1_1_c_knowledge_plan_1_1_c_validated.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
 - Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)

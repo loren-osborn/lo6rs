@@ -37,6 +37,7 @@ public:
         return createImpl(width, order, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CBitUnsignedCodec(unsigned width, StreamValueBitOrder order)
         : CBitUnsignedCodec(detail::legacy_result_value(tryCreate(width, order))) {}
 #endif
@@ -130,6 +131,7 @@ inline FieldStatus read_aligned_payload_impl(CStreamBitReader& reader, std::size
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary adapters for callbacks that still return void. Both cursor kinds
 // use the same staged implementation as their result-native counterparts.
+/// @exceptionsonly
 template <class Writer>
     requires(std::same_as<Writer, CBitWriter> || std::same_as<Writer, CStreamBitWriter>)
 void write_aligned_payload(Writer& writer, std::size_t byte_count,
@@ -143,6 +145,7 @@ void write_aligned_payload(Writer& writer, std::size_t byte_count,
         },
         ctx));
 }
+/// @exceptionsonly
 template <class Reader>
     requires(std::same_as<Reader, CBitReader> || std::same_as<Reader, CStreamBitReader>)
 void read_aligned_payload(Reader& reader, std::size_t byte_count,

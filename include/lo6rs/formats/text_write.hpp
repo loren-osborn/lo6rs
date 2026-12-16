@@ -39,6 +39,7 @@ inline CResult<std::monostate> tryWriteTextBoolean(std::ostream& s, bool value_b
     return detail::write_text_boolean_impl(s, value_bool, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 template <class T>
     requires((std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>)
 void writeTextNumber(std::ostream& s, T value) {
@@ -46,6 +47,7 @@ void writeTextNumber(std::ostream& s, T value) {
     const auto result = detail::write_text_number_impl(s, value, context);
     (void)result.value();
 }
+/// @throwingoptin
 inline void writeTextBoolean(std::ostream& s, bool value_bool) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::write_text_boolean_impl(s, value_bool, context);
@@ -116,6 +118,7 @@ inline CResult<std::monostate> tryWriteQuotedString(std::ostream& s, std::string
     return detail::write_quoted_string_impl(s, value, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline void writeQuotedString(std::ostream& s, std::string_view value) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     const auto result = detail::write_quoted_string_impl(s, value, context);

@@ -143,22 +143,26 @@ tryRequireStreamIndexBoundary(CStreamBoundary boundary) {
     return stream_detail::require_index_boundary_impl(boundary, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline void requireStreamRepresentation(StreamRepresentation representation,
                                         StreamDocumentKind kind) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(
         stream_detail::require_representation_impl(representation, kind, context));
 }
+/// @throwingoptin
 inline void validateStreamBoundary(CStreamBoundary boundary) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(
         stream_detail::validate_boundary_impl(boundary, context));
 }
+/// @throwingoptin
 inline void requireStreamBoundary(CStreamBoundary boundary, StreamBoundaryContext scope) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(
         stream_detail::require_boundary_impl(boundary, scope, context));
 }
+/// @throwingoptin
 inline void requireStreamIndexBoundary(CStreamBoundary boundary) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     (void)::lo6rs::detail::take_fresh_success(
@@ -167,15 +171,19 @@ inline void requireStreamIndexBoundary(CStreamBoundary boundary) {
 #endif
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary adapters for existing physical component constructors.
+/// @exceptionsonly
 inline void require_stream_representation(StreamRepresentation r, StreamDocumentKind kind) {
     (void)detail::legacy_result_value(tryRequireStreamRepresentation(r, kind));
 }
+/// @exceptionsonly
 inline void validate_stream_boundary(CStreamBoundary b) {
     (void)detail::legacy_result_value(tryValidateStreamBoundary(b));
 }
+/// @exceptionsonly
 inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext scope) {
     (void)detail::legacy_result_value(tryRequireStreamBoundary(b, scope));
 }
+/// @exceptionsonly
 inline void require_stream_index_boundary(CStreamBoundary b) {
     (void)detail::legacy_result_value(tryRequireStreamIndexBoundary(b));
 }

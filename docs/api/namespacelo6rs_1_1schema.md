@@ -41,6 +41,32 @@ using lo6rs::schema::SchemaArguments = std::vector<SchemaArgument>
 
 Source: [`include/lo6rs/schema_definitions.hpp:15`](../../include/lo6rs/schema_definitions.hpp#L15)
 
+<a name="namespacelo6rs_1_1schema_1a99a8af8daee9a4cf02bfa5c4288bcbb2"></a>
+
+### tryValidateSchemaLimits
+
+```cpp
+CResult< std::monostate > lo6rs::schema::tryValidateSchemaLimits(const CSchemaDocument &document, const serialization::CContext &options)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:40`](../../include/lo6rs/schema_definitions.hpp#L40)
+
+Validate aggregate budgets before constructing any runtime classes or invoking codecs.
+
+<a name="namespacelo6rs_1_1schema_1a992186d641cbf54c2019a72c5dfebf0d"></a>
+
+### tryNumericArgument
+
+```cpp
+template <class T>
+CResult< T > lo6rs::schema::tryNumericArgument(const SchemaArgument &arg)
+requires std::is_arithmetic_v<T>
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:169`](../../include/lo6rs/schema_definitions.hpp#L169)
+
+Require the canonical tagged representation and an exact round trip.
+
 <a name="namespacelo6rs_1_1schema_1a3e6e45c1f4165eeacc102ce0f8d3d5eb"></a>
 
 ### capture\_runtime\_schema
@@ -49,11 +75,47 @@ Source: [`include/lo6rs/schema_definitions.hpp:15`](../../include/lo6rs/schema_d
 CSchemaDocument lo6rs::schema::capture_runtime_schema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:378`](../../include/lo6rs/schema_definitions.hpp#L378)
+Source: [`include/lo6rs/schema_definitions.hpp:568`](../../include/lo6rs/schema_definitions.hpp#L568)
 
 Capture authoritative context-owned class declarations only.
 
 Compatibility profiles, discovered overrides, catalogs and executable bindings are not part of this version of the schema document.
+
+<a name="namespacelo6rs_1_1schema_1a079fc6177b09178c1d46678c6af41028"></a>
+
+### tryValidateSchemaInstallation
+
+```cpp
+CResult< std::monostate > lo6rs::schema::tryValidateSchemaInstallation(const CSchemaDocument &document, const serialization::CContext &options, std::span< const CSchemaNativeBase > bases)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:750`](../../include/lo6rs/schema_definitions.hpp#L750)
+
+Check structural installation prerequisites without constructing classes.
+
+<a name="namespacelo6rs_1_1schema_1a661cb889719df8277addc02c254cabc0"></a>
+
+### tryInstallRuntimeSchema
+
+```cpp
+CResult< std::monostate > lo6rs::schema::tryInstallRuntimeSchema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:762`](../../include/lo6rs/schema_definitions.hpp#L762)
+
+Install an entire topologically ordered schema in a class-only savepoint.
+
+A child can refer only to an earlier local record or an allowlisted native base. A successful nested batch is visible to the enclosing asset read; only its outermost successful operation publishes to the asset context.
+
+<a name="namespacelo6rs_1_1schema_1ac1ef0a04ba640dbb3b1a73b889da9611"></a>
+
+### tryCaptureRuntimeSchema
+
+```cpp
+CResult< CSchemaDocument > lo6rs::schema::tryCaptureRuntimeSchema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
+```
+
+Source: [`include/lo6rs/schema_definitions.hpp:768`](../../include/lo6rs/schema_definitions.hpp#L768)
 
 <a name="namespacelo6rs_1_1schema_1a4bce17f36ad515f37af9b03343b9743e"></a>
 
@@ -63,8 +125,6 @@ Compatibility profiles, discovered overrides, catalogs and executable bindings a
 void lo6rs::schema::install_runtime_schema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:523`](../../include/lo6rs/schema_definitions.hpp#L523)
+Source: [`include/lo6rs/schema_definitions.hpp:774`](../../include/lo6rs/schema_definitions.hpp#L774)
 
-Install an entire topologically ordered schema in a class-only savepoint.
-
-A child can refer only to an earlier local record or an allowlisted native base. A successful nested batch is visible to the enclosing asset read; only its outermost successful operation publishes to the asset context.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -15,3 +15,6 @@ Immutable operation outcomes and optional result-to-exception convenience.
 - Class: [`lo6rs::CValueOrError`](structlo6rs_1_1_c_value_or_error.md)
 - Class: [`lo6rs::CValueOrError::CFailure`](structlo6rs_1_1_c_value_or_error_1_1_c_failure.md)
 - Namespace: [`lo6rs`](namespacelo6rs.md)
+- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
+- Namespace: [`lo6rs::serialization`](namespacelo6rs_1_1serialization.md)
+- Namespace: [`lo6rs::serialization::detail`](namespacelo6rs_1_1serialization_1_1detail.md)

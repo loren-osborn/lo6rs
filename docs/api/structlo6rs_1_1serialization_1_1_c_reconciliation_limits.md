@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:12`](../../include/lo6rs/stream/wire_reconciliation.hpp#L12)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:13`](../../include/lo6rs/stream/wire_reconciliation.hpp#L13)
 
 Logical snapshot bounds; independent of any native resource index assignment.
 
@@ -20,7 +20,7 @@ Logical snapshot bounds; independent of any native resource index assignment.
 std::size_t lo6rs::serialization::CReconciliationLimits::m_maxEntries = 1u << 20
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:13`](../../include/lo6rs/stream/wire_reconciliation.hpp#L13)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:14`](../../include/lo6rs/stream/wire_reconciliation.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_limits_1aa5e2544eaff7d6cbb42014a5ae687f8d"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:13`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CReconciliationLimits::m_maxBytes = 64u * 1024u * 1024u
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:14`](../../include/lo6rs/stream/wire_reconciliation.hpp#L14)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:15`](../../include/lo6rs/stream/wire_reconciliation.hpp#L15)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_limits_1a64d1b93aa229e294d6b9ab1b70fe635a"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:14`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CReconciliationLimits::m_maxField = 16u * 1024u * 1024u
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:15`](../../include/lo6rs/stream/wire_reconciliation.hpp#L15)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:16`](../../include/lo6rs/stream/wire_reconciliation.hpp#L16)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_limits_1ae7e8cef93de4b23a115c9f92784ae2c6"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:15`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CReconciliationLimits::m_fanout = 8
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:16`](../../include/lo6rs/stream/wire_reconciliation.hpp#L16)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:17`](../../include/lo6rs/stream/wire_reconciliation.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_limits_1ae65c2bd4b411f8c6e85e42a1d9952906"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:16`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CReconciliationLimits::m_maxQueries = 1u << 20
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:17`](../../include/lo6rs/stream/wire_reconciliation.hpp#L17)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:18`](../../include/lo6rs/stream/wire_reconciliation.hpp#L18)
 
 <a name="structlo6rs_1_1serialization_1_1_c_reconciliation_limits_1ac6c03fadc8a0a36c6aa41584575b654a"></a>
 
@@ -70,4 +70,4 @@ Source: [`include/lo6rs/stream/wire_reconciliation.hpp:17`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CReconciliationLimits::m_maxRounds = 64
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation.hpp:18`](../../include/lo6rs/stream/wire_reconciliation.hpp#L18)
+Source: [`include/lo6rs/stream/wire_reconciliation.hpp:19`](../../include/lo6rs/stream/wire_reconciliation.hpp#L19)

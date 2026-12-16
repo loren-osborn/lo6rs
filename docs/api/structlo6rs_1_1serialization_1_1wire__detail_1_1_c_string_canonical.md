@@ -6,17 +6,17 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:94`](../../include/lo6rs/stream/wire_dictionary.hpp#L94)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:175`](../../include/lo6rs/stream/wire_dictionary.hpp#L175)
 
 
 ## Members
 
-<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_string_canonical_1affc05f620ff3ddd096872ae46a27f8cb"></a>
+<a name="structlo6rs_1_1serialization_1_1wire__detail_1_1_c_string_canonical_1ad010a8dafb24937c53e7cfcba950044b"></a>
 
 ### operator()
 
 ```cpp
-std::string lo6rs::serialization::wire_detail::CStringCanonical::operator()(const memory::Vector< std::string > &entries, const CContext &limits) const
+CResult< std::string > lo6rs::serialization::wire_detail::CStringCanonical::operator()(const memory::Vector< std::string > &entries, const CContext &limits, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:95`](../../include/lo6rs/stream/wire_dictionary.hpp#L95)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:176`](../../include/lo6rs/stream/wire_dictionary.hpp#L176)

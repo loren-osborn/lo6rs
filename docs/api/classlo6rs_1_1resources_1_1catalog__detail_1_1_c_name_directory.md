@@ -52,6 +52,16 @@ bool lo6rs::resources::catalog_detail::CNameDirectory::containsAlias(std::string
 
 Source: [`include/lo6rs/resources/detail/name_directory.hpp:25`](../../include/lo6rs/resources/detail/name_directory.hpp#L25)
 
+<a name="classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory_1a4bac12be8de7f7f59a0cbc79e4a8edff"></a>
+
+### findImpl
+
+```cpp
+CResult< std::int32_t > lo6rs::resources::catalog_detail::CNameDirectory::findImpl(std::string_view name, bool human_bool, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/resources/detail/name_directory.hpp:28`](../../include/lo6rs/resources/detail/name_directory.hpp#L28)
+
 <a name="classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory_1ac4e69b5d6aace4d944f326e010f828f3"></a>
 
 ### find
@@ -60,7 +70,7 @@ Source: [`include/lo6rs/resources/detail/name_directory.hpp:25`](../../include/l
 std::int32_t lo6rs::resources::catalog_detail::CNameDirectory::find(std::string_view name, bool human_bool) const
 ```
 
-Source: [`include/lo6rs/resources/detail/name_directory.hpp:28`](../../include/lo6rs/resources/detail/name_directory.hpp#L28)
+Source: [`include/lo6rs/resources/detail/name_directory.hpp:36`](../../include/lo6rs/resources/detail/name_directory.hpp#L36)
 
 <a name="classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory_1ac38c6cc5a9ddd0c94adb506d76e74cf7"></a>
 
@@ -70,7 +80,7 @@ Source: [`include/lo6rs/resources/detail/name_directory.hpp:28`](../../include/l
 const std::vector< std::int32_t > & lo6rs::resources::catalog_detail::CNameDirectory::order() const noexcept
 ```
 
-Source: [`include/lo6rs/resources/detail/name_directory.hpp:35`](../../include/lo6rs/resources/detail/name_directory.hpp#L35)
+Source: [`include/lo6rs/resources/detail/name_directory.hpp:43`](../../include/lo6rs/resources/detail/name_directory.hpp#L43)
 
 <a name="classlo6rs_1_1resources_1_1catalog__detail_1_1_c_name_directory_1ae6178c13ae7ef1d6d06a6eea1605b5e7"></a>
 
@@ -81,7 +91,7 @@ template <class Before>
 void lo6rs::resources::catalog_detail::CNameDirectory::publish(const CName &name, std::int32_t id, Publication publication, Before before)
 ```
 
-Source: [`include/lo6rs/resources/detail/name_directory.hpp:40`](../../include/lo6rs/resources/detail/name_directory.hpp#L40)
+Source: [`include/lo6rs/resources/detail/name_directory.hpp:48`](../../include/lo6rs/resources/detail/name_directory.hpp#L48)
 
 Publish a staged entry, preserving the old directory if allocation or sorting fails.
 
@@ -93,6 +103,6 @@ Publish a staged entry, preserving the old directory if allocation or sorting fa
 void lo6rs::resources::catalog_detail::CNameDirectory::retire(const CName &name, std::int32_t id)
 ```
 
-Source: [`include/lo6rs/resources/detail/name_directory.hpp:62`](../../include/lo6rs/resources/detail/name_directory.hpp#L62)
+Source: [`include/lo6rs/resources/detail/name_directory.hpp:70`](../../include/lo6rs/resources/detail/name_directory.hpp#L70)
 
 Retire live metadata without losing the canonical name's reserved slot.

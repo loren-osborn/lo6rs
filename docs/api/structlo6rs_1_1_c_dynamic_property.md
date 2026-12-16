@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:60`](../../include/lo6rs/reflection/dynamic_properties.hpp#L60)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:114`](../../include/lo6rs/reflection/dynamic_properties.hpp#L114)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:60`](../../include/lo6
 memory::String lo6rs::CDynamicProperty::m_key
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:61`](../../include/lo6rs/reflection/dynamic_properties.hpp#L61)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:115`](../../include/lo6rs/reflection/dynamic_properties.hpp#L115)
 
 <a name="structlo6rs_1_1_c_dynamic_property_1a267b2cbcd97a84c2b85934f44f133924"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:61`](../../include/lo6
 memory::String lo6rs::CDynamicProperty::m_tag
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:61`](../../include/lo6rs/reflection/dynamic_properties.hpp#L61)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:115`](../../include/lo6rs/reflection/dynamic_properties.hpp#L115)
 
 <a name="structlo6rs_1_1_c_dynamic_property_1a88a79a0c3339eb0d156757881989665b"></a>
 
@@ -39,4 +39,4 @@ Source: [`include/lo6rs/reflection/dynamic_properties.hpp:61`](../../include/lo6
 CRuntimeValue lo6rs::CDynamicProperty::m_value
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:62`](../../include/lo6rs/reflection/dynamic_properties.hpp#L62)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:116`](../../include/lo6rs/reflection/dynamic_properties.hpp#L116)

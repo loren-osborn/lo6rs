@@ -13,20 +13,85 @@ Source: [`include/lo6rs/editor/detail/change.hpp:10`](../../include/lo6rs/editor
 
 - Class: [`lo6rs::editor::internal::CChange`](structlo6rs_1_1editor_1_1internal_1_1_c_change.md)
 - Class: [`lo6rs::editor::internal::CDynamicStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_dynamic_structure.md)
+- Class: [`lo6rs::editor::internal::CEditAttempt`](structlo6rs_1_1editor_1_1internal_1_1_c_edit_attempt.md)
+- Class: [`lo6rs::editor::internal::CEditFailure`](structlo6rs_1_1editor_1_1internal_1_1_c_edit_failure.md)
+- Class: [`lo6rs::editor::internal::CEditRollbackException`](classlo6rs_1_1editor_1_1internal_1_1_c_edit_rollback_exception.md)
 - Class: [`lo6rs::editor::internal::CGenericStructure`](structlo6rs_1_1editor_1_1internal_1_1_c_generic_structure.md)
 - Class: [`lo6rs::editor::internal::CHistory`](classlo6rs_1_1editor_1_1internal_1_1_c_history.md)
 
 ## Members
 
-<a name="namespacelo6rs_1_1editor_1_1internal_1a76c2ba8a1cb76187bb1d7d584a4d197c"></a>
+<a name="namespacelo6rs_1_1editor_1_1internal_1a822ca6aec7fad7cafa6cb759890fe79c"></a>
 
-### assign\_transaction
+### EditStatus
 
 ```cpp
-void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o, const memory::any &next, const memory::any &before, bool restore_bool)
+using lo6rs::editor::internal::EditStatus = CResult<std::monostate>
 ```
 
-Source: [`include/lo6rs/editor/detail/change.hpp:27`](../../include/lo6rs/editor/detail/change.hpp#L27)
+Source: [`include/lo6rs/editor/detail/change.hpp:11`](../../include/lo6rs/editor/detail/change.hpp#L11)
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1a079d4d71b1082cfe40a7ae93bd0167c4"></a>
+
+### legacy\_edit\_attempt
+
+```cpp
+template <class T, bool CaptureNonStandard = true, class Operation>
+CEditAttempt< T > lo6rs::editor::internal::legacy_edit_attempt(CCallStackDebugContext &ctx, Operation &&operation)
+```
+
+Source: [`include/lo6rs/editor/detail/change.hpp:49`](../../include/lo6rs/editor/detail/change.hpp#L49)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1a613a775a2fbe49c1a68a7bf6d4678b1e"></a>
+
+### raise\_edit\_failure
+
+```cpp
+void lo6rs::editor::internal::raise_edit_failure(CEditFailure failure)
+```
+
+Source: [`include/lo6rs/editor/detail/change.hpp:93`](../../include/lo6rs/editor/detail/change.hpp#L93)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1a81f8d000c42d5b064a193fd11f1cf5d0"></a>
+
+### edit\_rollback\_failure
+
+```cpp
+CEditFailure lo6rs::editor::internal::edit_rollback_failure(CEditFailure primary, CEditFailure restoration, CCallStackDebugContext &ctx, std::string_view message)
+```
+
+Source: [`include/lo6rs/editor/detail/change.hpp:106`](../../include/lo6rs/editor/detail/change.hpp#L106)
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1af0f14850d356b8bf4a169fed1f7f59c9"></a>
+
+### locate\_value\_impl
+
+```cpp
+CResult< std::pair< const CType *, const void * > > lo6rs::editor::internal::locate_value_impl(const CType &root_type, const void *value_ptr, std::span< const std::size_t > path, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/editor/detail/collection_path.hpp:10`](../../include/lo6rs/editor/detail/collection_path.hpp#L10)
+
+Checked traversal of borrowed native storage; the caller owns its lifetime.
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1a778acd1f23e746db38daf99dced76d28"></a>
+
+### transform\_path\_impl
+
+```cpp
+template <class Edit>
+CResult< memory::any > lo6rs::editor::internal::transform_path_impl(const CType &type, const memory::any &value, std::span< const std::size_t > path, const Edit &edit, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/editor/detail/collection_path.hpp:33`](../../include/lo6rs/editor/detail/collection_path.hpp#L33)
+
+Reconstruct the complete root privately.
+
+The edit callback returns a staged replacement, and every intermediate descriptor checks its children.
 
 <a name="namespacelo6rs_1_1editor_1_1internal_1aa69c74768916c231a7a9b6fc702c39fc"></a>
 
@@ -36,7 +101,7 @@ Source: [`include/lo6rs/editor/detail/change.hpp:27`](../../include/lo6rs/editor
 std::pair< const CType *, const void * > lo6rs::editor::internal::locate_value(const CType &root_type, const void *value_ptr, std::span< const std::size_t > path)
 ```
 
-Source: [`include/lo6rs/editor/detail/collection_path.hpp:10`](../../include/lo6rs/editor/detail/collection_path.hpp#L10)
+Source: [`include/lo6rs/editor/detail/collection_path.hpp:60`](../../include/lo6rs/editor/detail/collection_path.hpp#L60)
 
 Follow a reflected collection path without retaining a borrowed address.
 
@@ -49,4 +114,34 @@ template <class Edit>
 memory::any lo6rs::editor::internal::transform_path(const CType &type, const memory::any &value, std::span< const std::size_t > path, const Edit &edit)
 ```
 
-Source: [`include/lo6rs/editor/detail/collection_path.hpp:22`](../../include/lo6rs/editor/detail/collection_path.hpp#L22)
+Source: [`include/lo6rs/editor/detail/collection_path.hpp:72`](../../include/lo6rs/editor/detail/collection_path.hpp#L72)
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1afa050f10c30984a3ad8aaadaf4038735"></a>
+
+### command\_index\_impl
+
+```cpp
+CResult< std::size_t > lo6rs::editor::internal::command_index_impl(std::string_view token, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/editor/detail/command_syntax.hpp:12`](../../include/lo6rs/editor/detail/command_syntax.hpp#L12)
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1ad163559ea9f5842ec2692ed5efdb057a"></a>
+
+### command\_path\_impl
+
+```cpp
+CResult< std::vector< std::size_t > > lo6rs::editor::internal::command_path_impl(std::string_view token, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/editor/detail/command_syntax.hpp:22`](../../include/lo6rs/editor/detail/command_syntax.hpp#L22)
+
+<a name="namespacelo6rs_1_1editor_1_1internal_1a6d935f93280ec90a091aed5d4eff852f"></a>
+
+### command\_field\_name\_impl
+
+```cpp
+CResult< std::string > lo6rs::editor::internal::command_field_name_impl(std::istream &cmd, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/editor/detail/command_syntax.hpp:38`](../../include/lo6rs/editor/detail/command_syntax.hpp#L38)

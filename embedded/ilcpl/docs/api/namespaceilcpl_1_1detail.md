@@ -60,6 +60,21 @@ CFundamentalName ilcpl::detail::FUNDAMENTAL_NAMES[][] = {
 
 Source: [`include/ilcpl/type_names.hpp:18`](../../include/ilcpl/type_names.hpp#L18)
 
+<a name="namespaceilcpl_1_1detail_1a020497297dc05c8dff83cbda5f898d62"></a>
+
+### invoke\_guarded
+
+```cpp
+template <class Action, class Failure>
+decltype(action()) ilcpl::detail::invoke_guarded(Action action, Failure failure)
+```
+
+Source: [`include/ilcpl/result.hpp:84`](../../include/ilcpl/result.hpp#L84)
+
+Only foreign/native callback boundaries use this translation.
+
+The recovery operation runs outside the protected expression and is never retried.
+
 <a name="namespaceilcpl_1_1detail_1a1370c7287d3edffc246030e61d96b587"></a>
 
 ### identifier\_start

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/collections.hpp:12`](../../include/lo6rs/stream/collections.hpp#L12)
+Source: [`include/lo6rs/stream/collections.hpp:13`](../../include/lo6rs/stream/collections.hpp#L13)
 
 Physical boundaries of a property collection; cardinality is not a byte extent.
 Implementations must honor Context collection limits and probe only between items.
@@ -28,7 +28,7 @@ Implementations must honor Context collection limits and probe only between item
 virtual std::shared_ptr< const CStreamIndexCodec > lo6rs::serialization::CStreamCollectionCodec::countCodec() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:15`](../../include/lo6rs/stream/collections.hpp#L15)
+Source: [`include/lo6rs/stream/collections.hpp:16`](../../include/lo6rs/stream/collections.hpp#L16)
 
 Non-null only for a plain count prefix with no additional item framing.
 
@@ -40,7 +40,7 @@ Non-null only for a plain count prefix with no additional item framing.
 virtual StreamRepresentation lo6rs::serialization::CStreamCollectionCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:18`](../../include/lo6rs/stream/collections.hpp#L18)
+Source: [`include/lo6rs/stream/collections.hpp:19`](../../include/lo6rs/stream/collections.hpp#L19)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_collection_codec_1af1df47955eb02b687f83399a4e5f85c5"></a>
 
@@ -50,4 +50,4 @@ Source: [`include/lo6rs/stream/collections.hpp:18`](../../include/lo6rs/stream/c
 virtual CStreamBoundary lo6rs::serialization::CStreamCollectionCodec::boundaryContract() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/collections.hpp:19`](../../include/lo6rs/stream/collections.hpp#L19)
+Source: [`include/lo6rs/stream/collections.hpp:20`](../../include/lo6rs/stream/collections.hpp#L20)

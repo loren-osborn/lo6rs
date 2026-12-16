@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:26`](../../include/lo6rs/stream/byte_transforms.hpp#L26)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:74`](../../include/lo6rs/stream/byte_transforms.hpp#L74)
 
 A stage specifies the transform and the maximum size of its encoded representation (also the next stage's input limit).
 
@@ -20,7 +20,7 @@ A stage specifies the transform and the maximum size of its encoded representati
 std::shared_ptr<const CByteTransform> lo6rs::serialization::CByteTransformStage::m_pTransform
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:27`](../../include/lo6rs/stream/byte_transforms.hpp#L27)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:75`](../../include/lo6rs/stream/byte_transforms.hpp#L75)
 
 <a name="structlo6rs_1_1serialization_1_1_c_byte_transform_stage_1a74cae9d62459e9e69721310007bd79c9"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:27`](../../include/lo6rs/stre
 std::size_t lo6rs::serialization::CByteTransformStage::m_maxEncodedBytes
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:28`](../../include/lo6rs/stream/byte_transforms.hpp#L28)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:76`](../../include/lo6rs/stream/byte_transforms.hpp#L76)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:174`](../../include/lo6rs/physical/declarations.hpp#L174)
+Source: [`include/lo6rs/physical/declarations.hpp:183`](../../include/lo6rs/physical/declarations.hpp#L183)
 
 Select one of the supported native Text token vocabularies and indentation.
 
@@ -16,6 +16,36 @@ Select one of the supported native Text token vocabularies and indentation.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1ad180b5341318a1cec11c397fa2ddd951"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalTextSyntaxDefinition::Lo6rsSelf = CPhysicalTextSyntaxDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a1ecba7f77bfa97f8b2e9273c0090f59f"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalTextSyntaxDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1aea686ae24a798afa0f247164955a90d7"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalTextSyntaxDefinition::Lo6rsNativeCastSelf = CPhysicalTextSyntaxDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1aefb08ce9e9d5a5ce9454d5993303ec89"></a>
 
 ### m\_bSwapEnclosures
@@ -24,7 +54,7 @@ Select one of the supported native Text token vocabularies and indentation.
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bSwapEnclosures = false
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/physical/declarations.hpp#L184)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a84e6bdc7ad1677bcab6b79822dcabae3"></a>
 
@@ -34,7 +64,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/phys
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bColonAssignment = false
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/physical/declarations.hpp#L184)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1ab2ad9b1d78c5f9dcd32ee3f90baa1253"></a>
 
@@ -44,7 +74,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/phys
 bool lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_bCommaSeparator = false
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/physical/declarations.hpp#L175)
+Source: [`include/lo6rs/physical/declarations.hpp:184`](../../include/lo6rs/physical/declarations.hpp#L184)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a673cd1675b4f25b960c831056b9265df"></a>
 
@@ -54,9 +84,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:175`](../../include/lo6rs/phys
 std::string lo6rs::serialization::CPhysicalTextSyntaxDefinition::m_indentation = "    "
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:176`](../../include/lo6rs/physical/declarations.hpp#L176)
+Source: [`include/lo6rs/physical/declarations.hpp:185`](../../include/lo6rs/physical/declarations.hpp#L185)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a218d23a34c9939642c6ef30635fbd163"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a0c6e7a4886579186a5ae08b7a91069a4"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalTextSyntaxDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a479e88ea2a4845cf7fdad58c9354cc1c"></a>
 
 ### GetStaticClassInfo
 
@@ -64,14 +104,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:176`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalTextSyntaxDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:177`](../../include/lo6rs/physical/declarations.hpp#L177)
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a495e9f38ea8f8dbaf1782f9c94744aeb"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1aeaf9d7734a0957c5845c1d5f9340754d"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalTextSyntaxDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalTextSyntaxDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:177`](../../include/lo6rs/physical/declarations.hpp#L177)
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1ab40f144addb76fcef00a8d7dc69f8081"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalTextSyntaxDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1afb3efad681cdac941bf1cbb53775c698"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalTextSyntaxDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1a0270d18f6833836fb3d206f013041eb6"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalTextSyntaxDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_text_syntax_definition_1ac3bb8ba86efcf4143c25dd6e1b4871c5"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalTextSyntaxDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:186`](../../include/lo6rs/physical/declarations.hpp#L186)

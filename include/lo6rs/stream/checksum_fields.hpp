@@ -176,6 +176,7 @@ inline auto tryChecksummedField(std::shared_ptr<const CStreamFieldCodec> frame_p
                                                      digest_bytes, placement, byte_order, ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec>
 checksummed_field(std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                   std::shared_ptr<const CStreamDigest> digest_ptr, std::size_t digest_bytes,

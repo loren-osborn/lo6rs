@@ -51,11 +51,15 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     // Transitional contract for existing application-defined frames. New
     // implementations override the result contract via CNativeFieldCodec.
+    /// @exceptionsonly
     virtual void write(std::ostream&, const CContext&,
                        const std::function<void(std::ostream&)>&) const = 0;
+    /// @exceptionsonly
     virtual void read(std::istream&, const CContext&,
                       const std::function<void(std::istream&)>&) const = 0;
+    /// @exceptionsonly
     virtual void skip(std::istream&, const CContext&) const = 0;
+    /// @exceptionsonly
     virtual FieldStatus writeImpl(std::ostream& out, const CContext& c, const FieldWriter& value,
                                   CCallStackDebugContext& ctx) const {
         std::optional<FieldStatus> failure;
@@ -75,6 +79,7 @@ public:
             return *failure;
         return std::monostate{};
     }
+    /// @exceptionsonly
     virtual FieldStatus readImpl(std::istream& in, const CContext& c, const FieldReader& value,
                                  CCallStackDebugContext& ctx) const {
         std::optional<FieldStatus> failure;
@@ -94,6 +99,7 @@ public:
             return *failure;
         return std::monostate{};
     }
+    /// @exceptionsonly
     virtual FieldStatus skipImpl(std::istream& in, const CContext& c,
                                  CCallStackDebugContext& ctx) const {
         try {
@@ -122,6 +128,7 @@ public:
     virtual FieldStatus skipImpl(std::istream&, const CContext&,
                                  CCallStackDebugContext&) const override = 0;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void write(std::ostream& out, const CContext& c,
                const std::function<void(std::ostream&)>& value) const final {
         CCallStackDebugContext ctx;
@@ -133,6 +140,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void read(std::istream& in, const CContext& c,
               const std::function<void(std::istream&)>& value) const final {
         CCallStackDebugContext ctx;
@@ -144,6 +152,7 @@ public:
             },
             ctx));
     }
+    /// @exceptionsonly
     void skip(std::istream& in, const CContext& c) const final {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(skipImpl(in, c, ctx));
@@ -237,6 +246,7 @@ inline FieldStatus skip_payload_impl(std::istream& in, std::size_t n, CCallStack
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::string stage_payload(const CContext& c,
                                  const std::function<void(std::ostream&)>& value) {
     CCallStackDebugContext ctx;
@@ -248,6 +258,7 @@ inline std::string stage_payload(const CContext& c,
         },
         ctx));
 }
+/// @exceptionsonly
 inline void read_payload(std::istream& in, std::size_t size,
                          const std::function<void(std::istream&)>& value) {
     CCallStackDebugContext ctx;
@@ -259,6 +270,7 @@ inline void read_payload(std::istream& in, std::size_t size,
         },
         ctx));
 }
+/// @exceptionsonly
 inline void skip_payload(std::istream& in, std::size_t n) {
     CCallStackDebugContext ctx;
     (void)detail::legacy_result_value(skip_payload_impl(in, n, ctx));
@@ -665,10 +677,12 @@ inline FieldStatus read_framed_value_impl(const CStreamFieldCodec& frame, std::i
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
     CCallStackDebugContext ctx;
     (void)detail::legacy_result_value(require_payload_frame_impl(frame, ctx));
 }
+/// @exceptionsonly
 inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out, const CContext& c,
                                const std::function<void(std::ostream&)>& write) {
     detail::checked_continuation<std::ostream&>(
@@ -681,6 +695,7 @@ inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out
     if (!out)
         throw CLegacyException("stream frame failed to write value");
 }
+/// @exceptionsonly
 inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, const CContext& c,
                               const std::function<void(std::istream&)>& read) {
     detail::checked_continuation<std::istream&>([&](const auto& next) { frame.read(in, c, next); },
@@ -734,20 +749,25 @@ inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
     return v_ptr;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec>
 length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
     return detail::legacy_result_value(tryLengthFramedField(std::move(length_ptr)));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec>
 inclusive_length_framed_field(std::shared_ptr<const CStreamIndexCodec> length_ptr) {
     return detail::legacy_result_value(tryLengthFramedField(std::move(length_ptr), true));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
     return detail::legacy_result_value(tryFixedByteField(bytes));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec> terminator_field(char end) {
     return detail::legacy_result_value(tryTerminatorField(end));
 }
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char end, char escape) {
     return detail::legacy_result_value(tryTerminatorField(end, escape));
 }
@@ -759,6 +779,7 @@ inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char en
  * Read and skip reject unknown escape codes and enforce the decoded byte limit.
  * Printable ASCII framing markers and escape codes are text-compatible, but
  * the frame does not transcode or validate the remaining payload bytes.
+ * @exceptionsonly
  */
 inline std::shared_ptr<const CStreamFieldCodec>
 delimited_field(const CFieldDelimiterOptions& options) {

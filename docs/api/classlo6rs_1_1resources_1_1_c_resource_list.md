@@ -50,8 +50,6 @@ std::optional< CRetentionInfo > lo6rs::resources::CResourceList::retentionInfo(s
 
 Source: [`include/lo6rs/resources/list.hpp:16`](../../include/lo6rs/resources/list.hpp#L16)
 
-Retention information, when supported by this list.
-
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a06715b21ff8816951081e4e51609660a"></a>
 
 ### CResourceList
@@ -202,6 +200,36 @@ virtual bool lo6rs::resources::CResourceList::resident(std::int32_t) const =0
 
 Source: [`include/lo6rs/resources/list.hpp:39`](../../include/lo6rs/resources/list.hpp#L39)
 
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1adb92d7a25cdcd34282f42a0b1d0150a0"></a>
+
+### supportsResultRetention
+
+```cpp
+virtual bool lo6rs::resources::CResourceList::supportsResultRetention() const noexcept
+```
+
+Source: [`include/lo6rs/resources/list.hpp:40`](../../include/lo6rs/resources/list.hpp#L40)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1ad84d7e00994fc2e032b6ff63b0983bf8"></a>
+
+### retainImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::resources::CResourceList::retainImpl(std::int32_t, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/list.hpp:43`](../../include/lo6rs/resources/list.hpp#L43)
+
+<a name="classlo6rs_1_1resources_1_1_c_resource_list_1a147d99046d4894dda9387cd5e3ef3b63"></a>
+
+### releaseImpl
+
+```cpp
+virtual CResult< std::monostate > lo6rs::resources::CResourceList::releaseImpl(std::int32_t, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/resources/list.hpp:47`](../../include/lo6rs/resources/list.hpp#L47)
+
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a9e663d4e0baf73e355d5e107491d2f63"></a>
 
 ### retain
@@ -210,7 +238,7 @@ Source: [`include/lo6rs/resources/list.hpp:39`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::retain(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:40`](../../include/lo6rs/resources/list.hpp#L40)
+Source: [`include/lo6rs/resources/list.hpp:51`](../../include/lo6rs/resources/list.hpp#L51)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ac9cf778c5f56fa5b3b91c294fdae3553"></a>
 
@@ -220,7 +248,7 @@ Source: [`include/lo6rs/resources/list.hpp:40`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::release(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:41`](../../include/lo6rs/resources/list.hpp#L41)
+Source: [`include/lo6rs/resources/list.hpp:52`](../../include/lo6rs/resources/list.hpp#L52)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1ab74d91c147e76f1679631ebe1b3bd97d"></a>
 
@@ -230,7 +258,7 @@ Source: [`include/lo6rs/resources/list.hpp:41`](../../include/lo6rs/resources/li
 virtual void lo6rs::resources::CResourceList::preload(std::int32_t)=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:42`](../../include/lo6rs/resources/list.hpp#L42)
+Source: [`include/lo6rs/resources/list.hpp:53`](../../include/lo6rs/resources/list.hpp#L53)
 
 <a name="classlo6rs_1_1resources_1_1_c_resource_list_1a3d21ab396f2047be57ea56bc5e36d791"></a>
 
@@ -240,4 +268,4 @@ Source: [`include/lo6rs/resources/list.hpp:42`](../../include/lo6rs/resources/li
 virtual std::size_t lo6rs::resources::CResourceList::purge()=0
 ```
 
-Source: [`include/lo6rs/resources/list.hpp:43`](../../include/lo6rs/resources/list.hpp#L43)
+Source: [`include/lo6rs/resources/list.hpp:54`](../../include/lo6rs/resources/list.hpp#L54)

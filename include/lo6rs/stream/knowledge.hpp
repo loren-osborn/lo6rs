@@ -128,6 +128,7 @@ public:
         return createImpl(std::move(steps), ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     explicit CKnowledgePlan(std::vector<CKnowledgeStep> steps)
         : CKnowledgePlan(detail::legacy_result_value(tryCreate(std::move(steps)))) {}
 #endif
@@ -183,6 +184,7 @@ public:
         return analyzeImpl(initial, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CKnowledgeReport analyze(const std::vector<CKnowledgeFact>& initial) const {
         return detail::legacy_result_value(tryAnalyze(initial));
     }

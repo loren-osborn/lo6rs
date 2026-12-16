@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:72`](../../include/lo6rs/physical/declarations.hpp#L72)
+Source: [`include/lo6rs/physical/declarations.hpp:81`](../../include/lo6rs/physical/declarations.hpp#L81)
 
 Base of a profile-local component definition.
 A definition is data; the host must explicitly support its exact reflected class before preparing it. IDs use the same syntax as registry IDs and cannot shadow host components.
@@ -36,6 +36,36 @@ A definition is data; the host must explicitly support its exact reflected class
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a0c2f446b085e19036a2a5e3ec41dc660"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalComponentDefinition::Lo6rsSelf = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a9a36e490f41e59f2c0d1154e4b8a3662"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalComponentDefinition::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1aaf4e58f2a60a740649b0136e1f60dd00"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalComponentDefinition::Lo6rsNativeCastSelf = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1abc35605b1b50fb29ffdfb1212b4144aa"></a>
 
 ### m\_id
@@ -44,9 +74,19 @@ A definition is data; the host must explicitly support its exact reflected class
 std::string lo6rs::serialization::CPhysicalComponentDefinition::m_id
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:73`](../../include/lo6rs/physical/declarations.hpp#L73)
+Source: [`include/lo6rs/physical/declarations.hpp:82`](../../include/lo6rs/physical/declarations.hpp#L82)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1ac8a64c9af2378d549e1dcbcae35e51bd"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a60f79743c79d50b9266ffa8161094c49"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalComponentDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1aabd0e24789d5cafd863c31cb78f159e2"></a>
 
 ### GetStaticClassInfo
 
@@ -54,14 +94,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:73`](../../include/lo6rs/physi
 const CClassInfo & lo6rs::serialization::CPhysicalComponentDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:74`](../../include/lo6rs/physical/declarations.hpp#L74)
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a2ca25dfdc7cf131c7ddf6cc6c744d25f"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a8f95cbcbc8c77c540681a06f678bcb48"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalComponentDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalComponentDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:74`](../../include/lo6rs/physical/declarations.hpp#L74)
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a8888cdbb362165c53f2a35cdfacf465b"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalComponentDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1aadbef729533274c898f0e1bb95540401"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalComponentDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1ae8d4e22861146d20db63dd257e27d83f"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalComponentDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_component_definition_1a2244fdb1a2d2cfbc0c3ac4fdc2a1faa4"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalComponentDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:83`](../../include/lo6rs/physical/declarations.hpp#L83)

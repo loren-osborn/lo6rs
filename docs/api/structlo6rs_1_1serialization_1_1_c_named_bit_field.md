@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:161`](../../include/lo6rs/stream/bit_record_values.hpp#L161)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:240`](../../include/lo6rs/stream/bit_record_values.hpp#L240)
 
 ```cpp
 template <class T>
@@ -25,7 +25,7 @@ Named field description for binding to an authoritative reflected property.
 using lo6rs::serialization::CNamedBitField< T >::Value = T
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:162`](../../include/lo6rs/stream/bit_record_values.hpp#L162)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:241`](../../include/lo6rs/stream/bit_record_values.hpp#L241)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_bit_field_1a10492e8db72f335aec31370bbc6d7d1e"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:162`](../../include/lo6rs/s
 std::string lo6rs::serialization::CNamedBitField< T >::m_name
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:163`](../../include/lo6rs/stream/bit_record_values.hpp#L163)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:242`](../../include/lo6rs/stream/bit_record_values.hpp#L242)
 
 <a name="structlo6rs_1_1serialization_1_1_c_named_bit_field_1a5d46a533a595fe503cfde076101940fb"></a>
 
@@ -45,4 +45,4 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:163`](../../include/lo6rs/s
 CBitRecordValue<T> lo6rs::serialization::CNamedBitField< T >::m_value
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:164`](../../include/lo6rs/stream/bit_record_values.hpp#L164)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:243`](../../include/lo6rs/stream/bit_record_values.hpp#L243)

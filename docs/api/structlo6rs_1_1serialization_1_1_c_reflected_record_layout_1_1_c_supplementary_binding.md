@@ -6,27 +6,27 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:456`](../../include/lo6rs/serialization/record_layout.hpp#L456)
+Source: [`include/lo6rs/serialization/record_layout.hpp:602`](../../include/lo6rs/serialization/record_layout.hpp#L602)
 
 
 ## Members
 
-<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding_1a66da3757d05bba09cfe688c421779fe0"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding_1a5261aa49cd92b142eab1dee5b73c941c"></a>
 
 ### m\_collect
 
 ```cpp
-std::function<void(const CObject&, CPath&, CInventory&, const CContext&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_collect
+std::function<CResult<std::monostate>(const CObject&, CPath&, CInventory&, const CContext&, CCallStackDebugContext&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_collect
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:457`](../../include/lo6rs/serialization/record_layout.hpp#L457)
+Source: [`include/lo6rs/serialization/record_layout.hpp:604`](../../include/lo6rs/serialization/record_layout.hpp#L604)
 
-<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding_1a6e893257ea409cee7177e89b04c677e6"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_reflected_record_layout_1_1_c_supplementary_binding_1aa8aa44fa18154f1c6b35b72cbd378bc1"></a>
 
 ### m\_apply
 
 ```cpp
-std::function<void(CRecord*, CObject*, CPath&, CInventory&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_apply
+std::function<CResult<std::monostate>(CRecord*, CObject*, CPath&, CInventory&, CCallStackDebugContext&)> lo6rs::serialization::CReflectedRecordLayout::CSupplementaryBinding::m_apply
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:458`](../../include/lo6rs/serialization/record_layout.hpp#L458)
+Source: [`include/lo6rs/serialization/record_layout.hpp:606`](../../include/lo6rs/serialization/record_layout.hpp#L606)

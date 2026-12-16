@@ -13,9 +13,7 @@ Implementations write only to the supplied bounded output, return the number of 
 
 ## Related declarations
 
-- Derived class: [`lo6rs::serialization::stream_detail::CDeflateTransform`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_deflate_transform.md)
-- Derived class: [`lo6rs::serialization::stream_detail::CModularByteDelta`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_modular_byte_delta.md)
-- Derived class: [`lo6rs::serialization::stream_detail::CPlanarByteTransform`](classlo6rs_1_1serialization_1_1stream__detail_1_1_c_planar_byte_transform.md)
+- Derived class: [`lo6rs::serialization::CNativeByteTransform`](classlo6rs_1_1serialization_1_1_c_native_byte_transform.md)
 
 ## Members
 
@@ -37,7 +35,9 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:18`](../../include/lo6rs/stre
 virtual std::size_t lo6rs::serialization::CByteTransform::encode(std::string_view, std::ostream &) const =0
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:19`](../../include/lo6rs/stream/byte_transforms.hpp#L19)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:22`](../../include/lo6rs/stream/byte_transforms.hpp#L22)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1serialization_1_1_c_byte_transform_1af1db174def09b7727cfe89e68ff751fe"></a>
 
@@ -47,4 +47,30 @@ Source: [`include/lo6rs/stream/byte_transforms.hpp:19`](../../include/lo6rs/stre
 virtual std::size_t lo6rs::serialization::CByteTransform::decode(std::string_view, std::ostream &) const =0
 ```
 
-Source: [`include/lo6rs/stream/byte_transforms.hpp:20`](../../include/lo6rs/stream/byte_transforms.hpp#L20)
+Source: [`include/lo6rs/stream/byte_transforms.hpp:24`](../../include/lo6rs/stream/byte_transforms.hpp#L24)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_byte_transform_1aebb3ba9d9c5d515a9a6fb848ff0448f2"></a>
+
+### encodeImpl
+
+```cpp
+virtual CResult< std::size_t > lo6rs::serialization::CByteTransform::encodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:26`](../../include/lo6rs/stream/byte_transforms.hpp#L26)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_byte_transform_1ad52f0eba534d9528c1bf6535b01b15e4"></a>
+
+### decodeImpl
+
+```cpp
+virtual CResult< std::size_t > lo6rs::serialization::CByteTransform::decodeImpl(std::string_view bytes, std::ostream &out, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/byte_transforms.hpp:35`](../../include/lo6rs/stream/byte_transforms.hpp#L35)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/object_view.hpp:9`](../../include/lo6rs/reflection/object_view.hpp#L9)
+Source: [`include/lo6rs/reflection/object_view.hpp:11`](../../include/lo6rs/reflection/object_view.hpp#L11)
 
 Non-retaining view; read/get reject expired identity and get rejects const views.
 
@@ -20,7 +20,7 @@ Non-retaining view; read/get reject expired identity and get rejects const views
 lo6rs::CObjectView::CObjectView()=default
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:15`](../../include/lo6rs/reflection/object_view.hpp#L15)
+Source: [`include/lo6rs/reflection/object_view.hpp:17`](../../include/lo6rs/reflection/object_view.hpp#L17)
 
 <a name="classlo6rs_1_1_c_object_view_1a0c3bb3f84f8ac85ee1a55a3f10c06999"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:15`](../../include/lo6rs/refl
 lo6rs::CObjectView::CObjectView(CObject &obj)
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:16`](../../include/lo6rs/reflection/object_view.hpp#L16)
+Source: [`include/lo6rs/reflection/object_view.hpp:18`](../../include/lo6rs/reflection/object_view.hpp#L18)
 
 <a name="classlo6rs_1_1_c_object_view_1ad689e5af3737f5c32c6edcda8f0894fc"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:16`](../../include/lo6rs/refl
 lo6rs::CObjectView::CObjectView(const CObject &obj)
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:18`](../../include/lo6rs/reflection/object_view.hpp#L18)
+Source: [`include/lo6rs/reflection/object_view.hpp:20`](../../include/lo6rs/reflection/object_view.hpp#L20)
 
 <a name="classlo6rs_1_1_c_object_view_1af31d4bf6e4a8ebf8b0a7f6c020b222e3"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:18`](../../include/lo6rs/refl
 std::weak_ptr< const void > lo6rs::CObjectView::lifetimeToken() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:21`](../../include/lo6rs/reflection/object_view.hpp#L21)
+Source: [`include/lo6rs/reflection/object_view.hpp:23`](../../include/lo6rs/reflection/object_view.hpp#L23)
 
 Non-owning sentinel for an external lifetime-checked handle registry.
 
@@ -62,7 +62,7 @@ Non-owning sentinel for an external lifetime-checked handle registry.
 bool lo6rs::CObjectView::alive() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:24`](../../include/lo6rs/reflection/object_view.hpp#L24)
+Source: [`include/lo6rs/reflection/object_view.hpp:26`](../../include/lo6rs/reflection/object_view.hpp#L26)
 
 <a name="classlo6rs_1_1_c_object_view_1a6646254b02e81fcc396717f785901de9"></a>
 
@@ -72,7 +72,7 @@ Source: [`include/lo6rs/reflection/object_view.hpp:24`](../../include/lo6rs/refl
 const CObject * lo6rs::CObjectView::identity() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:27`](../../include/lo6rs/reflection/object_view.hpp#L27)
+Source: [`include/lo6rs/reflection/object_view.hpp:29`](../../include/lo6rs/reflection/object_view.hpp#L29)
 
 <a name="classlo6rs_1_1_c_object_view_1ac5663ff071bce4222935ddae7a78cbc8"></a>
 
@@ -82,7 +82,51 @@ Source: [`include/lo6rs/reflection/object_view.hpp:27`](../../include/lo6rs/refl
 bool lo6rs::CObjectView::readOnly() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:30`](../../include/lo6rs/reflection/object_view.hpp#L30)
+Source: [`include/lo6rs/reflection/object_view.hpp:32`](../../include/lo6rs/reflection/object_view.hpp#L32)
+
+<a name="classlo6rs_1_1_c_object_view_1a8ddc13be7ead235d958204590e27066f"></a>
+
+### readImpl
+
+```cpp
+CResult< const CObject * > lo6rs::CObjectView::readImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/object_view.hpp:36`](../../include/lo6rs/reflection/object_view.hpp#L36)
+
+Inspect a live object without requiring a native exception or retaining it.
+
+<a name="classlo6rs_1_1_c_object_view_1a31b8cc834fa29918934dd0d8c633ab43"></a>
+
+### getImpl
+
+```cpp
+CResult< CObject * > lo6rs::CObjectView::getImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/reflection/object_view.hpp:42`](../../include/lo6rs/reflection/object_view.hpp#L42)
+
+Mutable access additionally rejects definition and const views.
+
+<a name="classlo6rs_1_1_c_object_view_1a5652aef91b5fe70e24902789f4dc2dc9"></a>
+
+### tryRead
+
+```cpp
+CResult< const CObject * > lo6rs::CObjectView::tryRead() const
+```
+
+Source: [`include/lo6rs/reflection/object_view.hpp:50`](../../include/lo6rs/reflection/object_view.hpp#L50)
+
+<a name="classlo6rs_1_1_c_object_view_1a6b09694cc5691ba06c65f3ae498f06a5"></a>
+
+### tryGet
+
+```cpp
+CResult< CObject * > lo6rs::CObjectView::tryGet() const
+```
+
+Source: [`include/lo6rs/reflection/object_view.hpp:54`](../../include/lo6rs/reflection/object_view.hpp#L54)
 
 <a name="classlo6rs_1_1_c_object_view_1a0245660b434dcbbcfc7c2433348a29ea"></a>
 
@@ -92,7 +136,9 @@ Source: [`include/lo6rs/reflection/object_view.hpp:30`](../../include/lo6rs/refl
 const CObject & lo6rs::CObjectView::read() const
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:33`](../../include/lo6rs/reflection/object_view.hpp#L33)
+Source: [`include/lo6rs/reflection/object_view.hpp:61`](../../include/lo6rs/reflection/object_view.hpp#L61)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="classlo6rs_1_1_c_object_view_1aff0ce672b9f2cecaa2ddd59757134abe"></a>
 
@@ -102,4 +148,6 @@ Source: [`include/lo6rs/reflection/object_view.hpp:33`](../../include/lo6rs/refl
 CObject & lo6rs::CObjectView::get() const
 ```
 
-Source: [`include/lo6rs/reflection/object_view.hpp:38`](../../include/lo6rs/reflection/object_view.hpp#L38)
+Source: [`include/lo6rs/reflection/object_view.hpp:68`](../../include/lo6rs/reflection/object_view.hpp#L68)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

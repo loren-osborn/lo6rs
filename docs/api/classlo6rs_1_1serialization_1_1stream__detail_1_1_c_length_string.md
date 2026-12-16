@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/strings.hpp:84`](../../include/lo6rs/stream/strings.hpp#L84)
+Source: [`include/lo6rs/stream/strings.hpp:156`](../../include/lo6rs/stream/strings.hpp#L156)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/strings.hpp:84`](../../include/lo6rs/stream/strin
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1aa88e1fd383cb6dd707e4ad99878a5e76"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1a3d291199c62f6f6bbd68321ecf3dce63"></a>
 
-### CLengthString
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CLengthString::CLengthString(std::shared_ptr< const CStreamIndexCodec > length_ptr)
+static CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::stream_detail::CLengthString::createImpl(std::shared_ptr< const CStreamIndexCodec > length_ptr, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:88`](../../include/lo6rs/stream/strings.hpp#L88)
+Source: [`include/lo6rs/stream/strings.hpp:164`](../../include/lo6rs/stream/strings.hpp#L164)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1aa31bfbe68371f166aa2bebf12e00f8b5"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/strings.hpp:88`](../../include/lo6rs/stream/strin
 CStreamBoundary lo6rs::serialization::stream_detail::CLengthString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:94`](../../include/lo6rs/stream/strings.hpp#L94)
+Source: [`include/lo6rs/stream/strings.hpp:173`](../../include/lo6rs/stream/strings.hpp#L173)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1ab9d4d4c59d64269a82b0a75e2169be3c"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/strings.hpp:94`](../../include/lo6rs/stream/strin
 StreamRepresentation lo6rs::serialization::stream_detail::CLengthString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:97`](../../include/lo6rs/stream/strings.hpp#L97)
+Source: [`include/lo6rs/stream/strings.hpp:176`](../../include/lo6rs/stream/strings.hpp#L176)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1aeca1d2293eaee21afdefc61e30de3e8b"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1a14d260ef6c8bdcd1c60c2a690b54cc45"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CLengthString::write(std::ostream &out, std::string_view value, const CContext &, const CStreamStringServices &) const override
-```
-
-Source: [`include/lo6rs/stream/strings.hpp:100`](../../include/lo6rs/stream/strings.hpp#L100)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1aa084c0c3b68fa7397877d2defaeb89e5"></a>
-
-### read
+### writeImpl
 
 ```cpp
-std::string lo6rs::serialization::stream_detail::CLengthString::read(std::istream &in, const CContext &c, const CStreamStringServices &) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CLengthString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/strings.hpp:105`](../../include/lo6rs/stream/strings.hpp#L105)
+Source: [`include/lo6rs/stream/strings.hpp:179`](../../include/lo6rs/stream/strings.hpp#L179)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_length_string_1ab77f9e218fe7ce3cdd81b1607d7b5477"></a>
+
+### readImpl
+
+```cpp
+CResult< std::string > lo6rs::serialization::stream_detail::CLengthString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/strings.hpp:190`](../../include/lo6rs/stream/strings.hpp#L190)

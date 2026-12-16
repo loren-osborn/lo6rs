@@ -6,9 +6,13 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/metadata_contract.hpp:15`](../../include/lo6rs/metadata_contract.hpp#L15)
+Source: [`include/lo6rs/metadata_contract.hpp:16`](../../include/lo6rs/metadata_contract.hpp#L16)
 
 Programmatic identifier and canonical human-readable spelling; neither is translated.
+
+## Related declarations
+
+- Class: [`lo6rs::CName::CUnchecked`](structlo6rs_1_1_c_name_1_1_c_unchecked.md)
 
 ## Members
 
@@ -20,7 +24,7 @@ Programmatic identifier and canonical human-readable spelling; neither is transl
 memory::String lo6rs::CName::m_programmatic
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:16`](../../include/lo6rs/metadata_contract.hpp#L16)
+Source: [`include/lo6rs/metadata_contract.hpp:17`](../../include/lo6rs/metadata_contract.hpp#L17)
 
 <a name="structlo6rs_1_1_c_name_1a3cd100a5e8a6678ee0ad5e757ef9fb5a"></a>
 
@@ -30,7 +34,7 @@ Source: [`include/lo6rs/metadata_contract.hpp:16`](../../include/lo6rs/metadata_
 memory::String lo6rs::CName::m_human
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:16`](../../include/lo6rs/metadata_contract.hpp#L16)
+Source: [`include/lo6rs/metadata_contract.hpp:17`](../../include/lo6rs/metadata_contract.hpp#L17)
 
 <a name="structlo6rs_1_1_c_name_1ac0777bdcf40a6edb0ab745e1441b816b"></a>
 
@@ -40,7 +44,17 @@ Source: [`include/lo6rs/metadata_contract.hpp:16`](../../include/lo6rs/metadata_
 bool lo6rs::CName::operator==(const CName &) const =default
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:17`](../../include/lo6rs/metadata_contract.hpp#L17)
+Source: [`include/lo6rs/metadata_contract.hpp:18`](../../include/lo6rs/metadata_contract.hpp#L18)
+
+<a name="structlo6rs_1_1_c_name_1a0003657944fa4f156bbb44dcca09db9c"></a>
+
+### validateImpl
+
+```cpp
+CResult< std::monostate > lo6rs::CName::validateImpl(CCallStackDebugContext &context) const
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:45`](../../include/lo6rs/metadata_contract.hpp#L45)
 
 <a name="structlo6rs_1_1_c_name_1a5fff136b9fbdf53ad97f4459eaf2ae10"></a>
 
@@ -50,7 +64,11 @@ Source: [`include/lo6rs/metadata_contract.hpp:17`](../../include/lo6rs/metadata_
 lo6rs::CName::CName(std::string_view p, std::string_view h)
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:18`](../../include/lo6rs/metadata_contract.hpp#L18)
+Source: [`include/lo6rs/metadata_contract.hpp:55`](../../include/lo6rs/metadata_contract.hpp#L55)
+
+Legacy declaration constructors.
+
+Dynamic input should use tryCreate. Until callers are migrated, retain the old exception category when the compiler supports it. Without exceptions, invalid declarations terminate.
 
 <a name="structlo6rs_1_1_c_name_1acdd31abbc414c412598bddffeef8b971"></a>
 
@@ -60,7 +78,17 @@ Source: [`include/lo6rs/metadata_contract.hpp:18`](../../include/lo6rs/metadata_
 lo6rs::CName::CName(std::string_view p)
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:23`](../../include/lo6rs/metadata_contract.hpp#L23)
+Source: [`include/lo6rs/metadata_contract.hpp:58`](../../include/lo6rs/metadata_contract.hpp#L58)
+
+<a name="structlo6rs_1_1_c_name_1a927c12c08320e80accd2c1793c4b83c7"></a>
+
+### tryValidate
+
+```cpp
+CResult< std::monostate > lo6rs::CName::tryValidate() const
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:69`](../../include/lo6rs/metadata_contract.hpp#L69)
 
 <a name="structlo6rs_1_1_c_name_1ad16ec603d0a59937297ecae66efade00"></a>
 
@@ -70,4 +98,48 @@ Source: [`include/lo6rs/metadata_contract.hpp:23`](../../include/lo6rs/metadata_
 void lo6rs::CName::validate() const
 ```
 
-Source: [`include/lo6rs/metadata_contract.hpp:35`](../../include/lo6rs/metadata_contract.hpp#L35)
+Source: [`include/lo6rs/metadata_contract.hpp:87`](../../include/lo6rs/metadata_contract.hpp#L87)
+
+<a name="structlo6rs_1_1_c_name_1a34716725169926033a904606310242d0"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CName > lo6rs::CName::tryCreate(std::string_view p, std::string_view h)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:61`](../../include/lo6rs/metadata_contract.hpp#L61)
+
+<a name="structlo6rs_1_1_c_name_1a5746dc88bb75d45a0df07e62d11f88be"></a>
+
+### tryCreate
+
+```cpp
+static CResult< CName > lo6rs::CName::tryCreate(std::string_view p)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:65`](../../include/lo6rs/metadata_contract.hpp#L65)
+
+<a name="structlo6rs_1_1_c_name_1a8e0f9ea98472afec8959497f2637998b"></a>
+
+### create
+
+```cpp
+static CName lo6rs::CName::create(std::string_view p, std::string_view h)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:75`](../../include/lo6rs/metadata_contract.hpp#L75)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
+
+<a name="structlo6rs_1_1_c_name_1a291139c5c9e780265ed768dc9e83d413"></a>
+
+### create
+
+```cpp
+static CName lo6rs::CName::create(std::string_view p)
+```
+
+Source: [`include/lo6rs/metadata_contract.hpp:80`](../../include/lo6rs/metadata_contract.hpp#L80)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.

@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:65`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L65)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:79`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L79)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:65`](../../includ
 lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::CState(std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:84`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L84)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:98`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L98)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1_1_c_state_1a32d135814a7a75f4d73062b1a3f5cfdd"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:84`](../../includ
 void lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::write(std::ostream &out, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:88`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L88)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:102`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L102)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_resource_mapping_digest_section_1_1_c_state_1a9eb250bbd6049a2b7f1dc75cc5e7e249"></a>
 
@@ -43,4 +43,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:88`](../../includ
 void lo6rs::serialization::binary_detail::CResourceMappingDigestSection::CState::read(std::istream &in, const CContext &c, const CStreamStringServices &) override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:91`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L91)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:105`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L105)

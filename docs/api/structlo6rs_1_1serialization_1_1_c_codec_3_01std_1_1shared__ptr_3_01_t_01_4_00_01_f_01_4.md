@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:110`](../../include/lo6rs/reflection/reference_codecs.hpp#L110)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:197`](../../include/lo6rs/reflection/reference_codecs.hpp#L197)
 
 ```cpp
 template <class T, class F>
@@ -16,6 +16,38 @@ struct lo6rs::serialization::CCodec< std::shared_ptr< T >, F >
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4_1a10ff647b2b1139775914fd1fbe3753b1"></a>
+
+### RESULT\_DIRECT\_BINDINGS\_ONLY
+
+```cpp
+bool lo6rs::serialization::CCodec< std::shared_ptr< T >, F >::RESULT_DIRECT_BINDINGS_ONLY = true
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:198`](../../include/lo6rs/reflection/reference_codecs.hpp#L198)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4_1a306f3dd43ae22a8643047cda7c25f668"></a>
+
+### writeImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CCodec< std::shared_ptr< T >, F >::writeImpl(std::ostream &out, const std::shared_ptr< T > &ptr, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:199`](../../include/lo6rs/reflection/reference_codecs.hpp#L199)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4_1aa311a1c9c9d18d83003cebc8601eabe0"></a>
+
+### readImpl
+
+```cpp
+static CResult< std::shared_ptr< T > > lo6rs::serialization::CCodec< std::shared_ptr< T >, F >::readImpl(std::istream &in, const CContext &c, CCallStackDebugContext &ctx)
+requires native_scalar_format<F>
+```
+
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:205`](../../include/lo6rs/reflection/reference_codecs.hpp#L205)
+
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4_1a14d4246192adcd5fdeade0b118a6a774"></a>
 
 ### write
@@ -24,7 +56,7 @@ struct lo6rs::serialization::CCodec< std::shared_ptr< T >, F >
 static void lo6rs::serialization::CCodec< std::shared_ptr< T >, F >::write(std::ostream &s, const std::shared_ptr< T > &p, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:111`](../../include/lo6rs/reflection/reference_codecs.hpp#L111)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:211`](../../include/lo6rs/reflection/reference_codecs.hpp#L211)
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1shared__ptr_3_01_t_01_4_00_01_f_01_4_1a2601599caa2da8aec6787ade9ff0d346"></a>
 
@@ -34,4 +66,4 @@ Source: [`include/lo6rs/reflection/reference_codecs.hpp:111`](../../include/lo6r
 static std::shared_ptr< T > lo6rs::serialization::CCodec< std::shared_ptr< T >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/reflection/reference_codecs.hpp:114`](../../include/lo6rs/reflection/reference_codecs.hpp#L114)
+Source: [`include/lo6rs/reflection/reference_codecs.hpp:221`](../../include/lo6rs/reflection/reference_codecs.hpp#L221)

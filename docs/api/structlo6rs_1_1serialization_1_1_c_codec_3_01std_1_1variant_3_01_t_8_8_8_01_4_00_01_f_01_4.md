@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:130`](../../include/lo6rs/formats/collection_codecs.hpp#L130)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:142`](../../include/lo6rs/formats/collection_codecs.hpp#L142)
 
 ```cpp
 template <class F, class... T>
@@ -14,9 +14,18 @@ struct lo6rs::serialization::CCodec< std::variant< T... >, F >
 ```
 
 A discriminated native value uses a two-item sequence: ordinal, payload.
+Native discriminated value with the established ordinal/payload framing.
+
+
 The semantic descriptor uses the same grammar with the selected child [CType](classlo6rs_1_1_c_type.md).
 
+## Related declarations
+
+- Base class: [`lo6rs::serialization::detail::CNativeCollectionEntryPoints< CCodec< std::variant< T... >, F >, std::variant< T... > >`](structlo6rs_1_1serialization_1_1detail_1_1_c_native_collection_entry_points.md)
+
 ## Members
+
+Doxygen reused member IDs on this page. Declarations may belong to different constrained specializations; consult their individual source links for exact constraints. References to a shared ID cannot distinguish these occurrences.
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a7642170ca50dacd7d9a738d74af82f71"></a>
 
@@ -26,17 +35,49 @@ The semantic descriptor uses the same grammar with the selected child [CType](cl
 using lo6rs::serialization::CCodec< std::variant< T... >, F >::Storage = std::variant<T...>
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:131`](../../include/lo6rs/formats/collection_codecs.hpp#L131)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:143`](../../include/lo6rs/formats/collection_codecs.hpp#L143)
 
-<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a1dc80183ae89812128aa1085b62effa2"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a7642170ca50dacd7d9a738d74af82f71-2"></a>
+
+### Storage
+
+```cpp
+using lo6rs::serialization::CCodec< std::variant< T... >, F >::Storage = std::variant<T...>
+```
+
+Source: [`include/lo6rs/formats/collection_codecs.hpp:195`](../../include/lo6rs/formats/collection_codecs.hpp#L195)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a6a9a61a91566b4ae92fb57f5677e50b5"></a>
+
+### Result
+
+```cpp
+using lo6rs::serialization::CCodec< std::variant< T... >, F >::Result = CResult<Storage>
+```
+
+Source: [`include/lo6rs/formats/collection_codecs.hpp:196`](../../include/lo6rs/formats/collection_codecs.hpp#L196)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a1f76100e6c9433991e6fa0d1827cf8d8"></a>
+
+### Status
+
+```cpp
+using lo6rs::serialization::CCodec< std::variant< T... >, F >::Status = CResult<std::monostate>
+```
+
+Source: [`include/lo6rs/formats/collection_codecs.hpp:197`](../../include/lo6rs/formats/collection_codecs.hpp#L197)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a5325ca80d2921a8ebc5738a5c714c414"></a>
 
 ### COUNT
 
 ```cpp
-std::size_t lo6rs::serialization::CCodec< std::variant< T... >, F >::COUNT = sizeof...(T)
+static constexpr std::size_t lo6rs::serialization::CCodec< std::variant< T... >, F >::COUNT = sizeof...(T)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:132`](../../include/lo6rs/formats/collection_codecs.hpp#L132)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:145`](../../include/lo6rs/formats/collection_codecs.hpp#L145)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a426e0fce24ef87df244224123b261c9a"></a>
 
@@ -46,7 +87,9 @@ Source: [`include/lo6rs/formats/collection_codecs.hpp:132`](../../include/lo6rs/
 static void lo6rs::serialization::CCodec< std::variant< T... >, F >::write(std::ostream &s, const Storage &value, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:134`](../../include/lo6rs/formats/collection_codecs.hpp#L134)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:148`](../../include/lo6rs/formats/collection_codecs.hpp#L148)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a81ca74145c7c9b4277eb300624dc2ea9"></a>
 
@@ -56,4 +99,26 @@ Source: [`include/lo6rs/formats/collection_codecs.hpp:134`](../../include/lo6rs/
 static Storage lo6rs::serialization::CCodec< std::variant< T... >, F >::read(std::istream &s, const CContext &c)
 ```
 
-Source: [`include/lo6rs/formats/collection_codecs.hpp:151`](../../include/lo6rs/formats/collection_codecs.hpp#L151)
+Source: [`include/lo6rs/formats/collection_codecs.hpp:166`](../../include/lo6rs/formats/collection_codecs.hpp#L166)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a79bc35eac29281a834c9f1d65f8a8290"></a>
+
+### writeImpl
+
+```cpp
+static Status lo6rs::serialization::CCodec< std::variant< T... >, F >::writeImpl(std::ostream &out, const Storage &value, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/collection_codecs.hpp:200`](../../include/lo6rs/formats/collection_codecs.hpp#L200)
+
+<a name="structlo6rs_1_1serialization_1_1_c_codec_3_01std_1_1variant_3_01_t_8_8_8_01_4_00_01_f_01_4_1a58002f1a1863ed8d19563f2bf99769ef"></a>
+
+### readImpl
+
+```cpp
+static Result lo6rs::serialization::CCodec< std::variant< T... >, F >::readImpl(std::istream &in, const CContext &c, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/collection_codecs.hpp:225`](../../include/lo6rs/formats/collection_codecs.hpp#L225)

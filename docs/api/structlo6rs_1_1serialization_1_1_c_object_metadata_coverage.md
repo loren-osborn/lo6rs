@@ -57,6 +57,34 @@ Source: [`include/lo6rs/serialization/metadata_coverage.hpp:29`](../../include/l
 
 Ordinary reflected traversal writes tagged dynamic entries, independently of the selected primitive encodings and collection framing.
 
+<a name="structlo6rs_1_1serialization_1_1_c_object_metadata_coverage_1aaf153ba2bd4a4d89593d6879d7020673"></a>
+
+### validateDynamicPropertiesImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CObjectMetadataCoverage::validateDynamicPropertiesImpl(const CObject &object, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:34`](../../include/lo6rs/serialization/metadata_coverage.hpp#L34)
+
+Check the dynamic entries against the body grammar and reader vocabulary.
+
+A missing capability is an error, never a request to change representations.
+
+<a name="structlo6rs_1_1serialization_1_1_c_object_metadata_coverage_1a034d35913e567b032d78de07bf337b04"></a>
+
+### validateSupportedImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CObjectMetadataCoverage::validateSupportedImpl(const CObject &object, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:53`](../../include/lo6rs/serialization/metadata_coverage.hpp#L53)
+
+Reject unsupported metadata before a fixed body is written or replaces an existing value.
+
+A provenance-capable body still needs replay validation.
+
 <a name="structlo6rs_1_1serialization_1_1_c_object_metadata_coverage_1a98eb8a963e3add709875f9a06454d28c"></a>
 
 ### requireDynamicProperties
@@ -65,11 +93,9 @@ Ordinary reflected traversal writes tagged dynamic entries, independently of the
 void lo6rs::serialization::CObjectMetadataCoverage::requireDynamicProperties(const CObject &object) const
 ```
 
-Source: [`include/lo6rs/serialization/metadata_coverage.hpp:34`](../../include/lo6rs/serialization/metadata_coverage.hpp#L34)
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:63`](../../include/lo6rs/serialization/metadata_coverage.hpp#L63)
 
-Check the dynamic entries against the body grammar and reader vocabulary.
-
-A missing capability is an error, never a request to change representations.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_object_metadata_coverage_1a259ef7e9044496739bdf15ed44e5055f"></a>
 
@@ -79,8 +105,6 @@ A missing capability is an error, never a request to change representations.
 void lo6rs::serialization::CObjectMetadataCoverage::requireSupported(const CObject &object) const
 ```
 
-Source: [`include/lo6rs/serialization/metadata_coverage.hpp:51`](../../include/lo6rs/serialization/metadata_coverage.hpp#L51)
+Source: [`include/lo6rs/serialization/metadata_coverage.hpp:68`](../../include/lo6rs/serialization/metadata_coverage.hpp#L68)
 
-Reject unsupported metadata before a fixed body is written or replaces an existing value.
-
-A provenance-capable body still needs replay validation.
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

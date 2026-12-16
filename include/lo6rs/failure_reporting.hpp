@@ -26,6 +26,7 @@ public:
         return CResult<T, E>::fromPublishedError(m_pError);
     }
 #if LO6RS_ENABLE_EXCEPTIONS
+    /// @throwingoptin
     [[nodiscard]] CSpecificException<Err> exception() const {
         return CSpecificException<Err>(m_pError);
     }

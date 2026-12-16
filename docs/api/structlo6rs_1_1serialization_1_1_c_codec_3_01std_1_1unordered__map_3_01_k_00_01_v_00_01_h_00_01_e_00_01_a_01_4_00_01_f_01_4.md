@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/associative.hpp:123`](../../include/lo6rs/formats/associative.hpp#L123)
+Source: [`include/lo6rs/formats/associative.hpp:293`](../../include/lo6rs/formats/associative.hpp#L293)
 
 ```cpp
 template <class K, class V, class H, class E, class A, class F>

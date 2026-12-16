@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/options.hpp:80`](../../include/lo6rs/formats/options.hpp#L80)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:14`](../../include/lo6rs/formats/identity_bindings.hpp#L14)
 
 Borrowed identities for a direct object operation.
 Bindings do not retain objects. Tree and graph documents establish their own identity namespace.
@@ -21,7 +21,7 @@ Bindings do not retain objects. Tree and graph documents establish their own ide
 memory::UnorderedMap<const CObject*, std::string> lo6rs::serialization::CSerializationBindings::m_objectIds
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:82`](../../include/lo6rs/formats/options.hpp#L82)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:16`](../../include/lo6rs/formats/identity_bindings.hpp#L16)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a818dba5dc49e2f13757035b9ca060e3c"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/formats/options.hpp:82`](../../include/lo6rs/formats/opt
 memory::UnorderedMap<std::string, CObject*> lo6rs::serialization::CSerializationBindings::m_objects
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:83`](../../include/lo6rs/formats/options.hpp#L83)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:17`](../../include/lo6rs/formats/identity_bindings.hpp#L17)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a92faa37b95637ce86d4d1cca1ca03030"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/formats/options.hpp:83`](../../include/lo6rs/formats/opt
 memory::UnorderedMap<std::string, const CObject*> lo6rs::serialization::CSerializationBindings::m_constObjects
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:84`](../../include/lo6rs/formats/options.hpp#L84)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:18`](../../include/lo6rs/formats/identity_bindings.hpp#L18)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a006713433d865a0d30725377a11828d4"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/formats/options.hpp:84`](../../include/lo6rs/formats/opt
 std::function<std::string(const CObject&)> lo6rs::serialization::CSerializationBindings::m_discoverObject
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:85`](../../include/lo6rs/formats/options.hpp#L85)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:19`](../../include/lo6rs/formats/identity_bindings.hpp#L19)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1ab2cb0dddf2b7af5860fd5457263a9c64"></a>
 
@@ -61,7 +61,47 @@ Source: [`include/lo6rs/formats/options.hpp:85`](../../include/lo6rs/formats/opt
 std::function<CObject*(std::string_view, const CClassInfo&)> lo6rs::serialization::CSerializationBindings::m_resolveObject
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:86`](../../include/lo6rs/formats/options.hpp#L86)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:20`](../../include/lo6rs/formats/identity_bindings.hpp#L20)
+
+<a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a781af137bd5f41a50940435978fb6cde"></a>
+
+### bindImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CSerializationBindings::bindImpl(std::string id, CObject &obj, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/identity_bindings.hpp:22`](../../include/lo6rs/formats/identity_bindings.hpp#L22)
+
+<a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1acb8fe767049766353c2d85da25b03e9c"></a>
+
+### bindImpl
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CSerializationBindings::bindImpl(std::string id, const CObject &obj, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/formats/identity_bindings.hpp:26`](../../include/lo6rs/formats/identity_bindings.hpp#L26)
+
+<a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a8457142110d981f1bbb39b77e42a4b6b"></a>
+
+### tryBind
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CSerializationBindings::tryBind(std::string id, CObject &obj)
+```
+
+Source: [`include/lo6rs/formats/identity_bindings.hpp:30`](../../include/lo6rs/formats/identity_bindings.hpp#L30)
+
+<a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a8c7e74c8b1bc6fc7e34f5da544dc11a4"></a>
+
+### tryBind
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CSerializationBindings::tryBind(std::string id, const CObject &obj)
+```
+
+Source: [`include/lo6rs/formats/identity_bindings.hpp:34`](../../include/lo6rs/formats/identity_bindings.hpp#L34)
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a9687de722891bb1d8839c60e072e9c8b"></a>
 
@@ -71,7 +111,9 @@ Source: [`include/lo6rs/formats/options.hpp:86`](../../include/lo6rs/formats/opt
 void lo6rs::serialization::CSerializationBindings::bind(std::string id, CObject &obj)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:87`](../../include/lo6rs/formats/options.hpp#L87)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:40`](../../include/lo6rs/formats/identity_bindings.hpp#L40)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1a05940f96baf68537203eb239648f4b84"></a>
 
@@ -81,7 +123,9 @@ Source: [`include/lo6rs/formats/options.hpp:87`](../../include/lo6rs/formats/opt
 void lo6rs::serialization::CSerializationBindings::bind(std::string id, const CObject &obj)
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:90`](../../include/lo6rs/formats/options.hpp#L90)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:46`](../../include/lo6rs/formats/identity_bindings.hpp#L46)
+
+**Note:** Availability: requires compiler exception support and LO6RS\_ENABLE\_EXCEPTIONS=1.
 
 <a name="classlo6rs_1_1serialization_1_1_c_serialization_bindings_1af7d91424e034c6c8144c28c3c99d5a73"></a>
 
@@ -91,4 +135,4 @@ Source: [`include/lo6rs/formats/options.hpp:90`](../../include/lo6rs/formats/opt
 bool lo6rs::serialization::CSerializationBindings::empty() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/options.hpp:93`](../../include/lo6rs/formats/options.hpp#L93)
+Source: [`include/lo6rs/formats/identity_bindings.hpp:52`](../../include/lo6rs/formats/identity_bindings.hpp#L52)

@@ -6,10 +6,9 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/region_checksums.hpp:14`](../../include/lo6rs/stream/region_checksums.hpp#L14)
+Source: [`include/lo6rs/stream/region_digest_values.hpp:13`](../../include/lo6rs/stream/region_digest_values.hpp#L13)
 
-A borrowed source buffer and checked selection within it.
-The application must keep the source alive and unchanged throughout the digest operation.
+Borrowed source and selection, valid for the synchronous digest operation.
 
 ## Members
 
@@ -21,7 +20,7 @@ The application must keep the source alive and unchanged throughout the digest o
 std::string_view lo6rs::serialization::CByteDigestRegion::m_source
 ```
 
-Source: [`include/lo6rs/stream/region_checksums.hpp:15`](../../include/lo6rs/stream/region_checksums.hpp#L15)
+Source: [`include/lo6rs/stream/region_digest_values.hpp:14`](../../include/lo6rs/stream/region_digest_values.hpp#L14)
 
 <a name="structlo6rs_1_1serialization_1_1_c_byte_digest_region_1aeffc1d176c5ee13909c5e3b52a8a50d9"></a>
 
@@ -31,4 +30,4 @@ Source: [`include/lo6rs/stream/region_checksums.hpp:15`](../../include/lo6rs/str
 CByteRegionSpec lo6rs::serialization::CByteDigestRegion::m_region
 ```
 
-Source: [`include/lo6rs/stream/region_checksums.hpp:16`](../../include/lo6rs/stream/region_checksums.hpp#L16)
+Source: [`include/lo6rs/stream/region_digest_values.hpp:15`](../../include/lo6rs/stream/region_digest_values.hpp#L15)

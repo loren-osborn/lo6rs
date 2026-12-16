@@ -46,22 +46,66 @@ virtual CStreamBoundary lo6rs::serialization::CStreamBooleanCodec::boundaryContr
 
 Source: [`include/lo6rs/stream/booleans.hpp:13`](../../include/lo6rs/stream/booleans.hpp#L13)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a4605b798a140e698c0e5a108e3fcea82"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a41acaddfe1104bd968188a697c9bcd7f"></a>
 
-### write
+### writeImpl
 
 ```cpp
-virtual void lo6rs::serialization::CStreamBooleanCodec::write(std::ostream &, bool) const =0
+virtual CResult< std::monostate > lo6rs::serialization::CStreamBooleanCodec::writeImpl(std::ostream &, bool, CCallStackDebugContext &) const =0
 ```
 
 Source: [`include/lo6rs/stream/booleans.hpp:14`](../../include/lo6rs/stream/booleans.hpp#L14)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a70a6af056002923ed05a4301490a4e03"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a9b11e77dc58dc481b613f85521f25032"></a>
+
+### readImpl
+
+```cpp
+virtual CResult< bool > lo6rs::serialization::CStreamBooleanCodec::readImpl(std::istream &, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:16`](../../include/lo6rs/stream/booleans.hpp#L16)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a6139765cafcc1ca96415c4eb8ac6d9f4"></a>
+
+### tryWrite
+
+```cpp
+CResult< std::monostate > lo6rs::serialization::CStreamBooleanCodec::tryWrite(std::ostream &out, bool value) const
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:17`](../../include/lo6rs/stream/booleans.hpp#L17)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a81d42332f38afca34876dadd2b428d77"></a>
+
+### tryRead
+
+```cpp
+CResult< bool > lo6rs::serialization::CStreamBooleanCodec::tryRead(std::istream &in) const
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:21`](../../include/lo6rs/stream/booleans.hpp#L21)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a2c0e42f94fb5009032fdebf56cf88d0f"></a>
+
+### write
+
+```cpp
+void lo6rs::serialization::CStreamBooleanCodec::write(std::ostream &out, bool value) const
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:28`](../../include/lo6rs/stream/booleans.hpp#L28)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_boolean_codec_1a74f9253601ef8eae36da7614f5cb8475"></a>
 
 ### read
 
 ```cpp
-virtual bool lo6rs::serialization::CStreamBooleanCodec::read(std::istream &) const =0
+bool lo6rs::serialization::CStreamBooleanCodec::read(std::istream &in) const
 ```
 
-Source: [`include/lo6rs/stream/booleans.hpp:15`](../../include/lo6rs/stream/booleans.hpp#L15)
+Source: [`include/lo6rs/stream/booleans.hpp:32`](../../include/lo6rs/stream/booleans.hpp#L32)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -24,6 +24,7 @@ inline constexpr std::size_t unicode_unit_bytes(StreamCharacterEncoding encoding
     return 0;
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline std::size_t character_unit_bytes(StreamCharacterEncoding encoding) {
     const auto bytes = unicode_unit_bytes(encoding);
     if (!bytes)
@@ -186,12 +187,14 @@ tryWriteUnicodeScalar(std::ostream& out, StreamCharacterEncoding encoding, char3
     return stream_detail::write_unicode_scalar_impl(out, encoding, scalar, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline char32_t readUnicodeScalar(std::istream& in, StreamCharacterEncoding encoding,
                                   std::size_t& remaining) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
     return lo6rs::detail::take_fresh_success(
         stream_detail::read_unicode_scalar_impl(in, encoding, remaining, context));
 }
+/// @throwingoptin
 inline void writeUnicodeScalar(std::ostream& out, StreamCharacterEncoding encoding,
                                char32_t scalar) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -201,10 +204,12 @@ inline void writeUnicodeScalar(std::ostream& out, StreamCharacterEncoding encodi
 #endif
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary migration adapters for legacy string codec and existing consumers.
+/// @exceptionsonly
 inline char32_t read_unicode_scalar(std::istream& in, StreamCharacterEncoding encoding,
                                     std::size_t& remaining) {
     return detail::legacy_result_value(tryReadUnicodeScalar(in, encoding, remaining));
 }
+/// @exceptionsonly
 inline void write_unicode_scalar(std::ostream& out, StreamCharacterEncoding encoding,
                                  char32_t scalar) {
     (void)detail::legacy_result_value(tryWriteUnicodeScalar(out, encoding, scalar));

@@ -17,6 +17,7 @@ struct CDynamicStructure {};
 struct CEditFailure {
     EditStatus m_status;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::exception_ptr m_pLegacy;
 #endif
     std::shared_ptr<const CEditFailure> m_pPrimary, m_pRestoration;
@@ -25,6 +26,7 @@ struct CEditFailure {
 template <class T> struct CEditAttempt {
     CResult<T> m_result;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     std::exception_ptr m_pLegacy{};
 #endif
 
@@ -42,6 +44,7 @@ template <class T> struct CEditAttempt {
 #if LO6RS_HAS_EXCEPTIONS
 // Only call this at a legacy callback/descriptor boundary. Never use it to
 // turn a native result operation into a throwing operation and back again.
+/// @exceptionsonly
 template <class T, bool CaptureNonStandard = true, class Operation>
 CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& operation) {
     try {
@@ -70,18 +73,23 @@ CEditAttempt<T> legacy_edit_attempt(CCallStackDebugContext& ctx, Operation&& ope
 
 // Legacy callers still catch runtime_error. Both original failures survive a
 // failed rollback, including typed native diagnostics and arbitrary exceptions.
+/// @exceptionsonly
 class CEditRollbackException final : public CLegacyException {
+    /// @exceptionsonly
     CEditFailure m_failure;
 
 public:
+    /// @exceptionsonly
     explicit CEditRollbackException(CEditFailure failure)
         : CLegacyException(failure.m_status.shareError(), failure.m_status.shareContext()),
           m_failure(std::move(failure)) {}
+    /// @exceptionsonly
     const CEditFailure& failure() const noexcept {
         return m_failure;
     }
 };
 
+/// @exceptionsonly
 [[noreturn]] inline void raise_edit_failure(CEditFailure failure) {
     if (failure.m_pRestoration)
         throw CEditRollbackException(std::move(failure));
@@ -127,6 +135,7 @@ struct CChange {
     std::optional<CEditFailure> applyImpl(const memory::any& value, const memory::any& current,
                                           bool restore_bool, CCallStackDebugContext& ctx) const;
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void apply(const memory::any& value, const memory::any& current,
                bool restore_bool = false) const {
         CCallStackDebugContext ctx;

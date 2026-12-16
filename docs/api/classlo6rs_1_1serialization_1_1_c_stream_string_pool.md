@@ -6,8 +6,9 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/sections.hpp:69`](../../include/lo6rs/stream/sections.hpp#L69)
+Source: [`include/lo6rs/stream/string_pool.hpp:11`](../../include/lo6rs/stream/string_pool.hpp#L11)
 
+A document-local string mapping; the service owner controls view lifetime.
 
 ## Related declarations
 
@@ -23,24 +24,68 @@ Source: [`include/lo6rs/stream/sections.hpp:69`](../../include/lo6rs/stream/sect
 virtual lo6rs::serialization::CStreamStringPool::~CStreamStringPool()=default
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:71`](../../include/lo6rs/stream/sections.hpp#L71)
+Source: [`include/lo6rs/stream/string_pool.hpp:13`](../../include/lo6rs/stream/string_pool.hpp#L13)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1ae66ce39e0a0318616663b0a262bf0e0a"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1ae8305793a70f0dc8fb26684ece1e3cef"></a>
+
+### internStringImpl
+
+```cpp
+virtual CResult< std::size_t > lo6rs::serialization::CStreamStringPool::internStringImpl(std::string_view, const CContext &, CCallStackDebugContext &)=0
+```
+
+Source: [`include/lo6rs/stream/string_pool.hpp:14`](../../include/lo6rs/stream/string_pool.hpp#L14)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1a21bbebd972bfbb9b80df568f50072cf4"></a>
+
+### lookupStringImpl
+
+```cpp
+virtual CResult< std::string_view > lo6rs::serialization::CStreamStringPool::lookupStringImpl(std::size_t, CCallStackDebugContext &) const =0
+```
+
+Source: [`include/lo6rs/stream/string_pool.hpp:16`](../../include/lo6rs/stream/string_pool.hpp#L16)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1adc30a71ff9e2bb4dcd6a6066d18d673f"></a>
+
+### tryInternString
+
+```cpp
+CResult< std::size_t > lo6rs::serialization::CStreamStringPool::tryInternString(std::string_view value, const CContext &c)
+```
+
+Source: [`include/lo6rs/stream/string_pool.hpp:18`](../../include/lo6rs/stream/string_pool.hpp#L18)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1a4e741d154c2fdd2752a23f17760b1386"></a>
+
+### tryLookupString
+
+```cpp
+CResult< std::string_view > lo6rs::serialization::CStreamStringPool::tryLookupString(std::size_t id) const
+```
+
+Source: [`include/lo6rs/stream/string_pool.hpp:22`](../../include/lo6rs/stream/string_pool.hpp#L22)
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1af4740e681fa78911935b0eb8166686a4"></a>
 
 ### internString
 
 ```cpp
-virtual std::size_t lo6rs::serialization::CStreamStringPool::internString(std::string_view, const CContext &)=0
+std::size_t lo6rs::serialization::CStreamStringPool::internString(std::string_view value, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:72`](../../include/lo6rs/stream/sections.hpp#L72)
+Source: [`include/lo6rs/stream/string_pool.hpp:29`](../../include/lo6rs/stream/string_pool.hpp#L29)
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1a5f3c10b9f1833f435fe321c186765ca7"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1_c_stream_string_pool_1a4e21ed80083d98c7e658966bc875e33b"></a>
 
 ### lookupString
 
 ```cpp
-virtual std::string_view lo6rs::serialization::CStreamStringPool::lookupString(std::size_t) const =0
+std::string_view lo6rs::serialization::CStreamStringPool::lookupString(std::size_t id) const
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:73`](../../include/lo6rs/stream/sections.hpp#L73)
+Source: [`include/lo6rs/stream/string_pool.hpp:33`](../../include/lo6rs/stream/string_pool.hpp#L33)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

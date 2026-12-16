@@ -36,10 +36,12 @@ struct CTextKnownClassName {
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void read(std::istream& in, const CClassInfo& expected, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(readImpl(in, expected, c, ctx));
     }
+    /// @exceptionsonly
     void write(std::ostream& out, const CClassInfo& expected, const CContext& c) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(writeImpl(out, expected, c, ctx));

@@ -190,6 +190,7 @@ struct CNativeAssociativeCodec : CNativeCollectionEntryPoints<CNativeAssociative
 #if LO6RS_HAS_EXCEPTIONS
 // A map is a collection of exactly-two-element collections. The same
 // framing functions are used by raw and descriptor-directed codecs.
+/// @exceptionsonly
 template <class M, class KeyWriter, class ValueWriter>
 void write_associative(std::ostream& out, const M& values, const CFormat& f, const CContext& c,
                        KeyWriter key, ValueWriter value) {
@@ -214,6 +215,7 @@ void write_associative(std::ostream& out, const M& values, const CFormat& f, con
     }
     sequence_end(out, f, c);
 }
+/// @exceptionsonly
 template <class KeyReader, class ValueReader, class Insert>
 void read_associative(std::istream& in, const CFormat& f, const CContext& c, KeyReader key,
                       ValueReader value, Insert insert) {
@@ -242,15 +244,20 @@ void read_associative(std::istream& in, const CFormat& f, const CContext& c, Key
     }
     outer.finish();
 }
+/// @exceptionsonly
 template <class M, class F> struct CLegacyAssociativeCodec {
+    /// @exceptionsonly
     using K = typename M::key_type;
+    /// @exceptionsonly
     using V = typename M::mapped_type;
+    /// @exceptionsonly
     static void write(std::ostream& s, const M& v, const CContext& c) {
         write_associative(
             s, v, format<F>(), c,
             [&](const K& key, const CContext& child) { CCodec<K, F>::write(s, key, child); },
             [&](const V& value, const CContext& child) { CCodec<V, F>::write(s, value, child); });
     }
+    /// @exceptionsonly
     static M read(std::istream& s, const CContext& c) {
         auto result = make_associative<M>();
         read_associative(

@@ -25,9 +25,11 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     // Temporary adapters for the old virtual string-codec callers.
+    /// @exceptionsonly
     std::size_t internString(std::string_view value, const CContext& c) {
         return detail::legacy_result_value(tryInternString(value, c));
     }
+    /// @exceptionsonly
     std::string_view lookupString(std::size_t id) const {
         return detail::legacy_result_value(tryLookupString(id));
     }

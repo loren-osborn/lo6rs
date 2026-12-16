@@ -6,104 +6,176 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:183`](../../include/lo6rs/stream/wire_dictionary.hpp#L183)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:324`](../../include/lo6rs/stream/wire_dictionary.hpp#L324)
 
 ```cpp
-template <class Contract>
+template <class Derived, class Contract>
 class lo6rs::serialization::wire_detail::CDictionaryReceiver
 ```
 
 Receiver's immutable candidate or newly verified ordered mapping.
 A hash alone never provides a mapping. Failed synchronization leaves the receiver waiting; the transport may reject the exchange or retry explicitly.
 
+## Related declarations
+
+- Class: [`lo6rs::serialization::wire_detail::CDictionaryReceiver::CValidated`](structlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1_1_c_validated.md)
+
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1aa09a53b3339c25a71325968a5a32c1d5"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a5535e579be795fa80441ba3251ab8fe4"></a>
 
 ### CDictionaryReceiver
 
 ```cpp
-lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::CDictionaryReceiver(Contract contract, std::optional< typename Contract::Mapping > candidate=std::nullopt)
+lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::CDictionaryReceiver(CValidated, Contract contract, std::optional< Mapping > candidate)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:191`](../../include/lo6rs/stream/wire_dictionary.hpp#L191)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:334`](../../include/lo6rs/stream/wire_dictionary.hpp#L334)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1afa6e669f8e762866e25a02f65436923b"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a94c469176d50f9b55ff034ae32fcbb32"></a>
+
+### createImpl
+
+```cpp
+static CResult< std::shared_ptr< Derived > > lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::createImpl(Contract contract, std::optional< Mapping > candidate, CCallStackDebugContext &ctx)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:339`](../../include/lo6rs/stream/wire_dictionary.hpp#L339)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a90c3ba0480faa08ef692c0aa7ab33c92"></a>
 
 ### CDictionaryReceiver
 
 ```cpp
-lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::CDictionaryReceiver(const CDictionaryReceiver &)=delete
+lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::CDictionaryReceiver(Contract contract, std::optional< Mapping > candidate=std::nullopt)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:197`](../../include/lo6rs/stream/wire_dictionary.hpp#L197)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:350`](../../include/lo6rs/stream/wire_dictionary.hpp#L350)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ab8ac406e1f2820bd2ec500f961a3ba26"></a>
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a2aad5614c8194e5980281b5fc7589662"></a>
+
+### CDictionaryReceiver
+
+```cpp
+lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::CDictionaryReceiver(const CDictionaryReceiver &)=delete
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:356`](../../include/lo6rs/stream/wire_dictionary.hpp#L356)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a8f98ae30d572283c77e27c2bff15e1dd"></a>
 
 ### operator=
 
 ```cpp
-CDictionaryReceiver & lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::operator=(const CDictionaryReceiver &)=delete
+CDictionaryReceiver & lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::operator=(const CDictionaryReceiver &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:198`](../../include/lo6rs/stream/wire_dictionary.hpp#L198)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:357`](../../include/lo6rs/stream/wire_dictionary.hpp#L357)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a9c0f3a3565d5bca49cbbeebebeb8e898"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a8a0cc0c1ecff2249a96bfdeba0bce509"></a>
 
-### answer
+### answerImpl
 
 ```cpp
-CWireDictionaryReply lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::answer(const CWireDictionaryToken &offer)
+CResult< CWireDictionaryReply > lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::answerImpl(const CWireDictionaryToken &offer, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:199`](../../include/lo6rs/stream/wire_dictionary.hpp#L199)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:358`](../../include/lo6rs/stream/wire_dictionary.hpp#L358)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a3aa752b18f7d278cb167b4e48aa960e4"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a77e7680cd99438b50dddba452c72c81e"></a>
 
-### accept
+### acceptImpl
 
 ```cpp
-CWireDictionaryConfirmation lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::accept(const CWireDictionaryTransfer &transfer)
+CResult< CWireDictionaryConfirmation > lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::acceptImpl(const CWireDictionaryTransfer &transfer, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:210`](../../include/lo6rs/stream/wire_dictionary.hpp#L210)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:378`](../../include/lo6rs/stream/wire_dictionary.hpp#L378)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a2ca2a3f88212d507e19023d20f9f0a86"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a6a36c71066ec8754ca24a68ae0e417e8"></a>
 
 ### scope
 
 ```cpp
-std::string_view lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::scope() const noexcept
+std::string_view lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:222`](../../include/lo6rs/stream/wire_dictionary.hpp#L222)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:399`](../../include/lo6rs/stream/wire_dictionary.hpp#L399)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a855eace5c41a293b6e0b92a46345b148"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a3621eaba28ad36ca9ea152e81ca0cc3c"></a>
 
 ### initial
 
 ```cpp
-bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::initial() const noexcept
+bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:225`](../../include/lo6rs/stream/wire_dictionary.hpp#L225)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:402`](../../include/lo6rs/stream/wire_dictionary.hpp#L402)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a2d30890c2abf0fded59369fc3d9833df"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ac6c02daa2ebd052aa6a9a1f175767799"></a>
 
 ### ready
 
 ```cpp
-bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::ready() const noexcept
+bool lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:228`](../../include/lo6rs/stream/wire_dictionary.hpp#L228)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:405`](../../include/lo6rs/stream/wire_dictionary.hpp#L405)
 
-<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a5989858784bd4c91741faa6c311ba708"></a>
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ac89ffa57fa715b9ffdff34dd2b66a10a"></a>
+
+### mappingIfReady
+
+```cpp
+const Mapping * lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::mappingIfReady() const noexcept
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:408`](../../include/lo6rs/stream/wire_dictionary.hpp#L408)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ac2dea4425f21bf6fd173f4c183b060c2"></a>
+
+### mappingImpl
+
+```cpp
+CResult< const Mapping * > lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::mappingImpl(CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:411`](../../include/lo6rs/stream/wire_dictionary.hpp#L411)
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1ab493247c1ed553dd639120edeb51a2fc"></a>
+
+### answer
+
+```cpp
+CWireDictionaryReply lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::answer(const CWireDictionaryToken &offer)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:418`](../../include/lo6rs/stream/wire_dictionary.hpp#L418)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1afcb5a78079a31f1434b84cbf42bad5ff"></a>
+
+### accept
+
+```cpp
+CWireDictionaryConfirmation lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::accept(const CWireDictionaryTransfer &transfer)
+```
+
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:423`](../../include/lo6rs/stream/wire_dictionary.hpp#L423)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="classlo6rs_1_1serialization_1_1wire__detail_1_1_c_dictionary_receiver_1a727d88eb1511ea2f3a7bc4dde680ac26"></a>
 
 ### mapping
 
 ```cpp
-const Contract::Mapping & lo6rs::serialization::wire_detail::CDictionaryReceiver< Contract >::mapping() const
+const Mapping & lo6rs::serialization::wire_detail::CDictionaryReceiver< Derived, Contract >::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_dictionary.hpp:231`](../../include/lo6rs/stream/wire_dictionary.hpp#L231)
+Source: [`include/lo6rs/stream/wire_dictionary.hpp:428`](../../include/lo6rs/stream/wire_dictionary.hpp#L428)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

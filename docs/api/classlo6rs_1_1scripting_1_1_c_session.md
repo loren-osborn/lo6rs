@@ -176,6 +176,30 @@ Share the registry with a cooperating native binding.
 
 Retaining it does not extend the lifetime of borrowed LO6RS objects or this session.
 
+<a name="classlo6rs_1_1scripting_1_1_c_session_1a761421e30f0e726bb8c9bd5038a9d079"></a>
+
+### tryNativeToken
+
+```cpp
+CResult< CObjectToken > lo6rs::scripting::CSession::tryNativeToken(const ilcpl::CObjectHandle &handle) const
+```
+
+Source: [`include/lo6rs/scripting/session.hpp:228`](../../include/lo6rs/scripting/session.hpp#L228)
+
+Recover a local script token from an already exposed native identity.
+
+A const alias may be created; foreign, expired and unexposed handles are rejected. No new ownership or mutable privilege is granted.
+
+<a name="classlo6rs_1_1scripting_1_1_c_session_1aa20ca5b4687adc5145a24d3d26ceea0b"></a>
+
+### tryNativeHandle
+
+```cpp
+CResult< ilcpl::CObjectHandle > lo6rs::scripting::CSession::tryNativeHandle(CObjectToken token) const
+```
+
+Source: [`include/lo6rs/scripting/session.hpp:231`](../../include/lo6rs/scripting/session.hpp#L231)
+
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a030a98fc6bc47d34468b7a1ab3f7a8f9"></a>
 
 ### nativeToken
@@ -184,11 +208,7 @@ Retaining it does not extend the lifetime of borrowed LO6RS objects or this sess
 CObjectToken lo6rs::scripting::CSession::nativeToken(const ilcpl::CObjectHandle &handle) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:228`](../../include/lo6rs/scripting/session.hpp#L228)
-
-Recover a local script token from an already exposed native identity.
-
-A const alias may be created; foreign, expired and unexposed handles are rejected. No new ownership or mutable privilege is granted.
+Source: [`include/lo6rs/scripting/session.hpp:234`](../../include/lo6rs/scripting/session.hpp#L234)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a23956fe55350bf9d2f631cfbcc9f7d11"></a>
 
@@ -198,7 +218,7 @@ A const alias may be created; foreign, expired and unexposed handles are rejecte
 ilcpl::CObjectHandle lo6rs::scripting::CSession::nativeHandle(CObjectToken token) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:231`](../../include/lo6rs/scripting/session.hpp#L231)
+Source: [`include/lo6rs/scripting/session.hpp:237`](../../include/lo6rs/scripting/session.hpp#L237)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a9094092e6ac154174afef085428d42c0"></a>
 
@@ -210,7 +230,7 @@ void lo6rs::scripting::CSession::registerValueConversion(std::function< CValue(c
 requires std::copy_constructible<T>
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:237`](../../include/lo6rs/scripting/session.hpp#L237)
+Source: [`include/lo6rs/scripting/session.hpp:243`](../../include/lo6rs/scripting/session.hpp#L243)
 
 Register paired converters for otherwise unsupported native value types.
 
@@ -222,7 +242,7 @@ Register paired converters for otherwise unsupported native value types.
 std::vector< std::string > lo6rs::scripting::CSession::genericKeys(CObjectToken t) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:241`](../../include/lo6rs/scripting/session.hpp#L241)
+Source: [`include/lo6rs/scripting/session.hpp:247`](../../include/lo6rs/scripting/session.hpp#L247)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aeaaa6db81b68d75067de6c6d681eebb0"></a>
 
@@ -232,7 +252,7 @@ Source: [`include/lo6rs/scripting/session.hpp:241`](../../include/lo6rs/scriptin
 std::string lo6rs::scripting::CSession::genericGet(CObjectToken t, std::string_view key) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:247`](../../include/lo6rs/scripting/session.hpp#L247)
+Source: [`include/lo6rs/scripting/session.hpp:253`](../../include/lo6rs/scripting/session.hpp#L253)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1acbbe2bfe7ac13edcc7914fe6cf2fa1dd"></a>
 
@@ -242,7 +262,7 @@ Source: [`include/lo6rs/scripting/session.hpp:247`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::genericSet(CObjectToken t, std::string_view key, std::string_view value) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:253`](../../include/lo6rs/scripting/session.hpp#L253)
+Source: [`include/lo6rs/scripting/session.hpp:259`](../../include/lo6rs/scripting/session.hpp#L259)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aa228f85efd995e40cffadb47d76ab877"></a>
 
@@ -252,7 +272,7 @@ Source: [`include/lo6rs/scripting/session.hpp:253`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::genericAdd(CObjectToken t, std::string_view key, std::string_view value) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:263`](../../include/lo6rs/scripting/session.hpp#L263)
+Source: [`include/lo6rs/scripting/session.hpp:269`](../../include/lo6rs/scripting/session.hpp#L269)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aabf63e5511933ac5849ab6364e66460d"></a>
 
@@ -262,7 +282,7 @@ Source: [`include/lo6rs/scripting/session.hpp:263`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::genericErase(CObjectToken t, std::string_view key) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:269`](../../include/lo6rs/scripting/session.hpp#L269)
+Source: [`include/lo6rs/scripting/session.hpp:275`](../../include/lo6rs/scripting/session.hpp#L275)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1acd18fc4e31f6aa6b48fc4a5e03f41a5d"></a>
 
@@ -272,7 +292,7 @@ Source: [`include/lo6rs/scripting/session.hpp:269`](../../include/lo6rs/scriptin
 CDescription lo6rs::scripting::CSession::describe(CObjectToken t) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:273`](../../include/lo6rs/scripting/session.hpp#L273)
+Source: [`include/lo6rs/scripting/session.hpp:279`](../../include/lo6rs/scripting/session.hpp#L279)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aeaa0ea35af10a79c3a917f7b475a5c5e"></a>
 
@@ -282,7 +302,7 @@ Source: [`include/lo6rs/scripting/session.hpp:273`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::get(CObjectToken t, std::string_view n) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:285`](../../include/lo6rs/scripting/session.hpp#L285)
+Source: [`include/lo6rs/scripting/session.hpp:291`](../../include/lo6rs/scripting/session.hpp#L291)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1abe20f5bdb44a3523b5014c859bced25b"></a>
 
@@ -292,7 +312,7 @@ Source: [`include/lo6rs/scripting/session.hpp:285`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::set(CObjectToken t, std::string_view n, const CValue &v) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:289`](../../include/lo6rs/scripting/session.hpp#L289)
+Source: [`include/lo6rs/scripting/session.hpp:295`](../../include/lo6rs/scripting/session.hpp#L295)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1ae39a898b03729e54d9d00b6bfadbb7b6"></a>
 
@@ -302,7 +322,7 @@ Source: [`include/lo6rs/scripting/session.hpp:289`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::getBitfield(CObjectToken token, std::string_view property, std::string_view member) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:305`](../../include/lo6rs/scripting/session.hpp#L305)
+Source: [`include/lo6rs/scripting/session.hpp:311`](../../include/lo6rs/scripting/session.hpp#L311)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1aa8925cf0ef16ecd66c7ae38378d0b3e0"></a>
 
@@ -312,7 +332,7 @@ Source: [`include/lo6rs/scripting/session.hpp:305`](../../include/lo6rs/scriptin
 void lo6rs::scripting::CSession::setBitfield(CObjectToken token, std::string_view property, std::string_view member, const CValue &next) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:311`](../../include/lo6rs/scripting/session.hpp#L311)
+Source: [`include/lo6rs/scripting/session.hpp:317`](../../include/lo6rs/scripting/session.hpp#L317)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1ae2a5acb43e38390f5818152ae3fc6c11"></a>
 
@@ -322,7 +342,7 @@ Source: [`include/lo6rs/scripting/session.hpp:311`](../../include/lo6rs/scriptin
 CValue lo6rs::scripting::CSession::invoke(CObjectToken t, std::string_view n, const std::vector< CValue > &args) const
 ```
 
-Source: [`include/lo6rs/scripting/session.hpp:320`](../../include/lo6rs/scripting/session.hpp#L320)
+Source: [`include/lo6rs/scripting/session.hpp:326`](../../include/lo6rs/scripting/session.hpp#L326)
 
 <a name="classlo6rs_1_1scripting_1_1_c_session_1a33b9b4b9e9a287f22d3934a31cd8d676"></a>
 

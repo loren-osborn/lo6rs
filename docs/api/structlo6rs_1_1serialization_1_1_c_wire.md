@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/binary.hpp:55`](../../include/lo6rs/formats/binary.hpp#L55)
+Source: [`include/lo6rs/formats/binary.hpp:107`](../../include/lo6rs/formats/binary.hpp#L107)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/formats/binary.hpp:55`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CWire::ID = "wire"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:56`](../../include/lo6rs/formats/binary.hpp#L56)
+Source: [`include/lo6rs/formats/binary.hpp:108`](../../include/lo6rs/formats/binary.hpp#L108)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a698726e2cbbc94a37c89236661ab57ec"></a>
 
@@ -33,7 +33,49 @@ Source: [`include/lo6rs/formats/binary.hpp:56`](../../include/lo6rs/formats/bina
 std::string_view lo6rs::serialization::CWire::LABEL = "Network Wire"
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:56`](../../include/lo6rs/formats/binary.hpp#L56)
+Source: [`include/lo6rs/formats/binary.hpp:108`](../../include/lo6rs/formats/binary.hpp#L108)
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1a4597887d2ea587fda312d255a453a895"></a>
+
+### scalarWriteImpl
+
+```cpp
+template <detail::NativeBinaryScalar T>
+static CResult< std::monostate > lo6rs::serialization::CWire::scalarWriteImpl(std::ostream &s, T value, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:110`](../../include/lo6rs/formats/binary.hpp#L110)
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1a0bd3fc27896e6d662281e65f4b41fb36"></a>
+
+### scalarReadImpl
+
+```cpp
+template <detail::NativeBinaryScalar T>
+static CResult< T > lo6rs::serialization::CWire::scalarReadImpl(std::istream &s, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:115`](../../include/lo6rs/formats/binary.hpp#L115)
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1acdd79632251fd5f204cf9d0bdf3010e7"></a>
+
+### sequenceBeginWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CWire::sequenceBeginWriteImpl(std::ostream &s, std::size_t n, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:118`](../../include/lo6rs/formats/binary.hpp#L118)
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1acdaf9822613c275765560d8b584d8cc9"></a>
+
+### sequenceBeginReadImpl
+
+```cpp
+static CResult< std::size_t > lo6rs::serialization::CWire::sequenceBeginReadImpl(std::istream &s, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:122`](../../include/lo6rs/formats/binary.hpp#L122)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1ad731e32c680a1b8dd12adae95de07bb7"></a>
 
@@ -44,7 +86,9 @@ template <class T>
 static void lo6rs::serialization::CWire::scalarWrite(std::ostream &s, T v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:57`](../../include/lo6rs/formats/binary.hpp#L57)
+Source: [`include/lo6rs/formats/binary.hpp:134`](../../include/lo6rs/formats/binary.hpp#L134)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a1537b4f9d184bd9a72a55e9d43e87567"></a>
 
@@ -55,7 +99,9 @@ template <class T>
 static T lo6rs::serialization::CWire::scalarRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/binary.hpp#L60)
+Source: [`include/lo6rs/formats/binary.hpp:139`](../../include/lo6rs/formats/binary.hpp#L139)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a4bbf1d559aff4cac203e401c038c0a9f"></a>
 
@@ -65,7 +111,9 @@ Source: [`include/lo6rs/formats/binary.hpp:60`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CWire::sequenceBeginWrite(std::ostream &s, std::size_t n)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:63`](../../include/lo6rs/formats/binary.hpp#L63)
+Source: [`include/lo6rs/formats/binary.hpp:144`](../../include/lo6rs/formats/binary.hpp#L144)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1af3ba4303926021bc7b80578302b3b9e9"></a>
 
@@ -75,7 +123,30 @@ Source: [`include/lo6rs/formats/binary.hpp:63`](../../include/lo6rs/formats/bina
 static std::size_t lo6rs::serialization::CWire::sequenceBeginRead(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:66`](../../include/lo6rs/formats/binary.hpp#L66)
+Source: [`include/lo6rs/formats/binary.hpp:149`](../../include/lo6rs/formats/binary.hpp#L149)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1adc966f7a196930edfff78e2782a5d983"></a>
+
+### stringWriteImpl
+
+```cpp
+static CResult< std::monostate > lo6rs::serialization::CWire::stringWriteImpl(std::ostream &s, std::string_view v, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:154`](../../include/lo6rs/formats/binary.hpp#L154)
+
+<a name="structlo6rs_1_1serialization_1_1_c_wire_1a6eb536c8f3eebc09565c5d844195a5c8"></a>
+
+### stringReadIntoImpl
+
+```cpp
+template <class S>
+static CResult< S > lo6rs::serialization::CWire::stringReadIntoImpl(std::istream &s, std::size_t max, S v, CCallStackDebugContext &context)
+```
+
+Source: [`include/lo6rs/formats/binary.hpp:160`](../../include/lo6rs/formats/binary.hpp#L160)
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1ab63b0788dbd1752a70d16d410c977b96"></a>
 
@@ -85,7 +156,9 @@ Source: [`include/lo6rs/formats/binary.hpp:66`](../../include/lo6rs/formats/bina
 static void lo6rs::serialization::CWire::stringWrite(std::ostream &s, std::string_view v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:69`](../../include/lo6rs/formats/binary.hpp#L69)
+Source: [`include/lo6rs/formats/binary.hpp:167`](../../include/lo6rs/formats/binary.hpp#L167)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a0d1350abf4d379505a8eb4bb42890628"></a>
 
@@ -96,7 +169,9 @@ template <class S>
 static S lo6rs::serialization::CWire::stringReadInto(std::istream &s, std::size_t max, S v)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:72`](../../include/lo6rs/formats/binary.hpp#L72)
+Source: [`include/lo6rs/formats/binary.hpp:172`](../../include/lo6rs/formats/binary.hpp#L172)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
 <a name="structlo6rs_1_1serialization_1_1_c_wire_1a1d199054287d7c962093b9bea2c52f9e"></a>
 
@@ -106,4 +181,6 @@ Source: [`include/lo6rs/formats/binary.hpp:72`](../../include/lo6rs/formats/bina
 static std::string lo6rs::serialization::CWire::stringRead(std::istream &s, std::size_t max)
 ```
 
-Source: [`include/lo6rs/formats/binary.hpp:75`](../../include/lo6rs/formats/binary.hpp#L75)
+Source: [`include/lo6rs/formats/binary.hpp:177`](../../include/lo6rs/formats/binary.hpp#L177)
+
+**Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -50,6 +50,7 @@ tryCreateUnicodeScalarIndex(StreamCharacterEncoding encoding) {
     return stream_detail::CUnicodeScalarIndex::createImpl(encoding, context);
 }
 #if LO6RS_ENABLE_EXCEPTIONS
+/// @throwingoptin
 inline std::shared_ptr<const CStreamIndexCodec>
 createUnicodeScalarIndex(StreamCharacterEncoding encoding) {
     CCallStackDebugContext context(ErrorPropagation::THROW_EXCEPTION);
@@ -59,6 +60,7 @@ createUnicodeScalarIndex(StreamCharacterEncoding encoding) {
 #endif
 #if LO6RS_HAS_EXCEPTIONS
 // Temporary compatibility for legacy callers of the configurable stream API.
+/// @exceptionsonly
 inline std::shared_ptr<const CStreamIndexCodec>
 unicode_scalar_index(StreamCharacterEncoding encoding) {
     return detail::legacy_result_value(tryCreateUnicodeScalarIndex(encoding));

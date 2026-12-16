@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/sections.hpp:93`](../../include/lo6rs/stream/sections.hpp#L93)
+Source: [`include/lo6rs/stream/sections.hpp:135`](../../include/lo6rs/stream/sections.hpp#L135)
 
 Information contract of a mandatory section operation.
 Requirements are additional to section-order dependencies; evidence does not provide facts.
@@ -21,7 +21,7 @@ Requirements are additional to section-order dependencies; evidence does not pro
 std::vector<CKnowledgeFact> lo6rs::serialization::CStreamSectionKnowledge::m_requires
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:94`](../../include/lo6rs/stream/sections.hpp#L94)
+Source: [`include/lo6rs/stream/sections.hpp:136`](../../include/lo6rs/stream/sections.hpp#L136)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_section_knowledge_1a8222cabedfd3fcdccac18f1fc0d59176"></a>
 
@@ -31,7 +31,7 @@ Source: [`include/lo6rs/stream/sections.hpp:94`](../../include/lo6rs/stream/sect
 std::vector<CKnowledgeFact> lo6rs::serialization::CStreamSectionKnowledge::m_provides
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:94`](../../include/lo6rs/stream/sections.hpp#L94)
+Source: [`include/lo6rs/stream/sections.hpp:136`](../../include/lo6rs/stream/sections.hpp#L136)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_section_knowledge_1a4334a336b4393c88217bdcb93de6a7e0"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/stream/sections.hpp:94`](../../include/lo6rs/stream/sect
 std::vector<CKnowledgeKey> lo6rs::serialization::CStreamSectionKnowledge::m_identifies
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:95`](../../include/lo6rs/stream/sections.hpp#L95)
+Source: [`include/lo6rs/stream/sections.hpp:137`](../../include/lo6rs/stream/sections.hpp#L137)
 
 <a name="structlo6rs_1_1serialization_1_1_c_stream_section_knowledge_1a0bb4829e3796d4d7446d2b751730a0fd"></a>
 
@@ -51,4 +51,4 @@ Source: [`include/lo6rs/stream/sections.hpp:95`](../../include/lo6rs/stream/sect
 std::vector<CKnowledgeKey> lo6rs::serialization::CStreamSectionKnowledge::m_verifies
 ```
 
-Source: [`include/lo6rs/stream/sections.hpp:95`](../../include/lo6rs/stream/sections.hpp#L95)
+Source: [`include/lo6rs/stream/sections.hpp:137`](../../include/lo6rs/stream/sections.hpp#L137)

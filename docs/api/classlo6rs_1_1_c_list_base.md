@@ -105,6 +105,28 @@ Source: [`include/lo6rs/lists/base.hpp:64`](../../include/lo6rs/lists/base.hpp#L
 
 Exact ordinary named-list value/tag contract, not a native cast.
 
+<a name="classlo6rs_1_1_c_list_base_1a8042b30e3e6ac8ae1cc70f5d46dbbf16"></a>
+
+### itemNameImpl
+
+```cpp
+virtual CResult< const CName * > lo6rs::CListBase::itemNameImpl(std::int32_t, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/lists/base.hpp:69`](../../include/lo6rs/lists/base.hpp#L69)
+
+Checked named access is opt-in; legacy application lists are not silently invoked through their throwing virtual operations.
+
+<a name="classlo6rs_1_1_c_list_base_1a0d28c829b52b4dd144c7494d2b400eaf"></a>
+
+### findIdImpl
+
+```cpp
+virtual CResult< std::int32_t > lo6rs::CListBase::findIdImpl(std::string_view, bool, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/lists/base.hpp:73`](../../include/lo6rs/lists/base.hpp#L73)
+
 <a name="classlo6rs_1_1_c_list_base_1aee1e56c5bbaf1a31f39d567013981d94"></a>
 
 ### itemName
@@ -113,7 +135,7 @@ Exact ordinary named-list value/tag contract, not a native cast.
 virtual const CName & lo6rs::CListBase::itemName(std::int32_t) const =0
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:67`](../../include/lo6rs/lists/base.hpp#L67)
+Source: [`include/lo6rs/lists/base.hpp:78`](../../include/lo6rs/lists/base.hpp#L78)
 
 <a name="classlo6rs_1_1_c_list_base_1a819eb5c6901a2d3218a16c16f1f6b012"></a>
 
@@ -123,7 +145,7 @@ Source: [`include/lo6rs/lists/base.hpp:67`](../../include/lo6rs/lists/base.hpp#L
 virtual std::int32_t lo6rs::CListBase::findId(std::string_view, bool human_bool=false) const =0
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:68`](../../include/lo6rs/lists/base.hpp#L68)
+Source: [`include/lo6rs/lists/base.hpp:79`](../../include/lo6rs/lists/base.hpp#L79)
 
 <a name="classlo6rs_1_1_c_list_base_1a2d771de9f631876b00bb5ded6106e752"></a>
 
@@ -133,4 +155,4 @@ Source: [`include/lo6rs/lists/base.hpp:68`](../../include/lo6rs/lists/base.hpp#L
 virtual std::int32_t lo6rs::CListBase::insertValue(CName, const memory::any &)
 ```
 
-Source: [`include/lo6rs/lists/base.hpp:69`](../../include/lo6rs/lists/base.hpp#L69)
+Source: [`include/lo6rs/lists/base.hpp:80`](../../include/lo6rs/lists/base.hpp#L80)

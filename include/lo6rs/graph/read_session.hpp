@@ -560,6 +560,7 @@ public:
     }
 #if LO6RS_HAS_EXCEPTIONS
     /// Transitional adapter: preserve historical factory and nested rollback exceptions.
+    /// @exceptionsonly
     static CObjectGraph reconstruct(std::istream& source, const CFormat& format,
                                     const CContext& options, CGraphOperationPlan plan) {
         CGraphReadSession session(format, options, plan);

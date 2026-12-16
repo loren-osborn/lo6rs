@@ -74,6 +74,7 @@ public:
                        limits);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CDictionaryContract(std::string scope, std::shared_ptr<const Codec> codec_ptr,
                         std::shared_ptr<const CStreamDigest> digest_ptr,
                         const CContext& limits = {})
@@ -138,27 +139,33 @@ public:
         return m_pCodec->decodeImpl(bytes, m_limits, ctx);
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     void validate(const CWireDictionaryToken& token) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(validateImpl(token, ctx));
     }
+    /// @exceptionsonly
     void requireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(requireSameImpl(expected, supplied, ctx));
     }
+    /// @exceptionsonly
     CWireDictionaryToken evidence(const Mapping& mapping) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(evidenceImpl(mapping, ctx));
     }
+    /// @exceptionsonly
     bool matches(const CWireDictionaryToken& token, const Mapping& mapping) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(matchesImpl(token, mapping, ctx));
     }
+    /// @exceptionsonly
     std::string encode(const Mapping& mapping) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(encodeImpl(mapping, ctx));
     }
+    /// @exceptionsonly
     Mapping decode(std::string_view bytes) const {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(decodeImpl(bytes, ctx));
@@ -222,6 +229,7 @@ public:
                         ::lo6rs::detail::take_fresh_success(std::move(token))));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CDictionaryAuthority(Contract contract, Mapping mapping)
         : m_contract(std::move(contract)), m_mapping(std::move(mapping)),
           m_token(m_contract.evidence(m_mapping)) {}
@@ -287,18 +295,22 @@ public:
         return &m_mapping;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryToken offer() {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(offerImpl(ctx));
     }
+    /// @exceptionsonly
     std::optional<CWireDictionaryTransfer> respond(const CWireDictionaryReply& reply) {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(respondImpl(reply, ctx));
     }
+    /// @exceptionsonly
     void confirm(const CWireDictionaryConfirmation& confirmation) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(confirmImpl(confirmation, ctx));
     }
+    /// @exceptionsonly
     const Mapping& mapping() const {
         CCallStackDebugContext ctx;
         return *detail::legacy_result_value(mappingImpl(ctx));
@@ -334,6 +346,7 @@ public:
             new Derived(CValidated{}, std::move(contract), std::move(candidate)));
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     explicit CDictionaryReceiver(Contract contract, std::optional<Mapping> candidate = std::nullopt)
         : CDictionaryReceiver(CValidated{}, std::move(contract), std::move(candidate)) {
         if (m_mapping)
@@ -401,14 +414,17 @@ public:
         return &*m_mapping;
     }
 #if LO6RS_HAS_EXCEPTIONS
+    /// @exceptionsonly
     CWireDictionaryReply answer(const CWireDictionaryToken& offer) {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(answerImpl(offer, ctx));
     }
+    /// @exceptionsonly
     CWireDictionaryConfirmation accept(const CWireDictionaryTransfer& transfer) {
         CCallStackDebugContext ctx;
         return detail::legacy_result_value(acceptImpl(transfer, ctx));
     }
+    /// @exceptionsonly
     const Mapping& mapping() const {
         CCallStackDebugContext ctx;
         return *detail::legacy_result_value(mappingImpl(ctx));
@@ -447,6 +463,7 @@ provider_impl(std::shared_ptr<const Endpoint> endpoint_ptr, CCallStackDebugConte
     });
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 template <class Entry, class Endpoint>
 std::function<std::optional<memory::Vector<Entry>>(const CContext&)>
 provider(std::shared_ptr<const Endpoint> endpoint_ptr) {
@@ -469,11 +486,13 @@ negotiated_string_dictionary_provider_impl(std::shared_ptr<const Endpoint> endpo
     return wire_detail::provider_impl<std::string>(std::move(endpoint_ptr), ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
     std::shared_ptr<const CWireStringDictionaryAuthority> endpoint_ptr) {
     return wire_detail::provider<std::string>(std::move(endpoint_ptr));
 }
 /// Receiver-side equivalent of the authoritative external dictionary provider.
+/// @exceptionsonly
 inline CExternalStringDictionaryProvider negotiated_string_dictionary_provider(
     std::shared_ptr<const CWireStringDictionaryReceiver> endpoint_ptr) {
     return wire_detail::provider<std::string>(std::move(endpoint_ptr));

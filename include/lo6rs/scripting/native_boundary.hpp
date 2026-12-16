@@ -81,6 +81,7 @@ inline CResult<CValue> try_from_native_boundary(const CSession& session, const i
 
 #if LO6RS_HAS_EXCEPTIONS
 namespace detail {
+/// @exceptionsonly
 template <class T> T legacy_boundary_value(CResult<T> result) {
     if (const auto* error_ptr = result.getError()) {
         if (error_ptr->code() == ErrorCode::PROPERTY_RANGE_VIOLATION)
@@ -93,11 +94,13 @@ template <class T> T legacy_boundary_value(CResult<T> result) {
     return ::lo6rs::detail::take_fresh_success(std::move(result));
 }
 } // namespace detail
+/// @exceptionsonly
 inline ilcpl::BoundaryValue
 to_native_boundary(const CSession& session, const CValue& value,
                    std::pmr::memory_resource* resource_ptr = memory::resource()) {
     return detail::legacy_boundary_value(try_to_native_boundary(session, value, resource_ptr));
 }
+/// @exceptionsonly
 inline CValue from_native_boundary(const CSession& session, const ilcpl::BoundaryValue& value) {
     return detail::legacy_boundary_value(try_from_native_boundary(session, value));
 }

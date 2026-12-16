@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:204`](../../include/lo6rs/stream/bit_record_values.hpp#L204)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:286`](../../include/lo6rs/stream/bit_record_values.hpp#L286)
 
 ```cpp
 template <class Access, class Factory>
@@ -24,7 +24,7 @@ struct lo6rs::serialization::stream_detail::CBitMember
 std::string lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::m_name
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:205`](../../include/lo6rs/stream/bit_record_values.hpp#L205)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:287`](../../include/lo6rs/stream/bit_record_values.hpp#L287)
 
 <a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1ad92e69b145ad9e9cf76195ee75becb81"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:205`](../../include/lo6rs/s
 Access lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::m_access
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:206`](../../include/lo6rs/stream/bit_record_values.hpp#L206)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:288`](../../include/lo6rs/stream/bit_record_values.hpp#L288)
 
 <a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1a8f7a76388edba4a8e086cf6da1a4d4d8"></a>
 
@@ -44,26 +44,26 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:206`](../../include/lo6rs/s
 Factory lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::m_factory
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:207`](../../include/lo6rs/stream/bit_record_values.hpp#L207)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:289`](../../include/lo6rs/stream/bit_record_values.hpp#L289)
 
-<a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1acafe83fd99cfc6bb899967481ac4b313"></a>
+<a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1a3c5d342656f6f748d343d444685b354c"></a>
 
-### read
-
-```cpp
-template <class Record>
-void lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::read(CStreamBitReader &in, Record &record, const CContext &c) const
-```
-
-Source: [`include/lo6rs/stream/bit_record_values.hpp:209`](../../include/lo6rs/stream/bit_record_values.hpp#L209)
-
-<a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1af56e2ab0323fe1328b0e20769c84d035"></a>
-
-### write
+### readImpl
 
 ```cpp
 template <class Record>
-void lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::write(CStreamBitWriter &out, const Record &record, const CContext &c) const
+RecordStatus lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::readImpl(CStreamBitReader &in, Record &record, const CContext &c, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:218`](../../include/lo6rs/stream/bit_record_values.hpp#L218)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:291`](../../include/lo6rs/stream/bit_record_values.hpp#L291)
+
+<a name="structlo6rs_1_1serialization_1_1stream__detail_1_1_c_bit_member_1a419628b0fb8b6656aa32108693ec5ef9"></a>
+
+### writeImpl
+
+```cpp
+template <class Record>
+RecordStatus lo6rs::serialization::stream_detail::CBitMember< Access, Factory >::writeImpl(CStreamBitWriter &out, const Record &record, const CContext &c, CCallStackDebugContext &ctx) const
+```
+
+Source: [`include/lo6rs/stream/bit_record_values.hpp:303`](../../include/lo6rs/stream/bit_record_values.hpp#L303)

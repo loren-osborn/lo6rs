@@ -10,12 +10,6 @@ Source: [`include/lo6rs/reflection/macros.hpp`](../../include/lo6rs/reflection/m
 
 Native class declaration/registration and generated bridge macros.
 
-## Related declarations
-
-- Class: [`lo6rs::detail::CNativeClassBuildGuard`](structlo6rs_1_1detail_1_1_c_native_class_build_guard.md)
-- Namespace: [`lo6rs`](namespacelo6rs.md)
-- Namespace: [`lo6rs::detail`](namespacelo6rs_1_1detail.md)
-
 ## Members
 
 <a name="reflection_2macros_8hpp_1a449b06b9f98080827f4eac5de908e33d"></a>
@@ -26,7 +20,7 @@ Native class declaration/registration and generated bridge macros.
 #define LO6RS_DETAIL_JOIN2(a, b) a##b
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:26`](../../include/lo6rs/reflection/macros.hpp#L26)
+Source: [`include/lo6rs/reflection/macros.hpp:10`](../../include/lo6rs/reflection/macros.hpp#L10)
 
 <a name="reflection_2macros_8hpp_1adf97ffc4b1a607e725eebdbe18ccff13"></a>
 
@@ -36,7 +30,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:26`](../../include/lo6rs/reflectio
 #define LO6RS_DETAIL_JOIN(a, b) LO6RS_DETAIL_JOIN2(a, b)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:27`](../../include/lo6rs/reflection/macros.hpp#L27)
+Source: [`include/lo6rs/reflection/macros.hpp:11`](../../include/lo6rs/reflection/macros.hpp#L11)
 
 <a name="reflection_2macros_8hpp_1a3564b8e34a313483408d69ec6b24ca25"></a>
 
@@ -46,7 +40,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:27`](../../include/lo6rs/reflectio
 #define LO6RS_DECLARE_CLASS(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, AUTOMATIC)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:31`](../../include/lo6rs/reflection/macros.hpp#L31)
+Source: [`include/lo6rs/reflection/macros.hpp:15`](../../include/lo6rs/reflection/macros.hpp#L15)
 
 Declare reflected native identity and promise automatically generated bridges.
 
@@ -64,7 +58,7 @@ Declare reflected native identity and promise automatically generated bridges.
 #define LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CUSTOM)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:33`](../../include/lo6rs/reflection/macros.hpp#L33)
+Source: [`include/lo6rs/reflection/macros.hpp:17`](../../include/lo6rs/reflection/macros.hpp#L17)
 
 Declare an exceptional native class whose unknown bridge is supplied out of line.
 
@@ -76,7 +70,7 @@ Declare an exceptional native class whose unknown bridge is supplied out of line
 #define LO6RS_DECLARE_CLASS_NO_BRIDGES(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, DISABLED)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:36`](../../include/lo6rs/reflection/macros.hpp#L36)
+Source: [`include/lo6rs/reflection/macros.hpp:20`](../../include/lo6rs/reflection/macros.hpp#L20)
 
 Opt out of generated bridges. Such non-final classes cannot be explicit permissive bases.
 
@@ -89,21 +83,18 @@ Opt out of generated bridges. Such non-final classes cannot be explicit permissi
     using Lo6rsSelf = CLASS;                                                                       \
     using Lo6rsParent = PARENT;                                                                    \
     static constexpr auto LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::CONTRACT; \
-    static const ::lo6rs::CClassInfo& GetStaticClassInfo() {                                          \
-        return GetStaticClassInfo();                                                                     \
-    }                                                                                              \
-    static const ::lo6rs::CClassInfo& GetStaticClassInfo();                                              \
+    static const ::lo6rs::CClassInfo& GetStaticClassInfo();                                        \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeCustomUnknown();                             \
     static std::unique_ptr<::lo6rs::CObject> lo6rsMakeUnknown() {                                  \
-        return ::lo6rs::detail::make_unknown(GetStaticClassInfo());                                   \
+        return ::lo6rs::detail::make_unknown(GetStaticClassInfo());                                \
     }                                                                                              \
     LO6RS_DECLARE_NATIVE_CAST(CLASS, PARENT);                                                      \
-    const ::lo6rs::CClassInfo& GetClassInfo() const override {                                        \
-        return GetStaticClassInfo();                                                                  \
+    const ::lo6rs::CClassInfo& GetClassInfo() const override {                                     \
+        return GetStaticClassInfo();                                                               \
     }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:38`](../../include/lo6rs/reflection/macros.hpp#L38)
+Source: [`include/lo6rs/reflection/macros.hpp:22`](../../include/lo6rs/reflection/macros.hpp#L22)
 
 <a name="reflection_2macros_8hpp_1ab4b8013af04299b049c818e033930e4a"></a>
 
@@ -113,9 +104,9 @@ Source: [`include/lo6rs/reflection/macros.hpp:38`](../../include/lo6rs/reflectio
 #define LO6RS_BEGIN_CLASS(CLASS, HUMAN) LO6RS_BEGIN_CLASS_NAMED(CLASS, #CLASS, HUMAN)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:58`](../../include/lo6rs/reflection/macros.hpp#L58)
+Source: [`include/lo6rs/reflection/macros.hpp:39`](../../include/lo6rs/reflection/macros.hpp#L39)
 
-Begin the first-use descriptor builder\_ptr; initializes the parent first.
+Publish the normal class identity before resolving its parent or properties.
 
 Pair with a class terminator in exactly one implementation translation unit.
 
@@ -129,22 +120,22 @@ Pair with a class terminator in exactly one implementation translation unit.
 
 ```cpp
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN) namespace {                                                                                    \
-[[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,                         \
-                                                     __COUNTER__) = &CLASS::GetStaticClassInfo();    \
+[[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_registrar_, __COUNTER__) =                 \
+    ((void)CLASS::GetStaticClassInfo(), true);                                                 \
 }                                                                                              \
-const ::lo6rs::CClassInfo& CLASS::GetStaticClassInfo() {                                             \
+const ::lo6rs::CClassInfo& CLASS::GetStaticClassInfo() {                                       \
     std::lock_guard lock(::lo6rs::detail::native_class_build_mutex());                         \
-    static std::unique_ptr<::lo6rs::CClassInfo> owner_ptr;                                     \
-    static ::lo6rs::CClassInfo* info_ptr = nullptr;                                            \
+    static std::unique_ptr<::lo6rs::CNormalClassInfo> owner_ptr;                               \
+    static ::lo6rs::CNormalClassInfo* info_ptr = nullptr;                                      \
     if (info_ptr)                                                                              \
         return *info_ptr;                                                                      \
-    auto builder_ptr = std::make_unique<::lo6rs::CClassInfo>(                                  \
-        ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::GetStaticClassInfo());                 \
     ::lo6rs::detail::CNativeClassBuildGuard guard{info_ptr};                                   \
-    info_ptr = builder_ptr.get();
+    auto builder_ptr = std::make_unique<::lo6rs::CNormalClassInfo>(                            \
+        &info_ptr, ::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsParent::GetStaticClassInfo,      \
+        &CLASS::GetStaticClassInfo);
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:59`](../../include/lo6rs/reflection/macros.hpp#L59)
+Source: [`include/lo6rs/reflection/macros.hpp:40`](../../include/lo6rs/reflection/macros.hpp#L40)
 
 <a name="reflection_2macros_8hpp_1af9d1ed0aeb7713019225d4dd1f118c73"></a>
 
@@ -155,7 +146,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:59`](../../include/lo6rs/reflectio
                          (__VA_ARGS__), (PRESENTATION))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:75`](../../include/lo6rs/reflection/macros.hpp#L75)
+Source: [`include/lo6rs/reflection/macros.hpp:56`](../../include/lo6rs/reflection/macros.hpp#L56)
 
 Register a property with independent native and persistent names.
 
@@ -167,7 +158,7 @@ Register a property with independent native and persistent names.
 #define LO6RS_PRESENTED_PROPERTY(MEMBER, HUMAN, PRESENTATION, ...) LO6RS_PRESENTED_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, PRESENTATION, __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:79`](../../include/lo6rs/reflection/macros.hpp#L79)
+Source: [`include/lo6rs/reflection/macros.hpp:60`](../../include/lo6rs/reflection/macros.hpp#L60)
 
 Register a property with an explicit PropertyPresentation policy, not native constness.
 
@@ -179,7 +170,7 @@ Register a property with an explicit PropertyPresentation policy, not native con
 #define LO6RS_PROPERTY_NAMED(MEMBER, PROGRAMMATIC, HUMAN, ...) builder_ptr->addProperty(::lo6rs::CName{PROGRAMMATIC, HUMAN}, &Lo6rsSelf::MEMBER, (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:82`](../../include/lo6rs/reflection/macros.hpp#L82)
+Source: [`include/lo6rs/reflection/macros.hpp:63`](../../include/lo6rs/reflection/macros.hpp#L63)
 
 Register a native member with a persistent name independent of its C++ identifier.
 
@@ -191,7 +182,7 @@ Register a native member with a persistent name independent of its C++ identifie
 #define LO6RS_PROPERTY(MEMBER, HUMAN, ...) LO6RS_PROPERTY_NAMED(MEMBER, #MEMBER, HUMAN, __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:86`](../../include/lo6rs/reflection/macros.hpp#L86)
+Source: [`include/lo6rs/reflection/macros.hpp:67`](../../include/lo6rs/reflection/macros.hpp#L67)
 
 Register a native pointer-to-member and a semantic descriptor of its exact type.
 
@@ -205,11 +196,11 @@ The descriptor controls reflected operations, not direct C++ assignment.
 #define LO6RS_PROPERTY_CONSTRAINT(MEMBER, ...) builder_ptr->addPropertyConstraint<decltype(Lo6rsSelf::MEMBER)>(#MEMBER, (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:89`](../../include/lo6rs/reflection/macros.hpp#L89)
+Source: [`include/lo6rs/reflection/macros.hpp:71`](../../include/lo6rs/reflection/macros.hpp#L71)
 
 Attach a property-local validator to a previously declared native member.
 
-The callback takes a const reference to the native value and throws on rejection.
+The result callback takes a const native value reference and active diagnostic context; the legacy one-argument callback throws on rejection.
 
 <a name="reflection_2macros_8hpp_1a13a896d2fca0fcdacd5bcf95d247ce8b"></a>
 
@@ -219,7 +210,7 @@ The callback takes a const reference to the native value and throws on rejection
 #define LO6RS_PROPERTY_FIELD_TYPE(MEMBER, ...) builder_ptr->setPropertyFieldType(#MEMBER, (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:92`](../../include/lo6rs/reflection/macros.hpp#L92)
+Source: [`include/lo6rs/reflection/macros.hpp:74`](../../include/lo6rs/reflection/macros.hpp#L74)
 
 Bind an ordinary reflected field's physical codec without changing its semantic type.
 
@@ -231,7 +222,7 @@ Bind an ordinary reflected field's physical codec without changing its semantic 
 #define LO6RS_PROPERTY_INTERACTION_TYPE(MEMBER, ...) builder_ptr->setPropertyInteractionType(#MEMBER, (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:95`](../../include/lo6rs/reflection/macros.hpp#L95)
+Source: [`include/lo6rs/reflection/macros.hpp:77`](../../include/lo6rs/reflection/macros.hpp#L77)
 
 Bind a native property's editor and rich-script value view independently of persistence.
 
@@ -243,7 +234,7 @@ Bind a native property's editor and rich-script value view independently of pers
 #define LO6RS_METHOD(MEMBER, HUMAN, ...) builder_ptr->addMethod(::lo6rs::CName{#MEMBER, HUMAN}, &Lo6rsSelf::MEMBER, __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:99`](../../include/lo6rs/reflection/macros.hpp#L99)
+Source: [`include/lo6rs/reflection/macros.hpp:81`](../../include/lo6rs/reflection/macros.hpp#L81)
 
 Register a native method with its result descriptor and optional named parameters.
 
@@ -257,7 +248,7 @@ Use LO6RS\_METHOD\_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...) builder_ptr->addMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:101`](../../include/lo6rs/reflection/macros.hpp#L101)
+Source: [`include/lo6rs/reflection/macros.hpp:83`](../../include/lo6rs/reflection/macros.hpp#L83)
 
 <a name="reflection_2macros_8hpp_1a82e6fb6f2a541572adf0e230c4dc495a"></a>
 
@@ -267,7 +258,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:101`](../../include/lo6rs/reflecti
 #define LO6RS_NATIVE_METHOD(MEMBER, HUMAN, ...) LO6RS_NATIVE_METHOD_NAMED(#MEMBER, HUMAN, &Lo6rsSelf::MEMBER __VA_OPT__(, ) __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:104`](../../include/lo6rs/reflection/macros.hpp#L104)
+Source: [`include/lo6rs/reflection/macros.hpp:86`](../../include/lo6rs/reflection/macros.hpp#L86)
 
 Register an invocation-only member without manufacturing a serialization type.
 
@@ -280,7 +271,7 @@ Register an invocation-only member without manufacturing a serialization type.
                              (POINTER)__VA_OPT__(, ) __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:106`](../../include/lo6rs/reflection/macros.hpp#L106)
+Source: [`include/lo6rs/reflection/macros.hpp:88`](../../include/lo6rs/reflection/macros.hpp#L88)
 
 <a name="reflection_2macros_8hpp_1a82ab4731b737fc99c29979be06b51730"></a>
 
@@ -290,7 +281,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:106`](../../include/lo6rs/reflecti
 #define LO6RS_PROFILE(PROGRAMMATIC, HUMAN, ...) builder_ptr->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:110`](../../include/lo6rs/reflection/macros.hpp#L110)
+Source: [`include/lo6rs/reflection/macros.hpp:92`](../../include/lo6rs/reflection/macros.hpp#L92)
 
 Register an explicit historical field profile; it does not replace the native schema.
 
@@ -303,7 +294,7 @@ Register an explicit historical field profile; it does not replace the native sc
                         ::lo6rs::CName{CLASS_PROGRAMMATIC, CLASS_HUMAN})
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:112`](../../include/lo6rs/reflection/macros.hpp#L112)
+Source: [`include/lo6rs/reflection/macros.hpp:94`](../../include/lo6rs/reflection/macros.hpp#L94)
 
 <a name="reflection_2macros_8hpp_1a84349fa8104696d2a16374c2ce30863e"></a>
 
@@ -313,7 +304,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:112`](../../include/lo6rs/reflecti
 #define LO6RS_CLASS_METADATA(KEY, ...) builder_ptr->addMetadata((KEY), (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:115`](../../include/lo6rs/reflection/macros.hpp#L115)
+Source: [`include/lo6rs/reflection/macros.hpp:97`](../../include/lo6rs/reflection/macros.hpp#L97)
 
 <a name="reflection_2macros_8hpp_1ab2cd205363e03f31da23b636ece2d122"></a>
 
@@ -323,7 +314,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:115`](../../include/lo6rs/reflecti
 #define LO6RS_PROPERTY_METADATA_NAMED(PROGRAMMATIC, KEY, ...) builder_ptr->addPropertyMetadata((PROGRAMMATIC), (KEY), (__VA_ARGS__))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:116`](../../include/lo6rs/reflection/macros.hpp#L116)
+Source: [`include/lo6rs/reflection/macros.hpp:98`](../../include/lo6rs/reflection/macros.hpp#L98)
 
 <a name="reflection_2macros_8hpp_1acdf46ea7287ccb071804ff4c44b1aeb6"></a>
 
@@ -333,7 +324,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:116`](../../include/lo6rs/reflecti
 #define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...) LO6RS_PROPERTY_METADATA_NAMED(#MEMBER, KEY, __VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:118`](../../include/lo6rs/reflection/macros.hpp#L118)
+Source: [`include/lo6rs/reflection/macros.hpp:100`](../../include/lo6rs/reflection/macros.hpp#L100)
 
 <a name="reflection_2macros_8hpp_1a90539471c17548da223955cbd084af6d"></a>
 
@@ -343,7 +334,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:118`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_PROBE(...) , 1
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:122`](../../include/lo6rs/reflection/macros.hpp#L122)
+Source: [`include/lo6rs/reflection/macros.hpp:104`](../../include/lo6rs/reflection/macros.hpp#L104)
 
 <a name="reflection_2macros_8hpp_1a8ca9f523e9ae5e004fc96db690f53edb"></a>
 
@@ -353,7 +344,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:122`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_PRESENT_I(_0, _1, ...) _1
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:123`](../../include/lo6rs/reflection/macros.hpp#L123)
+Source: [`include/lo6rs/reflection/macros.hpp:105`](../../include/lo6rs/reflection/macros.hpp#L105)
 
 <a name="reflection_2macros_8hpp_1abb52bf3036fbfde43047dfb7d9eb92ea"></a>
 
@@ -363,7 +354,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:123`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_PRESENT(...) LO6RS_DETAIL_METHOD_PRESENT_I(__VA_ARGS__, 0)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:124`](../../include/lo6rs/reflection/macros.hpp#L124)
+Source: [`include/lo6rs/reflection/macros.hpp:106`](../../include/lo6rs/reflection/macros.hpp#L106)
 
 <a name="reflection_2macros_8hpp_1a6e942935e4b64e53f974b854c8f3a79a"></a>
 
@@ -373,7 +364,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:124`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_HAS_METHODS LO6RS_DETAIL_METHOD_PRESENT(DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_PROBE))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:125`](../../include/lo6rs/reflection/macros.hpp#L125)
+Source: [`include/lo6rs/reflection/macros.hpp:107`](../../include/lo6rs/reflection/macros.hpp#L107)
 
 <a name="reflection_2macros_8hpp_1a8d99a3a20f072803e269ea8060da3971"></a>
 
@@ -383,7 +374,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:125`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_UNPAREN(...) __VA_ARGS__
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:127`](../../include/lo6rs/reflection/macros.hpp#L127)
+Source: [`include/lo6rs/reflection/macros.hpp:109`](../../include/lo6rs/reflection/macros.hpp#L109)
 
 <a name="reflection_2macros_8hpp_1a399549f91a8000ac1c3b97d814868f22"></a>
 
@@ -393,7 +384,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:127`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_RUNTIME_METHOD_required , 1
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:131`](../../include/lo6rs/reflection/macros.hpp#L131)
+Source: [`include/lo6rs/reflection/macros.hpp:113`](../../include/lo6rs/reflection/macros.hpp#L113)
 
 <a name="reflection_2macros_8hpp_1a26d0eb6cb10db406262d67f2cccb7583"></a>
 
@@ -403,7 +394,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:131`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed , 2
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:132`](../../include/lo6rs/reflection/macros.hpp#L132)
+Source: [`include/lo6rs/reflection/macros.hpp:114`](../../include/lo6rs/reflection/macros.hpp#L114)
 
 <a name="reflection_2macros_8hpp_1adb232eace95ee872de41e3a244f75f45"></a>
 
@@ -413,7 +404,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:132`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_RUNTIME_POLICY(POLICY) LO6RS_DETAIL_METHOD_PRESENT(LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY))
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:133`](../../include/lo6rs/reflection/macros.hpp#L133)
+Source: [`include/lo6rs/reflection/macros.hpp:115`](../../include/lo6rs/reflection/macros.hpp#L115)
 
 <a name="reflection_2macros_8hpp_1a4957cd8a9b24285239538e0d07b27f2d"></a>
 
@@ -434,7 +425,7 @@ builder_ptr->markRuntimeExtensible(KEY,                                         
                                        : ::lo6rs::detail::RuntimeOverride_required);
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:136`](../../include/lo6rs/reflection/macros.hpp#L136)
+Source: [`include/lo6rs/reflection/macros.hpp:118`](../../include/lo6rs/reflection/macros.hpp#L118)
 
 <a name="reflection_2macros_8hpp_1a5d7edfaadc01a40fe1894cf783968d7f"></a>
 
@@ -444,7 +435,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:136`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) RESULT METHOD PARAMS QUAL override FALLBACK
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:150`](../../include/lo6rs/reflection/macros.hpp#L150)
+Source: [`include/lo6rs/reflection/macros.hpp:132`](../../include/lo6rs/reflection/macros.hpp#L132)
 
 <a name="reflection_2macros_8hpp_1a0539c4aa5a28409b06163b7be8330848"></a>
 
@@ -455,7 +446,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:150`](../../include/lo6rs/reflecti
                   LO6RS_DETAIL_RUNTIME_POLICY(POLICY))(__VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:154`](../../include/lo6rs/reflection/macros.hpp#L154)
+Source: [`include/lo6rs/reflection/macros.hpp:136`](../../include/lo6rs/reflection/macros.hpp#L136)
 
 <a name="reflection_2macros_8hpp_1aa3d80084cd8cd50d68a375f4e44f5d6f"></a>
 
@@ -466,7 +457,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:154`](../../include/lo6rs/reflecti
     ::lo6rs::CObjectView(*this), KEY, {LO6RS_DETAIL_UNPAREN ARGS});
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:157`](../../include/lo6rs/reflection/macros.hpp#L157)
+Source: [`include/lo6rs/reflection/macros.hpp:139`](../../include/lo6rs/reflection/macros.hpp#L139)
 
 <a name="reflection_2macros_8hpp_1a36707de24972bbcef418975a2fc84cf9"></a>
 
@@ -478,7 +469,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:157`](../../include/lo6rs/reflecti
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:161`](../../include/lo6rs/reflection/macros.hpp#L161)
+Source: [`include/lo6rs/reflection/macros.hpp:143`](../../include/lo6rs/reflection/macros.hpp#L143)
 
 <a name="reflection_2macros_8hpp_1a3a254474ef13566c4d4668f84052e0f4"></a>
 
@@ -494,7 +485,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:161`](../../include/lo6rs/reflecti
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:166`](../../include/lo6rs/reflection/macros.hpp#L166)
+Source: [`include/lo6rs/reflection/macros.hpp:148`](../../include/lo6rs/reflection/macros.hpp#L148)
 
 <a name="reflection_2macros_8hpp_1a0046dae68add5258b5a8b80963331ef7"></a>
 
@@ -504,7 +495,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:166`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_RUNTIME_METHOD_0(...) LO6RS_DETAIL_RUNTIME_METHOD_1(__VA_ARGS__)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:176`](../../include/lo6rs/reflection/macros.hpp#L176)
+Source: [`include/lo6rs/reflection/macros.hpp:158`](../../include/lo6rs/reflection/macros.hpp#L158)
 
 <a name="reflection_2macros_8hpp_1ad8378d0314645ece8c0196942c9c57da"></a>
 
@@ -538,7 +529,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:176`](../../include/lo6rs/reflecti
 };
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:182`](../../include/lo6rs/reflection/macros.hpp#L182)
+Source: [`include/lo6rs/reflection/macros.hpp:164`](../../include/lo6rs/reflection/macros.hpp#L164)
 
 Publish a header-visible virtual signature list for generated descendant bridges.
 
@@ -552,7 +543,7 @@ Place at global namespace scope after CLASS is declared. LIST is expanded here, 
 #define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<Lo6rsSelf>(*builder_ptr);
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:208`](../../include/lo6rs/reflection/macros.hpp#L208)
+Source: [`include/lo6rs/reflection/macros.hpp:190`](../../include/lo6rs/reflection/macros.hpp#L190)
 
 <a name="reflection_2macros_8hpp_1a6ff4f9c952392602793750f5e834fbc4"></a>
 
@@ -569,6 +560,9 @@ Source: [`include/lo6rs/reflection/macros.hpp:208`](../../include/lo6rs/reflecti
         using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                        \
         using RuntimeParent = typename Layers::CRuntime;                                       \
         struct CUnknownInternal : Layers::CUnknown {                                           \
+            ::lo6rs::detail::CNativeClassId nativeExactClass() const noexcept override {       \
+                return ::lo6rs::detail::native_class_id<CUnknownInternal>();                   \
+            }                                                                                  \
             DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
         };                                                                                     \
         struct CRuntimeDefinedInternal : RuntimeParent {                                       \
@@ -586,7 +580,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:208`](../../include/lo6rs/reflecti
 }.template operator()<Lo6rsSelf>();
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:211`](../../include/lo6rs/reflection/macros.hpp#L211)
+Source: [`include/lo6rs/reflection/macros.hpp:193`](../../include/lo6rs/reflection/macros.hpp#L193)
 
 <a name="reflection_2macros_8hpp_1a293ac842257c1c7f92e968d19fe2fc35"></a>
 
@@ -596,7 +590,7 @@ Source: [`include/lo6rs/reflection/macros.hpp:211`](../../include/lo6rs/reflecti
 #define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) KEY,
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:238`](../../include/lo6rs/reflection/macros.hpp#L238)
+Source: [`include/lo6rs/reflection/macros.hpp:223`](../../include/lo6rs/reflection/macros.hpp#L223)
 
 <a name="reflection_2macros_8hpp_1ae54d8011481c3d46e6a3560eeaa785bf"></a>
 
@@ -608,7 +602,7 @@ LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()           
     LO6RS_DETAIL_END_CLASS(false)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:243`](../../include/lo6rs/reflection/macros.hpp#L243)
+Source: [`include/lo6rs/reflection/macros.hpp:228`](../../include/lo6rs/reflection/macros.hpp#L228)
 
 Finish registration and generate native bridges from the scoped method list, if any.
 
@@ -626,7 +620,7 @@ builder_ptr->markRecoveryOnly();                                                
 LO6RS_DETAIL_END_CLASS(true)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:248`](../../include/lo6rs/reflection/macros.hpp#L248)
+Source: [`include/lo6rs/reflection/macros.hpp:233`](../../include/lo6rs/reflection/macros.hpp#L233)
 
 Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 
@@ -643,7 +637,7 @@ return *info_ptr;                                                               
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:254`](../../include/lo6rs/reflection/macros.hpp#L254)
+Source: [`include/lo6rs/reflection/macros.hpp:239`](../../include/lo6rs/reflection/macros.hpp#L239)
 
 <a name="reflection_2macros_8hpp_1a6779c2a4678479a73dc3618112e372f0"></a>
 
@@ -651,12 +645,12 @@ Source: [`include/lo6rs/reflection/macros.hpp:254`](../../include/lo6rs/reflecti
 
 ```cpp
 #define LO6RS_LINK_CLASS(CLASS) namespace {                                                                                    \
-[[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
-                                                     __COUNTER__) = &CLASS::GetStaticClassInfo();    \
+[[maybe_unused]] const bool                                                                    \
+    LO6RS_DETAIL_JOIN(lo6rs_anchor_, __COUNTER__) = ((void)CLASS::GetStaticClassInfo(), true); \
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:263`](../../include/lo6rs/reflection/macros.hpp#L263)
+Source: [`include/lo6rs/reflection/macros.hpp:248`](../../include/lo6rs/reflection/macros.hpp#L248)
 
 Explicit archive anchor when a class's translation unit would otherwise be discarded by a static-library linker.
 
@@ -676,14 +670,14 @@ Place once at namespace scope.
 }                                                                                              \
 namespace {                                                                                    \
 [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __COUNTER__) = [] {     \
-    ::lo6rs::detail::unknown_factories().emplace_back(&BASE::GetStaticClassInfo,                  \
+    ::lo6rs::detail::unknown_factories().emplace_back(&BASE::GetStaticClassInfo,               \
                                                       &BASE::lo6rsMakeCustomUnknown);          \
     return true;                                                                               \
 }();                                                                                           \
 }
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:273`](../../include/lo6rs/reflection/macros.hpp#L273)
+Source: [`include/lo6rs/reflection/macros.hpp:258`](../../include/lo6rs/reflection/macros.hpp#L258)
 
 Exceptional factories provide an out-of-line symbol.
 
@@ -701,7 +695,7 @@ LO6RS_BEGIN_CLASS_NAMED(PLACEHOLDER, PROGRAMMATIC, HUMAN)                       
 LO6RS_END_UNKNOWN_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:289`](../../include/lo6rs/reflection/macros.hpp#L289)
+Source: [`include/lo6rs/reflection/macros.hpp:274`](../../include/lo6rs/reflection/macros.hpp#L274)
 
 Define a recovery-only placeholder while preserving its explicit wire identity.
 
@@ -713,6 +707,6 @@ Define a recovery-only placeholder while preserving its explicit wire identity.
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN) LO6RS_DEFINE_UNKNOWN_OBJECT_NAMED(BASE, PLACEHOLDER, #PLACEHOLDER, HUMAN)
 ```
 
-Source: [`include/lo6rs/reflection/macros.hpp:297`](../../include/lo6rs/reflection/macros.hpp#L297)
+Source: [`include/lo6rs/reflection/macros.hpp:282`](../../include/lo6rs/reflection/macros.hpp#L282)
 
 Compatibility convenience: the native placeholder name is its wire name.

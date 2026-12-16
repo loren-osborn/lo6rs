@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:189`](../../include/lo6rs/physical/declarations.hpp#L189)
+Source: [`include/lo6rs/physical/declarations.hpp:198`](../../include/lo6rs/physical/declarations.hpp#L198)
 
 Structural Binary choices applied before individual component bindings.
 
@@ -16,6 +16,36 @@ Structural Binary choices applied before individual component bindings.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a69a532b66a92baab3be07314e5e6a5f7"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBinaryLayoutDefinition::Lo6rsSelf = CPhysicalBinaryLayoutDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1af6da5924f36e07a5f96a1853a323294e"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalBinaryLayoutDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a1c394ba3759b38bc6a7529ce0b2d6c18"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalBinaryLayoutDefinition::Lo6rsNativeCastSelf = CPhysicalBinaryLayoutDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1ae46580ab7136c00a885e96a1721d6429"></a>
 
 ### m\_magic
@@ -24,7 +54,7 @@ Structural Binary choices applied before individual component bindings.
 std::string lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_magic = "LO6B"
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:190`](../../include/lo6rs/physical/declarations.hpp#L190)
+Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/physical/declarations.hpp#L199)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a56e5122397cbf6fef1228a9b02905706"></a>
 
@@ -35,7 +65,7 @@ std::vector<BinarySection> lo6rs::serialization::CPhysicalBinaryLayoutDefinition
                                           BinarySection::OBJECTS}
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:191`](../../include/lo6rs/physical/declarations.hpp#L191)
+Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1ae142066ffbbe26959ec0be547130dacf"></a>
 
@@ -45,7 +75,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:191`](../../include/lo6rs/phys
 StringRepresentation lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_strings = StringRepresentation::DICTIONARY
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:193`](../../include/lo6rs/physical/declarations.hpp#L193)
+Source: [`include/lo6rs/physical/declarations.hpp:202`](../../include/lo6rs/physical/declarations.hpp#L202)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a67ba6578e36b40780b6c84d4dac0ac71"></a>
 
@@ -55,7 +85,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:193`](../../include/lo6rs/phys
 BinaryOffsetEncoding lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_stringOffsets = BinaryOffsetEncoding::FIXED32
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:194`](../../include/lo6rs/physical/declarations.hpp#L194)
+Source: [`include/lo6rs/physical/declarations.hpp:203`](../../include/lo6rs/physical/declarations.hpp#L203)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a02b38c17eff361cec4aa1cc711cd4985"></a>
 
@@ -65,7 +95,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:194`](../../include/lo6rs/phys
 BinaryReferenceEncoding lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_references = BinaryReferenceEncoding::NUMERIC
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/physical/declarations.hpp#L195)
+Source: [`include/lo6rs/physical/declarations.hpp:204`](../../include/lo6rs/physical/declarations.hpp#L204)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1afdb733ddd779a307d30408141d2f4703"></a>
 
@@ -75,7 +105,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:195`](../../include/lo6rs/phys
 BinarySchemaSource lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_schemas = BinarySchemaSource::EMBEDDED
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:196`](../../include/lo6rs/physical/declarations.hpp#L196)
+Source: [`include/lo6rs/physical/declarations.hpp:205`](../../include/lo6rs/physical/declarations.hpp#L205)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1acff97d80b17b3f8923d09c885d5208e0"></a>
 
@@ -85,7 +115,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:196`](../../include/lo6rs/phys
 BinaryFieldFraming lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_framing = BinaryFieldFraming::LENGTH_PREFIXED
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:197`](../../include/lo6rs/physical/declarations.hpp#L197)
+Source: [`include/lo6rs/physical/declarations.hpp:206`](../../include/lo6rs/physical/declarations.hpp#L206)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a6af88c3366fdbea09ae39747ac19f2d4"></a>
 
@@ -95,7 +125,7 @@ Source: [`include/lo6rs/physical/declarations.hpp:197`](../../include/lo6rs/phys
 BinarySchemaEvolution lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_evolution = BinarySchemaEvolution::COMPATIBLE
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:198`](../../include/lo6rs/physical/declarations.hpp#L198)
+Source: [`include/lo6rs/physical/declarations.hpp:207`](../../include/lo6rs/physical/declarations.hpp#L207)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a80d671f2a3d02dcb300fc77c0b93f1af"></a>
 
@@ -105,9 +135,19 @@ Source: [`include/lo6rs/physical/declarations.hpp:198`](../../include/lo6rs/phys
 std::vector<CPhysicalClassVersion> lo6rs::serialization::CPhysicalBinaryLayoutDefinition::m_classVersions
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/physical/declarations.hpp#L199)
+Source: [`include/lo6rs/physical/declarations.hpp:208`](../../include/lo6rs/physical/declarations.hpp#L208)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a82dc5c858eaa5528827b56cf946448ac"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1adeda0c4865f79321a26b579117e65276"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalBinaryLayoutDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a2328b893c73fa5548a41de4d2182c3d3"></a>
 
 ### GetStaticClassInfo
 
@@ -115,14 +155,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:199`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1aaaaab1cbbd91809d350d1fa4274a09ed"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1af2df0ba6d0e167f3a090240e1e2d161c"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBinaryLayoutDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:200`](../../include/lo6rs/physical/declarations.hpp#L200)
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a2a0c8bdf94e9e945d05537f79ce5cd98"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalBinaryLayoutDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1ac5dd9fc95c078e27b21c89c9be549acf"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalBinaryLayoutDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1a8e5e359a8c6ce200769a553a1ec07fcd"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalBinaryLayoutDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_binary_layout_definition_1aec5783cf85d0d9a71d40063f8f234091"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalBinaryLayoutDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:209`](../../include/lo6rs/physical/declarations.hpp#L209)

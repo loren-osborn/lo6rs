@@ -260,11 +260,13 @@ canonical_resource_mapping_impl(std::string_view catalog,
 #if LO6RS_HAS_EXCEPTIONS
 // Transitional adapters: preserve the legacy category while all canonical
 // validation and encoding use one implementation.
+/// @exceptionsonly
 inline std::string canonical_class_dictionary(std::span<const CBinaryClassLayout> classes,
                                               CSchemaFingerprintLimits limits = {}) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(canonical_class_dictionary_impl(classes, limits, context));
 }
+/// @exceptionsonly
 inline std::string canonical_class_description(std::span<const CBinaryClassLayout> classes,
                                                std::size_t index,
                                                CSchemaFingerprintLimits limits = {}) {
@@ -272,16 +274,19 @@ inline std::string canonical_class_description(std::span<const CBinaryClassLayou
     return detail::legacy_result_value(
         canonical_class_description_impl(classes, index, limits, context));
 }
+/// @exceptionsonly
 inline std::string canonical_dynamic_vocabulary(std::span<const CBinaryPropertyLayout> types,
                                                 CSchemaFingerprintLimits limits = {}) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(canonical_dynamic_vocabulary_impl(types, limits, context));
 }
+/// @exceptionsonly
 inline std::string canonical_string_dictionary(std::span<const std::string> entries,
                                                CSchemaFingerprintLimits limits = {}) {
     CCallStackDebugContext context;
     return detail::legacy_result_value(canonical_string_dictionary_impl(entries, limits, context));
 }
+/// @exceptionsonly
 inline std::string canonical_resource_mapping(std::string_view catalog,
                                               std::span<const std::optional<std::string>> entries,
                                               CSchemaFingerprintLimits limits = {}) {

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical/declarations.hpp:130`](../../include/lo6rs/physical/declarations.hpp#L130)
+Source: [`include/lo6rs/physical/declarations.hpp:139`](../../include/lo6rs/physical/declarations.hpp#L139)
 
 Physical byte extent framed by a named length codec.
 
@@ -16,6 +16,36 @@ Physical byte extent framed by a named length codec.
 
 ## Members
 
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a1d492bf56a8ffcf6847108a756f152f9"></a>
+
+### Lo6rsSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalLengthFieldDefinition::Lo6rsSelf = CPhysicalLengthFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a208e4bb74a1e60d4b606800925a250c1"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CPhysicalLengthFieldDefinition::Lo6rsParent = CPhysicalComponentDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1ab787d45906d2541a8ce45598538f9e72"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CPhysicalLengthFieldDefinition::Lo6rsNativeCastSelf = CPhysicalLengthFieldDefinition
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
 <a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1aa776ca38eeab0b564254696beece1fc0"></a>
 
 ### m\_length
@@ -24,9 +54,19 @@ Physical byte extent framed by a named length codec.
 std::string lo6rs::serialization::CPhysicalLengthFieldDefinition::m_length
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:131`](../../include/lo6rs/physical/declarations.hpp#L131)
+Source: [`include/lo6rs/physical/declarations.hpp:140`](../../include/lo6rs/physical/declarations.hpp#L140)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a83bc019f7e8fd9bb22260647a75aea32"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a953ba51b4225a3ce0799c977abb1234c"></a>
+
+### LO6RS\_BRIDGE\_CONTRACT
+
+```cpp
+auto lo6rs::serialization::CPhysicalLengthFieldDefinition::LO6RS_BRIDGE_CONTRACT = ::lo6rs::detail::NativeBridgeContract::DISABLED
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a42ae37f1a43bc48025e86a0846c1f72b"></a>
 
 ### GetStaticClassInfo
 
@@ -34,14 +74,54 @@ Source: [`include/lo6rs/physical/declarations.hpp:131`](../../include/lo6rs/phys
 const CClassInfo & lo6rs::serialization::CPhysicalLengthFieldDefinition::GetStaticClassInfo()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:132`](../../include/lo6rs/physical/declarations.hpp#L132)
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
 
-<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1aed101b4d1164663622acb12d6e6fdada"></a>
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1ab8c4c0bd93501593aab0974445ee9855"></a>
 
-### GetStaticClassInfo
+### lo6rsMakeCustomUnknown
 
 ```cpp
-static const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalLengthFieldDefinition::GetStaticClassInfo()
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalLengthFieldDefinition::lo6rsMakeCustomUnknown()
 ```
 
-Source: [`include/lo6rs/physical/declarations.hpp:132`](../../include/lo6rs/physical/declarations.hpp#L132)
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a8ba2d9d37fd79d40e07bc74e61a3791c"></a>
+
+### lo6rsMakeUnknown
+
+```cpp
+static std::unique_ptr<::lo6rs::CObject > lo6rs::serialization::CPhysicalLengthFieldDefinition::lo6rsMakeUnknown()
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1a9bcd69d873813f1b5ebb2adc83b0c591"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CPhysicalLengthFieldDefinition::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1ac5bf7648e3534c835948c3ff69d11266"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CPhysicalLengthFieldDefinition::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)
+
+<a name="structlo6rs_1_1serialization_1_1_c_physical_length_field_definition_1ac497a3df941e83763fb5b63701fd060a"></a>
+
+### GetClassInfo
+
+```cpp
+const ::lo6rs::CClassInfo & lo6rs::serialization::CPhysicalLengthFieldDefinition::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/physical/declarations.hpp:141`](../../include/lo6rs/physical/declarations.hpp#L141)

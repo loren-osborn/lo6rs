@@ -27,20 +27,10 @@ Source: [`include/lo6rs/config.hpp:9`](../../include/lo6rs/config.hpp#L9)
 ### LO6RS\_HAS\_EXCEPTIONS
 
 ```cpp
-#define LO6RS_HAS_EXCEPTIONS 0
+#define LO6RS_HAS_EXCEPTIONS 1
 ```
 
-Source: [`include/lo6rs/config.hpp:15`](../../include/lo6rs/config.hpp#L15)
-
-<a name="config_8hpp_1a699197221895edae1e063d72ff751220"></a>
-
-### LO6RS\_ENABLE\_EXCEPTIONS
-
-```cpp
-#define LO6RS_ENABLE_EXCEPTIONS 0
-```
-
-Source: [`include/lo6rs/config.hpp:19`](../../include/lo6rs/config.hpp#L19)
+Source: [`include/lo6rs/config.hpp:13`](../../include/lo6rs/config.hpp#L13)
 
 <a name="config_8hpp_1a828f83fdcd8d14da84218808adde4dae"></a>
 

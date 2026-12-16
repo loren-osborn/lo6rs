@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:13`](../../include/lo6rs/binary/schema_fingerprints.hpp#L13)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:16`](../../include/lo6rs/binary/schema_fingerprints.hpp#L16)
 
 Bounds for canonical representation construction, independent of document transport.
 
@@ -20,7 +20,7 @@ Bounds for canonical representation construction, independent of document transp
 std::size_t lo6rs::serialization::CSchemaFingerprintLimits::m_maxBytes = 64u * 1024u * 1024u
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:14`](../../include/lo6rs/binary/schema_fingerprints.hpp#L14)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:17`](../../include/lo6rs/binary/schema_fingerprints.hpp#L17)
 
 <a name="structlo6rs_1_1serialization_1_1_c_schema_fingerprint_limits_1a0dfe6954cbb63ef98795a4af1b531755"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/binary/schema_fingerprints.hpp:14`](../../include/lo6rs/
 std::size_t lo6rs::serialization::CSchemaFingerprintLimits::m_maxDepth = 64
 ```
 
-Source: [`include/lo6rs/binary/schema_fingerprints.hpp:15`](../../include/lo6rs/binary/schema_fingerprints.hpp#L15)
+Source: [`include/lo6rs/binary/schema_fingerprints.hpp:18`](../../include/lo6rs/binary/schema_fingerprints.hpp#L18)

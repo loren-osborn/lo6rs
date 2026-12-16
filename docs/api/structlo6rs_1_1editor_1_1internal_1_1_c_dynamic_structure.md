@@ -6,4 +6,4 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/editor/detail/change.hpp:12`](../../include/lo6rs/editor/detail/change.hpp#L12)
+Source: [`include/lo6rs/editor/detail/change.hpp:13`](../../include/lo6rs/editor/detail/change.hpp#L13)

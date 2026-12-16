@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/booleans.hpp:18`](../../include/lo6rs/stream/booleans.hpp#L18)
+Source: [`include/lo6rs/stream/booleans.hpp:38`](../../include/lo6rs/stream/booleans.hpp#L38)
 
 
 ## Related declarations
@@ -15,15 +15,15 @@ Source: [`include/lo6rs/stream/booleans.hpp:18`](../../include/lo6rs/stream/bool
 
 ## Members
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a09e54674216f340d996843d291621420"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a3c6a42c0aa4d71427c46e437afd6ab4a"></a>
 
-### CIntegerBooleanCodec
+### createImpl
 
 ```cpp
-lo6rs::serialization::stream_detail::CIntegerBooleanCodec::CIntegerBooleanCodec(std::shared_ptr< const CStreamIntegerCodec > codec_ptr, unsigned bytes, std::uint64_t false_bits, std::uint64_t true_bits)
+static CResult< std::shared_ptr< const CStreamBooleanCodec > > lo6rs::serialization::stream_detail::CIntegerBooleanCodec::createImpl(std::shared_ptr< const CStreamIntegerCodec > codec_ptr, unsigned bytes, std::uint64_t false_bits, std::uint64_t true_bits, CCallStackDebugContext &context)
 ```
 
-Source: [`include/lo6rs/stream/booleans.hpp:25`](../../include/lo6rs/stream/booleans.hpp#L25)
+Source: [`include/lo6rs/stream/booleans.hpp:51`](../../include/lo6rs/stream/booleans.hpp#L51)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a23af931116fce496fa7873a039e5f72b"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/booleans.hpp:25`](../../include/lo6rs/stream/bool
 StreamRepresentation lo6rs::serialization::stream_detail::CIntegerBooleanCodec::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/booleans.hpp:33`](../../include/lo6rs/stream/booleans.hpp#L33)
+Source: [`include/lo6rs/stream/booleans.hpp:62`](../../include/lo6rs/stream/booleans.hpp#L62)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a2caf9943c0c698d2eb8211d9c361bc58"></a>
 
@@ -43,24 +43,24 @@ Source: [`include/lo6rs/stream/booleans.hpp:33`](../../include/lo6rs/stream/bool
 CStreamBoundary lo6rs::serialization::stream_detail::CIntegerBooleanCodec::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/booleans.hpp:36`](../../include/lo6rs/stream/booleans.hpp#L36)
+Source: [`include/lo6rs/stream/booleans.hpp:65`](../../include/lo6rs/stream/booleans.hpp#L65)
 
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1aa6e6ba234ed16b51957bb800bbfea29c"></a>
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a31557b27431152db8aa72b9d1154b183"></a>
 
-### write
-
-```cpp
-void lo6rs::serialization::stream_detail::CIntegerBooleanCodec::write(std::ostream &out, bool value) const override
-```
-
-Source: [`include/lo6rs/stream/booleans.hpp:39`](../../include/lo6rs/stream/booleans.hpp#L39)
-
-<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a450bc646fc7c10bfd69799879c64e1ee"></a>
-
-### read
+### writeImpl
 
 ```cpp
-bool lo6rs::serialization::stream_detail::CIntegerBooleanCodec::read(std::istream &in) const override
+CResult< std::monostate > lo6rs::serialization::stream_detail::CIntegerBooleanCodec::writeImpl(std::ostream &out, bool value, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/booleans.hpp:44`](../../include/lo6rs/stream/booleans.hpp#L44)
+Source: [`include/lo6rs/stream/booleans.hpp:68`](../../include/lo6rs/stream/booleans.hpp#L68)
+
+<a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_integer_boolean_codec_1a3f0ac1d6f88acce815636452074eaed8"></a>
+
+### readImpl
+
+```cpp
+CResult< bool > lo6rs::serialization::stream_detail::CIntegerBooleanCodec::readImpl(std::istream &in, CCallStackDebugContext &context) const override
+```
+
+Source: [`include/lo6rs/stream/booleans.hpp:79`](../../include/lo6rs/stream/booleans.hpp#L79)

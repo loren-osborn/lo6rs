@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/modes.hpp:162`](../../include/lo6rs/serialization/modes.hpp#L162)
+Source: [`include/lo6rs/serialization/modes.hpp:160`](../../include/lo6rs/serialization/modes.hpp#L160)
 
 
 ## Related declarations

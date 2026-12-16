@@ -6,36 +6,301 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/error.hpp:54`](../../include/lo6rs/error.hpp#L54)
+Source: [`include/lo6rs/error.hpp:156`](../../include/lo6rs/error.hpp#L156)
 
-Diagnostic value.
-The runtime\_error base is transitional, preserving existing catches. Constructing and returning this value does not require compiler exception support.
+Diagnostic value, independent of the C++ exception hierarchy.
+Constructing and returning this value does not require compiler exception support.
 
 ## Related declarations
 
-- Base class: `std::runtime_error`
+- Base class: [`lo6rs::CObject`](classlo6rs_1_1_c_object.md)
+- Derived class: [`lo6rs::serialization::CInvalidBooleanError`](structlo6rs_1_1serialization_1_1_c_invalid_boolean_error.md)
 
 ## Members
 
-<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ad1f25d71c1ec602f3b459d2645c3f1d7"></a>
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1afda505b577eac429e8c6bae96b432df3"></a>
+
+### Lo6rsNativeCastSelf
+
+```cpp
+using lo6rs::serialization::CError::Lo6rsNativeCastSelf = CError
+```
+
+Source: [`include/lo6rs/error.hpp:187`](../../include/lo6rs/error.hpp#L187)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1af106ff98c54f57b663a447de9296596f"></a>
+
+### Lo6rsParent
+
+```cpp
+using lo6rs::serialization::CError::Lo6rsParent = CObject
+```
+
+Source: [`include/lo6rs/error.hpp:188`](../../include/lo6rs/error.hpp#L188)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a89ac24e4f5ce47a9130e1d49418dbdbe"></a>
+
+### ::lo6rs::detail::CErrorReflectionBuilder
+
+```cpp
+friend struct ::lo6rs::detail::CErrorReflectionBuilder
+```
+
+Source: [`include/lo6rs/error.hpp:162`](../../include/lo6rs/error.hpp#L162)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1aee5cbed3bf09982eb8c6a4d01c0eb8ef"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::serialization::CError::operator new(std::size_t n)
+```
+
+Source: [`include/lo6rs/error.hpp:167`](../../include/lo6rs/error.hpp#L167)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a76ceceb0534db760f15ec8fc7ea8f5ee"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::serialization::CError::operator new(std::size_t n, std::align_val_t align)
+```
+
+Source: [`include/lo6rs/error.hpp:173`](../../include/lo6rs/error.hpp#L173)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a560aa9e3563d3318845b00dbaec765fd"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::serialization::CError::operator new(std::size_t, void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:179`](../../include/lo6rs/error.hpp#L179)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a9c3711a079a965f6dab04024ed78f91c"></a>
+
+### operator new
+
+```cpp
+static void * lo6rs::serialization::CError::operator new(std::size_t, std::align_val_t, void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:183`](../../include/lo6rs/error.hpp#L183)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a5a1f96db024a5ab6e8afa22686e98982"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::serialization::CError::operator delete(void *ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:170`](../../include/lo6rs/error.hpp#L170)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ac54d22ed0c2227d5d6b547af8f6077cd"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::serialization::CError::operator delete(void *ptr, std::align_val_t align) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:176`](../../include/lo6rs/error.hpp#L176)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a6a40fd4df1af65a166dbb8d14a3ae871"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::serialization::CError::operator delete(void *, void *) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:182`](../../include/lo6rs/error.hpp#L182)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ab0577c4d251a07ce216c44e48612ec2e"></a>
+
+### operator delete
+
+```cpp
+static void lo6rs::serialization::CError::operator delete(void *, std::align_val_t, void *) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:186`](../../include/lo6rs/error.hpp#L186)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a06750a7d6e92c11141f2696044c70972"></a>
+
+### GetStaticClassInfo
+
+```cpp
+static const CClassInfo & lo6rs::serialization::CError::GetStaticClassInfo()
+```
+
+Source: [`include/lo6rs/error.hpp:189`](../../include/lo6rs/error.hpp#L189)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a852d0e2b583a6934d6392c8b60512d29"></a>
+
+### nativeAddress
+
+```cpp
+const void * lo6rs::serialization::CError::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
+```
+
+Source: [`include/lo6rs/error.hpp:187`](../../include/lo6rs/error.hpp#L187)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a779b80d88a8190876386ba25ac7dec41"></a>
+
+### nativeExactClass
+
+```cpp
+::lo6rs::detail::CNativeClassId lo6rs::serialization::CError::nativeExactClass() const noexcept override
+```
+
+Source: [`include/lo6rs/error.hpp:187`](../../include/lo6rs/error.hpp#L187)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a9297e5adb7c322fb2d45cd3e3074641d"></a>
+
+### GetClassInfo
+
+```cpp
+const CClassInfo & lo6rs::serialization::CError::GetClassInfo() const override
+```
+
+Source: [`include/lo6rs/error.hpp:192`](../../include/lo6rs/error.hpp#L192)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a2a2728598165ca46344265595ea8dcc6"></a>
 
 ### CError
 
 ```cpp
-lo6rs::serialization::CError::CError(ErrorCode code, const char *message_ptr)
+lo6rs::serialization::CError::CError()=default
 ```
 
-Source: [`include/lo6rs/error.hpp:61`](../../include/lo6rs/error.hpp#L61)
+Source: [`include/lo6rs/error.hpp:195`](../../include/lo6rs/error.hpp#L195)
 
-<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ad5fbdfe07b0969fc225904088907d28e"></a>
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1aea0fb8a68a544b98a0b902b89dbc780a"></a>
 
 ### CError
 
 ```cpp
-lo6rs::serialization::CError::CError(ErrorCode code, const std::string &message)
+lo6rs::serialization::CError::CError(const char *message_ptr)
 ```
 
-Source: [`include/lo6rs/error.hpp:63`](../../include/lo6rs/error.hpp#L63)
+Source: [`include/lo6rs/error.hpp:196`](../../include/lo6rs/error.hpp#L196)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1afa08471d9096340347f8acbdcc54c184"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(const std::string &message)
+```
+
+Source: [`include/lo6rs/error.hpp:197`](../../include/lo6rs/error.hpp#L197)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a7c62c56018eae98387adbb4e62a61eea"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(const CError &)=default
+```
+
+Source: [`include/lo6rs/error.hpp:198`](../../include/lo6rs/error.hpp#L198)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a311721bcfd78939d1d5201a3bdc315a3"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(CError &&) noexcept=default
+```
+
+Source: [`include/lo6rs/error.hpp:199`](../../include/lo6rs/error.hpp#L199)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a0df39a36ce83f4f3495bceb308fe861b"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(ErrorCode code, const char *message_ptr, std::shared_ptr< const CError > cause_ptr={})
+```
+
+Source: [`include/lo6rs/error.hpp:206`](../../include/lo6rs/error.hpp#L206)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a366659786a0395b515ea4e29cd11001b"></a>
+
+### CError
+
+```cpp
+lo6rs::serialization::CError::CError(ErrorCode code, const std::string &message, std::shared_ptr< const CError > cause_ptr={})
+```
+
+Source: [`include/lo6rs/error.hpp:208`](../../include/lo6rs/error.hpp#L208)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1ab5809de1fc9dc6c84791536148e16ed3"></a>
+
+### operator=
+
+```cpp
+CError & lo6rs::serialization::CError::operator=(const CError &)=delete
+```
+
+Source: [`include/lo6rs/error.hpp:200`](../../include/lo6rs/error.hpp#L200)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a17801c0afff8194f95d9f2f599e3cf23"></a>
+
+### operator=
+
+```cpp
+CError & lo6rs::serialization::CError::operator=(CError &&)=delete
+```
+
+Source: [`include/lo6rs/error.hpp:201`](../../include/lo6rs/error.hpp#L201)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1afd2232761e9ef48342483e969995d128"></a>
+
+### ~CError
+
+```cpp
+lo6rs::serialization::CError::~CError() override=default
+```
+
+Source: [`include/lo6rs/error.hpp:202`](../../include/lo6rs/error.hpp#L202)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a3db2c39af9be2c06353f00418c5f67da"></a>
+
+### what
+
+```cpp
+virtual const char * lo6rs::serialization::CError::what() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:203`](../../include/lo6rs/error.hpp#L203)
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1aafb502f78fee857d7efbef47506471e1"></a>
+
+### cause
+
+```cpp
+const CError * lo6rs::serialization::CError::cause() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:212`](../../include/lo6rs/error.hpp#L212)
+
+An independently meaningful failure which caused this one.
+
+Mere propagation shares the original diagnostic rather than adding causes.
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a848049f6546af76948c61b9d21d4df61"></a>
+
+### shareCause
+
+```cpp
+std::shared_ptr< const CError > lo6rs::serialization::CError::shareCause() const noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:215`](../../include/lo6rs/error.hpp#L215)
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a6dae81e6c6eb153ca5b8567351ad990d"></a>
 
@@ -45,7 +310,7 @@ Source: [`include/lo6rs/error.hpp:63`](../../include/lo6rs/error.hpp#L63)
 ErrorCode lo6rs::serialization::CError::code() const noexcept
 ```
 
-Source: [`include/lo6rs/error.hpp:65`](../../include/lo6rs/error.hpp#L65)
+Source: [`include/lo6rs/error.hpp:218`](../../include/lo6rs/error.hpp#L218)
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a7645d79ddf510e4c02f620c0ddc5357d"></a>
 
@@ -55,7 +320,7 @@ Source: [`include/lo6rs/error.hpp:65`](../../include/lo6rs/error.hpp#L65)
 const CErrorContext * lo6rs::serialization::CError::context() const noexcept
 ```
 
-Source: [`include/lo6rs/error.hpp:69`](../../include/lo6rs/error.hpp#L69)
+Source: [`include/lo6rs/error.hpp:222`](../../include/lo6rs/error.hpp#L222)
 
 Borrow the outermost frame for this diagnostic, or null if none is known.
 
@@ -67,7 +332,7 @@ Borrow the outermost frame for this diagnostic, or null if none is known.
 std::shared_ptr< const CErrorContext > lo6rs::serialization::CError::sharedContext() const noexcept
 ```
 
-Source: [`include/lo6rs/error.hpp:73`](../../include/lo6rs/error.hpp#L73)
+Source: [`include/lo6rs/error.hpp:226`](../../include/lo6rs/error.hpp#L226)
 
 Retain the immutable context independently of this diagnostic.
 
@@ -79,11 +344,23 @@ Retain the immutable context independently of this diagnostic.
 void lo6rs::serialization::CError::addContext(CErrorFrame frame)
 ```
 
-Source: [`include/lo6rs/error.hpp:78`](../../include/lo6rs/error.hpp#L78)
+Source: [`include/lo6rs/error.hpp:231`](../../include/lo6rs/error.hpp#L231)
 
 Enrich an unpublished, exclusively owned diagnostic in place.
 
 Previously shared inner frames remain immutable.
+
+<a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a78064e9df176a21ad53bf9f1b38fe278"></a>
+
+### setContext
+
+```cpp
+void lo6rs::serialization::CError::setContext(std::shared_ptr< const CErrorContext > context_ptr) noexcept
+```
+
+Source: [`include/lo6rs/error.hpp:236`](../../include/lo6rs/error.hpp#L236)
+
+Install captured evidence before publishing an exclusively owned diagnostic.
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a32a003f33a5a80706a3a1c9d7a03ce79"></a>
 
@@ -93,7 +370,7 @@ Previously shared inner frames remain immutable.
 CError lo6rs::serialization::CError::withContext(CErrorFrame frame) const
 ```
 
-Source: [`include/lo6rs/error.hpp:84`](../../include/lo6rs/error.hpp#L84)
+Source: [`include/lo6rs/error.hpp:241`](../../include/lo6rs/error.hpp#L241)
 
 Preserve the original category and message while adding an outer frame.
 
@@ -107,9 +384,9 @@ Copies of the original diagnostic remain unchanged. Allocate only on failure.
 CError lo6rs::serialization::CError::withContextChain(std::shared_ptr< const CErrorContext > context_ptr) const
 ```
 
-Source: [`include/lo6rs/error.hpp:90`](../../include/lo6rs/error.hpp#L90)
+Source: [`include/lo6rs/error.hpp:247`](../../include/lo6rs/error.hpp#L247)
 
-Base diagnostic copy for legacy exception adapters; may slice a subtype.
+Base diagnostic copy for old catch-to-result adapters; may slice a subtype.
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1af23a988821c3a5a2fc66b93d58c7d9ee"></a>
 
@@ -119,9 +396,9 @@ Base diagnostic copy for legacy exception adapters; may slice a subtype.
 std::string lo6rs::serialization::CError::describe() const
 ```
 
-Source: [`include/lo6rs/error.hpp:96`](../../include/lo6rs/error.hpp#L96)
+Source: [`include/lo6rs/error.hpp:253`](../../include/lo6rs/error.hpp#L253)
 
-Render the full context for a human; what() retains the original message.
+Render the full context for a human; [what()](structlo6rs_1_1serialization_1_1_c_error.md#structlo6rs_1_1serialization_1_1_c_error_1a3db2c39af9be2c06353f00418c5f67da) retains the original message.
 
 <a name="structlo6rs_1_1schema_1_1detail_1_1_c_error_1a3c9bd379637fe0a7d1068be18214d11c"></a>
 
@@ -131,6 +408,6 @@ Render the full context for a human; what() retains the original message.
 std::string lo6rs::serialization::CError::describe(const CErrorContext *context_ptr) const
 ```
 
-Source: [`include/lo6rs/error.hpp:100`](../../include/lo6rs/error.hpp#L100)
+Source: [`include/lo6rs/error.hpp:257`](../../include/lo6rs/error.hpp#L257)
 
 Render a caller's immutable context chain around this original error.

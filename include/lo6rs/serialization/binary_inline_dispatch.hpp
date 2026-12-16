@@ -62,14 +62,17 @@ inline CResult<std::monostate> require_binary_inline_format_impl(const CFormat& 
     return std::monostate{};
 }
 #if LO6RS_HAS_EXCEPTIONS
+/// @exceptionsonly
 inline void require_binary_inline_options(const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_binary_inline_options_impl(c, ctx));
 }
+/// @exceptionsonly
 inline void require_binary_inline_fresh(const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_binary_inline_fresh_impl(c, ctx));
 }
+/// @exceptionsonly
 inline void require_binary_inline_format(const CFormat& f, const CContext& c) {
     CCallStackDebugContext ctx;
     (void)legacy_result_value(require_binary_inline_format_impl(f, c, ctx));
