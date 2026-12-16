@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/formats/contracts.hpp>
 #include <lo6rs/memory.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <algorithm>
 #include <memory>
 #include <type_traits>
@@ -36,20 +37,23 @@ class CRecordLocals {
     memory::Vector<CEntry> m_entries;
 
 public:
-    template <class T> void set(const CStreamRecordLocal<T>& key, T value) {
+    template <class T>
+    CResult<std::monostate> setImpl(const CStreamRecordLocal<T>& key, T value,
+                                    CCallStackDebugContext& ctx) {
         if (!key.m_identity_ptr ||
             std::any_of(m_entries.begin(), m_entries.end(), [&](const auto& entry) {
                 return entry.m_identity_ptr == key.m_identity_ptr;
             }))
-            throw CLegacyException("invalid or duplicate record local");
+            LO6RS_FAIL(ctx, CError("invalid or duplicate record local"));
         m_entries.push_back({key.m_identity_ptr, memory::make_shared<T>(std::move(value))});
+        return std::monostate{};
     }
-    template <class T> const T& get(const CStreamRecordLocal<T>& key) const {
+    template <class T> const T* find(const CStreamRecordLocal<T>& key) const noexcept {
         for (const auto& entry : m_entries) {
             if (entry.m_identity_ptr == key.m_identity_ptr)
-                return *static_cast<const T*>(entry.m_value_ptr.get());
+                return static_cast<const T*>(entry.m_value_ptr.get());
         }
-        throw CLegacyException("record local is unavailable");
+        return nullptr;
     }
 };
 } // namespace stream_detail
