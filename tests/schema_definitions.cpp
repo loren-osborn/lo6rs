@@ -48,6 +48,23 @@ LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CBase>());
 LO6RS_END_CLASS()
 
 void native_layout_envelope() {
+    CSchemaDocument empty;
+    const auto options = environment();
+    const CSchemaNativeBase trusted{&CBase::GetStaticClassInfo(), factory()};
+    check(tryValidateSchemaInstallation(empty, options, {&trusted, 1}).hasValue(),
+          "valid installation prerequisites");
+    check(tryValidateSchemaInstallation(empty, CContext{}, {}).encounteredError(),
+          "missing asset context");
+    empty.m_version = 2;
+    check(tryValidateSchemaInstallation(empty, options, {}).encounteredError(),
+          "unsupported version");
+    empty.m_version = 1;
+    const CSchemaNativeBase invalid_base{nullptr, {}};
+    check(tryValidateSchemaInstallation(empty, options, {&invalid_base, 1}).encounteredError(),
+          "invalid native bridge");
+    const CSchemaNativeBase duplicate[] = {trusted, trusted};
+    check(tryValidateSchemaInstallation(empty, options, duplicate).encounteredError(),
+          "duplicate native bridge");
     CSchemaDocument sample;
     CContext limits;
     limits.limits().m_maxCollection = 1;

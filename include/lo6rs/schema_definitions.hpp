@@ -481,29 +481,43 @@ inline bool same_runtime_declaration(const CClassInfo& existing, const CClassInf
     return true;
 }
 
+/// Check the schema installation boundary before opening a class transaction.
+[[nodiscard]] inline CResult<std::monostate>
+validate_schema_installation_impl(const CSchemaDocument& document,
+                                  const serialization::CContext& options,
+                                  std::span<const CSchemaNativeBase> bases,
+                                  CCallStackDebugContext& ctx) {
+    if (document.genericData() || !document.dynamicProperties().empty())
+        LO6RS_FAIL(ctx, CError("schema records cannot contain supplemental fields"));
+    if (!options.knowledge().m_pAssetContext || document.m_version != 1)
+        LO6RS_FAIL(ctx, CError("schema requires an asset context and supported version"));
+    if (auto valid = tryValidateSchemaLimits(document, options); valid.encounteredError())
+        return valid;
+    for (std::size_t i = 0; i < bases.size(); ++i) {
+        const auto& base = bases[i];
+        if (!base.m_pClass || !base.m_factory || !base.m_pClass->nativeDefinition() ||
+            !base.m_pClass->isPublished() || base.m_pClass->inspectionOnly() ||
+            base.m_pClass->recoveryOnly())
+            LO6RS_FAIL(ctx, CError("invalid trusted schema base"));
+        for (std::size_t j = 0; j < i; ++j)
+            if (bases[j].m_pClass->name().m_programmatic == base.m_pClass->name().m_programmatic)
+                LO6RS_FAIL(ctx, CError("duplicate trusted schema base"));
+    }
+    return std::monostate{};
+}
+
 inline void install_runtime_schema_impl(const CSchemaDocument& document,
                                         const serialization::CContext& options,
                                         const CSchemaRegistry& codecs,
                                         std::span<const CSchemaNativeBase> bases,
                                         bool reuse_existing_bool) {
     using namespace serialization;
-    detail::check_clean(document);
-    if (!options.knowledge().m_pAssetContext || document.m_version != 1)
-        throw CLegacyException("schema requires an asset context and supported version");
+    CCallStackDebugContext ctx;
+    (void)serialization::detail::legacy_result_value(
+        validate_schema_installation_impl(document, options, bases, ctx));
     // Use the outer asset read if present; a private class inventory below
-    // prevents a caught batch failure from leaking into that transaction.
+    // prevents a failed batch from leaking into that transaction.
     (void)CSchemaDocument::GetStaticClassInfo();
-    (void)serialization::detail::legacy_result_value(tryValidateSchemaLimits(document, options));
-    for (std::size_t i = 0; i < bases.size(); ++i) {
-        const auto& base = bases[i];
-        if (!base.m_pClass || !base.m_factory || !base.m_pClass->nativeDefinition() ||
-            !base.m_pClass->isPublished() || base.m_pClass->inspectionOnly() ||
-            base.m_pClass->recoveryOnly())
-            throw CLegacyException("invalid trusted schema base");
-        for (std::size_t j = 0; j < i; ++j)
-            if (bases[j].m_pClass->name().m_programmatic == base.m_pClass->name().m_programmatic)
-                throw CLegacyException("duplicate trusted schema base");
-    }
     serialization::detail::CAssetReadScope scope(options);
     const auto& active = scope.options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
@@ -564,6 +578,15 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     scope.commit();
 }
 } // namespace detail
+
+/// Check structural installation prerequisites without constructing classes.
+[[nodiscard]] inline CResult<std::monostate>
+tryValidateSchemaInstallation(const CSchemaDocument& document,
+                             const serialization::CContext& options,
+                             std::span<const CSchemaNativeBase> bases) {
+    CCallStackDebugContext ctx;
+    return detail::validate_schema_installation_impl(document, options, bases, ctx);
+}
 
 /// Install an entire topologically ordered schema in a class-only savepoint.
 /// A child can refer only to an earlier local record or an allowlisted native

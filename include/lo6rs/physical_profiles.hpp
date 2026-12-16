@@ -83,12 +83,19 @@ public:
             return m_limits.limits().m_maxCollection;
         }
         /// Resolve an explicitly declared dependency in the required family.
-        template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
+        template <class Interface>
+        [[nodiscard]] CResult<std::shared_ptr<const Interface>> tryGet(std::string_view id) const {
+            CCallStackDebugContext ctx;
             if (std::find(m_ids.begin(), m_ids.end(), id) == m_ids.end())
-                throw CLegacyException("undeclared physical component dependency: " +
-                                       std::string(id));
-            return m_registry.resolve<Interface>(id);
+                LO6RS_FAIL(ctx, CError("undeclared physical component dependency: " +
+                                       std::string(id)));
+            return m_registry.tryResolve<Interface>(id);
         }
+#if LO6RS_HAS_EXCEPTIONS
+        template <class Interface> std::shared_ptr<const Interface> get(std::string_view id) const {
+            return detail::legacy_result_value(tryGet<Interface>(id));
+        }
+#endif
     };
 
 private:
@@ -126,7 +133,7 @@ private:
     template <class Interface> std::shared_ptr<const Interface> resolve(std::string_view id) const {
         return detail::legacy_result_value(tryResolve<Interface>(id));
     }
-    static CDocumentConfiguration base(std::string_view name) {
+    static CResult<CDocumentConfiguration> baseImpl(std::string_view name, CCallStackDebugContext& ctx) {
         if (name == "lo6rs.text.v1")
             return CDocumentConfiguration::text();
         if (name == "lo6rs.wire.v1")
@@ -141,13 +148,19 @@ private:
             auto configuration = CBinaryConfiguration::packed();
             configuration.m_magic = "LO6B";
             configuration.m_revision = 2;
-            return {std::move(configuration)};
+            return CDocumentConfiguration{std::move(configuration)};
         }
-        throw CLegacyException("unknown physical profile base: " + std::string(name));
+        LO6RS_FAIL(ctx, CError("unknown physical profile base: " + std::string(name)));
+    }
+    static CResult<std::monostate> checkRecordImpl(const CObject& record,
+                                                  CCallStackDebugContext& ctx) {
+        if (record.genericData() || !record.dynamicProperties().empty())
+            LO6RS_FAIL(ctx, CError("physical profile records cannot contain supplemental fields"));
+        return std::monostate{};
     }
     static void checkRecord(const CObject& record) {
-        if (record.genericData() || !record.dynamicProperties().empty())
-            throw CLegacyException("physical profile records cannot contain supplemental fields");
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(checkRecordImpl(record, ctx));
     }
     // Both executable profile families use the same string and integer layer.
     bool bindValue(CStreamValueConfiguration& values, const CPhysicalBinding& binding) const {
@@ -537,34 +550,58 @@ public:
     void addComponent(std::string id, std::shared_ptr<const Interface> component_ptr) {
         (void)detail::legacy_result_value(tryAddComponent(std::move(id), std::move(component_ptr)));
     }
-    /// Resolve the declaration, then reuse the existing executable compiler.
-    /// No mutable registry state is retained by the returned format.
-    CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
-                                       const CContext& limits = {}) const {
-        checkRecord(profile);
+    /// Validate the declaration's structure, limits and base without invoking
+    /// component factories or applying executable layout policies.
+    [[nodiscard]] static CResult<CDocumentConfiguration>
+    tryPrepareBase(const CPhysicalProfile& profile, const CContext& limits = {}) {
+        using Result = CResult<CDocumentConfiguration>;
+        CCallStackDebugContext ctx;
+        if (auto valid = checkRecordImpl(profile, ctx); valid.encounteredError())
+            return Result::propagateFailure(valid);
         if (profile.m_version != 1)
-            throw CLegacyException("unsupported physical profile declaration version");
-        auto check_string = [&](std::string_view value) {
-            if (value.size() > limits.limits().m_maxString)
-                throw CLegacyException("physical profile string limit exceeded");
+            LO6RS_FAIL(ctx, CError("unsupported physical profile declaration version"));
+        auto valid_string = [&](std::string_view value) {
+            return value.size() <= limits.limits().m_maxString;
         };
         for (auto size : {profile.m_bindings.size(), profile.m_extraSections.size(),
                           profile.m_sectionOrder.size()})
             if (size > limits.limits().m_maxCollection)
-                throw CLegacyException("physical profile collection limit exceeded");
-        check_string(profile.m_base);
-        auto config = base(profile.m_base);
-        auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
+                LO6RS_FAIL(ctx, CError("physical profile collection limit exceeded"));
+        if (!valid_string(profile.m_base))
+            LO6RS_FAIL(ctx, CError("physical profile string limit exceeded"));
+        auto config = baseImpl(profile.m_base, ctx);
+        if (config.encounteredError())
+            return config;
+        const bool binary_bool = std::holds_alternative<CBinaryConfiguration>(config.value().m_profile);
         memory::UnorderedSet<std::string> seen;
         for (const auto& binding : profile.m_bindings) {
-            checkRecord(binding);
-            check_string(binding.m_slot);
-            check_string(binding.m_component);
+            if (auto valid = checkRecordImpl(binding, ctx); valid.encounteredError())
+                return Result::propagateFailure(valid);
+            if (!valid_string(binding.m_slot) || !valid_string(binding.m_component))
+                LO6RS_FAIL(ctx, CError("physical profile string limit exceeded"));
             if (!seen.insert(binding.m_slot).second)
-                throw CLegacyException("duplicate physical profile binding: " + binding.m_slot);
+                LO6RS_FAIL(ctx, CError("duplicate physical profile binding: " + binding.m_slot));
+            if (binding.m_slot == "binary.layout" && !binary_bool)
+                LO6RS_FAIL(ctx, CError("Binary layout requires a Binary base"));
+        }
+        for (const auto& id : profile.m_extraSections)
+            if (!valid_string(id))
+                LO6RS_FAIL(ctx, CError("physical profile string limit exceeded"));
+        for (const auto& name : profile.m_sectionOrder)
+            if (!valid_string(name))
+                LO6RS_FAIL(ctx, CError("physical profile string limit exceeded"));
+        return config;
+    }
+    /// Resolve the declaration, then reuse the existing executable compiler.
+    /// No mutable registry state is retained by the returned format.
+    CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
+                                       const CContext& limits = {}) const {
+        auto config = detail::legacy_result_value(tryPrepareBase(profile, limits));
+        auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
+        bool explicit_layout_bool = false;
+        for (const auto& binding : profile.m_bindings) {
             if (binding.m_slot == "binary.layout") {
-                if (!binary_ptr)
-                    throw CLegacyException("Binary layout requires a Binary base");
+                explicit_layout_bool = true;
                 resolve<CBinaryLayoutPolicy>(binding.m_component)->apply(*binary_ptr);
             }
         }
@@ -575,15 +612,13 @@ public:
             if (profile.m_binaryRevision)
                 binary_ptr->m_revision = profile.m_binaryRevision;
             for (const auto& id : profile.m_extraSections) {
-                check_string(id);
                 binary_ptr->m_extraSections.push_back(resolve<CStreamSectionComponent>(id));
             }
             for (const auto& name : profile.m_sectionOrder) {
-                check_string(name);
                 binary_ptr->m_sectionOrder.push_back(name);
             }
         }
-        if (binary_ptr && seen.contains("binary.layout") && !binary_ptr->m_magic.empty() &&
+        if (binary_ptr && explicit_layout_bool && !binary_ptr->m_magic.empty() &&
             binary_ptr->m_revision <= 1)
             throw CLegacyException("explicit Binary layout requires a distinct sectioned revision");
         for (const auto& binding : profile.m_bindings) {
