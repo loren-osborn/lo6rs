@@ -87,6 +87,19 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CHero, "Hero", "Hero")
 LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int main() {
     try {
+        CClassInfo registration({"MethodRegistration", "Method Registration"}, nullptr);
+        auto prepared = [] {
+            return CMethod::createNative(CName{"health", "Health"}, &CActor::getHealth);
+        };
+        LO6RS_TEST_CHECK(registration.tryAddMethodDescriptor(prepared()).hasValue());
+        LO6RS_TEST_CHECK(registration.tryAddMethodDescriptor(prepared()).encounteredError());
+        LO6RS_TEST_CHECK(registration.ownMethods().size() == 1);
+        CClassInfo inspection({"MethodInspection", "Method Inspection"}, nullptr);
+        LO6RS_TEST_CHECK(inspection.tryMarkInspectionOnly().hasValue());
+        LO6RS_TEST_CHECK(inspection.tryAddMethodDescriptor(
+            CMethod::createNative(CName{"damage", "Damage"}, &CActor::damage)).encounteredError());
+        LO6RS_TEST_CHECK(inspection.ownMethods().empty());
+        LO6RS_TEST_CHECK(inspection.tryAddMethodDescriptor(prepared()).hasValue());
         CHero h;
         CActor a;
         COther other;
