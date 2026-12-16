@@ -285,19 +285,40 @@ public:
         if (m_configuration.m_externalClasses)
             installExternalClasses(c, dynamic_property_schema() != nullptr);
     }
+    /// Emit a class reference whose embedded dictionary registration (if any)
+    /// has already succeeded. Validate a version before emitting its class name.
+    Status writeClassReferenceImpl(std::ostream& out, std::string_view name, const CContext& c,
+                                   CCallStackDebugContext& ctx) {
+        CCallStackDebugContext::CFrame frame(ctx, {"write Binary class reference", {}, {},
+                                                   std::string(name)});
+        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
+            if (name.empty())
+                return m_index.writeImpl(out, 0, ctx);
+            auto id = m_classIds.find(std::string(name));
+            if (!id || *id >= m_classes.size())
+                LO6RS_FAIL(ctx, CError("missing binary class definition: " + std::string(name)));
+            return m_index.writeImpl(out, *id + 1, ctx);
+        }
+        std::optional<std::uint32_t> version;
+        if (!name.empty() && m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL) {
+            auto expected = versionImpl(name, c, ctx);
+            if (expected.encounteredError())
+                return Status::propagateFailure(expected);
+            version = expected.value();
+        }
+        auto status = m_values.writeStringImpl(out, name, c, ctx, StreamStringRole::CLASS_NAME);
+        if (status.encounteredError())
+            return status;
+        if (version)
+            return m_index.writeImpl(out, *version, ctx);
+        return std::monostate{};
+    }
     void writeClass(std::ostream& out, std::string_view name, const CContext& c,
                     const CRecoveryProvenance* recovery_ptr) {
-        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
-            putIndex(out, name.empty() ? 0
-                                       : registerClass(knownClass(name, c), c,
-                                                       c.limits().m_maxDepth, recovery_ptr) +
-                                             1);
-        } else {
-            writeString(out, name, c, StreamStringRole::CLASS_NAME);
-            if (!name.empty() &&
-                m_configuration.m_schemas == BinarySchemaSource::VERSIONED_EXTERNAL)
-                putIndex(out, version(name, c));
-        }
+        if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED && !name.empty())
+            (void)registerClass(knownClass(name, c), c, c.limits().m_maxDepth, recovery_ptr);
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(writeClassReferenceImpl(out, name, c, ctx));
     }
     CResult<std::string> readClassImpl(std::istream& in, const CContext& c,
                                        CCallStackDebugContext& ctx) {

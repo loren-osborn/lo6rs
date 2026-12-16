@@ -79,6 +79,28 @@ void dictionarySectionResults() {
     check(validate().encounteredError());
     retained.m_properties.back().m_key.clear();
     check(validate().encounteredError());
+    memory::Vector<serialization::detail::CBoundField> fields{{nullptr, nullptr, "native"}};
+    const memory::Vector<std::string> complete_order{"extra", "native"};
+    retained.m_properties.pop_back();
+    auto order_plan = serialization::detail::plan_retained_write_order_impl(
+        complete_order, fields, &retained, true, ctx);
+    check(order_plan.hasValue() && order_plan.value().size() == 2);
+    check(order_plan.value()[0].m_bOpaque && !order_plan.value()[1].m_bOpaque);
+    check(serialization::detail::plan_retained_write_order_impl(
+        complete_order, fields, &retained, false, ctx).encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl(
+        {"native"}, fields, &retained, true, ctx).encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl(
+        {"native", "native"}, fields, nullptr, false, ctx).encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl(
+        {"native"}, fields, nullptr, false, ctx).hasValue());
+    std::stringstream class_ref;
+    check(seeded.writeClassReferenceImpl(class_ref, "Child", c, ctx).hasValue());
+    const auto read_ref = seeded.readClassImpl(class_ref, c, ctx);
+    check(read_ref.hasValue() && read_ref.value() == "Child");
+    std::stringstream unknown;
+    check(seeded.writeClassReferenceImpl(unknown, "missing", c, ctx).encounteredError());
+    check(unknown.str().empty());
     auto encode = [&](const memory::Vector<CBinaryClassLayout>& entries) {
         std::ostringstream out;
         check(index->writeImpl(out, entries.size(), ctx).hasValue());

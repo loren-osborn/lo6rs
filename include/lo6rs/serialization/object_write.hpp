@@ -83,6 +83,43 @@ inline CResult<std::monostate> validate_field_budget_impl(
         return count_field(DYNAMIC_SECTION_NAME);
     return std::monostate{};
 }
+/// Resolve every retained layout slot before an object body emits any bytes.
+struct CWriteOrderEntry {
+    bool m_bOpaque;
+    std::size_t m_index;
+};
+inline CResult<memory::Vector<CWriteOrderEntry>> plan_retained_write_order_impl(
+    const memory::Vector<std::string>& order, const memory::Vector<CBoundField>& fields,
+    const CGenericData* generic_ptr, bool binary_opaque_bool, CCallStackDebugContext& ctx) {
+    memory::Vector<CWriteOrderEntry> plan;
+    memory::Vector<bool> emitted(fields.size());
+    memory::Vector<bool> opaque_emitted(generic_ptr ? generic_ptr->m_properties.size() : 0);
+    for (const auto& name : order) {
+        bool found = false;
+        for (std::size_t i = 0; i < fields.size(); ++i)
+            if (!emitted[i] && fields[i].m_name == name) {
+                plan.push_back({false, i});
+                emitted[i] = true;
+                found = true;
+                break;
+            }
+        if (!found && binary_opaque_bool && generic_ptr)
+            for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
+                if (!opaque_emitted[i] && generic_ptr->m_properties[i].m_key ==
+                                              std::string_view(name)) {
+                    plan.push_back({true, i});
+                    opaque_emitted[i] = true;
+                    found = true;
+                    break;
+                }
+        if (!found)
+            LO6RS_FAIL(ctx, CError("missing retained binary field: " + name));
+    }
+    if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
+        std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
+        LO6RS_FAIL(ctx, CError("cannot change retained binary class layout"));
+    return plan;
+}
 } // namespace detail
 
 /// Emit an object body; reference identities and outer framing belong to its caller.
@@ -171,6 +208,10 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         throw CLegacyException("unknown object cannot change its original schema");
     (void)detail::legacy_result_value(detail::validate_field_budget_impl(
         fields, generic_ptr, dynamic_section_bool, f, c, write_context));
+    memory::Vector<detail::CWriteOrderEntry> binary_order;
+    if (binary_order_ptr)
+        binary_order = detail::legacy_result_value(detail::plan_retained_write_order_impl(
+            *binary_order_ptr, fields, generic_ptr, binary_opaque_bool, write_context));
     const auto* layout_ptr = generic_ptr && generic_ptr->m_format == f.m_id &&
                                      generic_ptr->m_schema == schema && generic_ptr->m_layout &&
                                      f.m_pFieldLayout
@@ -312,34 +353,15 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     memory::Vector<bool> emitted(fields.size());
     memory::Vector<bool> opaque_emitted(generic_ptr ? generic_ptr->m_properties.size() : 0);
     if (binary_order_ptr) {
-        // An original dictionary layout describes all instances of a class.
-        // Every position must be supplied by a native or retained field, and
-        // no edited native field may silently disappear from the old layout.
-        for (const auto& name : *binary_order_ptr) {
-            bool found = false;
-            for (std::size_t i = 0; i < fields.size(); ++i)
-                if (!emitted[i] && fields[i].m_name == name) {
-                    write_field(fields[i]);
-                    emitted[i] = true;
-                    found = true;
-                    break;
-                }
-            if (!found && binary_opaque_bool)
-                for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
-                    if (!opaque_emitted[i] &&
-                        std::string_view(generic_ptr->m_properties[i].m_key) ==
-                            std::string_view(name)) {
-                        write_generic(generic_ptr->m_properties[i]);
-                        opaque_emitted[i] = true;
-                        found = true;
-                        break;
-                    }
-            if (!found)
-                throw CLegacyException("missing retained binary field: " + name);
+        for (const auto& entry : binary_order) {
+            if (entry.m_bOpaque) {
+                write_generic(generic_ptr->m_properties[entry.m_index]);
+                opaque_emitted[entry.m_index] = true;
+            } else {
+                write_field(fields[entry.m_index]);
+                emitted[entry.m_index] = true;
+            }
         }
-        if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
-            std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
-            throw CLegacyException("cannot change retained binary class layout");
     } else if (generic_ptr && generic_ptr->m_format == f.m_id && generic_ptr->m_schema == schema) {
         for (auto& name : generic_ptr->m_order) {
             for (std::size_t i = 0; i < fields.size(); ++i)
