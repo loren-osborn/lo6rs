@@ -263,12 +263,22 @@ public:
         CCallStackDebugContext ctx;
         return *detail::legacy_result_value(inlineClassDescriptionImpl(cls, c, ctx));
     }
+    CResult<std::monostate> registerObjectImpl(const CClassInfo& cls, const CContext& c,
+                                              CCallStackDebugContext& ctx) override {
+        return m_classes.registerObjectImpl(cls, c, writingRecovery(), ctx);
+    }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
-        m_classes.registerObject(cls, c, writingRecovery());
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(registerObjectImpl(cls, c, ctx));
+    }
+    CResult<const memory::Vector<std::string>*> readOrderImpl(
+        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) override {
+        return m_classes.readOrderImpl(cls, c, m_pRecovery.get(), m_direction, ctx);
     }
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls,
                                                  const CContext& c) override {
-        return m_classes.readOrder(cls, c, m_pRecovery.get(), m_direction);
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(readOrderImpl(cls, c, ctx));
     }
     void prepareRecovery(const CContext& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(m_configuration, c))
@@ -335,13 +345,22 @@ public:
         m_bCapturedOpaque = true;
         return value;
     }
+    CResult<const memory::Vector<std::string>*> writeOrderImpl(
+        const CObject& object, const CContext& c, CCallStackDebugContext& ctx) override {
+        using Result = CResult<const memory::Vector<std::string>*>;
+        if (!writingRecovery())
+            return static_cast<const memory::Vector<std::string>*>(nullptr);
+        auto name = detail::graph_class_name_impl(object.GetClassInfo(), c, ctx);
+        if (name.encounteredError())
+            return Result::propagateFailure(name);
+        if (!m_classes.retained(std::string(name.value()->m_programmatic), *m_pRecovery))
+            return static_cast<const memory::Vector<std::string>*>(nullptr);
+        return readOrderImpl(object.GetClassInfo(), c, ctx);
+    }
     const memory::Vector<std::string>* writeOrder(const CObject& object,
                                                   const CContext& c) override {
-        if (!writingRecovery())
-            return nullptr;
-        if (!m_classes.retained(class_name(object.GetClassInfo(), c), *m_pRecovery))
-            return nullptr;
-        return readOrder(object.GetClassInfo(), c);
+        CCallStackDebugContext ctx;
+        return detail::legacy_result_value(writeOrderImpl(object, c, ctx));
     }
     void attachRootProvenance(CObject& root) const {
         if (!m_bCapturedOpaque || root.genericData())
@@ -350,6 +369,11 @@ public:
         data_ptr->m_format = opaqueFormatId();
         data_ptr->m_pStreamProvenance = m_pRecovery;
         root.replaceGenericData(std::move(data_ptr));
+    }
+    CResult<std::monostate> writePayloadImpl(std::ostream& out, const CContext& c,
+                                            const PayloadWriter& value,
+                                            CCallStackDebugContext& ctx) override {
+        return stream_detail::write_framed_value_impl(m_framing, out, c, value, ctx);
     }
     void writePayload(std::ostream& out, const CContext& c,
                       const std::function<void(std::ostream&)>& value) override {

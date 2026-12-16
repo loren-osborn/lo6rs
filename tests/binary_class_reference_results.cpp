@@ -94,6 +94,17 @@ void dictionarySectionResults() {
     shallow.limits().m_maxDepth = 0;
     check(serialization::detail::validate_object_write_impl(object, format<CWire>(), shallow, ctx)
               .encounteredError());
+    std::ostringstream checked_body, legacy_body;
+    check(serialization::write_object_impl(checked_body, object, format<CWire>(), c, ctx).hasValue());
+    serialization::write_object(legacy_body, object, format<CWire>(), c);
+    check(checked_body.str() == legacy_body.str() && !checked_body.str().empty());
+    std::ostringstream rejected_body;
+    check(serialization::write_object_impl(rejected_body, object, format<CWire>(), shallow, ctx)
+              .encounteredError() && rejected_body.str().empty());
+    std::ostringstream bad_body;
+    bad_body.setstate(std::ios::badbit);
+    check(serialization::write_object_impl(bad_body, object, format<CWire>(), c, ctx)
+              .encounteredError());
     CGenericData retained;
     retained.m_properties.emplace_back("extra", CGenericValue{});
     auto validate = [&] {

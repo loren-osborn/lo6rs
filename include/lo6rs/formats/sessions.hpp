@@ -325,6 +325,19 @@ public:
     }
 #endif
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
+    virtual CResult<std::monostate> registerObjectImpl(const CClassInfo& cls, const CContext& c,
+                                                        CCallStackDebugContext& ctx) {
+#if LO6RS_HAS_EXCEPTIONS
+        (void)ctx;
+        registerObject(cls, c);
+        return std::monostate{};
+#else
+        (void)cls;
+        (void)c;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "legacy class registration requires exceptions"));
+#endif
+    }
     /// One stable description (or ordinary reflection) per class and operation.
 #if LO6RS_HAS_EXCEPTIONS
     // Legacy schema callback, pending reflected schema migration.
@@ -346,9 +359,39 @@ public:
                                "selected embedded class schema unavailable in this session"));
 #endif
     }
+    virtual CResult<const memory::Vector<std::string>*> readOrderImpl(
+        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) {
+#if LO6RS_HAS_EXCEPTIONS
+        (void)ctx;
+        return readOrder(cls, c);
+#else
+        (void)cls;
+        (void)c;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "legacy class reconciliation requires exceptions"));
+#endif
+    }
     virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
     virtual void writePayload(std::ostream&, const CContext&,
                               const std::function<void(std::ostream&)>&) = 0;
+    using PayloadWriter = std::function<CResult<std::monostate>(std::ostream&)>;
+    virtual CResult<std::monostate> writePayloadImpl(std::ostream& out, const CContext& c,
+                                                    const PayloadWriter& value,
+                                                    CCallStackDebugContext& ctx) {
+#if LO6RS_HAS_EXCEPTIONS
+        (void)ctx;
+        writePayload(out, c, [&](std::ostream& target) {
+            (void)detail::legacy_result_value(value(target));
+        });
+        return std::monostate{};
+#else
+        (void)out;
+        (void)c;
+        (void)value;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "legacy payload framing requires exceptions"));
+#endif
+    }
     virtual void readPayload(std::istream&, const CContext&,
                              const std::function<void(std::istream&)>&) = 0;
     virtual void skipPayload(std::istream&, const CContext&) = 0;
@@ -386,6 +429,18 @@ public:
         (void)detail::legacy_result_value(tryNoteTypedRecovery());
     }
 #endif
+    virtual CResult<const memory::Vector<std::string>*> writeOrderImpl(
+        const CObject& object, const CContext& c, CCallStackDebugContext& ctx) {
+#if LO6RS_HAS_EXCEPTIONS
+        (void)ctx;
+        return writeOrder(object, c);
+#else
+        (void)object;
+        (void)c;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "legacy retained class reconciliation requires exceptions"));
+#endif
+    }
     virtual const memory::Vector<std::string>* writeOrder(const CObject&, const CContext&) {
         return nullptr;
     }

@@ -31,27 +31,43 @@ struct CObjectMetadataCoverage {
     }
     /// Check the dynamic entries against the body grammar and reader vocabulary.
     /// A missing capability is an error, never a request to change representations.
-    void requireDynamicProperties(const CObject& object) const {
+    CResult<std::monostate> validateDynamicPropertiesImpl(const CObject& object,
+                                                         CCallStackDebugContext& ctx) const {
         const auto entries = object.dynamicProperties();
         if (entries.empty())
-            return;
+            return std::monostate{};
         if (m_dynamicProperties == DynamicPropertyCoverage::NONE)
-            throw CLegacyException("serialization body cannot preserve dynamic properties");
+            LO6RS_FAIL(ctx, CError("serialization body cannot preserve dynamic properties"));
         const auto* schema_ptr = dynamic_property_schema();
         if (!schema_ptr)
-            throw CLegacyException("dynamic property vocabulary is unavailable");
+            LO6RS_FAIL(ctx, CError("dynamic property vocabulary is unavailable"));
         for (const auto& entry : entries) {
             const auto* type_ptr = schema_ptr->find(entry.m_tag);
             if (!type_ptr || type_ptr->m_pType != entry.m_value.descriptor())
-                throw CLegacyException("dynamic property requires its registered type definition");
+                LO6RS_FAIL(ctx, CError("dynamic property requires its registered type definition"));
         }
+        return std::monostate{};
     }
     /// Reject unsupported metadata before a fixed body is written or replaces
     /// an existing value. A provenance-capable body still needs replay validation.
-    void requireSupported(const CObject& object) const {
-        requireDynamicProperties(object);
+    CResult<std::monostate> validateSupportedImpl(const CObject& object,
+                                                 CCallStackDebugContext& ctx) const {
+        if (auto valid = validateDynamicPropertiesImpl(object, ctx); valid.encounteredError())
+            return valid;
         if (m_retainedData == RetainedDataCoverage::NONE && object.genericData())
-            throw CLegacyException("serialization body cannot preserve retained generic data");
+            LO6RS_FAIL(ctx, CError("serialization body cannot preserve retained generic data"));
+        return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void requireDynamicProperties(const CObject& object) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(validateDynamicPropertiesImpl(object, ctx));
+    }
+    void requireSupported(const CObject& object) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(validateSupportedImpl(object, ctx));
+    }
+#endif
+
 };
 } // namespace lo6rs::serialization

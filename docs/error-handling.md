@@ -65,6 +65,21 @@ patterns for new code. Causal diagnostics are supported by composition; CError r
 while full mapper integration remains open. See the [checkpoint](design-migration/implementation-checkpoint.md)
 for precise scope and qualification.
 
+### Reflected body and binary schema results
+
+The internal `serialization::write_object_impl` accepts a call-stack context
+and returns `CResult<std::monostate>`. Native field framing, property address
+and constraint checks, retained field ordering, binary class registration and
+reconciliation, and supported descriptor payloads propagate errors through
+that result. Successful emission is not transactional: a stream may already
+contain a partial body when a later operation fails. Legacy format, descriptor,
+and application callbacks still require their compatibility contract; this
+increment does not make the entire document/graph writer exception-free.
+
+Binary class dictionary registration, type-description construction, read
+ordering, and dynamic schema validation also have context-taking result
+implementations. Their legacy interfaces delegate to those implementations.
+
 ## Results
 
 `<lo6rs/error.hpp>` defines the diagnostic `lo6rs::CError`, including an

@@ -72,9 +72,16 @@ inline CType::OperationResult read_object_checked_impl(std::istream& s, CObject&
     auto* binary_ptr = f.m_type == ilcpl::type_id<CBinary>()
                            ? detail::context_execution(c).m_pBinaryDocument
                            : nullptr;
-    const auto* binary_order_ptr =
-        binary_ptr ? binary_ptr->readOrder(o.GetClassInfo(), c) : nullptr;
-    detail::check_dynamic_schema(o.GetClassInfo(), fields);
+    const memory::Vector<std::string>* binary_order_ptr = nullptr;
+    if (binary_ptr) {
+        auto order = binary_ptr->readOrderImpl(o.GetClassInfo(), c, framing_context);
+        if (order.encounteredError())
+            return Status::propagateFailure(order);
+        binary_order_ptr = order.value();
+    }
+    if (auto valid = detail::check_dynamic_schema_impl(o.GetClassInfo(), fields, framing_context);
+        valid.encounteredError())
+        return valid;
     CDynamicPropertyBag dynamic;
     CTranslationSources translated;
     // Prepare in schema order, even when named fields arrive out of order.

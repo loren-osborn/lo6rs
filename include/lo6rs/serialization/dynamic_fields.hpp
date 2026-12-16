@@ -301,13 +301,20 @@ inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const CFormat&
                          });
     return bag;
 }
-inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<CBoundField>& fields) {
-    if (!dynamic_property_schema())
-        return;
-    for (auto& field : fields)
-        if (field.m_name == DYNAMIC_SECTION_NAME)
-            throw CLegacyException("declared field uses reserved dynamic section name");
-    if (declared_property_name(cls, DYNAMIC_SECTION_NAME))
-        throw CLegacyException("declared property uses reserved dynamic section name");
+inline CResult<std::monostate> check_dynamic_schema_impl(
+    const CClassInfo& cls, const memory::Vector<CBoundField>& fields, CCallStackDebugContext& ctx) {
+    if (dynamic_property_schema()) {
+        for (const auto& field : fields)
+            if (field.m_name == DYNAMIC_SECTION_NAME)
+                LO6RS_FAIL(ctx, CError("declared field uses reserved dynamic section name"));
+        if (declared_property_name(cls, DYNAMIC_SECTION_NAME))
+            LO6RS_FAIL(ctx, CError("declared property uses reserved dynamic section name"));
+    }
+    return std::monostate{};
 }
+inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<CBoundField>& fields) {
+    CCallStackDebugContext ctx;
+    (void)legacy_result_value(check_dynamic_schema_impl(cls, fields, ctx));
+}
+
 } // namespace lo6rs::serialization::detail

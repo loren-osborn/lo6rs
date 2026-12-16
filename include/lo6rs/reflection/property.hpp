@@ -283,6 +283,23 @@ public:
     }
     /// Check only the property-local constraint on initialized native storage.
     /// Codecs continue to validate their own representation independently.
+    Status validateConstraintImpl(const CObject& obj, CCallStackDebugContext& ctx) const {
+        if (!hasConstraint())
+            return std::monostate{};
+        auto storage = addressImpl(obj, ctx);
+        if (storage.encounteredError())
+            return Status::propagateFailure(storage);
+        if (m_resultConstraint)
+            return m_resultConstraint(storage.value(), ctx);
+#if LO6RS_HAS_EXCEPTIONS
+        // Explicit compatibility for a user-supplied legacy validator.
+        m_constraint(storage.value());
+        return std::monostate{};
+#else
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "legacy property constraint requires exceptions"));
+#endif
+    }
     void validateConstraint(const CObject& obj) const {
         if (hasConstraint())
             validateConstraintNative(address(obj));
