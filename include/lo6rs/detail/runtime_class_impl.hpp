@@ -68,14 +68,19 @@ class CRuntimeDefinedClass final : public CClassInfo {
 public:
     LO6RS_DECLARE_NATIVE_CAST(CRuntimeDefinedClass, CClassInfo);
     using CClassInfo::addRuntimeProperty;
+    using CClassInfo::tryAddRuntimeProperty;
+    using CClassInfo::addRuntimePropertyImpl;
     using CClassInfo::CClassInfo;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
     CRuntimeDefinedClass& operator=(const CRuntimeDefinedClass&) = delete;
 
     // The native bridge may explicitly choose a base implementation when an
     // optional override is absent. Unknown reflected names still throw.
+    bool hasRuntimeImplementation(const CMethod& signature) const noexcept {
+        return findImplementation(signature) != nullptr;
+    }
     bool hasRuntimeImplementation(std::string_view name) const {
-        return findImplementation(method(name)) != nullptr;
+        return hasRuntimeImplementation(method(name));
     }
 
     // Only an already-published parent can supply the native signature. A

@@ -147,9 +147,44 @@ class CClassInfo : public CObject {
         for (std::size_t i = 0; i < m_properties.size(); ++i)
             m_properties[i].m_metadata.swap(staged.m_propertyValues[i]);
     }
-    void requireUnpublished() const {
+    CResult<std::monostate> unpublishedImpl(CCallStackDebugContext& ctx) const {
         if (m_bPublished)
-            throw std::logic_error("class definition already published");
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
+        return std::monostate{};
+    }
+    void requireUnpublished() const {
+        CCallStackDebugContext ctx;
+        requirePropertyBinding(unpublishedImpl(ctx));
+    }
+    CResult<std::monostate> propertyDefinitionImpl(const CName& name, const TypePtr& type,
+                                                   PropertyPresentation presentation,
+                                                   bool read_only, CCallStackDebugContext& ctx) const {
+        if (auto valid = unpublishedImpl(ctx); valid.encounteredError())
+            return valid;
+        if (m_bInspectionOnly != read_only)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                read_only ? "read-only member requires an inspection-only class"
+                          : "inspection-only class cannot have writable properties"));
+        if (auto valid = CProperty::validateDefinitionImpl(name, type, presentation, ctx);
+            valid.encounteredError())
+            return valid;
+        for (const auto* ptr : properties())
+            if (ptr->name().m_programmatic == name.m_programmatic ||
+                ptr->name().m_human == name.m_human)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "duplicate property name"));
+        return std::monostate{};
+    }
+    template <class T>
+    static CResult<std::monostate> collectionDefinitionImpl(const TypedType<T>& type,
+                                                             CCallStackDebugContext& ctx) {
+        if constexpr (detail::CIsStructuredCollection<T>::value &&
+                      !detail::CSafeCopyAssignment<T>::value) {
+            if (!type || (type->kind() != TypeKind::ARRAY && type->kind() != TypeKind::OPTIONAL))
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "nonassignable collection requires compositional descriptor"));
+        }
+        return std::monostate{};
     }
     CName m_name;
     const CClassInfo* m_pParent;
@@ -159,7 +194,8 @@ class CClassInfo : public CObject {
     memory::Vector<CMethod> m_methods;
     std::function<std::unique_ptr<CObject>()> m_factory;
     const ilcpl::CNativeType* m_pNativeObjectType{};
-    ilcpl::CObjectHandle (*m_pBorrowNative)(ilcpl::CObjectRegistry&, CObjectView){};
+    CResult<ilcpl::CObjectHandle> (*m_pBorrowNative)(ilcpl::CObjectRegistry&, CObjectView,
+                                                    CCallStackDebugContext&){};
     // Register direct adjustments from the exact exposed native type to each
     // declared C++ ancestor. No engine or semantic class layout is involved.
     template <class Concrete, class Base>
@@ -187,30 +223,53 @@ class CClassInfo : public CObject {
 
 protected:
     template <class T>
-    void addRuntimeProperty(CName name, TypedType<T> type,
-                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        requireUnpublished();
-        if (m_bInspectionOnly)
-            throw std::logic_error("inspection-only class cannot have writable properties");
-        static_assert(
-            serialization::FullySerializable<T>,
-            "serializable property must implement both directions of every configured format");
+    CResult<std::monostate> addRuntimePropertyImpl(CName name, TypedType<T> type,
+                                                   PropertyPresentation presentation,
+                                                   CCallStackDebugContext& ctx,
+                                                   bool allow_legacy = false) {
+        static_assert(serialization::FullySerializable<T>,
+                      "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
                            detail::CIsStructuredCollection<T>::value),
                       "serializable property must support copy snapshots and assignment");
-        if constexpr (detail::CIsStructuredCollection<T>::value &&
-                      !detail::CSafeCopyAssignment<T>::value) {
-            if (!type || (type->kind() != TypeKind::ARRAY && type->kind() != TypeKind::OPTIONAL))
-                throw std::invalid_argument(
-                    "nonassignable collection requires compositional descriptor");
+        if (auto valid = propertyDefinitionImpl(name, type, presentation, false, ctx);
+            valid.encounteredError())
+            return valid;
+        if (auto valid = collectionDefinitionImpl(type, ctx); valid.encounteredError())
+            return valid;
+        if (!detail::valid_owned_value_layout(type))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "unsupported runtime property type"));
+#if LO6RS_HAS_EXCEPTIONS
+        if (allow_legacy && !type->supportsResultValueOperations())
+            type->validateBoxed(type->defaultValue());
+        else
+#endif
+        {
+            auto initial = type->defaultValueImpl(ctx);
+            if (initial.encounteredError())
+                return CResult<std::monostate>::propagateFailure(initial);
+            if (auto valid = type->validateBoxedImpl(initial.value(), ctx); valid.encounteredError())
+                return valid;
         }
-        for (auto ptr : properties())
-            if (ptr->name().m_programmatic == name.m_programmatic ||
-                ptr->name().m_human == name.m_human)
-                throw std::invalid_argument("duplicate property name");
-        m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
+        m_properties.push_back(CProperty(CProperty::CCheckedDefinition{}, std::move(name),
+                                         std::move(type), presentation, true));
+        return std::monostate{};
     }
+    template <class T>
+    [[nodiscard]] CResult<std::monostate> tryAddRuntimeProperty(
+        CName name, TypedType<T> type, PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        CCallStackDebugContext ctx;
+        return addRuntimePropertyImpl(std::move(name), std::move(type), presentation, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    template <class T>
+    void addRuntimeProperty(CName name, TypedType<T> type,
+                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        CCallStackDebugContext ctx;
+        requirePropertyBinding(addRuntimePropertyImpl(std::move(name), std::move(type), presentation, ctx, true));
+    }
+#endif
 
 public:
     CClassInfo(CName name, const CClassInfo* parent_ptr)
@@ -318,19 +377,32 @@ public:
     }
     /// Register the native C++ object identity independently of constructibility.
     /// Runtime-only descriptors inherit the nearest native exposure contract.
-    template <class C> void setNativeObjectType() {
-        requireUnpublished();
+    template <class C> [[nodiscard]] CResult<std::monostate> trySetNativeObjectType() {
+        CCallStackDebugContext ctx;
+        if (auto valid = unpublishedImpl(ctx); valid.encounteredError())
+            return valid;
         static_assert(std::derived_from<C, CObject>);
         static_assert(detail::DeclaredNativeCast<C>,
                       "declare the native class with LO6RS_DECLARE_NATIVE_CAST");
         m_pNativeObjectType = &ilcpl::native_type<C>();
-        m_pBorrowNative = [](ilcpl::CObjectRegistry& registry, CObjectView view) {
+        m_pBorrowNative = [](ilcpl::CObjectRegistry& registry, CObjectView view,
+                             CCallStackDebugContext& context) -> CResult<ilcpl::CObjectHandle> {
+            auto exposed = view.readImpl(context);
+            if (exposed.encounteredError())
+                return CResult<ilcpl::CObjectHandle>::propagateFailure(exposed);
+            const auto* ptr = object_cast<const C>(exposed.value());
+            if (!ptr)
+                LO6RS_FAIL(context, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                           "incompatible native object exposure"));
             registerNativeBases<C, C>(registry);
-            auto& object = lo6rs::detail::require_object_cast<const C>(view.read());
             return view.readOnly()
-                       ? registry.borrowGuarded(object, view.lifetimeToken())
-                       : registry.borrowGuarded(const_cast<C&>(object), view.lifetimeToken());
+                       ? registry.borrowGuarded(*ptr, view.lifetimeToken())
+                       : registry.borrowGuarded(const_cast<C&>(*ptr), view.lifetimeToken());
         };
+        return std::monostate{};
+    }
+    template <class C> void setNativeObjectType() {
+        requirePropertyBinding(trySetNativeObjectType<C>());
     }
     const ilcpl::CNativeType& nativeObjectType() const noexcept {
         for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
@@ -338,27 +410,48 @@ public:
                 return *class_ptr->m_pNativeObjectType;
         return ilcpl::native_type<CObject>();
     }
-    ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry,
-                                            CObjectView view) const {
-        if (&view.read().GetClassInfo() != this)
-            throw std::invalid_argument(
-                "native object exposure requires its authoritative descriptor");
+    [[nodiscard]] CResult<ilcpl::CObjectHandle>
+    tryBorrowNativeObject(ilcpl::CObjectRegistry& registry, CObjectView view) const {
+        CCallStackDebugContext ctx;
+        auto exposed = view.readImpl(ctx);
+        if (exposed.encounteredError())
+            return CResult<ilcpl::CObjectHandle>::propagateFailure(exposed);
+        if (&exposed.value()->GetClassInfo() != this)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                   "native object exposure requires its authoritative descriptor"));
         for (auto class_ptr = this; class_ptr; class_ptr = class_ptr->parent())
             if (class_ptr->m_pBorrowNative)
-                return class_ptr->m_pBorrowNative(registry, view);
-        return view.readOnly() ? registry.borrowGuarded(view.read(), view.lifetimeToken())
-                               : registry.borrowGuarded(view.get(), view.lifetimeToken());
+                return class_ptr->m_pBorrowNative(registry, view, ctx);
+        return view.readOnly() ? registry.borrowGuarded(*exposed.value(), view.lifetimeToken())
+                               : registry.borrowGuarded(const_cast<CObject&>(*exposed.value()), view.lifetimeToken());
     }
-    template <class C> void setFactory() {
-        requireUnpublished();
+#if LO6RS_HAS_EXCEPTIONS
+    ilcpl::CObjectHandle borrowNativeObject(ilcpl::CObjectRegistry& registry, CObjectView view) const {
+        (void)view.read(); // Preserve the legacy expired-view exception category.
+        auto result = tryBorrowNativeObject(registry, view);
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
+        return detail::take_fresh_success(std::move(result));
+    }
+#endif
+    template <class C> [[nodiscard]] CResult<std::monostate> trySetFactory() {
+        CCallStackDebugContext ctx;
+        if (auto valid = unpublishedImpl(ctx); valid.encounteredError())
+            return valid;
         if (m_bInspectionOnly)
-            throw std::logic_error("inspection-only class cannot have a factory");
-        if constexpr (std::derived_from<C, CObject>)
-            setNativeObjectType<C>();
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "inspection-only class cannot have a factory"));
+        if constexpr (std::derived_from<C, CObject>) {
+            auto native = trySetNativeObjectType<C>();
+            if (native.encounteredError())
+                return native;
+        }
         if constexpr (std::derived_from<C, CObject> && std::default_initializable<C> &&
                       !std::is_abstract_v<C>)
             m_factory = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
+        return std::monostate{};
     }
+    template <class C> void setFactory() { requirePropertyBinding(trySetFactory<C>()); }
     void setGeneratedBridges(detail::UnknownMaker unknown_ptr, RuntimeClassFactory runtime) {
         requireUnpublished();
         m_pGeneratedUnknown = unknown_ptr;
@@ -731,41 +824,46 @@ public:
     /// Read-only members belong to inspection-only metaclasses. Ordinary
     /// serializable classes retain their existing read/write field contract.
     template <class C, class T, class Getter>
+    [[nodiscard]] CResult<std::monostate> tryAddReadOnlyProperty(CName name, TypedType<T> type_ptr,
+                                                               Getter getter) {
+        CCallStackDebugContext ctx;
+        if (auto valid = propertyDefinitionImpl(name, type_ptr, PropertyPresentation::NON_EDITABLE,
+                                                true, ctx); valid.encounteredError())
+            return valid;
+        m_properties.push_back(CProperty::checkedReadOnly<C, T>(std::move(name), std::move(type_ptr),
+                                                                std::move(getter)));
+        return std::monostate{};
+    }
+    template <class C, class T, class Getter>
     void addReadOnlyProperty(CName name, TypedType<T> type_ptr, Getter getter) {
-        requireUnpublished();
-        if (!m_bInspectionOnly)
-            throw std::logic_error("read-only member requires an inspection-only class");
-        for (auto property_ptr : properties())
-            if (property_ptr->name().m_programmatic == name.m_programmatic ||
-                property_ptr->name().m_human == name.m_human)
-                throw std::invalid_argument("duplicate property name");
-        m_properties.push_back(CProperty::readOnlyMember<C, T>(std::move(name), std::move(type_ptr),
-                                                               std::move(getter)));
+        requirePropertyBinding(tryAddReadOnlyProperty<C, T>(std::move(name), std::move(type_ptr), std::move(getter)));
     }
     template <class C, class T>
-    void addProperty(CName n, T C::* member_ptr, TypedType<T> type,
-                     PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        requireUnpublished();
-        if (m_bInspectionOnly)
-            throw std::logic_error("inspection-only class cannot have writable properties");
-        static_assert(
-            serialization::FullySerializable<T>,
-            "serializable property must implement both directions of every configured format");
+    [[nodiscard]] CResult<std::monostate> tryAddProperty(CName n, T C::* member_ptr, TypedType<T> type,
+                    PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        static_assert(serialization::FullySerializable<T>,
+                      "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
                            detail::CIsStructuredCollection<T>::value),
                       "serializable property must support copy snapshots and assignment");
-        if constexpr (detail::CIsStructuredCollection<T>::value &&
-                      !detail::CSafeCopyAssignment<T>::value) {
-            if (!type || (type->kind() != TypeKind::ARRAY && type->kind() != TypeKind::OPTIONAL))
-                throw std::invalid_argument(
-                    "nonassignable collection requires compositional descriptor");
-        }
-        for (auto ptr : properties())
-            if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)
-                throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
+        CCallStackDebugContext ctx;
+        if (auto valid = propertyDefinitionImpl(n, type, presentation, false, ctx); valid.encounteredError())
+            return valid;
+        if (!member_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null member pointer"));
+        if (auto valid = collectionDefinitionImpl(type, ctx); valid.encounteredError())
+            return valid;
+        m_properties.push_back(CProperty(CProperty::CCheckedDefinition{}, std::move(n), member_ptr,
+                                         std::move(type), presentation));
+        return std::monostate{};
     }
+    template <class C, class T>
+    void addProperty(CName n, T C::* member_ptr, TypedType<T> type,
+                     PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        requirePropertyBinding(tryAddProperty(std::move(n), member_ptr, std::move(type), presentation));
+    }
+
 private:
     static void requirePropertyBinding(const CResult<std::monostate>& result) {
         if (const auto* error_ptr = result.getError()) {
@@ -896,25 +994,34 @@ public:
         requirePropertyBinding(tryAddPropertyConstraint<T>(name, std::move(callback)));
     }
     template <class C, class T, class Setter>
-    void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
-                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
-        requireUnpublished();
-        if (m_bInspectionOnly)
-            throw std::logic_error("inspection-only class cannot have writable properties");
-        static_assert(
-            serialization::FullySerializable<T>,
-            "serializable property must implement both directions of every configured format");
+    [[nodiscard]] CResult<std::monostate> tryAddManagedProperty(
+        CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
+        PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        static_assert(serialization::FullySerializable<T>,
+                      "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           (std::is_invocable_v<Setter, C&, const T&> ||
                            std::is_invocable_r_v<CType::OperationResult, const Setter&, C&,
                                                  const T&, CCallStackDebugContext&>),
                       "managed property requires copy snapshots and a typed setter");
-        for (auto ptr : properties())
-            if (ptr->name().m_programmatic == n.m_programmatic || ptr->name().m_human == n.m_human)
-                throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), member_ptr, std::move(type), std::move(setter),
-                                  presentation);
+        CCallStackDebugContext ctx;
+        if (auto valid = propertyDefinitionImpl(n, type, presentation, false, ctx); valid.encounteredError())
+            return valid;
+        if (!member_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null member pointer"));
+        CProperty property(CProperty::CCheckedDefinition{}, std::move(n), member_ptr,
+                            std::move(type), presentation);
+        property.template attachSetter<C, T>(std::move(setter));
+        m_properties.push_back(std::move(property));
+        return std::monostate{};
     }
+    template <class C, class T, class Setter>
+    void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
+                            PropertyPresentation presentation = PropertyPresentation::NORMAL) {
+        requirePropertyBinding(tryAddManagedProperty(std::move(n), member_ptr, std::move(type),
+                                                   std::move(setter), presentation));
+    }
+
 };
 /// Native metadata has one permanent identity. Publish the accessor's slot
 /// before resolving even the parent, so a recursive query observes that identity.

@@ -80,6 +80,19 @@ Binary class dictionary registration, type-description construction, read
 ordering, and dynamic schema validation also have context-taking result
 implementations. Their legacy interfaces delegate to those implementations.
 
+### Checked class definition building
+
+`CClassInfo::tryAddProperty`, `tryAddManagedProperty`, `tryAddReadOnlyProperty`
+and `CRuntimeDefinedClass::tryAddRuntimeProperty` check publication state,
+inspection policy, descriptor, presentation, and inherited name collisions
+before appending a new binding. Failed definitions leave the property list
+unchanged. Runtime properties also check their semantic default.
+`trySetFactory`, `trySetNativeObjectType` and `tryBorrowNativeObject` return
+results for invalid registration or exposure. An expired view or an
+incompatible authoritative descriptor is rejected before exposing a handle.
+Legacy registration and exposure methods retain compatibility exceptions;
+application-defined non-result descriptor hooks remain a legacy boundary.
+
 ## Results
 
 `<lo6rs/error.hpp>` defines the diagnostic `lo6rs::CError`, including an

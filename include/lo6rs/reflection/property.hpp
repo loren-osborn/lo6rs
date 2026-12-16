@@ -59,25 +59,34 @@ class CProperty : public CObject {
         } else if (m_constraint)
             m_constraint(ptr);
     }
-    CProperty(CName name, TypePtr type_ptr, PropertyPresentation presentation)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
-          m_pType(std::move(type_ptr)), m_presentation(presentation), m_bRuntime(true) {
-        m_name.validate();
-        if (!detail::valid_owned_value_layout(m_pType))
-            throw std::invalid_argument("unsupported runtime property type");
-        if (m_presentation != PropertyPresentation::NORMAL &&
-            m_presentation != PropertyPresentation::NON_EDITABLE &&
-            m_presentation != PropertyPresentation::HIDDEN)
-            throw std::invalid_argument("invalid property presentation");
-        m_pType->validateBoxed(m_pType->defaultValue());
+    struct CCheckedDefinition {};
+    static Status validateDefinitionImpl(const CName& name, const TypePtr& type,
+                                          PropertyPresentation presentation,
+                                          CCallStackDebugContext& ctx) {
+        if (auto valid = name.validateImpl(ctx); valid.encounteredError())
+            return valid;
+        if (!type)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null type descriptor"));
+        if (presentation != PropertyPresentation::NORMAL &&
+            presentation != PropertyPresentation::NON_EDITABLE &&
+            presentation != PropertyPresentation::HIDDEN)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid property presentation"));
+        return std::monostate{};
     }
-    struct CReadOnlyTag {};
-    CProperty(CName name, TypePtr type_ptr, CReadOnlyTag)
+    CProperty(CCheckedDefinition, CName name, TypePtr type_ptr, PropertyPresentation presentation,
+              bool runtime)
         : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)),
-          m_pType(std::move(type_ptr)), m_presentation(PropertyPresentation::NON_EDITABLE) {
-        m_name.validate();
-        if (!m_pType)
-            throw std::invalid_argument("null type descriptor");
+          m_pType(std::move(type_ptr)), m_presentation(presentation), m_bRuntime(runtime) {}
+
+    template <class C, class T, class Getter>
+    static CProperty checkedReadOnly(CName name, TypedType<T> type_ptr, Getter getter) {
+        CProperty result(CCheckedDefinition{}, std::move(name), std::move(type_ptr),
+                         PropertyPresentation::NON_EDITABLE, false);
+        result.m_constAddress = [getter = std::move(getter)](const CObject& object) -> const void* {
+            const auto* owner_ptr = object_cast<const C>(&object);
+            return owner_ptr ? std::addressof(std::invoke(getter, *owner_ptr)) : nullptr;
+        };
+        return result;
     }
 
 public:
@@ -93,41 +102,32 @@ public:
         requires std::derived_from<C, CObject> &&
                  std::same_as<std::invoke_result_t<Getter, const C&>, const T&>
     static CProperty readOnlyMember(CName name, TypedType<T> type_ptr, Getter getter) {
-        CProperty result(std::move(name), std::move(type_ptr), CReadOnlyTag{});
-        result.m_constAddress = [getter = std::move(getter)](const CObject& object) -> const void* {
-            return std::addressof(
-                std::invoke(getter, lo6rs::detail::require_object_cast<const C>(object)));
-        };
-        return result;
+        CCallStackDebugContext ctx;
+        auto valid = validateDefinitionImpl(name, type_ptr, PropertyPresentation::NON_EDITABLE, ctx);
+        if (valid.encounteredError())
+            throw std::invalid_argument(valid.getError()->what());
+        return checkedReadOnly<C, T>(std::move(name), std::move(type_ptr), std::move(getter));
     }
     bool readOnly() const noexcept {
         return !m_bRuntime && !m_mutable;
     }
+private:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
-    CProperty(CName name, T C::* member_ptr, TypedType<T> type,
-              PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CObject(ReflectionAccess::DEFINITION), m_name(std::move(name)), m_pType(std::move(type)),
-          m_presentation(presentation), m_mutable([member_ptr](CObject& obj) -> void* {
-              auto* owner_ptr = object_cast<C>(&obj);
-              return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
-          }),
-          m_constAddress([member_ptr](const CObject& obj) -> const void* {
-              const auto* owner_ptr = object_cast<const C>(&obj);
-              return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
-          }) {
-        m_name.validate();
-        if (!m_pType)
-            throw std::invalid_argument("null type descriptor");
-        if (m_presentation != PropertyPresentation::NORMAL &&
-            m_presentation != PropertyPresentation::NON_EDITABLE &&
-            m_presentation != PropertyPresentation::HIDDEN)
-            throw std::invalid_argument("invalid property presentation");
+    CProperty(CCheckedDefinition, CName name, T C::* member_ptr, TypedType<T> type,
+              PropertyPresentation presentation)
+        : CProperty(CCheckedDefinition{}, std::move(name), std::move(type), presentation, false) {
+        m_mutable = [member_ptr](CObject& obj) -> void* {
+            auto* owner_ptr = object_cast<C>(&obj);
+            return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
+        };
+        m_constAddress = [member_ptr](const CObject& obj) -> const void* {
+            const auto* owner_ptr = object_cast<const C>(&obj);
+            return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
+        };
     }
     template <class C, class T, class Setter>
-    CProperty(CName name, T C::* member_ptr, TypedType<T> type, Setter setter,
-              PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
+    void attachSetter(Setter setter) {
         if constexpr (std::is_invocable_r_v<Status, const Setter&, C&, const T&,
                                             CCallStackDebugContext&>) {
             m_resultSetter = [setter = std::move(setter)](CObject& obj, const memory::any& value,
@@ -148,6 +148,23 @@ public:
                             memory::any_cast<const T&>(value));
             };
         }
+    }
+public:
+    template <class C, class T>
+        requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
+    CProperty(CName name, T C::* member_ptr, TypedType<T> type,
+              PropertyPresentation presentation = PropertyPresentation::NORMAL)
+        : CProperty(CCheckedDefinition{}, std::move(name), member_ptr, std::move(type), presentation) {
+        CCallStackDebugContext ctx;
+        const auto valid = validateDefinitionImpl(m_name, m_pType, presentation, ctx);
+        if (valid.encounteredError())
+            throw std::invalid_argument(valid.getError()->what());
+    }
+    template <class C, class T, class Setter>
+    CProperty(CName name, T C::* member_ptr, TypedType<T> type, Setter setter,
+              PropertyPresentation presentation = PropertyPresentation::NORMAL)
+        : CProperty(std::move(name), member_ptr, std::move(type), presentation) {
+        attachSetter<C, T>(std::move(setter));
     }
     /// Whether assignment invokes an application-managed setter.
     bool hasManagedSetter() const noexcept {

@@ -194,7 +194,22 @@ void direct() {
     check(layout().tryValidateOperation(operation_limits).encounteredError());
     check(layout().tryValidateOperation(CContext{}).hasValue());
     check(serialization::detail::tryRetainSerializationClass(CCoordinates::GetStaticClassInfo()).hasValue());
-    local.addProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>());
+    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, TypedType<std::int32_t>{}).encounteredError());
+    check(local.tryAddProperty({"x", "X"}, static_cast<std::int32_t CCoordinates::*>(nullptr),
+                               integer_type<std::int32_t>()).encounteredError());
+    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>()).hasValue());
+    check(local.tryAddProperty({"x", "X2"}, &CCoordinates::m_y, integer_type<std::int32_t>()).encounteredError());
+    check(local.tryAddProperty({"other", "X"}, &CCoordinates::m_y, integer_type<std::int32_t>()).encounteredError());
+    check(local.ownProperties().size() == 1);
+    CRuntimeDefinedClass runtime({"LocalRuntime", "Local Runtime"}, &CCoordinates::GetStaticClassInfo());
+    check(runtime.tryAddRuntimeProperty({"extra", "Extra"}, integer_type<std::int32_t>()).hasValue());
+    check(runtime.tryAddRuntimeProperty({"extra", "Extra Again"}, integer_type<std::int32_t>()).encounteredError());
+    check(runtime.ownProperties().size() == 1);
+    ilcpl::CObjectRegistry native_registry;
+    CCoordinates native;
+    check(native.GetClassInfo().tryBorrowNativeObject(native_registry, CObjectView(native)).hasValue());
+    check(local.tryBorrowNativeObject(native_registry, CObjectView(native)).encounteredError());
+    check(CCoordinates::GetStaticClassInfo().tryBorrowNativeObject(native_registry, CObjectView{}).encounteredError());
     auto constraint = [](const std::int32_t&, CCallStackDebugContext&) -> CType::OperationResult {
         return std::monostate{};
     };
@@ -213,6 +228,13 @@ void direct() {
     check(local.tryMarkInspectionOnly().encounteredError() && !local.inspectionOnly());
     CClassInfo inspection({"Inspect", "Inspect"}, nullptr);
     check(inspection.tryMarkInspectionOnly().hasValue() && inspection.inspectionOnly());
+    check(inspection.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>()).encounteredError());
+    check(inspection.trySetFactory<CCoordinates>().encounteredError());
+    check(inspection.tryAddReadOnlyProperty<CCoordinates, std::int32_t>(
+        {"x", "X"}, integer_type<std::int32_t>(), [](const CCoordinates& value) -> const std::int32_t& {
+            return value.m_x;
+        }).hasValue());
+
     CCallStackDebugContext slot_context;
     const auto point = std::make_shared<CCoordinates>();
     std::vector<std::shared_ptr<CCoordinates>> objects{point, nullptr};
