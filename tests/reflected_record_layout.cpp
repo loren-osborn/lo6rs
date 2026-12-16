@@ -139,6 +139,16 @@ void resultPublication() {
     check(target.m_first == 7 && target.m_middle == 8 && target.m_last == 9);
 }
 void direct() {
+    check(layout().tryValidateBindings().hasValue());
+    check(CReflectedRecordLayout(CCoordinates::GetStaticClassInfo())
+              .tryValidateBindings().encounteredError());
+    CClassInfo local({"Local", "Local"}, nullptr);
+    local.addProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>());
+    check(local.trySetPropertyFieldType("x", string_type()).encounteredError());
+    check(local.trySetPropertyFieldType("x", integer_type<std::int32_t>()).hasValue());
+    check(local.trySetPropertyFieldType("x", integer_type<std::int32_t>()).encounteredError());
+    check(local.trySetPropertyInteractionType("missing", string_type()).encounteredError());
+    check(local.trySetPropertyInteractionType("x", integer_type<std::int32_t>()).hasValue());
     auto builder = layout();
     auto plan_ptr = builder.prepare();
     CCoordinates source, target;

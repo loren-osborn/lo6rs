@@ -170,43 +170,87 @@ public:
                 return std::nullopt;
         return static_cast<double>(native);
     }
-    memory::any capFallbackFromDouble(double value) const
+private:
+    template <bool Legacy>
+    CResult<T> fallbackFromDouble(double value) const
         requires(FALLBACK_DOUBLE)
     {
+        CCallStackDebugContext ctx;
         if constexpr (std::integral<T>) {
             if (!std::isfinite(value) || std::trunc(value) != value ||
                 value < static_cast<double>(std::numeric_limits<T>::lowest()) ||
                 value > static_cast<double>(std::numeric_limits<T>::max()))
-                throw std::out_of_range("invalid fallback integer double");
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid fallback integer double"));
         } else if constexpr (std::same_as<T, float>) {
             if (std::isnan(value) ||
                 (std::isfinite(value) &&
                  (value < -static_cast<double>(std::numeric_limits<T>::max()) ||
                   value > static_cast<double>(std::numeric_limits<T>::max()))))
-                throw std::out_of_range("invalid fallback float double");
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid fallback float double"));
         }
         const auto native = static_cast<T>(value);
         if constexpr (!std::same_as<T, double>)
             if (static_cast<double>(native) != value)
-                throw std::out_of_range("inexact fallback double conversion");
-        validate(&native);
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "inexact fallback double conversion"));
+        if constexpr (Legacy) {
+            // A custom descriptor may implement only the original validator.
+            validate(&native);
+        } else {
+            const auto valid = validateImpl(&native, ctx);
+            if (valid.encounteredError())
+                return CResult<T>::propagateFailure(valid);
+        }
         return native;
+    }
+
+public:
+    [[nodiscard]] CResult<T> tryFallbackFromDouble(double value) const
+        requires(FALLBACK_DOUBLE)
+    {
+        return fallbackFromDouble<false>(value);
+    }
+    memory::any capFallbackFromDouble(double value) const
+        requires(FALLBACK_DOUBLE)
+    {
+        return detail::legacy_property_result(fallbackFromDouble<true>(value));
     }
     std::uint64_t capFallbackWord(const memory::any& value) const
         requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
     {
         return static_cast<std::uint64_t>(memory::any_cast<T>(value));
     }
-    memory::any capFallbackFromWord(std::uint64_t bits) const
+private:
+    template <bool Legacy>
+    CResult<T> fallbackFromWord(std::uint64_t bits) const
         requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
     {
+        CCallStackDebugContext ctx;
         // C++20 integral conversion is modulo the destination width. Requiring
         // its canonical re-encoding rejects truncated and noncanonical bits.
         const auto native = static_cast<T>(bits);
         if (static_cast<std::uint64_t>(native) != bits)
-            throw std::out_of_range("noncanonical fallback word");
-        validate(&native);
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "noncanonical fallback word"));
+        if constexpr (Legacy) {
+            // A custom descriptor may implement only the original validator.
+            validate(&native);
+        } else {
+            const auto valid = validateImpl(&native, ctx);
+            if (valid.encounteredError())
+                return CResult<T>::propagateFailure(valid);
+        }
         return native;
+    }
+
+public:
+    [[nodiscard]] CResult<T> tryFallbackFromWord(std::uint64_t bits) const
+        requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
+    {
+        return fallbackFromWord<false>(bits);
+    }
+    memory::any capFallbackFromWord(std::uint64_t bits) const
+        requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
+    {
+        return detail::legacy_property_result(fallbackFromWord<true>(bits));
     }
 
     ilcpl::CTypeId nativeType() const noexcept override {

@@ -747,15 +747,6 @@ private:
 
     // Only direct property assignment is qualified for shared ownership. A
     // managed setter could mutate an old pointee through a shallow snapshot.
-    void requireDirectOwnedFields() const {
-        if (!m_ownedProperties.empty()) {
-            if (textFramed())
-                throw CLegacyException("owning record fields require a byte-oriented body");
-            for (const auto* property_ptr : m_properties)
-                if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
-                    throw CLegacyException("owning record requires direct native properties");
-        }
-    }
     void requireOwnedReplacement(const CObject& object, const CContext& c) const {
         if (m_ownedProperties.empty())
             return;
@@ -779,14 +770,28 @@ private:
         checkpoint.commit();
         return *this;
     }
-    void requireComplete() const {
-        requireDirectOwnedFields();
+public:
+    /// Check structural completeness without traversing an object or starting I/O.
+    [[nodiscard]] CResult<std::monostate> tryValidateBindings() const {
+        CCallStackDebugContext ctx;
+        if (!m_ownedProperties.empty()) {
+            if (textFramed())
+                LO6RS_FAIL(ctx, CError("owning record fields require a byte-oriented body"));
+            for (const auto* property_ptr : m_properties)
+                if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
+                    LO6RS_FAIL(ctx, CError("owning record requires direct native properties"));
+        }
         if (m_properties.size() != requiredPropertyCount())
-            throw CLegacyException("reflected record must bind every property exactly once");
+            LO6RS_FAIL(ctx, CError("reflected record must bind every property exactly once"));
         for (const auto& group : m_arrayBindings)
             if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
-                throw CLegacyException(
-                    "reflected record must bind every split array element exactly once");
+                LO6RS_FAIL(ctx, CError("reflected record must bind every split array element exactly once"));
+        return std::monostate{};
+    }
+
+private:
+    void requireComplete() const {
+        (void)detail::legacy_result_value(tryValidateBindings());
     }
     void requireObject(const CObject& object, const CContext& c) const {
         requireComplete();

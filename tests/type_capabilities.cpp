@@ -86,6 +86,13 @@ template <NumericDescriptor D> auto bounds(const D& descriptor) {
 int run() {
     try {
         CIntegerType<int> concrete(-4, 15, 2);
+        LO6RS_TEST_CHECK(concrete.tryFallbackFromDouble(4).hasValue());
+        LO6RS_TEST_CHECK(concrete.tryFallbackFromDouble(1.5).encounteredError());
+        LO6RS_TEST_CHECK(concrete.tryFallbackFromDouble(16).encounteredError());
+        LO6RS_TEST_CHECK(concrete.tryFallbackFromWord(1).hasValue());
+        LO6RS_TEST_CHECK(concrete.tryFallbackFromWord(1ULL << 40).encounteredError());
+        LO6RS_TEST_CHECK(concrete.tryCapability<CNumericCapability>().hasValue());
+        LO6RS_TEST_CHECK(concrete.tryCapability<CAssociativeCapability>().encounteredError());
         LO6RS_TEST_CHECK(bounds(concrete)->m_maximum == 15);
         LO6RS_TEST_CHECK(bounds(CStandaloneNumeric{})->m_minimum == 1);
         CThrowingNumeric throwing;
@@ -95,6 +102,8 @@ int run() {
         LO6RS_TEST_CHECK(!string_type()->hasCapability<CFallbackStorageCapability>());
         LO6RS_TEST_CHECK(integer_type<int>()->hasCapability<CFallbackStorageCapability>());
         CCustomNumeric custom;
+        LO6RS_TEST_CHECK(memory::any_cast<int>(custom.capFallbackFromDouble(1.0)) == 1);
+        LO6RS_TEST_CHECK(custom.tryFallbackFromDouble(1.0).encounteredError());
         const CType& erased_custom = custom;
         LO6RS_TEST_CHECK(bounds(custom)->m_maximum == 9);
         LO6RS_TEST_CHECK(erased_custom.hasCapability<CNumericCapability>());

@@ -717,38 +717,64 @@ public:
                 throw std::invalid_argument("duplicate property name");
         m_properties.emplace_back(std::move(n), member_ptr, std::move(type), presentation);
     }
+private:
+    static void requirePropertyBinding(const CResult<std::monostate>& result) {
+        if (const auto* error_ptr = result.getError()) {
+            if (error_ptr->code() == ErrorCode::UNKNOWN_PROPERTY)
+                throw std::out_of_range(error_ptr->what());
+            if (error_ptr->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION)
+                throw std::logic_error(error_ptr->what());
+            throw std::invalid_argument(error_ptr->what());
+        }
+    }
+
+public:
     /// Select a same-native-storage codec for the ordinary reflected field.
     /// Renaming profiles retain this binding; custom adapters override it.
     /// The descriptor's physical validation and replacement guards still apply.
-    void setPropertyFieldType(std::string_view name, TypePtr type_ptr) {
-        requireUnpublished();
+    [[nodiscard]] CResult<std::monostate>
+    trySetPropertyFieldType(std::string_view name, TypePtr type_ptr) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
             if (!type_ptr || property.isRuntime() || property.readOnly() ||
                 property.hasManagedSetter() || property.hasFieldType() ||
                 type_ptr->nativeType() != property.type().nativeType())
-                throw std::invalid_argument("invalid native property field type");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid native property field type"));
             property.m_pFieldType = std::move(type_ptr);
-            return;
+            return std::monostate{};
         }
-        throw std::out_of_range("no own property for field type");
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "no own property for field type"));
+    }
+    void setPropertyFieldType(std::string_view name, TypePtr type_ptr) {
+        requirePropertyBinding(trySetPropertyFieldType(name, std::move(type_ptr)));
     }
     /// Select a same-native-type value view for editors and the rich script adapter.
     /// Native reflection and serialization remain independently selected.
-    void setPropertyInteractionType(std::string_view name, TypePtr type_ptr) {
-        requireUnpublished();
+    [[nodiscard]] CResult<std::monostate>
+    trySetPropertyInteractionType(std::string_view name, TypePtr type_ptr) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
         for (auto& property : m_properties) {
             if (property.name().m_programmatic != name)
                 continue;
             if (!type_ptr || property.isRuntime() || property.readOnly() ||
                 property.hasManagedSetter() || property.m_pInteractionType ||
                 type_ptr->nativeType() != property.type().nativeType())
-                throw std::invalid_argument("invalid native property interaction type");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid native property interaction type"));
             property.m_pInteractionType = std::move(type_ptr);
-            return;
+            return std::monostate{};
         }
-        throw std::out_of_range("no own property for interaction type");
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "no own property for interaction type"));
+    }
+    void setPropertyInteractionType(std::string_view name, TypePtr type_ptr) {
+        requirePropertyBinding(trySetPropertyInteractionType(name, std::move(type_ptr)));
     }
     /// Attach one read-only, deterministic validation callback to an own native
     /// property before publication. Throw on rejection. This changes neither
