@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/stream/wire_dictionary.hpp>
 #include <lo6rs/stream/wire_reconciliation.hpp>
+#include <lo6rs/failure_reporting.hpp>
 #include <map>
 
 namespace lo6rs::serialization {
@@ -29,12 +30,14 @@ namespace reconciliation_detail {
 inline bool rangeLess(const CReconciliationRange& a, const CReconciliationRange& b) {
     return b.m_lower && (!a.m_lower || less(*a.m_lower, *b.m_lower));
 }
-inline void validateRangeOrder(const CReconciliationRange& range,
+inline CResult<std::monostate> validateRangeOrder(const CReconciliationRange& range,
                                const CReconciliationRange* previous_ptr) {
+    CCallStackDebugContext ctx;
     if ((range.m_lower && range.m_upper && !less(*range.m_lower, *range.m_upper)) ||
         (previous_ptr && (!previous_ptr->m_upper || !range.m_lower ||
                           less(*range.m_lower, *previous_ptr->m_upper))))
-        throw CLegacyException("invalid or overlapping reconciliation ranges");
+        LO6RS_FAIL(ctx, CError("invalid or overlapping reconciliation ranges"));
+    return std::monostate{};
 }
 // A conservative logical message budget, independent of the physical codec.
 class CMessageBudget {
@@ -43,29 +46,44 @@ class CMessageBudget {
 public:
     explicit CMessageBudget(const CReconciliationLimits& limits)
         : m_remaining(limits.m_maxBytes), m_maxField(limits.m_maxField) {}
-    void bytes(std::size_t size) {
+    CResult<std::monostate> bytes(std::size_t size) {
+        CCallStackDebugContext ctx;
         if (size > m_remaining)
-            throw CLegacyException("reconciliation message budget exceeded");
+            LO6RS_FAIL(ctx, CError("reconciliation message budget exceeded"));
         m_remaining -= size;
+        return std::monostate{};
     }
-    void text(std::string_view value) {
+    CResult<std::monostate> text(std::string_view value) {
+        CCallStackDebugContext ctx;
         if (value.size() > m_maxField)
-            throw CLegacyException("reconciliation field limit exceeded");
-        bytes(8);
-        bytes(value.size());
+            LO6RS_FAIL(ctx, CError("reconciliation field limit exceeded"));
+        if (auto status = bytes(8); status.encounteredError())
+            return status;
+        if (auto status = bytes(value.size()); status.encounteredError())
+            return status;
+        return std::monostate{};
     }
-    void range(const CReconciliationRange& value) {
-        bytes(2);
+    CResult<std::monostate> range(const CReconciliationRange& value) {
+        if (auto status = bytes(2); status.encounteredError())
+            return status;
         if (value.m_lower)
-            text(*value.m_lower);
+            if (auto status = text(*value.m_lower); status.encounteredError())
+                return status;
         if (value.m_upper)
-            text(*value.m_upper);
+            if (auto status = text(*value.m_upper); status.encounteredError())
+                return status;
+        return std::monostate{};
     }
-    void header(const CWireDictionaryToken& token) {
-        bytes(16);
-        text(token.m_scope);
-        text(token.m_evidence.m_algorithm);
-        text(token.m_evidence.m_digest);
+    CResult<std::monostate> header(const CWireDictionaryToken& token) {
+        if (auto status = bytes(16); status.encounteredError())
+            return status;
+        if (auto status = text(token.m_scope); status.encounteredError())
+            return status;
+        if (auto status = text(token.m_evidence.m_algorithm); status.encounteredError())
+            return status;
+        if (auto status = text(token.m_evidence.m_digest); status.encounteredError())
+            return status;
+        return std::monostate{};
     }
 };
 struct CKeyLess {
@@ -112,12 +130,18 @@ public:
             m_validator(result.entries());
         return result;
     }
-    void validate(const CWireDictionaryToken& token) const {
+    CResult<std::monostate> tryValidate(const CWireDictionaryToken& token) const {
+        CCallStackDebugContext ctx;
         if (token.m_scope != m_scope || token.m_evidence.m_algorithm != m_pDigest->identity() ||
             token.m_evidence.m_digest.empty())
-            throw CLegacyException("invalid reconciliation offer");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation offer"));
         reconciliation_detail::CMessageBudget budget(m_limits);
-        budget.header(token);
+        if (auto status = budget.header(token); status.encounteredError())
+            return status;
+        return std::monostate{};
+    }
+    void validate(const CWireDictionaryToken& token) const {
+        (void)detail::legacy_result_value(tryValidate(token));
     }
     CWireDictionaryToken token(const CReconciliationSnapshot& snapshot) const {
         CWireDictionaryToken result{m_scope,
@@ -125,83 +149,124 @@ public:
         validate(result);
         return result;
     }
+    CResult<std::monostate> tryRequireSame(const CWireDictionaryToken& expected,
+                     const CWireDictionaryToken& supplied) const {
+        CCallStackDebugContext ctx;
+        if (auto status = tryValidate(supplied); status.encounteredError())
+            return status;
+        if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
+            LO6RS_FAIL(ctx, CError("reconciliation token mismatch"));
+        return std::monostate{};
+    }
     void requireSame(const CWireDictionaryToken& expected,
                      const CWireDictionaryToken& supplied) const {
-        validate(supplied);
-        if (expected.m_evidence.m_digest != supplied.m_evidence.m_digest)
-            throw CLegacyException("reconciliation token mismatch");
+        (void)detail::legacy_result_value(tryRequireSame(expected, supplied));
     }
-    void validate(const CWireReconciliationBatch& batch) const {
-        validate(batch.m_token);
+    CResult<std::monostate> tryValidate(const CWireReconciliationBatch& batch) const {
+        CCallStackDebugContext ctx;
+        if (auto status = tryValidate(batch.m_token); status.encounteredError())
+            return status;
         if (!batch.m_sequence || batch.m_sequence > m_limits.m_maxRounds ||
             batch.m_queries.empty() || batch.m_queries.size() > m_limits.m_maxQueries)
-            throw CLegacyException("invalid reconciliation batch extent");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation batch extent"));
         reconciliation_detail::CMessageBudget budget(m_limits);
-        budget.header(batch.m_token);
+        if (auto status = budget.header(batch.m_token); status.encounteredError())
+            return status;
         const CReconciliationRange* previous_ptr = nullptr;
         for (const auto& query : batch.m_queries) {
-            reconciliation_detail::validateRangeOrder(query.m_range, previous_ptr);
+            if (auto status = reconciliation_detail::validateRangeOrder(query.m_range, previous_ptr); status.encounteredError())
+                return status;
             previous_ptr = &query.m_range;
             if (query.m_pivots.size() >= m_limits.m_fanout)
-                throw CLegacyException("too many reconciliation pivots");
-            budget.range(query.m_range);
-            budget.bytes(8);
+                LO6RS_FAIL(ctx, CError("too many reconciliation pivots"));
+            if (auto status = budget.range(query.m_range); status.encounteredError())
+                return status;
+            if (auto status = budget.bytes(8); status.encounteredError())
+                return status;
             auto previous = query.m_range.m_lower;
             for (const auto& pivot : query.m_pivots) {
                 if (pivot.m_digest.empty() ||
                     (previous && !reconciliation_detail::less(*previous, pivot.m_key)) ||
                     (query.m_range.m_upper &&
                      !reconciliation_detail::less(pivot.m_key, *query.m_range.m_upper)))
-                    throw CLegacyException("invalid reconciliation pivot");
-                budget.text(pivot.m_key);
-                budget.text(pivot.m_digest);
+                    LO6RS_FAIL(ctx, CError("invalid reconciliation pivot"));
+                if (auto status = budget.text(pivot.m_key); status.encounteredError())
+                    return status;
+                if (auto status = budget.text(pivot.m_digest); status.encounteredError())
+                    return status;
                 previous = pivot.m_key;
             }
         }
+        return std::monostate{};
     }
-    void validate(const CWireReconciliationReply& reply) const {
-        validate(reply.m_token);
+    void validate(const CWireReconciliationBatch& batch) const {
+        (void)detail::legacy_result_value(tryValidate(batch));
+    }
+    CResult<std::monostate> tryValidate(const CWireReconciliationReply& reply) const {
+        CCallStackDebugContext ctx;
+        if (auto status = tryValidate(reply.m_token); status.encounteredError())
+            return status;
         if (!reply.m_sequence || reply.m_sequence > m_limits.m_maxRounds ||
             reply.m_answers.empty() || reply.m_answers.size() > m_limits.m_maxQueries)
-            throw CLegacyException("invalid reconciliation reply extent");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation reply extent"));
         reconciliation_detail::CMessageBudget budget(m_limits);
-        budget.header(reply.m_token);
+        if (auto status = budget.header(reply.m_token); status.encounteredError())
+            return status;
         for (const auto& answer : reply.m_answers) {
             if (answer.m_ranges.empty() || answer.m_ranges.size() > m_limits.m_fanout ||
                 answer.m_matches.size() != answer.m_ranges.size() - 1)
-                throw CLegacyException("invalid reconciliation answer arity");
-            budget.bytes(16);
-            budget.bytes(answer.m_matches.size());
+                LO6RS_FAIL(ctx, CError("invalid reconciliation answer arity"));
+            if (auto status = budget.bytes(16); status.encounteredError())
+                return status;
+            if (auto status = budget.bytes(answer.m_matches.size()); status.encounteredError())
+                return status;
             for (const auto& hash : answer.m_ranges) {
                 if (hash.empty())
-                    throw CLegacyException("empty reconciliation range digest");
-                budget.text(hash);
+                    LO6RS_FAIL(ctx, CError("empty reconciliation range digest"));
+                if (auto status = budget.text(hash); status.encounteredError())
+                    return status;
             }
         }
+        return std::monostate{};
     }
-    void validate(const CWireReconciliationPatch& patch) const {
-        validate(patch.m_token);
+    void validate(const CWireReconciliationReply& reply) const {
+        (void)detail::legacy_result_value(tryValidate(reply));
+    }
+    CResult<std::monostate> tryValidate(const CWireReconciliationPatch& patch) const {
+        CCallStackDebugContext ctx;
+        if (auto status = tryValidate(patch.m_token); status.encounteredError())
+            return status;
         if (patch.m_sequence > m_limits.m_maxRounds ||
             patch.m_removals.size() > m_limits.m_maxQueries ||
             patch.m_updates.size() > m_limits.m_maxEntries)
-            throw CLegacyException("invalid reconciliation patch extent");
+            LO6RS_FAIL(ctx, CError("invalid reconciliation patch extent"));
         reconciliation_detail::CMessageBudget budget(m_limits);
-        budget.header(patch.m_token);
-        budget.bytes(16);
+        if (auto status = budget.header(patch.m_token); status.encounteredError())
+            return status;
+        if (auto status = budget.bytes(16); status.encounteredError())
+            return status;
         const CReconciliationRange* previous_ptr = nullptr;
         for (const auto& range : patch.m_removals) {
-            reconciliation_detail::validateRangeOrder(range, previous_ptr);
+            if (auto status = reconciliation_detail::validateRangeOrder(range, previous_ptr); status.encounteredError())
+                return status;
             previous_ptr = &range;
-            budget.range(range);
+            if (auto status = budget.range(range); status.encounteredError())
+                return status;
         }
         const CReconciliationEntry* entry_ptr = nullptr;
         for (const auto& entry : patch.m_updates) {
             if (entry_ptr && !reconciliation_detail::less(entry_ptr->m_key, entry.m_key))
-                throw CLegacyException("unordered or duplicate reconciliation update");
+                LO6RS_FAIL(ctx, CError("unordered or duplicate reconciliation update"));
             entry_ptr = &entry;
-            budget.text(entry.m_key);
-            budget.text(entry.m_value);
+            if (auto status = budget.text(entry.m_key); status.encounteredError())
+                return status;
+            if (auto status = budget.text(entry.m_value); status.encounteredError())
+                return status;
         }
+        return std::monostate{};
+    }
+    void validate(const CWireReconciliationPatch& patch) const {
+        (void)detail::legacy_result_value(tryValidate(patch));
     }
 };
 /** Authoritative snapshot. Every refinement round is batched; exceeding a
