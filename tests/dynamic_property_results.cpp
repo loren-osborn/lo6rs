@@ -96,8 +96,9 @@ void test() {
     check(object.addDynamicPropertyImpl("x", "int", 3, ctx).encounteredError());
     check(CDynamicPropertySchema::createImpl({{"", integer_type<int>()}}, ctx).encounteredError());
     check(CDynamicPropertySchema::createImpl({{"x", TypePtr{}}}, ctx).encounteredError());
-    check(CDynamicPropertySchema::createImpl(
-              {{"x", integer_type<int>()}, {"x", string_type()}}, ctx).encounteredError());
+    check(
+        CDynamicPropertySchema::createImpl({{"x", integer_type<int>()}, {"x", string_type()}}, ctx)
+            .encounteredError());
     check(!dynamic_property_schema());
     auto schema = CDynamicPropertySchema::createImpl(
         {{"int", integer_type<int>(1, 10)}, {"text", string_type()}}, ctx);

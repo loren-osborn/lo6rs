@@ -155,6 +155,6 @@ template <class T>
 T lo6rs::scripting::detail::legacy_boundary_value(CResult< T > result)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:85`](../../include/lo6rs/scripting/native_boundary.hpp#L85)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:90`](../../include/lo6rs/scripting/native_boundary.hpp#L90)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

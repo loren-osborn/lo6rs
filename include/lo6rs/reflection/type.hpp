@@ -59,8 +59,7 @@ protected:
     // Only the original throwing facade needs the historical logic_error.
     // A table may implement only some operations, so check the slot as well.
     /// @exceptionsonly
-    template <class C, class F>
-    F legacyOperation(F C::* slot, const char* message) const {
+    template <class C, class F> F legacyOperation(F C::* slot, const char* message) const {
         const auto operation = tryOperation(slot);
         if (operation.encounteredError())
             throw std::logic_error(message);
@@ -172,14 +171,14 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     memory::any bitfieldGet(const memory::any& value, std::string_view name) const {
-        return legacyOperation(&CBitfieldCapability::m_pBitfieldGet, "not a bitfield")(
-            *this, value, name);
+        return legacyOperation(&CBitfieldCapability::m_pBitfieldGet, "not a bitfield")(*this, value,
+                                                                                       name);
     }
     /// @exceptionsonly
     memory::any bitfieldSet(const memory::any& value, std::string_view name,
                             const memory::any& next) const {
-        return legacyOperation(&CBitfieldCapability::m_pBitfieldSet, "not a bitfield")(
-            *this, value, name, next);
+        return legacyOperation(&CBitfieldCapability::m_pBitfieldSet, "not a bitfield")(*this, value,
+                                                                                       name, next);
     }
     /// @exceptionsonly
     const CBitfieldMember& bitfieldMember(std::string_view name) const {
@@ -276,36 +275,36 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     AssociativeEntries entries(const memory::any& value) const {
-        return legacyOperation(&CAssociativeCapability::m_pEntries, "not an associative collection")(
-            *this, value);
+        return legacyOperation(&CAssociativeCapability::m_pEntries,
+                               "not an associative collection")(*this, value);
     }
     /// @exceptionsonly
     memory::any composeEntries(const AssociativeEntries& entries) const {
-        return legacyOperation(&CAssociativeCapability::m_pComposeEntries, "not an associative collection")(
-            *this, entries);
+        return legacyOperation(&CAssociativeCapability::m_pComposeEntries,
+                               "not an associative collection")(*this, entries);
     }
     /// @exceptionsonly
     memory::any mapSet(const memory::any& current, const memory::any& key,
                        const memory::any& value) const {
-        return legacyOperation(&CAssociativeCapability::m_pMapSet, "not an associative collection")(
-            *this, current, key, value);
+        return legacyOperation(&CAssociativeCapability::m_pMapSet,
+                               "not an associative collection")(*this, current, key, value);
     }
     /// @exceptionsonly
     memory::any mapErase(const memory::any& current, const memory::any& key) const {
-        return legacyOperation(&CAssociativeCapability::m_pMapErase, "not an associative collection")(
-            *this, current, key);
+        return legacyOperation(&CAssociativeCapability::m_pMapErase,
+                               "not an associative collection")(*this, current, key);
     }
     /// @exceptionsonly
     memory::any mapRename(const memory::any& current, const memory::any& old_key,
                           const memory::any& new_key) const {
-        return legacyOperation(&CAssociativeCapability::m_pMapRename, "not an associative collection")(
-            *this, current, old_key, new_key);
+        return legacyOperation(&CAssociativeCapability::m_pMapRename,
+                               "not an associative collection")(*this, current, old_key, new_key);
     }
     // Visit only mutable mapped storage, never immutable native keys.
     /// @exceptionsonly
     void visitMappedValues(void* storage_ptr, const std::function<void(void*)>& visit) const {
-        return legacyOperation(&CAssociativeCapability::m_pVisitMappedValues, "not an associative collection")(
-            *this, storage_ptr, visit);
+        return legacyOperation(&CAssociativeCapability::m_pVisitMappedValues,
+                               "not an associative collection")(*this, storage_ptr, visit);
     }
 #endif
     ClassAccessor classAccessor() const noexcept {
@@ -342,13 +341,12 @@ public:
     }
     /// @exceptionsonly
     std::int32_t listIndex(const memory::any& value) const {
-        return legacyOperation(&CListCapability::m_pListIndex, "not a list item type")(
-            *this, value);
+        return legacyOperation(&CListCapability::m_pListIndex, "not a list item type")(*this,
+                                                                                       value);
     }
     /// @exceptionsonly
     memory::any listValue(std::int32_t id) const {
-        return legacyOperation(&CListCapability::m_pListValue, "not a list item type")(
-            *this, id);
+        return legacyOperation(&CListCapability::m_pListValue, "not a list item type")(*this, id);
     }
 #endif
     const CObject* objectTarget(const void* storage_ptr) const {
@@ -384,13 +382,13 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     const CObject* objectFromValue(const memory::any& value) const {
-        return legacyOperation(&CObjectCapability::m_pObjectFromValue, "not an object pointer type")(
-            *this, value);
+        return legacyOperation(&CObjectCapability::m_pObjectFromValue,
+                               "not an object pointer type")(*this, value);
     }
     /// @exceptionsonly
     memory::any objectValue(const CObject* object_ptr, bool read_only_bool = false) const {
-        return legacyOperation(&CObjectCapability::m_pObjectValue, "not an object pointer type")(
-            *this, object_ptr, read_only_bool);
+        return legacyOperation(&CObjectCapability::m_pObjectValue,
+                               "not an object pointer type")(*this, object_ptr, read_only_bool);
     }
 #endif
     bool pointeeConst() const noexcept {
@@ -414,8 +412,8 @@ public:
                                   const serialization::CContext&) const = 0;
     /// @exceptionsonly
     const void* dereference(const void* storage_ptr) const {
-        return legacyOperation(&CReferenceCapability::m_pDereference, "not dereferenceable")(
-            *this, storage_ptr);
+        return legacyOperation(&CReferenceCapability::m_pDereference,
+                               "not dereferenceable")(*this, storage_ptr);
     }
 #endif
     bool nullable() const noexcept {
@@ -466,13 +464,13 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     std::vector<memory::any> elements(const memory::any& value) const {
-        return legacyOperation(&CCollectionCapability::m_pElements, "not a collection")(
-            *this, value);
+        return legacyOperation(&CCollectionCapability::m_pElements, "not a collection")(*this,
+                                                                                        value);
     }
     /// @exceptionsonly
     memory::any compose(const std::vector<memory::any>& values) const {
-        return legacyOperation(&CCollectionCapability::m_pCompose, "not a collection")(
-            *this, values);
+        return legacyOperation(&CCollectionCapability::m_pCompose, "not a collection")(*this,
+                                                                                       values);
     }
 #endif
     /// Convert between boxed enum values and canonical programmatic names.
@@ -518,18 +516,18 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     std::size_t elementCount(const void* storage_ptr) const {
-        return legacyOperation(&CCollectionCapability::m_pElementCount, "not a collection")(
-            *this, storage_ptr);
+        return legacyOperation(&CCollectionCapability::m_pElementCount,
+                               "not a collection")(*this, storage_ptr);
     }
     /// @exceptionsonly
     const void* elementAddress(const void* storage_ptr, std::size_t index) const {
-        return legacyOperation(&CCollectionCapability::m_pConstElementAddress, "not a collection")(
-            *this, storage_ptr, index);
+        return legacyOperation(&CCollectionCapability::m_pConstElementAddress,
+                               "not a collection")(*this, storage_ptr, index);
     }
     /// @exceptionsonly
     void* elementAddress(void* storage_ptr, std::size_t index) const {
-        return legacyOperation(&CCollectionCapability::m_pMutableElementAddress, "not a collection")(
-            *this, storage_ptr, index);
+        return legacyOperation(&CCollectionCapability::m_pMutableElementAddress,
+                               "not a collection")(*this, storage_ptr, index);
     }
 #endif
     std::size_t alternativeCount() const noexcept {
@@ -587,33 +585,33 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     const CType* alternativeType(std::size_t index) const {
-        return legacyOperation(&CVariantCapability::m_pAlternativeType, "not a variant type")(
-            *this, index);
+        return legacyOperation(&CVariantCapability::m_pAlternativeType,
+                               "not a variant type")(*this, index);
     }
     /// @exceptionsonly
     std::size_t activeAlternative(const memory::any& value) const {
-        return legacyOperation(&CVariantCapability::m_pActiveAlternative, "not a variant type")(
-            *this, value);
+        return legacyOperation(&CVariantCapability::m_pActiveAlternative,
+                               "not a variant type")(*this, value);
     }
     /// @exceptionsonly
     std::size_t alternativeIndex(const void* storage_ptr) const {
-        return legacyOperation(&CVariantCapability::m_pAlternativeIndex, "not a variant type")(
-            *this, storage_ptr);
+        return legacyOperation(&CVariantCapability::m_pAlternativeIndex,
+                               "not a variant type")(*this, storage_ptr);
     }
     /// @exceptionsonly
     memory::any alternativeValue(const memory::any& value) const {
-        return legacyOperation(&CVariantCapability::m_pAlternativeValue, "not a variant type")(
-            *this, value);
+        return legacyOperation(&CVariantCapability::m_pAlternativeValue,
+                               "not a variant type")(*this, value);
     }
     /// @exceptionsonly
     memory::any composeAlternative(std::size_t index, const memory::any& value) const {
-        return legacyOperation(&CVariantCapability::m_pComposeAlternative, "not a variant type")(
-            *this, index, value);
+        return legacyOperation(&CVariantCapability::m_pComposeAlternative,
+                               "not a variant type")(*this, index, value);
     }
     /// @exceptionsonly
     void* alternativeAddress(void* storage_ptr) const {
-        return legacyOperation(&CVariantCapability::m_pAlternativeAddress, "not a variant type")(
-            *this, storage_ptr);
+        return legacyOperation(&CVariantCapability::m_pAlternativeAddress,
+                               "not a variant type")(*this, storage_ptr);
     }
 #endif
     /// Native storage identity, ignoring top-level cv/ref qualifiers.

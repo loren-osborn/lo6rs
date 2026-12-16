@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:170`](../../include/lo6rs/stream/bit_record_values.hpp#L170)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:171`](../../include/lo6rs/stream/bit_record_values.hpp#L171)
 
 ```cpp
 template <class Variant>
@@ -26,7 +26,7 @@ Multiple historical aliases can be represented by distinct alternatives of the s
 std::uint64_t lo6rs::serialization::CBitVariantCase< Variant >::m_tag
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:171`](../../include/lo6rs/stream/bit_record_values.hpp#L171)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:172`](../../include/lo6rs/stream/bit_record_values.hpp#L172)
 
 <a name="structlo6rs_1_1serialization_1_1_c_bit_variant_case_1af61a0d8c528c82f8ac8a040a89670d2e"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:171`](../../include/lo6rs/s
 std::size_t lo6rs::serialization::CBitVariantCase< Variant >::m_alternative
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:172`](../../include/lo6rs/stream/bit_record_values.hpp#L172)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:173`](../../include/lo6rs/stream/bit_record_values.hpp#L173)
 
 <a name="structlo6rs_1_1serialization_1_1_c_bit_variant_case_1ae074acdf5eb6d72e69b2ffd363c72a6f"></a>
 
@@ -46,4 +46,4 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:172`](../../include/lo6rs/s
 CBitRecordValue<Variant> lo6rs::serialization::CBitVariantCase< Variant >::m_body
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:173`](../../include/lo6rs/stream/bit_record_values.hpp#L173)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:174`](../../include/lo6rs/stream/bit_record_values.hpp#L174)

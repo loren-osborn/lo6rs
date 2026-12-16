@@ -69,7 +69,8 @@ int main() {
     const auto initial = bounded.value().getImpl<int>(ctx);
     check(initial.hasValue() && *initial.value() == 3);
     check(tryFloatType<double>(1.0, -1.0).encounteredError());
-    check(tryFloatType<double>(-1.0, 1.0, std::numeric_limits<double>::quiet_NaN()).encounteredError());
+    check(tryFloatType<double>(-1.0, 1.0, std::numeric_limits<double>::quiet_NaN())
+              .encounteredError());
     const auto floats = tryFloatType<double>(-1.0, 1.0, 0.5);
     check(floats.hasValue());
     const auto fraction = CRuntimeValue::createDefaultImpl(floats.value(), ctx);

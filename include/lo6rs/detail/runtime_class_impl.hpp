@@ -68,9 +68,9 @@ class CRuntimeDefinedClass final : public CClassInfo {
 public:
     LO6RS_DECLARE_NATIVE_CAST(CRuntimeDefinedClass, CClassInfo);
     using CClassInfo::addRuntimeProperty;
-    using CClassInfo::tryAddRuntimeProperty;
     using CClassInfo::addRuntimePropertyImpl;
     using CClassInfo::CClassInfo;
+    using CClassInfo::tryAddRuntimeProperty;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
     CRuntimeDefinedClass& operator=(const CRuntimeDefinedClass&) = delete;
 

@@ -805,23 +805,26 @@ void testResultOperations() {
         check(later_reads == 0 && later_writes == 0, "record stops at first failure");
     };
     CStreamRecordLayout<CFields> positional;
-    positional.value("first", &CFields::m_first, bad)
-        .suffix("later", &CFields::m_second, later);
+    positional.value("first", &CFields::m_first, bad).suffix("later", &CFields::m_second, later);
     test(positional);
-    struct CParent { CFields m_nested; };
+    struct CParent {
+        CFields m_nested;
+    };
     CStreamRecordLayout<CParent> parent;
     parent.value("nested", &CParent::m_nested, positional.asValue());
     const auto nested = parent.tryDecode("x");
     check(nested.getError() == failure.getError() &&
               nested.describeError().find("nested") != std::string::npos &&
-              nested.describeError().find("first") != std::string::npos, "nested failure context");
+              nested.describeError().find("first") != std::string::npos,
+          "nested failure context");
 
     CStreamRecordLayout<CFields> valid;
     valid.integer("first", &CFields::m_first, little_endian_integer());
     const auto encoded = valid.tryEncode({42, 0});
     const auto decoded = valid.tryDecode("*");
     check(encoded.hasValue() && encoded.value() == "*" && decoded.hasValue() &&
-              decoded.value().m_first == 42, "native record round-trip");
+              decoded.value().m_first == 42,
+          "native record round-trip");
     check(valid.tryDecode("").encounteredError() && valid.tryDecode("xx").encounteredError(),
           "native record truncated/trailing");
     std::istringstream prefix("AB");
@@ -830,31 +833,37 @@ void testResultOperations() {
     CContext limited;
     limited.limits().m_maxGraphBytes = 0;
     check(valid.tryDecode("*", limited).encounteredError() &&
-              valid.tryEncode({42, 0}, limited).encounteredError(), "byte budget");
+              valid.tryEncode({42, 0}, limited).encounteredError(),
+          "byte budget");
     CStreamRecordLayout<CFields> seq;
-    seq.sequenceFields<CBinary>().value("first", &CFields::m_first, bad)
+    seq.sequenceFields<CBinary>()
+        .value("first", &CFields::m_first, bad)
         .value("second", &CFields::m_second, later);
     const auto sequence = seq.tryDecode(std::string("\x02\0\0\0x", 5));
     check(sequence.getError() == failure.getError() &&
-              seq.tryEncode({}).getError() == failure.getError(), "framed sequence failure");
+              seq.tryEncode({}).getError() == failure.getError(),
+          "framed sequence failure");
     check(later_reads == 0 && later_writes == 0, "sequence stops");
     CStreamRecordLayout<CFields> text;
-    text.textDelimitedFields('[', ']', ';').value("first", &CFields::m_first, bad)
+    text.textDelimitedFields('[', ']', ';')
+        .value("first", &CFields::m_first, bad)
         .value("second", &CFields::m_second, later);
     check(text.tryDecode("[x]").getError() == failure.getError() &&
-              text.tryEncode({}).getError() == failure.getError(), "delimited failure");
+              text.tryEncode({}).getError() == failure.getError(),
+          "delimited failure");
 
     constexpr auto order = StreamBitOrder::LEAST_SIGNIFICANT_FIRST;
     constexpr auto padding = StreamPaddingBit::ZERO;
-    const auto group = record_bit_group<CFields>(order, padding,
-        bit_member("first bit", &CFields::m_first, bit_aligned_value(bad, padding)),
+    const auto group = record_bit_group<CFields>(
+        order, padding, bit_member("first bit", &CFields::m_first, bit_aligned_value(bad, padding)),
         bit_member("later bit", &CFields::m_second, bit_aligned_value(later, padding)));
     CStreamRecordLayout<CParent> packed;
     packed.value("packed", &CParent::m_nested, group);
     const auto packed_read = packed.tryDecode("x");
     const auto packed_write = packed.tryEncode({});
     check(packed_read.getError() == failure.getError() &&
-              packed_write.getError() == failure.getError(), "aligned bit failure identity");
+              packed_write.getError() == failure.getError(),
+          "aligned bit failure identity");
     check(packed_read.describeError().find("first bit") != std::string::npos &&
               packed_write.describeError().find("at bit 0") != std::string::npos,
           "bit failure context");
@@ -867,9 +876,11 @@ void testResultOperations() {
     std::uint8_t ch{};
     const auto aligned = bit_aligned_value(bad, padding);
     check(aligned.readImpl(reader, ch, {}, ctx).getError() == failure.getError() &&
-              reader.alignToByte(padding) == StreamBitError::IO_FAILURE, "terminal reader");
+              reader.alignToByte(padding) == StreamBitError::IO_FAILURE,
+          "terminal reader");
     check(aligned.writeImpl(writer, ch, {}, ctx).getError() == failure.getError() &&
-              writer.alignToByte(padding) == StreamBitError::IO_FAILURE, "terminal writer");
+              writer.alignToByte(padding) == StreamBitError::IO_FAILURE,
+          "terminal writer");
     rejects([&] { (void)packed.decode("x"); });
 }
 void testInvalidComponents() {

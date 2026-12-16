@@ -25,7 +25,7 @@ An indexed section owns the mapping for the entire operation, including the obje
 static CResult< std::shared_ptr< const CStreamSectionComponent > > lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::createImpl(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:211`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L211)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:212`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L212)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1a91f50320103abd6d0b0712e3d71c9c86"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:211`](../../inclu
 CStreamSectionSpec lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::specification() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:221`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L221)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:222`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L222)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1af7e196aa4da53e8386b7a8397f62d5f2"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:221`](../../inclu
 std::string_view lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::indexedResourceCatalog() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:224`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L224)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:225`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L225)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1a29895b1adb2f6c168f1b443009e14f76"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:224`](../../inclu
 CStreamSectionKnowledge lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::readerKnowledge() const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:227`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L227)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:228`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L228)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1ad369eceb5d26f5e41874baa9186445a9"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:227`](../../inclu
 StreamRepresentation lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:231`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L231)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:232`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L232)
 
 <a name="classlo6rs_1_1serialization_1_1binary__detail_1_1_c_indexed_resource_mapping_section_1a0cff3915840d591eff7d66cb6d97d940"></a>
 
@@ -75,4 +75,4 @@ Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:231`](../../inclu
 std::unique_ptr< CStreamSectionState > lo6rs::serialization::binary_detail::CIndexedResourceMappingSection::create(StreamDirection direction, const CContext &c) const override
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:234`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L234)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:235`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L235)

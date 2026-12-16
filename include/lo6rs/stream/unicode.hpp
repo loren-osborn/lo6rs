@@ -20,22 +20,26 @@ class CUnicodeLengthString final : public CStreamStringCodec {
           m_unitBytes(unit_bytes) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamStringCodec>> createImpl(
-        std::shared_ptr<const CStreamIndexCodec> length_ptr, StreamCharacterEncoding encoding,
-        StreamCharacterLengthUnit unit, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamStringCodec>>
+    createImpl(std::shared_ptr<const CStreamIndexCodec> length_ptr,
+               StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit,
+               CCallStackDebugContext& ctx) {
         using Result = CResult<std::shared_ptr<const CStreamStringCodec>>;
         const auto unit_bytes = unicode_unit_bytes(encoding);
         if (!unit_bytes)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid character encoding"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid character encoding"));
         if (!length_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing Unicode length codec"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "missing Unicode length codec"));
         auto valid = tryRequireStreamIndexBoundary(length_ptr->boundaryContract());
         if (valid.encounteredError())
             return Result::propagateFailure(valid);
         if (unit != StreamCharacterLengthUnit::BYTES &&
             unit != StreamCharacterLengthUnit::CODE_UNITS &&
             unit != StreamCharacterLengthUnit::SCALAR_VALUES)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid Unicode length unit"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "invalid Unicode length unit"));
         return std::shared_ptr<const CStreamStringCodec>(
             new CUnicodeLengthString(std::move(length_ptr), encoding, unit, unit_bytes));
     }
@@ -136,14 +140,16 @@ public:
 tryUnicodeLengthString(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                        StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {
     CCallStackDebugContext ctx;
-    return stream_detail::CUnicodeLengthString::createImpl(std::move(length_ptr), encoding, unit, ctx);
+    return stream_detail::CUnicodeLengthString::createImpl(std::move(length_ptr), encoding, unit,
+                                                           ctx);
 }
 #if LO6RS_HAS_EXCEPTIONS
 /// @exceptionsonly
 inline std::shared_ptr<const CStreamStringCodec>
 unicode_length_string(std::shared_ptr<const CStreamIndexCodec> length_ptr,
                       StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit) {
-    return detail::legacy_result_value(tryUnicodeLengthString(std::move(length_ptr), encoding, unit));
+    return detail::legacy_result_value(
+        tryUnicodeLengthString(std::move(length_ptr), encoding, unit));
 }
 #endif
 

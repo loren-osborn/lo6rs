@@ -844,7 +844,7 @@ Source: [`include/lo6rs/reflection/registry.hpp:151`](../../include/lo6rs/reflec
 CType::OperationResult lo6rs::detail::validate_dynamic_keys_impl(const CObject &object, const CDynamicPropertyBag &next, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:1074`](../../include/lo6rs/reflection/class_info.hpp#L1074)
+Source: [`include/lo6rs/reflection/class_info.hpp:1109`](../../include/lo6rs/reflection/class_info.hpp#L1109)
 
 <a name="namespacelo6rs_1_1detail_1a626527fc7443cad726035a29835d39ad"></a>
 
@@ -978,7 +978,7 @@ template <class T>
 TypedType< T > lo6rs::detail::intern_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:818`](../../include/lo6rs/reflection/native_type.hpp#L818)
+Source: [`include/lo6rs/reflection/native_type.hpp:824`](../../include/lo6rs/reflection/native_type.hpp#L824)
 
 <a name="namespacelo6rs_1_1detail_1a73afcd3b17be9186c450708af96b7e30"></a>
 
@@ -1121,7 +1121,7 @@ Source: [`include/lo6rs/reflection/type.hpp:28`](../../include/lo6rs/reflection/
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:828`](../../include/lo6rs/reflection/type.hpp#L828)
+Source: [`include/lo6rs/reflection/type.hpp:826`](../../include/lo6rs/reflection/type.hpp#L826)
 
 Validate the common layout preconditions before accepting an owned value type.
 

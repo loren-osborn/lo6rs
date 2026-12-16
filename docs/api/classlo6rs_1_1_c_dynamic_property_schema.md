@@ -20,7 +20,7 @@ A one-time title vocabulary, separate from inferred unknown properties.
 static CResult< CDynamicPropertySchema > lo6rs::CDynamicPropertySchema::createImpl(std::initializer_list< CDynamicPropertyType > types, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/reflection/dynamic_properties.hpp:38`](../../include/lo6rs/reflection/dynamic_properties.hpp#L38)
+Source: [`include/lo6rs/reflection/dynamic_properties.hpp:39`](../../include/lo6rs/reflection/dynamic_properties.hpp#L39)
 
 Validate the complete vocabulary before it can be installed.
 

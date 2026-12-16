@@ -32,7 +32,7 @@ struct CObjectMetadataCoverage {
     /// Check the dynamic entries against the body grammar and reader vocabulary.
     /// A missing capability is an error, never a request to change representations.
     CResult<std::monostate> validateDynamicPropertiesImpl(const CObject& object,
-                                                         CCallStackDebugContext& ctx) const {
+                                                          CCallStackDebugContext& ctx) const {
         const auto entries = object.dynamicProperties();
         if (entries.empty())
             return std::monostate{};
@@ -51,7 +51,7 @@ struct CObjectMetadataCoverage {
     /// Reject unsupported metadata before a fixed body is written or replaces
     /// an existing value. A provenance-capable body still needs replay validation.
     CResult<std::monostate> validateSupportedImpl(const CObject& object,
-                                                 CCallStackDebugContext& ctx) const {
+                                                  CCallStackDebugContext& ctx) const {
         if (auto valid = validateDynamicPropertiesImpl(object, ctx); valid.encounteredError())
             return valid;
         if (m_retainedData == RetainedDataCoverage::NONE && object.genericData())
@@ -70,6 +70,5 @@ struct CObjectMetadataCoverage {
         (void)detail::legacy_result_value(validateSupportedImpl(object, ctx));
     }
 #endif
-
 };
 } // namespace lo6rs::serialization

@@ -24,7 +24,7 @@ A class-only savepoint. Build against a private class inventory.
 static CResult< std::unique_ptr< CAssetClassBatch > > lo6rs::serialization::detail::CAssetClassBatch::beginImpl(const CContext &active, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:565`](../../include/lo6rs/formats/context.hpp#L565)
+Source: [`include/lo6rs/formats/context.hpp:566`](../../include/lo6rs/formats/context.hpp#L566)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a8cfec52b2433ecf12650f190111a8ea5"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/lo6rs/formats/context.hpp:565`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetClassBatch::CAssetClassBatch(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:572`](../../include/lo6rs/formats/context.hpp#L572)
+Source: [`include/lo6rs/formats/context.hpp:573`](../../include/lo6rs/formats/context.hpp#L573)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a5903b4b5589fdb866cbd50b9d91c5106"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/formats/context.hpp:572`](../../include/lo6rs/formats/co
 CAssetClassBatch & lo6rs::serialization::detail::CAssetClassBatch::operator=(const CAssetClassBatch &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:573`](../../include/lo6rs/formats/context.hpp#L573)
+Source: [`include/lo6rs/formats/context.hpp:574`](../../include/lo6rs/formats/context.hpp#L574)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a0f3d15f3e57520a92a6a3be7d92af636"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/formats/context.hpp:573`](../../include/lo6rs/formats/co
 CResult< const CClassInfo * > lo6rs::serialization::detail::CAssetClassBatch::addClassImpl(std::unique_ptr< CClassInfo >, std::function< std::unique_ptr< CObject >(const CClassInfo &)>, CCallStackDebugContext &, bool allow_legacy=false)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:574`](../../include/lo6rs/formats/context.hpp#L574)
+Source: [`include/lo6rs/formats/context.hpp:576`](../../include/lo6rs/formats/context.hpp#L576)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_class_batch_1a473ec411d16973ac3f0bb367f2ac4566"></a>
 
@@ -64,4 +64,4 @@ Source: [`include/lo6rs/formats/context.hpp:574`](../../include/lo6rs/formats/co
 CResult< std::monostate > lo6rs::serialization::detail::CAssetClassBatch::commitImpl(CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:577`](../../include/lo6rs/formats/context.hpp#L577)
+Source: [`include/lo6rs/formats/context.hpp:579`](../../include/lo6rs/formats/context.hpp#L579)

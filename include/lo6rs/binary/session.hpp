@@ -233,8 +233,9 @@ public:
                                        CCallStackDebugContext& ctx) override {
         return m_classes.readClassImpl(in, c, ctx);
     }
-    CResult<const std::optional<CBinaryTypeLayout>*> inlineClassDescriptionImpl(
-        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) override {
+    CResult<const std::optional<CBinaryTypeLayout>*>
+    inlineClassDescriptionImpl(const CClassInfo& cls, const CContext& c,
+                               CCallStackDebugContext& ctx) override {
         using Result = CResult<const std::optional<CBinaryTypeLayout>*>;
         if (!detail::context_execution(c).m_pBinaryInlineBodies ||
             !detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions())
@@ -242,7 +243,8 @@ public:
                                    "no dictionary embedded selection policy"));
         // Authorize before invoking the trusted application prototype.
         if (detail::context_execution(c).m_observeStructuralEmbedded) {
-            auto known = detail::graph_class_impl(cls.name().m_programmatic, format<CBinary>(), c, ctx);
+            auto known =
+                detail::graph_class_impl(cls.name().m_programmatic, format<CBinary>(), c, ctx);
             if (known.encounteredError())
                 return Result::propagateFailure(known);
             if (!c.classVisible(cls) || cls.recoveryOnly() || known.value() != &cls ||
@@ -266,15 +268,15 @@ public:
         return *detail::legacy_result_value(inlineClassDescriptionImpl(cls, c, ctx));
     }
     CResult<std::monostate> registerObjectImpl(const CClassInfo& cls, const CContext& c,
-                                              CCallStackDebugContext& ctx) override {
+                                               CCallStackDebugContext& ctx) override {
         return m_classes.registerObjectImpl(cls, c, writingRecovery(), ctx);
     }
     void registerObject(const CClassInfo& cls, const CContext& c) override {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(registerObjectImpl(cls, c, ctx));
     }
-    CResult<const memory::Vector<std::string>*> readOrderImpl(
-        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) override {
+    CResult<const memory::Vector<std::string>*>
+    readOrderImpl(const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) override {
         return m_classes.readOrderImpl(cls, c, m_pRecovery.get(), m_direction, ctx);
     }
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls,
@@ -347,8 +349,8 @@ public:
         m_bCapturedOpaque = true;
         return value;
     }
-    CResult<const memory::Vector<std::string>*> writeOrderImpl(
-        const CObject& object, const CContext& c, CCallStackDebugContext& ctx) override {
+    CResult<const memory::Vector<std::string>*>
+    writeOrderImpl(const CObject& object, const CContext& c, CCallStackDebugContext& ctx) override {
         using Result = CResult<const memory::Vector<std::string>*>;
         if (!writingRecovery())
             return static_cast<const memory::Vector<std::string>*>(nullptr);
@@ -373,8 +375,8 @@ public:
         root.replaceGenericData(std::move(data_ptr));
     }
     CResult<std::monostate> writePayloadImpl(std::ostream& out, const CContext& c,
-                                            const PayloadWriter& value,
-                                            CCallStackDebugContext& ctx) override {
+                                             const PayloadWriter& value,
+                                             CCallStackDebugContext& ctx) override {
         return stream_detail::write_framed_value_impl(m_framing, out, c, value, ctx);
     }
     void writePayload(std::ostream& out, const CContext& c,

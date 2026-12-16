@@ -38,25 +38,27 @@ using lo6rs::serialization::CBitRecordValue< T >::Status = stream_detail::Record
 
 Source: [`include/lo6rs/stream/bit_record_values.hpp:36`](../../include/lo6rs/stream/bit_record_values.hpp#L36)
 
-<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a3dc1e27c363536b1a90d77c2559decb7"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1ad0f74b2c5fff4d5d905dd4eb0c39fbe1"></a>
 
 ### Reader
 
 ```cpp
-using lo6rs::serialization::CBitRecordValue< T >::Reader = std::function<Status(CStreamBitReader&, T&, const CContext&, CCallStackDebugContext&)>
+using lo6rs::serialization::CBitRecordValue< T >::Reader =
+std::function<Status(CStreamBitReader&, T&, const CContext&, CCallStackDebugContext&)>
 ```
 
 Source: [`include/lo6rs/stream/bit_record_values.hpp:37`](../../include/lo6rs/stream/bit_record_values.hpp#L37)
 
-<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a9f97457390120416e220a65607ddf0b2"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a3cac2884bb78fde7f4df52480f106136"></a>
 
 ### Writer
 
 ```cpp
-using lo6rs::serialization::CBitRecordValue< T >::Writer = std::function<Status(CStreamBitWriter&, const T&, const CContext&, CCallStackDebugContext&)>
+using lo6rs::serialization::CBitRecordValue< T >::Writer = std::function<Status(CStreamBitWriter&, const T&, const CContext&,
+                                       CCallStackDebugContext&)>
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:38`](../../include/lo6rs/stream/bit_record_values.hpp#L38)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:39`](../../include/lo6rs/stream/bit_record_values.hpp#L39)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1aa545d8b8942ee91f544986c23551958e"></a>
 
@@ -66,7 +68,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:38`](../../include/lo6rs/st
 using lo6rs::serialization::CBitRecordValue< T >::LegacyReader = std::function<void(CStreamBitReader&, T&, const CContext&)>
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:51`](../../include/lo6rs/stream/bit_record_values.hpp#L51)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:52`](../../include/lo6rs/stream/bit_record_values.hpp#L52)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -78,7 +80,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:51`](../../include/lo6rs/st
 using lo6rs::serialization::CBitRecordValue< T >::LegacyWriter = std::function<void(CStreamBitWriter&, const T&, const CContext&)>
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:53`](../../include/lo6rs/stream/bit_record_values.hpp#L53)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:54`](../../include/lo6rs/stream/bit_record_values.hpp#L54)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -92,7 +94,7 @@ lo6rs::serialization::CBitRecordValue< T >::CBitRecordValue(R read, W write)
 requires std::constructible_from<Reader, R> && std::constructible_from<Writer, W>
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:47`](../../include/lo6rs/stream/bit_record_values.hpp#L47)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:49`](../../include/lo6rs/stream/bit_record_values.hpp#L49)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a6720d1f5b01c4aa1e287d81ecf8f8a72"></a>
 
@@ -102,7 +104,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:47`](../../include/lo6rs/st
 lo6rs::serialization::CBitRecordValue< T >::CBitRecordValue(LegacyReader read, LegacyWriter write)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:55`](../../include/lo6rs/stream/bit_record_values.hpp#L55)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:56`](../../include/lo6rs/stream/bit_record_values.hpp#L56)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -114,7 +116,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:55`](../../include/lo6rs/st
 Status lo6rs::serialization::CBitRecordValue< T >::readImpl(CStreamBitReader &in, T &value, const CContext &c, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:74`](../../include/lo6rs/stream/bit_record_values.hpp#L74)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:75`](../../include/lo6rs/stream/bit_record_values.hpp#L75)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1a50742983f7a0cdba2e422f215a0cda86"></a>
 
@@ -124,7 +126,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:74`](../../include/lo6rs/st
 Status lo6rs::serialization::CBitRecordValue< T >::writeImpl(CStreamBitWriter &out, const T &value, const CContext &c, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:80`](../../include/lo6rs/stream/bit_record_values.hpp#L80)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:81`](../../include/lo6rs/stream/bit_record_values.hpp#L81)
 
 <a name="classlo6rs_1_1serialization_1_1_c_bit_record_value_1ae71f72c34c10091797e2eac64f5e492d"></a>
 
@@ -134,7 +136,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:80`](../../include/lo6rs/st
 void lo6rs::serialization::CBitRecordValue< T >::read(CStreamBitReader &in, T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:88`](../../include/lo6rs/stream/bit_record_values.hpp#L88)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:89`](../../include/lo6rs/stream/bit_record_values.hpp#L89)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -146,6 +148,6 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:88`](../../include/lo6rs/st
 void lo6rs::serialization::CBitRecordValue< T >::write(CStreamBitWriter &out, const T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:93`](../../include/lo6rs/stream/bit_record_values.hpp#L93)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:94`](../../include/lo6rs/stream/bit_record_values.hpp#L94)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

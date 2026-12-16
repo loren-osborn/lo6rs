@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:398`](../../include/lo6rs/serialization/field_selection.hpp#L398)
+Source: [`include/lo6rs/serialization/field_selection.hpp:399`](../../include/lo6rs/serialization/field_selection.hpp#L399)
 
 One private source object per participating class translation, in base-to- derived profile order.
 Native publication occurs only after body parsing.
@@ -25,7 +25,7 @@ Native publication occurs only after body parsing.
 void lo6rs::serialization::detail::CTranslationSources::prepareRead(const CCompatibilityProfile &profile)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:416`](../../include/lo6rs/serialization/field_selection.hpp#L416)
+Source: [`include/lo6rs/serialization/field_selection.hpp:417`](../../include/lo6rs/serialization/field_selection.hpp#L417)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources_1ac8ed29b91f2d489dce6da99718a2a855"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:416`](../../include/lo
 void lo6rs::serialization::detail::CTranslationSources::prepareWrite(const CCompatibilityProfile &profile, const CObject &native)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:420`](../../include/lo6rs/serialization/field_selection.hpp#L420)
+Source: [`include/lo6rs/serialization/field_selection.hpp:421`](../../include/lo6rs/serialization/field_selection.hpp#L421)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources_1af26b59bae5cf50736de4a35eeb5904c9"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:420`](../../include/lo
 CObject & lo6rs::serialization::detail::CTranslationSources::source(const CCompatibilityProfile &profile) const
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:425`](../../include/lo6rs/serialization/field_selection.hpp#L425)
+Source: [`include/lo6rs/serialization/field_selection.hpp:426`](../../include/lo6rs/serialization/field_selection.hpp#L426)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources_1affe8d1de1c60fb354ada2a1d28dbe1c1"></a>
 
@@ -55,4 +55,4 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:425`](../../include/lo
 void lo6rs::serialization::detail::CTranslationSources::apply(CObject &native) const
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:431`](../../include/lo6rs/serialization/field_selection.hpp#L431)
+Source: [`include/lo6rs/serialization/field_selection.hpp:432`](../../include/lo6rs/serialization/field_selection.hpp#L432)

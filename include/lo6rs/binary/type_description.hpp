@@ -18,11 +18,12 @@ inline std::string class_name(const CClassInfo& cls, const CContext& c) {
 /// Describe the native shape recursively with explicit depth and completeness
 /// failures. Consumer-provided descriptor callbacks retain their contracts.
 inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConfiguration& f,
-                                              const CContext& c, std::size_t depth,
-                                              CCallStackDebugContext& ctx) {
+                                               const CContext& c, std::size_t depth,
+                                               CCallStackDebugContext& ctx) {
     using Result = CResult<CBinaryTypeLayout>;
     if (!depth)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "binary type description depth exceeded"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "binary type description depth exceeded"));
     if (f.m_describeType)
         if (auto custom = f.m_describeType(t))
             return std::move(*custom);
@@ -38,19 +39,21 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
         auto description = nested(type_ptr);
         if (description.encounteredError())
             return description;
-        return CBinaryTypeLayout{std::move(tag), {},
-                                 {::lo6rs::detail::take_fresh_success(std::move(description))}};
+        return CBinaryTypeLayout{
+            std::move(tag), {}, {::lo6rs::detail::take_fresh_success(std::move(description))}};
     };
     auto n = t.nativeType();
     switch (t.kind()) {
     case TypeKind::ARRAY: {
         auto extent = t.fixedExtent();
         if (!extent)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "array requires an explicit binary extent"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "array requires an explicit binary extent"));
         auto element = nested(t.elementType());
         if (element.encounteredError())
             return element;
-        return CBinaryTypeLayout{"array", {std::to_string(*extent)},
+        return CBinaryTypeLayout{"array",
+                                 {std::to_string(*extent)},
                                  {::lo6rs::detail::take_fresh_success(std::move(element))}};
     }
     case TypeKind::SEQUENCE:
@@ -63,7 +66,8 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
             auto alternative = nested(t.alternativeType(i));
             if (alternative.encounteredError())
                 return alternative;
-            result.m_children.push_back(::lo6rs::detail::take_fresh_success(std::move(alternative)));
+            result.m_children.push_back(
+                ::lo6rs::detail::take_fresh_success(std::move(alternative)));
         }
         return result;
     }
@@ -74,7 +78,8 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
         auto value = nested(t.mappedType());
         if (value.encounteredError())
             return value;
-        return CBinaryTypeLayout{"map", {},
+        return CBinaryTypeLayout{"map",
+                                 {},
                                  {::lo6rs::detail::take_fresh_success(std::move(key)),
                                   ::lo6rs::detail::take_fresh_success(std::move(value))}};
     }
@@ -112,18 +117,21 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
                 kind = "weak";
                 break;
             default:
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "unclassified object reference type"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                       "unclassified object reference type"));
             }
             auto name = detail::graph_class_name_impl(*class_ptr, c, ctx);
             if (name.encounteredError())
                 return Result::propagateFailure(name);
             return CBinaryTypeLayout{"object-reference",
-                    {std::string(name.value()->m_programmatic), kind, t.nullable() ? "nullable" : "nonnull",
-                     t.pointeeConst() ? "const" : "mutable"},
-                    {}};
+                                     {std::string(name.value()->m_programmatic), kind,
+                                      t.nullable() ? "nullable" : "nonnull",
+                                      t.pointeeConst() ? "const" : "mutable"},
+                                     {}};
         }
         // A native pointer has no standard persistent representation.
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "native pointer requires a consumer binary type description"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "native pointer requires a consumer binary type description"));
     }
     case TypeKind::OBJECT:
         if (auto class_ptr = t.referencedClass()) {
@@ -133,16 +141,19 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
             if (detail::context_execution(c).m_pBinaryInlineBodies &&
                 detail::context_execution(c).m_pBinaryInlineBodies->usesSchemaDescriptions()) {
                 if (!detail::context_execution(c).m_pBinaryDocument)
-                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "dictionary embedded schema requires a document session"));
+                    LO6RS_FAIL(ctx,
+                               CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                      "dictionary embedded schema requires a document session"));
                 const auto description =
                     detail::context_execution(c).m_pBinaryDocument->inlineClassDescriptionImpl(
                         *class_ptr, c, ctx);
                 if (description.encounteredError())
                     return Result::propagateFailure(description);
                 if (*description.value())
-                    return CBinaryTypeLayout{"bounded-record",
-                            {std::string(name.value()->m_programmatic), "uint32-le-byte-count"},
-                            {**description.value()}};
+                    return CBinaryTypeLayout{
+                        "bounded-record",
+                        {std::string(name.value()->m_programmatic), "uint32-le-byte-count"},
+                        {**description.value()}};
             }
             return CBinaryTypeLayout{"object", {std::string(name.value()->m_programmatic)}, {}};
         }
@@ -150,9 +161,9 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
     case TypeKind::LIST_ITEM:
         if (auto list_ptr = t.targetList(c))
             return CBinaryTypeLayout{"resource-name",
-                    {std::string(list_ptr->name().m_programmatic),
-                     t.nullable() ? "nullable" : "nonnull"},
-                    {}};
+                                     {std::string(list_ptr->name().m_programmatic),
+                                      t.nullable() ? "nullable" : "nonnull"},
+                                     {}};
         break;
     case TypeKind::BLOB:
         if (n == ilcpl::type_id<CByteBuffer>())
@@ -192,7 +203,9 @@ inline CResult<CBinaryTypeLayout> describeImpl(const CType& t, const CBinaryConf
           integer.template operator()<unsigned long long>()})
         if (v)
             return std::move(*v);
-    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "no stable binary description for property type; configure describe_type"));
+    LO6RS_FAIL(ctx,
+               CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                      "no stable binary description for property type; configure describe_type"));
 }
 #if LO6RS_HAS_EXCEPTIONS
 /// @exceptionsonly

@@ -41,7 +41,7 @@ Source: [`include/ilcpl/result.hpp:45`](../../include/ilcpl/result.hpp#L45)
 std::optional< std::size_t > ilcpl::CError::argumentIndex() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:46`](../../include/ilcpl/result.hpp#L46)
+Source: [`include/ilcpl/result.hpp:48`](../../include/ilcpl/result.hpp#L48)
 
 <a name="classilcpl_1_1_c_error_1a5bb2e2106548e3dfbadb0faf7d86ec7c"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/ilcpl/result.hpp:46`](../../include/ilcpl/result.hpp#L46)
 ConversionError ilcpl::CError::conversionError() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:49`](../../include/ilcpl/result.hpp#L49)
+Source: [`include/ilcpl/result.hpp:51`](../../include/ilcpl/result.hpp#L51)
 
 <a name="classilcpl_1_1_c_error_1a5c4759dfd3a8fe2d5841e56dc0cc15d7"></a>
 
@@ -61,4 +61,4 @@ Source: [`include/ilcpl/result.hpp:49`](../../include/ilcpl/result.hpp#L49)
 const std::optional< std::string > & ilcpl::CError::message() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:50`](../../include/ilcpl/result.hpp#L50)
+Source: [`include/ilcpl/result.hpp:54`](../../include/ilcpl/result.hpp#L54)

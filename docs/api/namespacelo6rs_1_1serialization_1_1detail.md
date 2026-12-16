@@ -3212,7 +3212,7 @@ Source: [`include/lo6rs/serialization/dynamic_fields.hpp:304`](../../include/lo6
 void lo6rs::serialization::detail::check_dynamic_schema(const CClassInfo &cls, const memory::Vector< CBoundField > &fields)
 ```
 
-Source: [`include/lo6rs/serialization/dynamic_fields.hpp:315`](../../include/lo6rs/serialization/dynamic_fields.hpp#L315)
+Source: [`include/lo6rs/serialization/dynamic_fields.hpp:316`](../../include/lo6rs/serialization/dynamic_fields.hpp#L316)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a0d9c62f3f9db45aa1cbca72ebe2efef4"></a>
 
@@ -3247,7 +3247,7 @@ template <class Hook, class Reflected>
 void lo6rs::serialization::detail::reflected_body(Hook &&hook, Reflected &&reflected)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:328`](../../include/lo6rs/serialization/field_selection.hpp#L328)
+Source: [`include/lo6rs/serialization/field_selection.hpp:329`](../../include/lo6rs/serialization/field_selection.hpp#L329)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a11340098caf988f16c1b4c0b061dd55d"></a>
 
@@ -3257,7 +3257,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:328`](../../include/lo
 bool lo6rs::serialization::detail::has_selected_profile(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:334`](../../include/lo6rs/serialization/field_selection.hpp#L334)
+Source: [`include/lo6rs/serialization/field_selection.hpp:335`](../../include/lo6rs/serialization/field_selection.hpp#L335)
 
 The effective description is composed base-to-derived.
 
@@ -3271,7 +3271,7 @@ A selected shim is authoritative; permissive recovery must not substitute a nati
 CResult< memory::Vector< CBoundField > > lo6rs::serialization::detail::fieldsImpl(const CClassInfo &cls, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:353`](../../include/lo6rs/serialization/field_selection.hpp#L353)
+Source: [`include/lo6rs/serialization/field_selection.hpp:354`](../../include/lo6rs/serialization/field_selection.hpp#L354)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ace37d7f36acf37f15d63751af1d5268f"></a>
 
@@ -3281,7 +3281,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:353`](../../include/lo
 memory::Vector< CBoundField > lo6rs::serialization::detail::fields(const CClassInfo &cls, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:391`](../../include/lo6rs/serialization/field_selection.hpp#L391)
+Source: [`include/lo6rs/serialization/field_selection.hpp:392`](../../include/lo6rs/serialization/field_selection.hpp#L392)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3293,7 +3293,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:391`](../../include/lo
 memory::Vector< memory::String > lo6rs::serialization::detail::field_schema(const memory::Vector< CBoundField > &fields)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:437`](../../include/lo6rs/serialization/field_selection.hpp#L437)
+Source: [`include/lo6rs/serialization/field_selection.hpp:438`](../../include/lo6rs/serialization/field_selection.hpp#L438)
 
 Field names in profile order, including inherited fields.
 
@@ -3305,7 +3305,7 @@ Field names in profile order, including inherited fields.
 bool lo6rs::serialization::detail::declared_property_name(const CClassInfo &cls, std::string_view name)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:444`](../../include/lo6rs/serialization/field_selection.hpp#L444)
+Source: [`include/lo6rs/serialization/field_selection.hpp:445`](../../include/lo6rs/serialization/field_selection.hpp#L445)
 
 Native names are reserved even when a migration profile omits a property.
 
@@ -3317,7 +3317,7 @@ Native names are reserved even when a migration profile omits a property.
 std::optional< CContext > lo6rs::serialization::detail::field_context(const CFormat &f, const CContext &c, const CClassInfo &owner, const CBoundField &field)
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:451`](../../include/lo6rs/serialization/field_selection.hpp#L451)
+Source: [`include/lo6rs/serialization/field_selection.hpp:452`](../../include/lo6rs/serialization/field_selection.hpp#L452)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa585fccb22f7b8636eff09b2891d0a5a"></a>
 
@@ -3399,7 +3399,7 @@ Source: [`include/lo6rs/serialization/object_write.hpp:13`](../../include/lo6rs/
 CResult< std::monostate > lo6rs::serialization::detail::validate_write_provenance_impl(const CObject &object, bool binary_opaque_bool, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:27`](../../include/lo6rs/serialization/object_write.hpp#L27)
+Source: [`include/lo6rs/serialization/object_write.hpp:28`](../../include/lo6rs/serialization/object_write.hpp#L28)
 
 Validate retained-data restrictions once the selected body and binary layout are known.
 
@@ -3413,7 +3413,7 @@ Does not emit output or invoke a representation callback.
 CResult< std::monostate > lo6rs::serialization::detail::validate_retained_write_context_impl(const CObject &object, const CFormat &f, const CContext &c, bool binary_opaque_bool, bool has_binary_order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:34`](../../include/lo6rs/serialization/object_write.hpp#L34)
+Source: [`include/lo6rs/serialization/object_write.hpp:37`](../../include/lo6rs/serialization/object_write.hpp#L37)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aa1f2a4a729eff732507ee81946b88d2e"></a>
 
@@ -3423,7 +3423,7 @@ Source: [`include/lo6rs/serialization/object_write.hpp:34`](../../include/lo6rs/
 CResult< std::monostate > lo6rs::serialization::detail::validate_profile_write_impl(const CObject &object, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:59`](../../include/lo6rs/serialization/object_write.hpp#L59)
+Source: [`include/lo6rs/serialization/object_write.hpp:63`](../../include/lo6rs/serialization/object_write.hpp#L63)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ae1db401da1cef0ae79dccc64e6ca31bb"></a>
 
@@ -3433,7 +3433,7 @@ Source: [`include/lo6rs/serialization/object_write.hpp:59`](../../include/lo6rs/
 CResult< std::monostate > lo6rs::serialization::detail::validate_retained_fields_impl(const CObject &o, const CGenericData &retained, const memory::Vector< CBoundField > &fields, bool binary_opaque_bool, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:77`](../../include/lo6rs/serialization/object_write.hpp#L77)
+Source: [`include/lo6rs/serialization/object_write.hpp:84`](../../include/lo6rs/serialization/object_write.hpp#L84)
 
 Check names and overrides before filtering native fields or writing payloads.
 
@@ -3445,7 +3445,7 @@ Check names and overrides before filtering native fields or writing payloads.
 CResult< std::monostate > lo6rs::serialization::detail::validate_field_budget_impl(const memory::Vector< CBoundField > &fields, const CGenericData *generic_ptr, bool dynamic_section_bool, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:108`](../../include/lo6rs/serialization/object_write.hpp#L108)
+Source: [`include/lo6rs/serialization/object_write.hpp:115`](../../include/lo6rs/serialization/object_write.hpp#L115)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1aed9b9d2044614621a1e8251f755c4809"></a>
 
@@ -3455,7 +3455,7 @@ Source: [`include/lo6rs/serialization/object_write.hpp:108`](../../include/lo6rs
 CResult< memory::Vector< CWriteOrderEntry > > lo6rs::serialization::detail::plan_retained_write_order_impl(const memory::Vector< std::string > &order, const memory::Vector< CBoundField > &fields, const CGenericData *generic_ptr, bool binary_opaque_bool, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:142`](../../include/lo6rs/serialization/object_write.hpp#L142)
+Source: [`include/lo6rs/serialization/object_write.hpp:151`](../../include/lo6rs/serialization/object_write.hpp#L151)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a6582f62cd8e8014255c5fdce77ca5ae3"></a>
 
@@ -3554,7 +3554,7 @@ Source: [`include/lo6rs/serialization/record_layout.hpp:59`](../../include/lo6rs
 CClassReference lo6rs::serialization::detail::retain_serialization_class(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:71`](../../include/lo6rs/serialization/record_layout.hpp#L71)
+Source: [`include/lo6rs/serialization/record_layout.hpp:73`](../../include/lo6rs/serialization/record_layout.hpp#L73)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3567,7 +3567,7 @@ template <class T>
 CResult< CNamedRecordSlots< std::shared_ptr< T > > > lo6rs::serialization::detail::pack_named_shared_slots_impl(const std::vector< std::string > &names, const std::vector< std::shared_ptr< T > > &objects, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:97`](../../include/lo6rs/serialization/record_layout.hpp#L97)
+Source: [`include/lo6rs/serialization/record_layout.hpp:99`](../../include/lo6rs/serialization/record_layout.hpp#L99)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7bcc54d00813f5c4c10f6e99b60bbdf7"></a>
 
@@ -3578,7 +3578,7 @@ template <class T>
 CResult< std::monostate > lo6rs::serialization::detail::unpack_named_shared_slots_impl(CNamedRecordSlots< std::shared_ptr< T > > &slots, std::vector< std::string > &names, std::vector< std::shared_ptr< T > > &objects, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:117`](../../include/lo6rs/serialization/record_layout.hpp#L117)
+Source: [`include/lo6rs/serialization/record_layout.hpp:122`](../../include/lo6rs/serialization/record_layout.hpp#L122)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a7e4c3ecdaf467d32193a146cb8f68d0c"></a>
 
@@ -3589,7 +3589,7 @@ template <class T>
 CNamedRecordSlots< std::shared_ptr< T > > lo6rs::serialization::detail::pack_named_shared_slots(const std::vector< std::string > &names, const std::vector< std::shared_ptr< T > > &objects, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:137`](../../include/lo6rs/serialization/record_layout.hpp#L137)
+Source: [`include/lo6rs/serialization/record_layout.hpp:145`](../../include/lo6rs/serialization/record_layout.hpp#L145)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3602,7 +3602,7 @@ template <class T>
 void lo6rs::serialization::detail::unpack_named_shared_slots(CNamedRecordSlots< std::shared_ptr< T > > &slots, std::vector< std::string > &names, std::vector< std::shared_ptr< T > > &objects, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:144`](../../include/lo6rs/serialization/record_layout.hpp#L144)
+Source: [`include/lo6rs/serialization/record_layout.hpp:152`](../../include/lo6rs/serialization/record_layout.hpp#L152)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3624,7 +3624,7 @@ Source: [`include/lo6rs/serialization/record_ownership.hpp:12`](../../include/lo
 void lo6rs::serialization::detail::require_replaceable_record_value(const CType &type, const void *storage_ptr, const CContext &c, memory::UnorderedSet< const CObject * > &seen)
 ```
 
-Source: [`include/lo6rs/serialization/record_ownership.hpp:86`](../../include/lo6rs/serialization/record_ownership.hpp#L86)
+Source: [`include/lo6rs/serialization/record_ownership.hpp:97`](../../include/lo6rs/serialization/record_ownership.hpp#L97)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 

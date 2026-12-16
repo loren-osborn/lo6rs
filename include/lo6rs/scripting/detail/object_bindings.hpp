@@ -41,7 +41,8 @@ public:
     CResult<CObjectToken> tryNativeToken(const ilcpl::CObjectHandle& handle) const {
         CCallStackDebugContext ctx;
         if (!m_pRegistry->contains(handle))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "expired or foreign native object handle"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
+                                   "expired or foreign native object handle"));
         // Never import an arbitrary ILCPL object or unguarded borrowed handle:
         // only previously exposed CObjects have the LO6RS lifetime contract.
         bool known_bool = false;
@@ -57,12 +58,14 @@ public:
             m_objects.push_back(handle);
             return CObjectToken{m_objects.size() - 1};
         }
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY, "native object is not exposed with requested access"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_OBJECT_IDENTITY,
+                               "native object is not exposed with requested access"));
     }
     CResult<ilcpl::CObjectHandle> tryNativeHandle(CObjectToken token) const {
         CCallStackDebugContext ctx;
         if (token.m_id >= m_objects.size())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid script object token"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid script object token"));
         const auto& handle = m_objects[token.m_id];
         if (!handle)
             LO6RS_FAIL(ctx, CError(ErrorCode::EXPIRED_SCRIPT_OBJECT, "object no longer alive"));

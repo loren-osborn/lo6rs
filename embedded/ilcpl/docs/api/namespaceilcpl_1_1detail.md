@@ -69,7 +69,7 @@ template <class Action, class Failure>
 decltype(action()) ilcpl::detail::invoke_guarded(Action action, Failure failure)
 ```
 
-Source: [`include/ilcpl/result.hpp:84`](../../include/ilcpl/result.hpp#L84)
+Source: [`include/ilcpl/result.hpp:98`](../../include/ilcpl/result.hpp#L98)
 
 Only foreign/native callback boundaries use this translation.
 

@@ -59,11 +59,13 @@ concept RecordInlineAllocator =
 [[nodiscard]] inline CResult<CClassReference> tryRetainSerializationClass(const CClassInfo& cls) {
     CCallStackDebugContext ctx;
     if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "serialization layout requires an authoritative published class"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "serialization layout requires an authoritative published class"));
     auto owner_ptr = cls.contextOwner();
     const auto& registered = class_registry();
     if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "serialization layout requires an owned class definition"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "serialization layout requires an owned class definition"));
     return CClassReference(&cls);
 }
 #if LO6RS_HAS_EXCEPTIONS
@@ -95,34 +97,40 @@ template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
 template <class T>
 CResult<CNamedRecordSlots<std::shared_ptr<T>>>
 pack_named_shared_slots_impl(const std::vector<std::string>& names,
-                        const std::vector<std::shared_ptr<T>>& objects, const CContext& c,
+                             const std::vector<std::shared_ptr<T>>& objects, const CContext& c,
                              CCallStackDebugContext& ctx) {
     if (names.size() != objects.size() || objects.size() > c.limits().m_maxCollection)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot extent mismatch or limit exceeded"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "named owning slot extent mismatch or limit exceeded"));
     CNamedRecordSlots<std::shared_ptr<T>> slots;
     slots.reserve(objects.size());
     for (std::size_t i = 0; i < objects.size(); ++i) {
         if (names[i].size() > c.limits().m_maxString)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot name exceeds limit"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "named owning slot name exceeds limit"));
         if (objects[i])
             slots.emplace_back(CNamedRecordItem<std::shared_ptr<T>>{names[i], objects[i]});
         else if (names[i].empty())
             slots.emplace_back(std::nullopt);
         else
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "absent named owning slot has a name"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "absent named owning slot has a name"));
     }
     return slots;
 }
 template <class T>
 CResult<std::monostate> unpack_named_shared_slots_impl(CNamedRecordSlots<std::shared_ptr<T>>& slots,
-                               std::vector<std::string>& names,
-                               std::vector<std::shared_ptr<T>>& objects, const CContext& c,
-                                    CCallStackDebugContext& ctx) {
+                                                       std::vector<std::string>& names,
+                                                       std::vector<std::shared_ptr<T>>& objects,
+                                                       const CContext& c,
+                                                       CCallStackDebugContext& ctx) {
     if (slots.size() > c.limits().m_maxCollection)
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot count exceeds limit"));
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "named owning slot count exceeds limit"));
     for (const auto& slot : slots)
         if (slot && (!slot->m_value || slot->m_name.size() > c.limits().m_maxString))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "present named owning slot has an invalid name or null body"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "present named owning slot has an invalid name or null body"));
     // Validate the complete sequence before moving any body or modifying outputs.
     for (auto& slot : slots) {
         names.push_back(slot ? std::move(slot->m_name) : std::string{});
@@ -174,7 +182,7 @@ class CReflectedRecordLayout {
         memory::Vector<CField> m_fields;
 
         CResult<const CProperty*> propertyImpl(std::string_view name,
-                                                CCallStackDebugContext& ctx) const {
+                                               CCallStackDebugContext& ctx) const {
             for (const auto& field : m_fields)
                 if (field.m_name == name)
                     return field.m_pProperty;
@@ -186,9 +194,10 @@ class CReflectedRecordLayout {
             return *detail::legacy_result_value(propertyImpl(name, ctx));
         }
     };
-    static CResult<const CProperty*> resolvePropertyImpl(
-        const CClassInfo& cls, const CFieldSelection* selection_ptr,
-        std::string_view name, CCallStackDebugContext& ctx) {
+    static CResult<const CProperty*> resolvePropertyImpl(const CClassInfo& cls,
+                                                         const CFieldSelection* selection_ptr,
+                                                         std::string_view name,
+                                                         CCallStackDebugContext& ctx) {
         return selection_ptr ? selection_ptr->propertyImpl(name, ctx) : cls.propertyImpl(name, ctx);
     }
     static const CProperty& resolveProperty(const CClassInfo& cls,
@@ -211,8 +220,8 @@ public:
     public:
         /// Borrow a typed dependency; missing, mismatched or not-yet-decoded fields
         /// report errors rather than accessing an absent or incorrectly typed value.
-        template <class T> CResult<const T*> getImpl(std::string_view name,
-                                                    CCallStackDebugContext& ctx) const {
+        template <class T>
+        CResult<const T*> getImpl(std::string_view name, CCallStackDebugContext& ctx) const {
             auto selected = resolvePropertyImpl(m_class, m_pSelection, name, ctx);
             if (selected.encounteredError())
                 return CResult<const T*>::propagateFailure(selected);
@@ -244,8 +253,8 @@ public:
     // Construction and immutable preparation.
     explicit CReflectedRecordLayout(const CClassInfo& cls);
     [[nodiscard]] static CResult<CReflectedRecordLayout> tryForClass(const CClassInfo& cls);
-    [[nodiscard]] static CResult<CReflectedRecordLayout> tryForContextualClass(const CClassInfo& cls,
-                                                                               const CContext& context);
+    [[nodiscard]] static CResult<CReflectedRecordLayout>
+    tryForContextualClass(const CClassInfo& cls, const CContext& context);
     /// Prepare direct structural fields against an explicitly selected shim.
     /// Binding names are the effective serialized field names. The same
     /// selected definitions must be supplied at execution; no native fallback.
@@ -298,14 +307,15 @@ public:
     template <class F> [[nodiscard]] CResult<std::monostate> trySequenceFields();
     /// Compose a punctuation-delimited native Text body, independent of class identity.
     CReflectedRecordLayout& textDelimitedFields(char open, char close, char separator);
-    [[nodiscard]] CResult<std::monostate> tryTextDelimitedFields(char open, char close, char separator);
+    [[nodiscard]] CResult<std::monostate> tryTextDelimitedFields(char open, char close,
+                                                                 char separator);
     /// Preserve typed dynamic properties in an optional suffix following a
     /// complete framed native Text body. Absence represents an empty property bag.
     /// Other grammars must supply a separately qualified metadata mechanism.
     CReflectedRecordLayout&
     textDynamicExtension(TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE);
-    [[nodiscard]] CResult<std::monostate> tryTextDynamicExtension(
-        TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE);
+    [[nodiscard]] CResult<std::monostate>
+    tryTextDynamicExtension(TextDynamicValueSyntax syntax = TextDynamicValueSyntax::TAG_THEN_VALUE);
 
     // Value properties and split arrays.
     /// Bind a supported value by its programmatic property name, not offset or label.
@@ -316,7 +326,7 @@ public:
     template <class T>
         requires(detail::CRecordBinding<T>::SUPPORTED)
     [[nodiscard]] CResult<std::monostate> tryValue(std::string_view name,
-                                                 CStreamRecordValue<T> codec);
+                                                   CStreamRecordValue<T> codec);
     /// Bind one element of a fixed native array at this physical position.
     /// All elements must be bound exactly once, and the whole property is
     /// validated and assigned once after decoding the complete record.
@@ -327,7 +337,7 @@ public:
     template <class T, std::size_t N>
         requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
     [[nodiscard]] CResult<std::monostate> tryArrayElement(std::string_view name, std::size_t index,
-                                                        CStreamRecordValue<T> codec);
+                                                          CStreamRecordValue<T> codec);
     /// Split array binding with an instance-dependent codec chosen from earlier locals.
     template <class T, std::size_t N, class... Local, class Factory>
         requires(sizeof...(Local) > 0 && detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
@@ -343,9 +353,10 @@ public:
     CReflectedRecordLayout& bitFields(StreamBitOrder order, StreamPaddingBit final_padding,
                                       Field... fields);
     template <class... Field>
-        requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
-    [[nodiscard]] CResult<std::monostate> tryBitFields(StreamBitOrder order, StreamPaddingBit final_padding,
-                                                       Field... fields);
+        requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) &&
+                 sizeof...(Field) > 0)
+    [[nodiscard]] CResult<std::monostate>
+    tryBitFields(StreamBitOrder order, StreamPaddingBit final_padding, Field... fields);
 
     // Embedded objects and collections.
     /// Embed a prepared exact native class body, not an independent document.
@@ -401,8 +412,10 @@ public:
                  TextCollectionLayout layout = TextCollectionLayout::INDENTED);
     template <class T>
         requires detail::RecordInlineObject<T>
-    [[nodiscard]] CResult<std::monostate> tryTextListBody(std::string_view name, const CReflectedRecordLayout& child,
-        CTextKnownClassName identity = {}, TextCollectionLayout layout = TextCollectionLayout::INDENTED);
+    [[nodiscard]] CResult<std::monostate>
+    tryTextListBody(std::string_view name, const CReflectedRecordLayout& child,
+                    CTextKnownClassName identity = {},
+                    TextCollectionLayout layout = TextCollectionLayout::INDENTED);
 
     // Owning object definitions (not graph references).
     /// Bind a shared-owning native property to a trusted private factory codec.
@@ -429,9 +442,9 @@ public:
                        CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec);
     template <class T>
         requires std::derived_from<T, CObject>
-    [[nodiscard]] CResult<std::monostate> tryNamedSharedObjects(
-        std::string_view names, std::string_view objects,
-        CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec);
+    [[nodiscard]] CResult<std::monostate>
+    tryNamedSharedObjects(std::string_view names, std::string_view objects,
+                          CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec);
 
     // Derived fields, dependent codecs and validation.
     /// Read temporary metadata or derive it from the complete source on write.
@@ -464,8 +477,8 @@ public:
     CReflectedRecordLayout& checkValues(std::function<void(const CValues&)> check);
     /// Install a checked invariant; execution preserves the supplied error and
     /// rolls back any already published values before returning the failure.
-    using ValueCheck = std::function<CResult<std::monostate>(const CValues&,
-                                                            CCallStackDebugContext&)>;
+    using ValueCheck =
+        std::function<CResult<std::monostate>(const CValues&, CCallStackDebugContext&)>;
     [[nodiscard]] CResult<std::monostate> tryCheckValues(ValueCheck check);
     /// A physical marker has no corresponding semantic property.
     template <std::integral T>
@@ -489,7 +502,8 @@ public:
     CStreamRecordValue<T> asTextValue(CTextKnownClassName identity = {}) const;
     template <class T>
         requires detail::RecordInlineObject<T>
-    [[nodiscard]] CResult<CStreamRecordValue<T>> tryAsTextValue(CTextKnownClassName identity = {}) const;
+    [[nodiscard]] CResult<CStreamRecordValue<T>>
+    tryAsTextValue(CTextKnownClassName identity = {}) const;
     /// Construct one exact class in private unique ownership from a consecutive
     /// body. The enclosing record owns publication, byte limits and any asset
     /// transaction. No class name or graph identity is read or written here.
@@ -517,7 +531,8 @@ public:
     void readObject(std::istream& in, std::size_t size, CObject& object,
                     const CContext& c = {}) const;
     [[nodiscard]] CResult<std::monostate> tryReadObject(std::istream& in, std::size_t size,
-                                                      CObject& object, const CContext& c = {}) const;
+                                                        CObject& object,
+                                                        const CContext& c = {}) const;
 
     /// Prepare both extents without mutating the source. The explicitly chosen
     /// carrier grammar is independent of the primary record's field codecs.
@@ -537,18 +552,20 @@ public:
                           const CContext& c = {}) const;
     template <class F>
         requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
-    [[nodiscard]] CResult<std::monostate> tryReadSupplemented(std::istream& in, std::size_t size,
-        std::istream& supplementary, std::size_t supplementary_size, CObject& object,
-        const CContext& c = {}) const;
+    [[nodiscard]] CResult<std::monostate>
+    tryReadSupplemented(std::istream& in, std::size_t size, std::istream& supplementary,
+                        std::size_t supplementary_size, CObject& object,
+                        const CContext& c = {}) const;
 
     // Enclosing Text grammar integration (advanced; normally used by dispatch).
     /// Stage a framed Text body using the enclosing indentation before writing
     /// it. The caller owns the enclosing delimiter and transport budget.
     CResult<std::monostate> writeTextPrefixImpl(std::ostream&, const CObject&, const CContext&,
-                                               CCallStackDebugContext&) const;
+                                                CCallStackDebugContext&) const;
     CResult<std::monostate> readTextPrefixImpl(std::istream&, CObject&, const CContext&,
-                                              const std::function<void()>&, const std::function<void()>&,
-                                              CCallStackDebugContext&) const;
+                                               const std::function<void()>&,
+                                               const std::function<void()>&,
+                                               CCallStackDebugContext&) const;
     void writeTextPrefix(std::ostream& out, const CObject& object, const CContext& c = {}) const;
     /// Read one complete framed Text body, leaving the enclosing separator
     /// untouched. The caller may validate its boundary before publication.
@@ -601,9 +618,11 @@ private:
     using CInventory = detail::CSupplementaryInventory;
     struct CSupplementaryBinding {
         std::function<CResult<std::monostate>(const CObject&, CPath&, CInventory&, const CContext&,
-                                              CCallStackDebugContext&)> m_collect;
+                                              CCallStackDebugContext&)>
+            m_collect;
         std::function<CResult<std::monostate>(CRecord*, CObject*, CPath&, CInventory&,
-                                              CCallStackDebugContext&)> m_apply;
+                                              CCallStackDebugContext&)>
+            m_apply;
     };
     memory::Vector<CSupplementaryBinding> m_supplementaryBindings;
 
@@ -630,18 +649,22 @@ private:
         return active_ptr && *active_ptr;
     }
     static CResult<std::monostate> ordinaryEntryImpl(const CContext& c,
-                                                      CCallStackDebugContext& ctx) {
+                                                     CCallStackDebugContext& ctx) {
         if (c.m_recordSupplementaryState.m_pActive)
-            LO6RS_FAIL(ctx, CError("supplementary metadata context is private to its record operation"));
+            LO6RS_FAIL(ctx,
+                       CError("supplementary metadata context is private to its record operation"));
         return std::monostate{};
     }
     static void requireOrdinaryEntry(const CContext& c) {
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(ordinaryEntryImpl(c, ctx));
     }
-    CResult<std::monostate> supplementaryOptionsImpl(const CContext& c, CCallStackDebugContext& ctx) const {
-        if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError()) return valid;
-        if (auto valid = tryValidateBindings(); valid.encounteredError()) return valid;
+    CResult<std::monostate> supplementaryOptionsImpl(const CContext& c,
+                                                     CCallStackDebugContext& ctx) const {
+        if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
+            return valid;
+        if (auto valid = tryValidateBindings(); valid.encounteredError())
+            return valid;
         if (!binaryDescription() || c.knowledge().m_pAssetContext ||
             !c.knowledge().m_profiles.empty() || c.hasTraversalServices() ||
             c.hasIdentityBindings() || c.hasRepresentationServices() ||
@@ -650,7 +673,9 @@ private:
             detail::context_execution(c).m_bStructuralTextDocumentBody ||
             detail::context_execution(c).m_observeStructuralEmbedded ||
             detail::context_execution(c).m_observeObjectLayout)
-            LO6RS_FAIL(ctx, CError("supplementary metadata requires an independent described native record"));
+            LO6RS_FAIL(
+                ctx,
+                CError("supplementary metadata requires an independent described native record"));
         return std::monostate{};
     }
     template <class T, class Visit>
@@ -663,71 +688,88 @@ private:
                 auto status = [&] {
                     if constexpr (std::derived_from<Value, CVirtualList>)
                         return visit(value.at(static_cast<std::int32_t>(i)), i);
-                    else return visit(value.at(i), i);
+                    else
+                        return visit(value.at(i), i);
                 }();
-                if (status.encounteredError()) return status;
+                if (status.encounteredError())
+                    return status;
             }
             return std::monostate{};
         }
     }
     template <class T>
-    static CSupplementaryBinding supplementaryBinding(const CProperty* property_ptr,
+    static CSupplementaryBinding
+    supplementaryBinding(const CProperty* property_ptr,
                          std::shared_ptr<const CReflectedRecordLayout> child_ptr) {
         using Status = CResult<std::monostate>;
         const std::string name(property_ptr->name().m_programmatic);
-        return {[property_ptr, child_ptr, name](const CObject& object, CPath& path,
-                                                CInventory& inventory, const CContext& c,
-                                                CCallStackDebugContext& ctx) -> Status {
-                    auto address = property_ptr->addressImpl(object, ctx);
-                    if (address.encounteredError()) return Status::propagateFailure(address);
-                    return visitSupplementaryValues(*static_cast<const T*>(address.value()),
-                        [&](const CObject& value, auto index) {
-                            path.push_back({name, index});
-                            auto status = child_ptr->collectSupplementaryImpl(value, path, inventory, c, ctx);
-                            path.pop_back();
-                            return status;
-                        });
-                },
-                [property_ptr, child_ptr, name](CRecord* record_ptr, CObject* object_ptr,
-                                                CPath& path, CInventory& inventory,
-                                                CCallStackDebugContext& ctx) -> Status {
-                    T* values_ptr = nullptr;
-                    if (record_ptr) {
-                        auto entry = record_ptr->m_values.find(property_ptr);
-                        if (entry != record_ptr->m_values.end())
-                            values_ptr = memory::any_cast<T>(&entry->second);
-                    } else {
-                        auto address = property_ptr->addressImpl(*object_ptr, ctx);
-                        if (address.encounteredError()) return Status::propagateFailure(address);
-                        values_ptr = static_cast<T*>(address.value());
-                    }
-                    if (!values_ptr)
-                        LO6RS_FAIL(ctx, CError("missing staged supplementary property"));
-                    return visitSupplementaryValues(*values_ptr, [&](CObject& value, auto index) {
+        return {
+            [property_ptr, child_ptr, name](const CObject& object, CPath& path,
+                                            CInventory& inventory, const CContext& c,
+                                            CCallStackDebugContext& ctx) -> Status {
+                auto address = property_ptr->addressImpl(object, ctx);
+                if (address.encounteredError())
+                    return Status::propagateFailure(address);
+                return visitSupplementaryValues(
+                    *static_cast<const T*>(address.value()), [&](const CObject& value, auto index) {
                         path.push_back({name, index});
-                        auto status = child_ptr->applySupplementaryImpl(value, path, inventory, ctx);
+                        auto status =
+                            child_ptr->collectSupplementaryImpl(value, path, inventory, c, ctx);
                         path.pop_back();
                         return status;
                     });
-                }};
+            },
+            [property_ptr, child_ptr, name](CRecord* record_ptr, CObject* object_ptr, CPath& path,
+                                            CInventory& inventory,
+                                            CCallStackDebugContext& ctx) -> Status {
+                T* values_ptr = nullptr;
+                if (record_ptr) {
+                    auto entry = record_ptr->m_values.find(property_ptr);
+                    if (entry != record_ptr->m_values.end())
+                        values_ptr = memory::any_cast<T>(&entry->second);
+                } else {
+                    auto address = property_ptr->addressImpl(*object_ptr, ctx);
+                    if (address.encounteredError())
+                        return Status::propagateFailure(address);
+                    values_ptr = static_cast<T*>(address.value());
+                }
+                if (!values_ptr)
+                    LO6RS_FAIL(ctx, CError("missing staged supplementary property"));
+                return visitSupplementaryValues(*values_ptr, [&](CObject& value, auto index) {
+                    path.push_back({name, index});
+                    auto status = child_ptr->applySupplementaryImpl(value, path, inventory, ctx);
+                    path.pop_back();
+                    return status;
+                });
+            }};
     }
     CResult<std::monostate> collectSupplementaryImpl(const CObject& object, CPath& path,
-                                      CInventory& inventory, const CContext& c, CCallStackDebugContext& ctx) const {
-        if (auto valid = inventory.collectImpl(path, object, c, ctx); valid.encounteredError()) return valid;
+                                                     CInventory& inventory, const CContext& c,
+                                                     CCallStackDebugContext& ctx) const {
+        if (auto valid = inventory.collectImpl(path, object, c, ctx); valid.encounteredError())
+            return valid;
         for (const auto& binding : m_supplementaryBindings)
-            if (auto valid = binding.m_collect(object, path, inventory, c, ctx); valid.encounteredError()) return valid;
+            if (auto valid = binding.m_collect(object, path, inventory, c, ctx);
+                valid.encounteredError())
+                return valid;
         return std::monostate{};
     }
-    CResult<std::monostate> applySupplementaryImpl(CObject& object, CPath& path, CInventory& inventory,
+    CResult<std::monostate> applySupplementaryImpl(CObject& object, CPath& path,
+                                                   CInventory& inventory,
                                                    CCallStackDebugContext& ctx) const {
         if (!object.dynamicProperties().empty())
             LO6RS_FAIL(ctx, CError("primary structural body already contains dynamic metadata"));
         auto bag = inventory.takeImpl(path, *m_class.get(), ctx);
-        if (bag.encounteredError()) return CResult<std::monostate>::propagateFailure(bag);
-        auto applied = object.setDynamicPropertiesImpl(::lo6rs::detail::take_fresh_success(std::move(bag)), ctx);
-        if (applied.encounteredError()) return applied;
+        if (bag.encounteredError())
+            return CResult<std::monostate>::propagateFailure(bag);
+        auto applied = object.setDynamicPropertiesImpl(
+            ::lo6rs::detail::take_fresh_success(std::move(bag)), ctx);
+        if (applied.encounteredError())
+            return applied;
         for (const auto& binding : m_supplementaryBindings)
-            if (auto valid = binding.m_apply(nullptr, &object, path, inventory, ctx); valid.encounteredError()) return valid;
+            if (auto valid = binding.m_apply(nullptr, &object, path, inventory, ctx);
+                valid.encounteredError())
+                return valid;
         return std::monostate{};
     }
     bool m_bTextBody = false;
@@ -738,7 +780,8 @@ private:
     CResult<std::monostate> additionalFieldsImpl(CCallStackDebugContext& ctx) const {
         if (m_bWholeTextList)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                                   "a complete Text list body cannot acquire additional physical fields or framing"));
+                                   "a complete Text list body cannot acquire additional physical "
+                                   "fields or framing"));
         return std::monostate{};
     }
     void requireAdditionalFields() const {
@@ -762,7 +805,7 @@ private:
     }
     template <class T, class Match, class Bind>
     CResult<std::monostate> bindImpl(std::string_view name, Match matches, Bind action,
-                                    CCallStackDebugContext& ctx) {
+                                     CCallStackDebugContext& ctx) {
         auto additional = additionalFieldsImpl(ctx);
         if (additional.encounteredError())
             return additional;
@@ -787,11 +830,13 @@ private:
     template <class T, class Match, class Bind>
     CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(bindImpl<T>(name, std::move(matches),
+        (void)detail::legacy_result_value(bindImpl<T>(
+            name, std::move(matches),
             [&](auto access) -> CResult<std::monostate> {
                 action(access);
                 return std::monostate{};
-            }, ctx));
+            },
+            ctx));
         return *this;
     }
     template <class T, class Bind>
@@ -800,7 +845,7 @@ private:
     }
     template <class T, std::size_t N, class Bind>
     CResult<std::monostate> bindArrayElementImpl(std::string_view name, std::size_t index,
-                                                Bind action, CCallStackDebugContext& ctx) {
+                                                 Bind action, CCallStackDebugContext& ctx) {
         auto additional = additionalFieldsImpl(ctx);
         if (additional.encounteredError())
             return additional;
@@ -810,14 +855,16 @@ private:
         const auto& property = *selected.value();
         if (index >= N || property.readOnly() ||
             !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "unsupported reflected record array element binding"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "unsupported reflected record array element binding"));
         auto group =
             std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
                          [&](const auto& binding) { return binding.m_pProperty == &property; });
         auto access = CArrayAccess<T, N>{{&property}, index};
         if (group != m_arrayBindings.end()) {
             if (group->m_bound.at(index))
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "duplicate reflected record array element binding"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                       "duplicate reflected record array element binding"));
             auto bound = action(access);
             if (bound.encounteredError())
                 return bound;
@@ -825,7 +872,8 @@ private:
             return std::monostate{};
         }
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record array already bound as a whole"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "reflected record array already bound as a whole"));
         detail::CRecordAppendCheckpoint property_checkpoint(m_properties);
         detail::CRecordAppendCheckpoint array_checkpoint(m_arrayBindings);
         m_properties.push_back(&property);
@@ -840,13 +888,15 @@ private:
     }
     template <class T, std::size_t N, class Bind>
     CReflectedRecordLayout& bindArrayElement(std::string_view name, std::size_t index,
-                                           Bind action) {
+                                             Bind action) {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(bindArrayElementImpl<T, N>(name, index,
+        (void)detail::legacy_result_value(bindArrayElementImpl<T, N>(
+            name, index,
             [&](auto access) -> CResult<std::monostate> {
                 action(access);
                 return std::monostate{};
-            }, ctx));
+            },
+            ctx));
         return *this;
     }
     static std::string arrayFieldName(std::string_view name, std::size_t index) {
@@ -945,7 +995,7 @@ private:
             check(object, c, check_values_bool);
     }
     CResult<std::monostate> validateValuesImpl(const CRecord& record,
-                                              CCallStackDebugContext& ctx) const {
+                                               CCallStackDebugContext& ctx) const {
         const CValues values(*m_class.get(), record, m_pSelection.get());
         for (const auto& check : m_checks) {
             if (const auto* checked_ptr = std::get_if<ValueCheck>(&check)) {
@@ -965,15 +1015,17 @@ private:
     // Only direct property assignment is qualified for shared ownership. A
     // managed setter could mutate an old pointee through a shallow snapshot.
     CResult<std::monostate> requireOwnedReplacementImpl(const CObject& object, const CContext& c,
-                                                         CCallStackDebugContext& ctx) const {
+                                                        CCallStackDebugContext& ctx) const {
         memory::UnorderedSet<const CObject*> seen;
         seen.insert(&object);
         for (const auto* property_ptr : m_ownedProperties) {
             auto address = property_ptr->addressImpl(object, ctx);
             if (address.encounteredError())
                 return CResult<std::monostate>::propagateFailure(address);
-            auto valid = detail::replaceable_record_value_impl(property_ptr->type(), address.value(), c, seen, ctx);
-            if (valid.encounteredError()) return valid;
+            auto valid = detail::replaceable_record_value_impl(property_ptr->type(),
+                                                               address.value(), c, seen, ctx);
+            if (valid.encounteredError())
+                return valid;
         }
         return std::monostate{};
     }
@@ -983,26 +1035,34 @@ private:
     }
     template <class T, class Match>
     CResult<std::monostate> bindOwnedImpl(std::string_view name, Match matches,
-                                         CStreamRecordValue<T> codec, CCallStackDebugContext& ctx) {
+                                          CStreamRecordValue<T> codec,
+                                          CCallStackDebugContext& ctx) {
         auto selected = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), name, ctx);
-        if (selected.encounteredError()) return CResult<std::monostate>::propagateFailure(selected);
+        if (selected.encounteredError())
+            return CResult<std::monostate>::propagateFailure(selected);
         const auto* property_ptr = selected.value();
         if (property_ptr->hasManagedSetter() || property_ptr->isRuntime())
             LO6RS_FAIL(ctx, CError("owning record requires a direct native property"));
         detail::CRecordAppendCheckpoint checkpoint(m_ownedProperties);
         m_ownedProperties.push_back(property_ptr);
-        auto bound = bindImpl<T>(name, std::move(matches), [&](auto access) -> CResult<std::monostate> {
-            m_layout.value(std::string(name), access, std::move(codec));
-            return std::monostate{};
-        }, ctx);
-        if (bound.encounteredError()) return bound;
+        auto bound = bindImpl<T>(
+            name, std::move(matches),
+            [&](auto access) -> CResult<std::monostate> {
+                m_layout.value(std::string(name), access, std::move(codec));
+                return std::monostate{};
+            },
+            ctx);
+        if (bound.encounteredError())
+            return bound;
         checkpoint.commit();
         return std::monostate{};
     }
     template <class T, class Match>
-    CReflectedRecordLayout& bindOwned(std::string_view name, Match matches, CStreamRecordValue<T> codec) {
+    CReflectedRecordLayout& bindOwned(std::string_view name, Match matches,
+                                      CStreamRecordValue<T> codec) {
         CCallStackDebugContext ctx;
-        (void)detail::legacy_result_value(bindOwnedImpl(name, std::move(matches), std::move(codec), ctx));
+        (void)detail::legacy_result_value(
+            bindOwnedImpl(name, std::move(matches), std::move(codec), ctx));
         return *this;
     }
 
@@ -1021,7 +1081,9 @@ public:
             LO6RS_FAIL(ctx, CError("reflected record must bind every property exactly once"));
         for (const auto& group : m_arrayBindings)
             if (std::find(group.m_bound.begin(), group.m_bound.end(), 0) != group.m_bound.end())
-                LO6RS_FAIL(ctx, CError("reflected record must bind every split array element exactly once"));
+                LO6RS_FAIL(
+                    ctx,
+                    CError("reflected record must bind every split array element exactly once"));
         return std::monostate{};
     }
 
@@ -1036,12 +1098,15 @@ public:
             detail::context_execution(c).m_pStreamCollections ||
             detail::context_execution(c).m_pStreamGraphEnvelope ||
             detail::context_execution(c).m_pStreamTextSyntax)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record requires a standalone direct operation"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "reflected record requires a standalone direct operation"));
         if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record depth or field limit exceeded"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "reflected record depth or field limit exceeded"));
         for (const auto& group : m_arrayBindings)
             if (group.m_bound.size() > c.limits().m_maxCollection)
-                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record array exceeds collection limit"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                       "reflected record array exceeds collection limit"));
         return std::monostate{};
     }
 
@@ -1057,9 +1122,10 @@ private:
             LO6RS_FAIL(ctx, CError("reflected record class mismatch"));
         if (auto valid = tryValidateEffectiveDefinition(c); valid.encounteredError())
             return valid;
-        const auto coverage = supplementaryActive(c) && !textFramed()
-                                  ? CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
-                                  : metadataCoverage();
+        const auto coverage =
+            supplementaryActive(c) && !textFramed()
+                ? CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
+                : metadataCoverage();
         if (auto valid = coverage.validateSupportedImpl(object, ctx); valid.encounteredError())
             return valid;
         if (auto valid = tryValidateOperation(c); valid.encounteredError())
@@ -1078,7 +1144,8 @@ private:
         detail::CLimitedInput bounded(in.rdbuf(), size);
         std::istream source(&bounded);
         auto record = m_layout.tryReadPrefix(source, options);
-        if (record.encounteredError()) return record;
+        if (record.encounteredError())
+            return record;
         if (!source || bounded.remaining())
             LO6RS_FAIL(ctx, CError("reflected record extent mismatch"));
         return record;
@@ -1106,10 +1173,11 @@ private:
     }
     // Native failures remain values until rollback completes. Legacy format
     // callbacks and unmigrated descriptors retain their existing contracts.
-    CResult<std::monostate> publishImpl(CObject& object, const CRecord& record, const CContext& c,
-                                        CCallStackDebugContext& ctx,
-                                        const std::function<void()>& finalize,
-                                        const std::function<CResult<std::monostate>(CCallStackDebugContext&)>& checked_finalize = {}) const {
+    CResult<std::monostate>
+    publishImpl(CObject& object, const CRecord& record, const CContext& c,
+                CCallStackDebugContext& ctx, const std::function<void()>& finalize,
+                const std::function<CResult<std::monostate>(CCallStackDebugContext&)>&
+                    checked_finalize = {}) const {
         using Status = CResult<std::monostate>;
         CCallStackDebugContext::CFrame frame(ctx, {"publish reflected structural record"});
         for (auto property_ptr : m_properties) {
@@ -1180,9 +1248,12 @@ private:
             }
             if (supplementaryActive(c)) {
                 auto bag = record.m_dynamic.copyImpl(ctx);
-                if (bag.encounteredError()) return Status::propagateFailure(bag);
-                auto set = object.setDynamicPropertiesImpl(::lo6rs::detail::take_fresh_success(std::move(bag)), ctx);
-                if (set.encounteredError()) return set;
+                if (bag.encounteredError())
+                    return Status::propagateFailure(bag);
+                auto set = object.setDynamicPropertiesImpl(
+                    ::lo6rs::detail::take_fresh_success(std::move(bag)), ctx);
+                if (set.encounteredError())
+                    return set;
             } else if (m_bTextDynamicExtension)
                 object.setDynamicProperties(record.m_dynamic);
             for (auto property_ptr : m_properties) {
@@ -1199,8 +1270,10 @@ private:
                 valid.encounteredError())
                 return valid;
             checkInline(object, c, true);
-            if (checked_finalize) return checked_finalize(ctx);
-            if (finalize) finalize();
+            if (checked_finalize)
+                return checked_finalize(ctx);
+            if (finalize)
+                finalize();
             return std::monostate{};
         };
         return ::lo6rs::detail::publish_with_rollback_impl(apply, rollback, ctx);
@@ -1219,7 +1292,8 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls)
     : CReflectedRecordLayout(detail::retain_serialization_class(cls)) {}
 inline CResult<CReflectedRecordLayout> CReflectedRecordLayout::tryForClass(const CClassInfo& cls) {
     auto retained = detail::tryRetainSerializationClass(cls);
-    if (retained.encounteredError()) return CResult<CReflectedRecordLayout>::propagateFailure(retained);
+    if (retained.encounteredError())
+        return CResult<CReflectedRecordLayout>::propagateFailure(retained);
     return CReflectedRecordLayout(retained.value());
 }
 
@@ -1228,14 +1302,16 @@ CReflectedRecordLayout::tryForContextualClass(const CClassInfo& cls, const CCont
     using Result = CResult<CReflectedRecordLayout>;
     CCallStackDebugContext ctx;
     auto retained = detail::tryRetainSerializationClass(cls);
-    if (retained.encounteredError()) return Result::propagateFailure(retained);
+    if (retained.encounteredError())
+        return Result::propagateFailure(retained);
     if (!context.classVisible(cls) ||
         (context.knowledge().m_pAssetContext && !context.knowledge().m_profiles.empty()))
         LO6RS_FAIL(ctx, CError("contextual record requires an explicit effective class profile"));
     bool selected = false;
     for (auto ptr = &cls; ptr; ptr = ptr->parent()) {
         auto profile = context.selectedProfileImpl(*ptr, ctx);
-        if (profile.encounteredError()) return Result::propagateFailure(profile);
+        if (profile.encounteredError())
+            return Result::propagateFailure(profile);
         selected = selected || profile.value();
     }
     if (!selected)
@@ -1245,17 +1321,21 @@ CReflectedRecordLayout::tryForContextualClass(const CClassInfo& cls, const CCont
     selection_ptr->m_context.knowledge().m_profiles = context.knowledge().m_profiles;
     if (context.knowledge().m_pAssetContext) {
         auto frozen = context.knowledge().m_pAssetContext->tryFreeze();
-        if (frozen.encounteredError()) return Result::propagateFailure(frozen);
+        if (frozen.encounteredError())
+            return Result::propagateFailure(frozen);
         selection_ptr->m_context.knowledge().m_pAssetContext = frozen.value();
     }
     auto fields = detail::fieldsImpl(cls, selection_ptr->m_context, ctx);
-    if (fields.encounteredError()) return Result::propagateFailure(fields);
+    if (fields.encounteredError())
+        return Result::propagateFailure(fields);
     for (const auto& field : fields.value()) {
         const auto* property_ptr = field.m_pProperty;
         if (!property_ptr || property_ptr->readOnly() || property_ptr->hasManagedSetter() ||
-            std::any_of(selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
-                       [property_ptr](const auto& entry) { return entry.m_pProperty == property_ptr; }))
-            LO6RS_FAIL(ctx, CError("contextual record requires distinct direct unmanaged properties"));
+            std::any_of(
+                selection_ptr->m_fields.begin(), selection_ptr->m_fields.end(),
+                [property_ptr](const auto& entry) { return entry.m_pProperty == property_ptr; }))
+            LO6RS_FAIL(ctx,
+                       CError("contextual record requires distinct direct unmanaged properties"));
         selection_ptr->m_fields.push_back({std::string(field.m_name), property_ptr});
     }
     result.m_pSelection = std::move(selection_ptr);
@@ -1274,8 +1354,9 @@ CReflectedRecordLayout::tryValidateEffectiveDefinition(const CContext& c) const 
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
                                "contextual record requires independent effective class options"));
     if (!c.classVisible(*m_class.get()))
-        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                               "reflected record requires its prepared effective class definition"));
+        LO6RS_FAIL(ctx,
+                   CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                          "reflected record requires its prepared effective class definition"));
     for (auto cls_ptr = m_class.get(); cls_ptr; cls_ptr = cls_ptr->parent()) {
         auto actual = c.selectedProfileImpl(*cls_ptr, ctx);
         if (actual.encounteredError())
@@ -1288,8 +1369,9 @@ CReflectedRecordLayout::tryValidateEffectiveDefinition(const CContext& c) const 
             expected_ptr = expected.value();
         }
         if (actual.value() != expected_ptr)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
-                                   "reflected record requires its prepared effective class definition"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                              "reflected record requires its prepared effective class definition"));
     }
     return std::monostate{};
 }
@@ -1311,9 +1393,11 @@ inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescriptio
 
 template <class F> CResult<std::monostate> CReflectedRecordLayout::trySequenceFields() {
     CCallStackDebugContext ctx;
-    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError()) return valid;
+    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError())
+        return valid;
     if constexpr (std::same_as<F, CText>) {
-        if (auto valid = nativePlanImpl(ctx); valid.encounteredError()) return valid;
+        if (auto valid = nativePlanImpl(ctx); valid.encounteredError())
+            return valid;
         if (m_bPackedFields)
             LO6RS_FAIL(ctx, CError("packed bit groups require a binary record"));
     }
@@ -1328,14 +1412,17 @@ template <class F> CReflectedRecordLayout& CReflectedRecordLayout::sequenceField
     return *this;
 }
 
-inline CResult<std::monostate>
-CReflectedRecordLayout::tryTextDelimitedFields(char open, char close, char separator) {
+inline CResult<std::monostate> CReflectedRecordLayout::tryTextDelimitedFields(char open, char close,
+                                                                              char separator) {
     CCallStackDebugContext ctx;
-    if (auto valid = nativePlanImpl(ctx); valid.encounteredError()) return valid;
-    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError()) return valid;
+    if (auto valid = nativePlanImpl(ctx); valid.encounteredError())
+        return valid;
+    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError())
+        return valid;
     if (m_bPackedFields)
         LO6RS_FAIL(ctx, CError("packed bit groups require a binary record"));
-    if (auto valid = m_layout.tryTextDelimitedFields(open, close, separator); valid.encounteredError())
+    if (auto valid = m_layout.tryTextDelimitedFields(open, close, separator);
+        valid.encounteredError())
         return valid;
     m_bTextBody = true;
     return std::monostate{};
@@ -1351,7 +1438,8 @@ CReflectedRecordLayout::tryTextDynamicExtension(TextDynamicValueSyntax syntax) {
     CCallStackDebugContext ctx;
     if (!m_bTextBody || m_bTextDynamicExtension)
         LO6RS_FAIL(ctx, CError("dynamic extension requires a single framed native Text suffix"));
-    if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE && syntax != TextDynamicValueSyntax::TYPE_CALL)
+    if (syntax != TextDynamicValueSyntax::TAG_THEN_VALUE &&
+        syntax != TextDynamicValueSyntax::TYPE_CALL)
         LO6RS_FAIL(ctx, CError("unsupported dynamic value syntax"));
     const CTextDynamicExtension extension(syntax);
     CStreamRecordValue<CRecord> codec{
@@ -1366,7 +1454,8 @@ CReflectedRecordLayout::tryTextDynamicExtension(TextDynamicValueSyntax syntax) {
     m_bTextDynamicExtension = true;
     return std::monostate{};
 }
-inline CReflectedRecordLayout& CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax) {
+inline CReflectedRecordLayout&
+CReflectedRecordLayout::textDynamicExtension(TextDynamicValueSyntax syntax) {
     (void)detail::legacy_result_value(tryTextDynamicExtension(syntax));
     return *this;
 }
@@ -1382,38 +1471,44 @@ CReflectedRecordLayout& CReflectedRecordLayout::value(std::string_view name,
 template <class T>
     requires(detail::CRecordBinding<T>::SUPPORTED)
 CResult<std::monostate> CReflectedRecordLayout::tryValue(std::string_view name,
-                                                       CStreamRecordValue<T> codec) {
+                                                         CStreamRecordValue<T> codec) {
     CCallStackDebugContext ctx;
-    return bindImpl<T>(name, detail::CRecordBinding<T>::matches,
+    return bindImpl<T>(
+        name, detail::CRecordBinding<T>::matches,
         [&](auto access) -> CResult<std::monostate> {
             m_layout.value(std::string(name), access, std::move(codec));
             return std::monostate{};
-        }, ctx);
+        },
+        ctx);
 }
 
 template <class... Field>
     requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) &&
              sizeof...(Field) > 0)
 CResult<std::monostate> CReflectedRecordLayout::tryBitFields(StreamBitOrder order,
-                                                            StreamPaddingBit final_padding,
-                                                            Field... fields) {
+                                                             StreamPaddingBit final_padding,
+                                                             Field... fields) {
     using Status = CResult<std::monostate>;
     CCallStackDebugContext ctx;
-    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError()) return valid;
+    if (auto valid = additionalFieldsImpl(ctx); valid.encounteredError())
+        return valid;
     if (m_bTextBody)
         LO6RS_FAIL(ctx, CError("packed bit groups require a binary record"));
-    if ((order != StreamBitOrder::LEAST_SIGNIFICANT_FIRST && order != StreamBitOrder::MOST_SIGNIFICANT_FIRST) ||
+    if ((order != StreamBitOrder::LEAST_SIGNIFICANT_FIRST &&
+         order != StreamBitOrder::MOST_SIGNIFICANT_FIRST) ||
         (final_padding != StreamPaddingBit::ZERO && final_padding != StreamPaddingBit::ONE))
         LO6RS_FAIL(ctx, CError("invalid bit group packing or padding"));
     memory::Vector<const CProperty*> properties;
     auto check = [&]<class F>(const F& field) -> Status {
         using V = typename F::Value;
         auto selected = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), field.m_name, ctx);
-        if (selected.encounteredError()) return Status::propagateFailure(selected);
+        if (selected.encounteredError())
+            return Status::propagateFailure(selected);
         const auto* property_ptr = selected.value();
         if (property_ptr->readOnly() || !detail::CRecordBinding<V>::matches(property_ptr->type()))
             LO6RS_FAIL(ctx, CError("unsupported reflected bit property binding"));
-        if (std::find(m_properties.begin(), m_properties.end(), property_ptr) != m_properties.end() ||
+        if (std::find(m_properties.begin(), m_properties.end(), property_ptr) !=
+                m_properties.end() ||
             std::find(properties.begin(), properties.end(), property_ptr) != properties.end())
             LO6RS_FAIL(ctx, CError("duplicate reflected bit property binding"));
         properties.push_back(property_ptr);
@@ -1421,7 +1516,8 @@ CResult<std::monostate> CReflectedRecordLayout::tryBitFields(StreamBitOrder orde
     };
     std::optional<Status> status;
     ((!status || !status->encounteredError() ? (void)status.emplace(check(fields)) : (void)0), ...);
-    if (status && status->encounteredError()) return *status;
+    if (status && status->encounteredError())
+        return *status;
     std::size_t index = 0;
     auto member = [&]<class F>(F field) {
         using V = typename F::Value;
@@ -1453,14 +1549,14 @@ CResult<std::monostate> CReflectedRecordLayout::tryBitFields(StreamBitOrder orde
     return std::monostate{};
 }
 template <class... Field>
-    requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) && sizeof...(Field) > 0)
+    requires((detail::CRecordBinding<typename Field::Value>::SUPPORTED && ...) &&
+             sizeof...(Field) > 0)
 CReflectedRecordLayout& CReflectedRecordLayout::bitFields(StreamBitOrder order,
                                                           StreamPaddingBit final_padding,
                                                           Field... fields) {
     (void)detail::legacy_result_value(tryBitFields(order, final_padding, std::move(fields)...));
     return *this;
 }
-
 
 template <class T>
     requires std::derived_from<T, CObject>
@@ -1492,16 +1588,19 @@ CReflectedRecordLayout& CReflectedRecordLayout::sharedObjects(
 template <class T>
     requires std::derived_from<T, CObject>
 CResult<std::monostate> CReflectedRecordLayout::tryNamedSharedObjects(
-    std::string_view names, std::string_view objects, CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
+    std::string_view names, std::string_view objects,
+    CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
     using Status = CResult<std::monostate>;
     using Names = std::vector<std::string>;
     using Objects = std::vector<std::shared_ptr<T>>;
     using Slots = CNamedRecordSlots<std::shared_ptr<T>>;
     CCallStackDebugContext ctx;
     auto selected_names = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), names, ctx);
-    if (selected_names.encounteredError()) return Status::propagateFailure(selected_names);
+    if (selected_names.encounteredError())
+        return Status::propagateFailure(selected_names);
     auto selected_objects = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), objects, ctx);
-    if (selected_objects.encounteredError()) return Status::propagateFailure(selected_objects);
+    if (selected_objects.encounteredError())
+        return Status::propagateFailure(selected_objects);
     const auto* names_ptr = selected_names.value();
     const auto* objects_ptr = selected_objects.value();
     if (names_ptr->hasManagedSetter() || names_ptr->isRuntime() ||
@@ -1509,57 +1608,79 @@ CResult<std::monostate> CReflectedRecordLayout::tryNamedSharedObjects(
         LO6RS_FAIL(ctx, CError("named owning slots require direct native properties"));
     detail::CRecordAppendCheckpoint checkpoint(m_ownedProperties);
     m_ownedProperties.push_back(objects_ptr);
-    auto bound = bindImpl<Names>(names, detail::CRecordBinding<Names>::matches,
+    auto bound = bindImpl<Names>(
+        names, detail::CRecordBinding<Names>::matches,
         [&](auto name_access) -> Status {
-            return bindImpl<Objects>(objects,
-                 [](const CType& type) { return sequence_type(shared_object_type<T>())->equals(type); },
-                 [&](auto object_access) -> Status {
+            return bindImpl<Objects>(
+                objects,
+                [](const CType& type) {
+                    return sequence_type(shared_object_type<T>())->equals(type);
+                },
+                [&](auto object_access) -> Status {
                     CStreamRecordValue<CRecord> combined{
-                        [codec, name_access, object_access](auto& in, CRecord& record, const CContext& c,
-                                                            CCallStackDebugContext& context) -> Status {
+                        [codec, name_access,
+                         object_access](auto& in, CRecord& record, const CContext& c,
+                                        CCallStackDebugContext& context) -> Status {
                             Slots slots;
-                            if (auto read = codec.readImpl(in, slots, c, context); read.encounteredError()) return read;
-                            return detail::unpack_named_shared_slots_impl(slots, name_access(record), object_access(record), c, context);
+                            if (auto read = codec.readImpl(in, slots, c, context);
+                                read.encounteredError())
+                                return read;
+                            return detail::unpack_named_shared_slots_impl(
+                                slots, name_access(record), object_access(record), c, context);
                         },
-                        [codec, name_access, object_access](auto& out, const CRecord& record, const CContext& c,
-                                                            CCallStackDebugContext& context) -> Status {
-                            auto slots = detail::pack_named_shared_slots_impl(name_access(record), object_access(record), c, context);
-                            if (slots.encounteredError()) return Status::propagateFailure(slots);
+                        [codec, name_access,
+                         object_access](auto& out, const CRecord& record, const CContext& c,
+                                        CCallStackDebugContext& context) -> Status {
+                            auto slots = detail::pack_named_shared_slots_impl(
+                                name_access(record), object_access(record), c, context);
+                            if (slots.encounteredError())
+                                return Status::propagateFailure(slots);
                             return codec.writeImpl(out, slots.value(), c, context);
                         }};
-                    m_layout.value(std::string(objects), [](auto& record) -> auto& { return record; }, std::move(combined));
+                    m_layout.value(
+                        std::string(objects), [](auto& record) -> auto& { return record; },
+                        std::move(combined));
                     return std::monostate{};
-                }, ctx);
-        }, ctx);
-    if (bound.encounteredError()) return bound;
+                },
+                ctx);
+        },
+        ctx);
+    if (bound.encounteredError())
+        return bound;
     checkpoint.commit();
     return std::monostate{};
 }
 template <class T>
     requires std::derived_from<T, CObject>
 CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
-    std::string_view names, std::string_view objects, CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
+    std::string_view names, std::string_view objects,
+    CStreamRecordValue<CNamedRecordSlots<std::shared_ptr<T>>> codec) {
     (void)detail::legacy_result_value(tryNamedSharedObjects<T>(names, objects, std::move(codec)));
     return *this;
 }
 
 template <class T, std::size_t N>
     requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(std::string_view name, std::size_t index,
-                                            CStreamRecordValue<T> codec) {
+CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(std::string_view name,
+                                                             std::size_t index,
+                                                             CStreamRecordValue<T> codec) {
     (void)detail::legacy_result_value(tryArrayElement<T, N>(name, index, std::move(codec)));
     return *this;
 }
 
 template <class T, std::size_t N>
     requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
-CResult<std::monostate> CReflectedRecordLayout::tryArrayElement(
-    std::string_view name, std::size_t index, CStreamRecordValue<T> codec) {
+CResult<std::monostate> CReflectedRecordLayout::tryArrayElement(std::string_view name,
+                                                                std::size_t index,
+                                                                CStreamRecordValue<T> codec) {
     CCallStackDebugContext ctx;
-    return bindArrayElementImpl<T, N>(name, index, [&](auto access) -> CResult<std::monostate> {
-        m_layout.value(arrayFieldName(name, index), access, std::move(codec));
-        return std::monostate{};
-    }, ctx);
+    return bindArrayElementImpl<T, N>(
+        name, index,
+        [&](auto access) -> CResult<std::monostate> {
+            m_layout.value(arrayFieldName(name, index), access, std::move(codec));
+            return std::monostate{};
+        },
+        ctx);
 }
 
 template <class T, std::size_t N, class... Local, class Factory>
@@ -1635,12 +1756,15 @@ template <class T>
     requires detail::RecordInlineObject<T>
 CResult<std::monostate>
 CReflectedRecordLayout::tryTextListBody(std::string_view name, const CReflectedRecordLayout& child,
-                                       CTextKnownClassName identity, TextCollectionLayout layout) {
+                                        CTextKnownClassName identity, TextCollectionLayout layout) {
     CCallStackDebugContext ctx;
     if (!m_layout.emptyUnframed() || m_class.get()->properties().size() != 1)
-        LO6RS_FAIL(ctx, CError("complete Text list body requires one property and an empty unframed layout"));
+        LO6RS_FAIL(
+            ctx,
+            CError("complete Text list body requires one property and an empty unframed layout"));
     auto valid = child.tryAsTextValue<T>(identity);
-    if (valid.encounteredError()) return CResult<std::monostate>::propagateFailure(valid);
+    if (valid.encounteredError())
+        return CResult<std::monostate>::propagateFailure(valid);
     // The list-binding adapter still supports legacy collection descriptors.
     inlineTextList<T>(name, text_collection(layout), child, std::move(identity));
     m_bTextBody = true;
@@ -1726,11 +1850,13 @@ CReflectedRecordLayout::constant(std::string name, T expected,
     return *this;
 }
 
-inline CResult<std::shared_ptr<const CReflectedRecordLayout>> CReflectedRecordLayout::tryPrepare() const {
+inline CResult<std::shared_ptr<const CReflectedRecordLayout>>
+CReflectedRecordLayout::tryPrepare() const {
     auto valid = tryValidateBindings();
     if (valid.encounteredError())
         return CResult<std::shared_ptr<const CReflectedRecordLayout>>::propagateFailure(valid);
-    return std::shared_ptr<const CReflectedRecordLayout>(memory::make_shared<CReflectedRecordLayout>(*this));
+    return std::shared_ptr<const CReflectedRecordLayout>(
+        memory::make_shared<CReflectedRecordLayout>(*this));
 }
 inline std::shared_ptr<const CReflectedRecordLayout> CReflectedRecordLayout::prepare() const {
     return detail::legacy_result_value(tryPrepare());
@@ -1742,46 +1868,68 @@ CReflectedRecordLayout::tryAsUniqueValue() const {
     using Codec = CStreamRecordValue<std::unique_ptr<CObject>>;
     CCallStackDebugContext ctx;
     auto prepared = tryPrepare();
-    if (prepared.encounteredError()) return CResult<Codec>::propagateFailure(prepared);
+    if (prepared.encounteredError())
+        return CResult<Codec>::propagateFailure(prepared);
     auto layout_ptr = prepared.value();
     if (!targetClass().constructible())
         LO6RS_FAIL(ctx, CError("unique record body requires a constructible class"));
     auto body = layout_ptr->m_layout.asValue();
     return Codec{
         [layout_ptr, body](auto& in, std::unique_ptr<CObject>& value, const CContext& c,
-                            CCallStackDebugContext& context) -> Status {
-            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError()) return valid;
+                           CCallStackDebugContext& context) -> Status {
+            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError())
+                return valid;
             if (c.knowledge().m_pAssetContext && !c.hasActiveAssetRead())
-                LO6RS_FAIL(context, CError("unique record body requires an enclosing asset read transaction"));
+                LO6RS_FAIL(
+                    context,
+                    CError("unique record body requires an enclosing asset read transaction"));
             auto nested = c.nestedImpl(context);
-            if (nested.encounteredError()) return Status::propagateFailure(nested);
+            if (nested.encounteredError())
+                return Status::propagateFailure(nested);
             const auto& child = nested.value();
             if (!child.limits().m_maxCollection)
                 LO6RS_FAIL(context, CError("unique record body exceeds collection limit"));
-            if (auto valid = layout_ptr->tryValidateEffectiveDefinition(child); valid.encounteredError()) return valid;
+            if (auto valid = layout_ptr->tryValidateEffectiveDefinition(child);
+                valid.encounteredError())
+                return valid;
             auto made = layout_ptr->targetClass().createImpl(context);
-            if (made.encounteredError()) return Status::propagateFailure(made);
+            if (made.encounteredError())
+                return Status::propagateFailure(made);
             auto object_ptr = ::lo6rs::detail::take_fresh_success(std::move(made));
-            if (auto valid = layout_ptr->requireObjectImpl(*object_ptr, child, context); valid.encounteredError()) return valid;
-            if (auto valid = layout_ptr->requireOwnedReplacementImpl(*object_ptr, child, context); valid.encounteredError()) return valid;
+            if (auto valid = layout_ptr->requireObjectImpl(*object_ptr, child, context);
+                valid.encounteredError())
+                return valid;
+            if (auto valid = layout_ptr->requireOwnedReplacementImpl(*object_ptr, child, context);
+                valid.encounteredError())
+                return valid;
             CRecord record;
-            if (auto read = body.readImpl(in, record, c, context); read.encounteredError()) return read;
-            if (auto published = layout_ptr->publishImpl(*object_ptr, record, child, context, {}); published.encounteredError()) return published;
+            if (auto read = body.readImpl(in, record, c, context); read.encounteredError())
+                return read;
+            if (auto published = layout_ptr->publishImpl(*object_ptr, record, child, context, {});
+                published.encounteredError())
+                return published;
             value = std::move(object_ptr);
             return std::monostate{};
         },
         [layout_ptr, body](auto& out, const std::unique_ptr<CObject>& value, const CContext& c,
-                            CCallStackDebugContext& context) -> Status {
-            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError()) return valid;
+                           CCallStackDebugContext& context) -> Status {
+            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError())
+                return valid;
             auto nested = c.nestedImpl(context);
-            if (nested.encounteredError()) return Status::propagateFailure(nested);
+            if (nested.encounteredError())
+                return Status::propagateFailure(nested);
             const auto& child = nested.value();
             if (!value || !child.limits().m_maxCollection)
-                LO6RS_FAIL(context, CError("missing unique record body or collection limit exceeded"));
-            if (auto valid = layout_ptr->requireObjectImpl(*value, child, context); valid.encounteredError()) return valid;
-            if (auto claimed = child.tryClaimRecordObject(*value); claimed.encounteredError()) return claimed;
+                LO6RS_FAIL(context,
+                           CError("missing unique record body or collection limit exceeded"));
+            if (auto valid = layout_ptr->requireObjectImpl(*value, child, context);
+                valid.encounteredError())
+                return valid;
+            if (auto claimed = child.tryClaimRecordObject(*value); claimed.encounteredError())
+                return claimed;
             auto record = layout_ptr->sourceRecordImpl(*value, context);
-            if (record.encounteredError()) return Status::propagateFailure(record);
+            if (record.encounteredError())
+                return Status::propagateFailure(record);
             return body.writeImpl(out, record.value(), c, context);
         },
         layout_ptr->binaryDescription()};
@@ -1797,38 +1945,52 @@ CResult<CStreamRecordValue<std::shared_ptr<T>>> CReflectedRecordLayout::tryAsSha
     using Codec = CStreamRecordValue<std::shared_ptr<T>>;
     CCallStackDebugContext ctx;
     auto prepared = tryPrepare();
-    if (prepared.encounteredError()) return CResult<Codec>::propagateFailure(prepared);
+    if (prepared.encounteredError())
+        return CResult<Codec>::propagateFailure(prepared);
     auto layout_ptr = prepared.value();
-    if (!targetClass().constructible() || !targetClass().isA(T::GetStaticClassInfo()) || textFramed())
-        LO6RS_FAIL(ctx, CError("shared record body requires a compatible constructible byte-oriented class"));
+    if (!targetClass().constructible() || !targetClass().isA(T::GetStaticClassInfo()) ||
+        textFramed())
+        LO6RS_FAIL(
+            ctx,
+            CError("shared record body requires a compatible constructible byte-oriented class"));
     auto unique_result = layout_ptr->tryAsUniqueValue();
-    if (unique_result.encounteredError()) return CResult<Codec>::propagateFailure(unique_result);
+    if (unique_result.encounteredError())
+        return CResult<Codec>::propagateFailure(unique_result);
     auto unique = unique_result.value();
     auto body = layout_ptr->m_layout.asValue();
     return Codec{
         [unique](auto& in, std::shared_ptr<T>& value, const CContext& c,
                  CCallStackDebugContext& context) -> Status {
             std::unique_ptr<CObject> next;
-            if (auto read = unique.readImpl(in, next, c, context); read.encounteredError()) return read;
+            if (auto read = unique.readImpl(in, next, c, context); read.encounteredError())
+                return read;
             auto owner_ptr = memory::share(std::move(next));
             auto typed_ptr = shared_object_cast<T>(owner_ptr);
             if (!typed_ptr)
-                LO6RS_FAIL(context, CError("shared record factory returned an incompatible native class"));
+                LO6RS_FAIL(context,
+                           CError("shared record factory returned an incompatible native class"));
             value = std::move(typed_ptr);
             return std::monostate{};
         },
         [layout_ptr, body](auto& out, const std::shared_ptr<T>& value, const CContext& c,
                            CCallStackDebugContext& context) -> Status {
-            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError()) return valid;
+            if (auto valid = ordinaryEntryImpl(c, context); valid.encounteredError())
+                return valid;
             auto nested = c.nestedImpl(context);
-            if (nested.encounteredError()) return Status::propagateFailure(nested);
+            if (nested.encounteredError())
+                return Status::propagateFailure(nested);
             const auto& child = nested.value();
             if (!value || !child.limits().m_maxCollection)
-                LO6RS_FAIL(context, CError("missing shared record body or collection limit exceeded"));
-            if (auto valid = layout_ptr->requireObjectImpl(*value, child, context); valid.encounteredError()) return valid;
-            if (auto claimed = child.tryClaimRecordObject(*value, true); claimed.encounteredError()) return claimed;
+                LO6RS_FAIL(context,
+                           CError("missing shared record body or collection limit exceeded"));
+            if (auto valid = layout_ptr->requireObjectImpl(*value, child, context);
+                valid.encounteredError())
+                return valid;
+            if (auto claimed = child.tryClaimRecordObject(*value, true); claimed.encounteredError())
+                return claimed;
             auto record = layout_ptr->sourceRecordImpl(*value, context);
-            if (record.encounteredError()) return Status::propagateFailure(record);
+            if (record.encounteredError())
+                return Status::propagateFailure(record);
             return body.writeImpl(out, record.value(), c, context);
         }};
 }
@@ -1851,35 +2013,46 @@ CResult<CStreamRecordValue<T>> CReflectedRecordLayout::tryAsValue() const {
     if (m_class.get() != &T::GetStaticClassInfo())
         LO6RS_FAIL(ctx, CError("inline record class mismatch"));
     auto prepared = tryPrepare();
-    if (prepared.encounteredError()) return CResult<Codec>::propagateFailure(prepared);
+    if (prepared.encounteredError())
+        return CResult<Codec>::propagateFailure(prepared);
     auto layout_ptr = prepared.value();
     auto body = layout_ptr->m_layout.asValue();
     return Codec{
         [layout_ptr, body](auto& in, T& object, const CContext& c,
                            CCallStackDebugContext& context) -> Status {
             auto nested = c.nestedImpl(context);
-            if (nested.encounteredError()) return Status::propagateFailure(nested);
+            if (nested.encounteredError())
+                return Status::propagateFailure(nested);
             const auto& child = nested.value();
-            if (auto valid = layout_ptr->requireObjectImpl(object, child, context); valid.encounteredError()) return valid;
+            if (auto valid = layout_ptr->requireObjectImpl(object, child, context);
+                valid.encounteredError())
+                return valid;
             if (detail::context_execution(child).m_observeStructuralEmbedded)
                 detail::context_execution(child).m_observeStructuralEmbedded(object, child);
             CRecord record;
-            if (auto read = body.readImpl(in, record, c, context); read.encounteredError()) return read;
+            if (auto read = body.readImpl(in, record, c, context); read.encounteredError())
+                return read;
             return layout_ptr->publishImpl(object, record, child, context, {});
         },
         [layout_ptr, body](auto& out, const T& object, const CContext& c,
                            CCallStackDebugContext& context) -> Status {
             auto nested = c.nestedImpl(context);
-            if (nested.encounteredError()) return Status::propagateFailure(nested);
+            if (nested.encounteredError())
+                return Status::propagateFailure(nested);
             const auto& child = nested.value();
-            if (auto valid = layout_ptr->requireObjectImpl(object, child, context); valid.encounteredError()) return valid;
+            if (auto valid = layout_ptr->requireObjectImpl(object, child, context);
+                valid.encounteredError())
+                return valid;
             if (detail::context_execution(child).m_observeStructuralEmbedded)
                 detail::context_execution(child).m_observeStructuralEmbedded(object, child);
-            if (auto claimed = child.tryClaimRecordObject(object); claimed.encounteredError()) return claimed;
+            if (auto claimed = child.tryClaimRecordObject(object); claimed.encounteredError())
+                return claimed;
             auto record = layout_ptr->sourceRecordImpl(object, context);
-            if (record.encounteredError()) return Status::propagateFailure(record);
+            if (record.encounteredError())
+                return Status::propagateFailure(record);
             return body.writeImpl(out, record.value(), c, context);
-        }, layout_ptr->binaryDescription()};
+        },
+        layout_ptr->binaryDescription()};
 }
 template <class T>
     requires detail::RecordInlineObject<T>
@@ -1889,26 +2062,33 @@ CStreamRecordValue<T> CReflectedRecordLayout::asValue() const {
 
 template <class T>
     requires detail::RecordInlineObject<T>
-CResult<CStreamRecordValue<T>> CReflectedRecordLayout::tryAsTextValue(CTextKnownClassName identity) const {
+CResult<CStreamRecordValue<T>>
+CReflectedRecordLayout::tryAsTextValue(CTextKnownClassName identity) const {
     using Status = CResult<std::monostate>;
     using Codec = CStreamRecordValue<T>;
     CCallStackDebugContext ctx;
     if (!textFramed())
         LO6RS_FAIL(ctx, CError("Text class name requires a framed native Text body"));
     auto prepared = tryAsValue<T>();
-    if (prepared.encounteredError()) return CResult<Codec>::propagateFailure(prepared);
+    if (prepared.encounteredError())
+        return CResult<Codec>::propagateFailure(prepared);
     auto body = prepared.value();
-    return Codec{
-        [body, identity](auto& in, T& object, const CContext& c, CCallStackDebugContext& context) -> Status {
-            auto read = identity.readImpl(in.m_stream, T::GetStaticClassInfo(), c, context);
-            if (read.encounteredError()) return read;
-            return body.readImpl(in, object, c, context);
-        },
-        [body, identity](auto& out, const T& object, const CContext& c, CCallStackDebugContext& context) -> Status {
-            auto written = identity.writeImpl(out.m_stream, T::GetStaticClassInfo(), c, context);
-            if (written.encounteredError()) return written;
-            return body.writeImpl(out, object, c, context);
-        }};
+    return Codec{[body, identity](auto& in, T& object, const CContext& c,
+                                  CCallStackDebugContext& context) -> Status {
+                     auto read =
+                         identity.readImpl(in.m_stream, T::GetStaticClassInfo(), c, context);
+                     if (read.encounteredError())
+                         return read;
+                     return body.readImpl(in, object, c, context);
+                 },
+                 [body, identity](auto& out, const T& object, const CContext& c,
+                                  CCallStackDebugContext& context) -> Status {
+                     auto written =
+                         identity.writeImpl(out.m_stream, T::GetStaticClassInfo(), c, context);
+                     if (written.encounteredError())
+                         return written;
+                     return body.writeImpl(out, object, c, context);
+                 }};
 }
 template <class T>
     requires detail::RecordInlineObject<T>
@@ -1916,8 +2096,8 @@ CStreamRecordValue<T> CReflectedRecordLayout::asTextValue(CTextKnownClassName id
     return detail::legacy_result_value(tryAsTextValue<T>(std::move(identity)));
 }
 
-inline CResult<std::string>
-CReflectedRecordLayout::tryEncodeObject(const CObject& object, const CContext& c) const {
+inline CResult<std::string> CReflectedRecordLayout::tryEncodeObject(const CObject& object,
+                                                                    const CContext& c) const {
     using Result = CResult<std::string>;
     CCallStackDebugContext ctx;
     if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
@@ -1941,72 +2121,95 @@ inline std::string CReflectedRecordLayout::encodeObject(const CObject& object,
 
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
-CResult<CSupplementedRecord> CReflectedRecordLayout::tryEncodeSupplemented(
-    const CObject& object, const CContext& c) const {
+CResult<CSupplementedRecord>
+CReflectedRecordLayout::tryEncodeSupplemented(const CObject& object, const CContext& c) const {
     using Result = CResult<CSupplementedRecord>;
     CCallStackDebugContext ctx;
-    if (auto valid = supplementaryOptionsImpl(c, ctx); valid.encounteredError()) return Result::propagateFailure(valid);
+    if (auto valid = supplementaryOptionsImpl(c, ctx); valid.encounteredError())
+        return Result::propagateFailure(valid);
     CSupplementaryScope scope(c);
     const auto& options = scope.options();
-    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError()) return Result::propagateFailure(valid);
+    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError())
+        return Result::propagateFailure(valid);
     CInventory inventory;
     CPath path;
-    if (auto valid = collectSupplementaryImpl(object, path, inventory, c, ctx); valid.encounteredError()) return Result::propagateFailure(valid);
+    if (auto valid = collectSupplementaryImpl(object, path, inventory, c, ctx);
+        valid.encounteredError())
+        return Result::propagateFailure(valid);
     auto record = sourceRecordImpl(object, ctx);
-    if (record.encounteredError()) return Result::propagateFailure(record);
+    if (record.encounteredError())
+        return Result::propagateFailure(record);
     auto primary = m_layout.tryEncode(record.value(), options);
-    if (primary.encounteredError()) return Result::propagateFailure(primary);
-    auto metadata = inventory.template encodeImpl<F>(c, std::min(c.limits().m_maxBlobBytes,
-                         c.limits().m_maxGraphBytes - primary.value().size()), ctx);
-    if (metadata.encounteredError()) return Result::propagateFailure(metadata);
+    if (primary.encounteredError())
+        return Result::propagateFailure(primary);
+    auto metadata = inventory.template encodeImpl<F>(
+        c, std::min(c.limits().m_maxBlobBytes, c.limits().m_maxGraphBytes - primary.value().size()),
+        ctx);
+    if (metadata.encounteredError())
+        return Result::propagateFailure(metadata);
     return CSupplementedRecord{primary.value(), metadata.value()};
 }
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
-CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(const CObject& object, const CContext& c) const {
+CSupplementedRecord CReflectedRecordLayout::encodeSupplemented(const CObject& object,
+                                                               const CContext& c) const {
     return detail::legacy_result_value(tryEncodeSupplemented<F>(object, c));
 }
 
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
 CResult<std::monostate> CReflectedRecordLayout::tryReadSupplemented(
-    std::istream& in, std::size_t size, std::istream& supplementary,
-    std::size_t supplementary_size, CObject& object, const CContext& c) const {
+    std::istream& in, std::size_t size, std::istream& supplementary, std::size_t supplementary_size,
+    CObject& object, const CContext& c) const {
     using Status = CResult<std::monostate>;
     CCallStackDebugContext ctx;
-    if (auto valid = supplementaryOptionsImpl(c, ctx); valid.encounteredError()) return valid;
+    if (auto valid = supplementaryOptionsImpl(c, ctx); valid.encounteredError())
+        return valid;
     if (size > c.limits().m_maxGraphBytes ||
         supplementary_size > c.limits().m_maxGraphBytes - size ||
         supplementary_size > c.limits().m_maxBlobBytes || !in || !supplementary)
         LO6RS_FAIL(ctx, CError("supplementary record input exceeds byte budget or is unreadable"));
     CSupplementaryScope scope(c);
     auto options = scope.options();
-    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError()) return valid;
-    if (auto valid = requireOwnedReplacementImpl(object, options, ctx); valid.encounteredError()) return valid;
+    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError())
+        return valid;
+    if (auto valid = requireOwnedReplacementImpl(object, options, ctx); valid.encounteredError())
+        return valid;
     auto decoded = readExactRecordImpl(in, size, options, ctx);
-    if (decoded.encounteredError()) return Status::propagateFailure(decoded);
+    if (decoded.encounteredError())
+        return Status::propagateFailure(decoded);
     auto record = ::lo6rs::detail::take_fresh_success(std::move(decoded));
     auto decoded_inventory = CInventory::decodeImpl<F>(supplementary, supplementary_size, c, ctx);
-    if (decoded_inventory.encounteredError()) return Status::propagateFailure(decoded_inventory);
+    if (decoded_inventory.encounteredError())
+        return Status::propagateFailure(decoded_inventory);
     auto inventory = ::lo6rs::detail::take_fresh_success(std::move(decoded_inventory));
     auto expected = inventory.template encodeImpl<F>(c, supplementary_size, ctx);
-    if (expected.encounteredError()) return Status::propagateFailure(expected);
+    if (expected.encounteredError())
+        return Status::propagateFailure(expected);
     CPath path;
     auto bag = inventory.takeImpl(path, *m_class.get(), ctx);
-    if (bag.encounteredError()) return Status::propagateFailure(bag);
+    if (bag.encounteredError())
+        return Status::propagateFailure(bag);
     record.m_dynamic = ::lo6rs::detail::take_fresh_success(std::move(bag));
     for (const auto& binding : m_supplementaryBindings)
-        if (auto valid = binding.m_apply(&record, nullptr, path, inventory, ctx); valid.encounteredError()) return valid;
-    if (auto consumed = inventory.requireConsumedImpl(ctx); consumed.encounteredError()) return consumed;
-    return publishImpl(object, record, options, ctx, {}, [&](CCallStackDebugContext& context) -> Status {
-        CInventory actual;
-        if (auto valid = collectSupplementaryImpl(object, path, actual, c, context); valid.encounteredError()) return valid;
-        auto actual_bytes = actual.template encodeImpl<F>(c, supplementary_size, context);
-        if (actual_bytes.encounteredError()) return Status::propagateFailure(actual_bytes);
-        if (actual_bytes.value() != expected.value())
-            LO6RS_FAIL(context, CError("native assignment changed supplementary metadata"));
-        return std::monostate{};
-    });
+        if (auto valid = binding.m_apply(&record, nullptr, path, inventory, ctx);
+            valid.encounteredError())
+            return valid;
+    if (auto consumed = inventory.requireConsumedImpl(ctx); consumed.encounteredError())
+        return consumed;
+    return publishImpl(
+        object, record, options, ctx, {}, [&](CCallStackDebugContext& context) -> Status {
+            CInventory actual;
+            if (auto valid = collectSupplementaryImpl(object, path, actual, c, context);
+                valid.encounteredError())
+                return valid;
+            auto actual_bytes = actual.template encodeImpl<F>(c, supplementary_size, context);
+            if (actual_bytes.encounteredError())
+                return Status::propagateFailure(actual_bytes);
+            if (actual_bytes.value() != expected.value())
+                LO6RS_FAIL(context, CError("native assignment changed supplementary metadata"));
+            return std::monostate{};
+        });
 }
 template <class F>
     requires(std::same_as<F, CBinary> || std::same_as<F, CWire>)
@@ -2014,19 +2217,25 @@ void CReflectedRecordLayout::readSupplemented(std::istream& in, std::size_t size
                                               std::istream& supplementary,
                                               std::size_t supplementary_size, CObject& object,
                                               const CContext& c) const {
-    (void)detail::legacy_result_value(tryReadSupplemented<F>(in, size, supplementary, supplementary_size, object, c));
+    (void)detail::legacy_result_value(
+        tryReadSupplemented<F>(in, size, supplementary, supplementary_size, object, c));
 }
 
-inline CResult<std::monostate> CReflectedRecordLayout::writeTextPrefixImpl(
-    std::ostream& out, const CObject& object, const CContext& c, CCallStackDebugContext& ctx) const {
-    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError()) return valid;
+inline CResult<std::monostate>
+CReflectedRecordLayout::writeTextPrefixImpl(std::ostream& out, const CObject& object,
+                                            const CContext& c, CCallStackDebugContext& ctx) const {
+    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
+        return valid;
     if (!textFramed() || !out)
         LO6RS_FAIL(ctx, CError("Text prefix requires a writable framed Text body"));
-    if (auto valid = requireObjectImpl(object, c, ctx); valid.encounteredError()) return valid;
+    if (auto valid = requireObjectImpl(object, c, ctx); valid.encounteredError())
+        return valid;
     auto record = sourceRecordImpl(object, ctx);
-    if (record.encounteredError()) return CResult<std::monostate>::propagateFailure(record);
+    if (record.encounteredError())
+        return CResult<std::monostate>::propagateFailure(record);
     auto bytes = m_layout.tryEncodeTextIndented(record.value(), c, out.iword(CText::depthSlot()));
-    if (bytes.encounteredError()) return CResult<std::monostate>::propagateFailure(bytes);
+    if (bytes.encounteredError())
+        return CResult<std::monostate>::propagateFailure(bytes);
     return detail::write_bytes_impl(out, bytes.value(), ctx);
 }
 inline void CReflectedRecordLayout::writeTextPrefix(std::ostream& out, const CObject& object,
@@ -2035,26 +2244,34 @@ inline void CReflectedRecordLayout::writeTextPrefix(std::ostream& out, const COb
     (void)detail::legacy_result_value(writeTextPrefixImpl(out, object, c, ctx));
 }
 inline CResult<std::monostate> CReflectedRecordLayout::readTextPrefixImpl(
-    std::istream& in, CObject& object, const CContext& c,
-    const std::function<void()>& check_end, const std::function<void()>& finalize,
-    CCallStackDebugContext& ctx) const {
+    std::istream& in, CObject& object, const CContext& c, const std::function<void()>& check_end,
+    const std::function<void()>& finalize, CCallStackDebugContext& ctx) const {
     using Status = CResult<std::monostate>;
-    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError()) return valid;
+    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
+        return valid;
     if (!textFramed() || !in)
         LO6RS_FAIL(ctx, CError("Text prefix requires a readable framed Text body"));
     auto scope = detail::CAssetReadScope::tryBegin(c, true);
-    if (scope.encounteredError()) return Status::propagateFailure(scope);
+    if (scope.encounteredError())
+        return Status::propagateFailure(scope);
     const auto& options = scope.value()->options();
-    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError()) return valid;
+    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError())
+        return valid;
     detail::CLimitedInput limited(in.rdbuf(), options.limits().m_maxGraphBytes);
     std::istream source(&limited);
     auto record = m_layout.tryReadPrefix(source, options);
-    if (record.encounteredError()) return Status::propagateFailure(record);
+    if (record.encounteredError())
+        return Status::propagateFailure(record);
     if (!source)
         LO6RS_FAIL(ctx, CError("Text prefix read failed"));
-    if (auto boundary = detail::require_text_extension_boundary_impl(in, limited.remaining(), ctx); boundary.encounteredError()) return boundary;
-    if (check_end) check_end();
-    if (auto published = publishImpl(object, record.value(), options, ctx, finalize); published.encounteredError()) return published;
+    if (auto boundary = detail::require_text_extension_boundary_impl(in, limited.remaining(), ctx);
+        boundary.encounteredError())
+        return boundary;
+    if (check_end)
+        check_end();
+    if (auto published = publishImpl(object, record.value(), options, ctx, finalize);
+        published.encounteredError())
+        return published;
     scope.value()->commit();
     return std::monostate{};
 }
@@ -2066,21 +2283,30 @@ inline void CReflectedRecordLayout::readTextPrefix(std::istream& in, CObject& ob
     (void)detail::legacy_result_value(readTextPrefixImpl(in, object, c, check_end, finalize, ctx));
 }
 
-inline CResult<std::monostate> CReflectedRecordLayout::tryReadObject(
-    std::istream& in, std::size_t size, CObject& object, const CContext& c) const {
+inline CResult<std::monostate> CReflectedRecordLayout::tryReadObject(std::istream& in,
+                                                                     std::size_t size,
+                                                                     CObject& object,
+                                                                     const CContext& c) const {
     using Status = CResult<std::monostate>;
     CCallStackDebugContext ctx;
-    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError()) return valid;
+    if (auto valid = ordinaryEntryImpl(c, ctx); valid.encounteredError())
+        return valid;
     if (size > c.limits().m_maxGraphBytes || !in)
         LO6RS_FAIL(ctx, CError("reflected record input exceeds byte budget or is unreadable"));
     auto scope = detail::CAssetReadScope::tryBegin(c, true);
-    if (scope.encounteredError()) return Status::propagateFailure(scope);
+    if (scope.encounteredError())
+        return Status::propagateFailure(scope);
     auto options = scope.value()->options();
-    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError()) return valid;
-    if (auto valid = requireOwnedReplacementImpl(object, options, ctx); valid.encounteredError()) return valid;
+    if (auto valid = requireObjectImpl(object, options, ctx); valid.encounteredError())
+        return valid;
+    if (auto valid = requireOwnedReplacementImpl(object, options, ctx); valid.encounteredError())
+        return valid;
     auto record = readExactRecordImpl(in, size, options, ctx);
-    if (record.encounteredError()) return Status::propagateFailure(record);
-    if (auto published = publishImpl(object, record.value(), options, ctx, {}); published.encounteredError()) return published;
+    if (record.encounteredError())
+        return Status::propagateFailure(record);
+    if (auto published = publishImpl(object, record.value(), options, ctx, {});
+        published.encounteredError())
+        return published;
     scope.value()->commit();
     return std::monostate{};
 }

@@ -6,4 +6,4 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:130`](../../include/lo6rs/reflection/scalar_types.hpp#L130)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:129`](../../include/lo6rs/reflection/scalar_types.hpp#L129)

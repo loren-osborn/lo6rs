@@ -575,11 +575,12 @@ inline napi_value CBinding::propertyCallback(napi_env env_ptr, napi_callback_inf
                     return raise(env_ptr, value);
                 if (!value.m_value)
                     return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
-                result = property.m_setter->invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle,
-                                                   std::span<const BoundaryValue>(&*value.m_value, 1));
-            } else {
                 result =
-                    property.m_getter.invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle, {});
+                    property.m_setter->invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle,
+                                              std::span<const BoundaryValue>(&*value.m_value, 1));
+            } else {
+                result = property.m_getter.invoke(proxy_ptr->m_binding.objects(),
+                                                  proxy_ptr->m_handle, {});
             }
             if (!result)
                 return raise(env_ptr, result);
@@ -587,8 +588,8 @@ inline napi_value CBinding::propertyCallback(napi_env env_ptr, napi_callback_inf
             if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
                                : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
                 return output_ptr;
-            return raise(env_ptr,
-                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+            return raise(env_ptr, failure(InvocationError::RETURN_CONVERSION,
+                                          ConversionError::INCOMPATIBLE));
         },
         [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
@@ -630,8 +631,8 @@ inline napi_value CBinding::cellCallback(napi_env env_ptr, napi_callback_info in
             if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
                                : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
                 return output_ptr;
-            return raise(env_ptr,
-                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+            return raise(env_ptr, failure(InvocationError::RETURN_CONVERSION,
+                                          ConversionError::INCOMPATIBLE));
         },
         [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
@@ -763,7 +764,8 @@ inline napi_value CBinding::numericCastCallback(napi_env env_ptr,
         [&]() -> napi_value {
             void* opaque_ptr{};
             std::size_t count{};
-            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) !=
+                    napi_ok ||
                 !opaque_ptr)
                 return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
             if (count != 2)
@@ -810,8 +812,8 @@ inline napi_value CBinding::numericCastCallback(napi_env env_ptr,
                 (void)retained_ptr.release();
                 return result_ptr;
             }
-            return raise(env_ptr,
-                         failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE));
+            return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION,
+                                          ConversionError::INCOMPATIBLE));
         },
         [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
@@ -821,7 +823,8 @@ inline napi_value CBinding::callback(napi_env env_ptr, napi_callback_info info_p
         [&]() -> napi_value {
             void* opaque_ptr{};
             std::size_t count{};
-            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) !=
+                    napi_ok ||
                 !opaque_ptr)
                 return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
             auto& data = *static_cast<CCallback*>(opaque_ptr);
@@ -848,8 +851,8 @@ inline napi_value CBinding::callback(napi_env env_ptr, napi_callback_info info_p
             if (result.m_value ? data.m_binding.write(*result.m_value, output_ptr)
                                : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
                 return output_ptr;
-            return raise(env_ptr,
-                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+            return raise(env_ptr, failure(InvocationError::RETURN_CONVERSION,
+                                          ConversionError::INCOMPATIBLE));
         },
         [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }

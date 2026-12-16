@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/class_info.hpp:1050`](../../include/lo6rs/reflection/class_info.hpp#L1050)
+Source: [`include/lo6rs/reflection/class_info.hpp:1085`](../../include/lo6rs/reflection/class_info.hpp#L1085)
 
 Native metadata has one permanent identity.
 Publish the accessor's slot before resolving even the parent, so a recursive query observes that identity. Only identity is usable until the parent and the remaining definition are set.
@@ -25,4 +25,4 @@ Publish the accessor's slot before resolving even the parent, so a recursive que
 lo6rs::CNormalClassInfo::CNormalClassInfo(CNormalClassInfo **self_ptr, CName name, ClassAccessor parent, ClassAccessor accessor)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:1052`](../../include/lo6rs/reflection/class_info.hpp#L1052)
+Source: [`include/lo6rs/reflection/class_info.hpp:1087`](../../include/lo6rs/reflection/class_info.hpp#L1087)

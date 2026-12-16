@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/callables.hpp:381`](../../include/ilcpl/callables.hpp#L381)
+Source: [`include/ilcpl/callables.hpp:380`](../../include/ilcpl/callables.hpp#L380)
 
 ```cpp
 template <class Signature>

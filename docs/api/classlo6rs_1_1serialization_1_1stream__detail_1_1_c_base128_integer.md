@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/variable_integers.hpp:11`](../../include/lo6rs/st
 static CResult< std::shared_ptr< const CStreamIntegerCodec > > lo6rs::serialization::stream_detail::CBase128Integer::createImpl(StreamByteOrder order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/variable_integers.hpp:17`](../../include/lo6rs/stream/variable_integers.hpp#L17)
+Source: [`include/lo6rs/stream/variable_integers.hpp:18`](../../include/lo6rs/stream/variable_integers.hpp#L18)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_base128_integer_1a52fe95d8d6986341f0a1a32d9cf3af70"></a>
 

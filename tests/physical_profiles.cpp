@@ -732,7 +732,8 @@ void checked_component_factories() {
     integer_ptr->m_id = "checked.integer";
     integer_ptr->m_bytes = 0;
     declaration.m_definitions = {integer_ptr};
-    check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked byte width");
+    check(registry.tryConfigureProfile(declaration).encounteredError(),
+          "invalid checked byte width");
     integer_ptr->m_bytes = 4;
     integer_ptr->m_order = static_cast<StreamByteOrder>(99);
     check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked order");
@@ -744,14 +745,16 @@ void checked_component_factories() {
           "invalid base128 integer order");
     check(tryBase128Index(static_cast<StreamByteOrder>(99)).encounteredError(),
           "invalid base128 index order");
-    check(tryUnicodeLengthString({}, StreamCharacterEncoding::UTF8,
-                                 StreamCharacterLengthUnit::BYTES).encounteredError(),
-          "missing Unicode length");
+    check(
+        tryUnicodeLengthString({}, StreamCharacterEncoding::UTF8, StreamCharacterLengthUnit::BYTES)
+            .encounteredError(),
+        "missing Unicode length");
     auto delimiter_ptr = std::make_shared<CPhysicalDelimitedFieldDefinition>();
     delimiter_ptr->m_id = "checked.delimiter";
     delimiter_ptr->m_escape = 256;
     declaration.m_definitions = {delimiter_ptr};
-    check(registry.tryConfigureProfile(declaration).encounteredError(), "invalid checked delimiter");
+    check(registry.tryConfigureProfile(declaration).encounteredError(),
+          "invalid checked delimiter");
     delimiter_ptr->m_escape = '\\';
     check(registry.tryConfigureProfile(declaration).hasValue(), "valid checked delimiter");
 
@@ -764,12 +767,19 @@ void checked_component_factories() {
                       CCallStackDebugContext&) -> Result {
         return available.tryGet<CStreamFieldCodec>(definition.m_inner);
     };
-    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
-              {}, factory).encounteredError(), "missing checked dependency callback");
-    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
-              dependencies, factory).hasValue(), "checked factory registered");
-    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(
-              dependencies, factory).encounteredError(), "duplicate checked factory");
+    check(registry.tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>({}, factory)
+              .encounteredError(),
+          "missing checked dependency callback");
+    check(
+        registry
+            .tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory)
+            .hasValue(),
+        "checked factory registered");
+    check(
+        registry
+            .tryAddDefinitionFactory<CTestFieldDefinition, CStreamFieldCodec>(dependencies, factory)
+            .encounteredError(),
+        "duplicate checked factory");
     auto custom = std::make_shared<CTestFieldDefinition>();
     custom->m_id = "checked.custom";
     custom->m_inner = "lo6rs.field.quoted.v1";

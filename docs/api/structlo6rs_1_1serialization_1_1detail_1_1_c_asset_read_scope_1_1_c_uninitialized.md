@@ -6,4 +6,4 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/formats/context.hpp:596`](../../include/lo6rs/formats/context.hpp#L596)
+Source: [`include/lo6rs/formats/context.hpp:598`](../../include/lo6rs/formats/context.hpp#L598)

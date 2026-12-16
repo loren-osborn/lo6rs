@@ -2159,7 +2159,7 @@ Source: [`include/lo6rs/binary/header.hpp:152`](../../include/lo6rs/binary/heade
 std::shared_ptr< const CStreamSectionComponent > lo6rs::serialization::resource_mapping_digest_section(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:247`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L247)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:248`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L248)
 
 Create an evidence-only section with an externally agreed catalog scope.
 
@@ -2173,7 +2173,7 @@ The trusted provider supplies the candidate on read and write; the section does 
 CResult< std::shared_ptr< const CStreamSectionComponent > > lo6rs::serialization::tryIndexedResourceMappingSection(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:262`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L262)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:263`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L263)
 
 Create a verified indexed resource section for an agreed Binary revision &gt; 3.
 
@@ -2187,7 +2187,7 @@ The catalog identity is its programmatic list name. Mapping entries use the sele
 std::shared_ptr< const CStreamSectionComponent > lo6rs::serialization::indexed_resource_mapping_section(std::string name, std::string catalog, std::shared_ptr< const CStreamDigest > digest_ptr, ResourceMappingProvider provider)
 ```
 
-Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:272`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L272)
+Source: [`include/lo6rs/binary/resource_mapping_validation.hpp:273`](../../include/lo6rs/binary/resource_mapping_validation.hpp#L273)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3549,7 +3549,7 @@ Roll back registered state on failure; arbitrary external side effects of user c
 CResult< std::monostate > lo6rs::serialization::write_object_impl(std::ostream &s, const CObject &o, const CFormat &f, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:178`](../../include/lo6rs/serialization/object_write.hpp#L178)
+Source: [`include/lo6rs/serialization/object_write.hpp:187`](../../include/lo6rs/serialization/object_write.hpp#L187)
 
 Emit a reflected object body.
 
@@ -3563,7 +3563,7 @@ Native framing, descriptor and schema failures remain results; custom legacy for
 void lo6rs::serialization::write_object(std::ostream &s, const CObject &o, const CFormat &f, const CContext &c={})
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:527`](../../include/lo6rs/serialization/object_write.hpp#L527)
+Source: [`include/lo6rs/serialization/object_write.hpp:554`](../../include/lo6rs/serialization/object_write.hpp#L554)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -3773,7 +3773,7 @@ template <std::integral T, class Factory>
 CBitRecordValue< T > lo6rs::serialization::bit_bounded_integer_from(Factory factory)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:103`](../../include/lo6rs/stream/bit_record_values.hpp#L103)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:104`](../../include/lo6rs/stream/bit_record_values.hpp#L104)
 
 A context-dependent range and encoding, resolved by the same factory in both directions.
 
@@ -3788,7 +3788,7 @@ template <std::integral T>
 CBitRecordValue< T > lo6rs::serialization::bit_bounded_integer(CBitBoundedIntegerCodec< T > codec)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:115`](../../include/lo6rs/stream/bit_record_values.hpp#L115)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:116`](../../include/lo6rs/stream/bit_record_values.hpp#L116)
 
 A fixed range (not necessarily a fixed physical bit width).
 
@@ -3801,7 +3801,7 @@ template <class T>
 CBitRecordValue< T > lo6rs::serialization::bit_aligned_value(CStreamRecordValue< T > value, StreamPaddingBit padding)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:124`](../../include/lo6rs/stream/bit_record_values.hpp#L124)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:125`](../../include/lo6rs/stream/bit_record_values.hpp#L125)
 
 Explicitly align with the selected padding, then use an existing byte record value.
 
@@ -3816,7 +3816,7 @@ template <std::size_t I, class Variant>
 CBitVariantCase< Variant > lo6rs::serialization::bit_variant_case(std::uint64_t tag, CBitRecordValue< std::variant_alternative_t< I, Variant > > body)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:177`](../../include/lo6rs/stream/bit_record_values.hpp#L177)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:178`](../../include/lo6rs/stream/bit_record_values.hpp#L178)
 
 <a name="namespacelo6rs_1_1serialization_1a8d4b02facb5fd7d9139b440b5d51df36"></a>
 
@@ -3827,7 +3827,7 @@ template <class Variant>
 CBitRecordValue< Variant > lo6rs::serialization::bit_variant(CBitRecordValue< std::uint64_t > tag, std::vector< CBitVariantCase< Variant > > cases)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:200`](../../include/lo6rs/stream/bit_record_values.hpp#L200)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:202`](../../include/lo6rs/stream/bit_record_values.hpp#L202)
 
 Freeze an explicitly supplied numeric table.
 
@@ -3842,7 +3842,7 @@ template <class T>
 CNamedBitField< T > lo6rs::serialization::bit_field(std::string name, CBitRecordValue< T > value)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:245`](../../include/lo6rs/stream/bit_record_values.hpp#L245)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:247`](../../include/lo6rs/stream/bit_record_values.hpp#L247)
 
 <a name="namespacelo6rs_1_1serialization_1a41f899f4e300a5db28beeb1f4eba4274"></a>
 
@@ -3853,7 +3853,7 @@ template <class T, class Factory>
 CDependentBitField< T, Factory > lo6rs::serialization::bit_field_from(std::string name, Factory factory)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:258`](../../include/lo6rs/stream/bit_record_values.hpp#L258)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:260`](../../include/lo6rs/stream/bit_record_values.hpp#L260)
 
 <a name="namespacelo6rs_1_1serialization_1a49393c1f5b072ea5dd0e3cc368681dee"></a>
 
@@ -3863,7 +3863,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:258`](../../include/lo6rs/s
 CBitRecordValue< std::uint8_t > lo6rs::serialization::bit_padding_bits()
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:266`](../../include/lo6rs/stream/bit_record_values.hpp#L266)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:268`](../../include/lo6rs/stream/bit_record_values.hpp#L268)
 
 Preserve explicitly represented padding bits as a value.
 
@@ -3878,7 +3878,7 @@ template <class Access, class T>
 auto lo6rs::serialization::bit_member(std::string name, Access access, CBitRecordValue< T > value)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:318`](../../include/lo6rs/stream/bit_record_values.hpp#L318)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:321`](../../include/lo6rs/stream/bit_record_values.hpp#L321)
 
 Bind a bit value to a native member/accessor in a bit group.
 
@@ -3891,7 +3891,7 @@ template <class Access, class Factory>
 auto lo6rs::serialization::bit_member_from(std::string name, Access access, Factory factory)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:330`](../../include/lo6rs/stream/bit_record_values.hpp#L330)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:333`](../../include/lo6rs/stream/bit_record_values.hpp#L333)
 
 Native dependent field.
 
@@ -3906,7 +3906,7 @@ template <class Record, class... Members>
 CStreamRecordValue< Record > lo6rs::serialization::record_bit_group(StreamBitOrder order, StreamPaddingBit final_padding, Members... members)
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:340`](../../include/lo6rs/stream/bit_record_values.hpp#L340)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:343`](../../include/lo6rs/stream/bit_record_values.hpp#L343)
 
 One explicitly byte-ended group within an existing record.
 
@@ -5063,7 +5063,7 @@ template <class T>
 CResult< CStreamRecordValue< T > > lo6rs::serialization::tryRecordFramed(CStreamRecordValue< T > inner, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum_decoded_bytes)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:126`](../../include/lo6rs/stream/record_values.hpp#L126)
+Source: [`include/lo6rs/stream/record_values.hpp:128`](../../include/lo6rs/stream/record_values.hpp#L128)
 
 Compose an arbitrary typed value with an independently bounded payload frame, including consumer-owned transforming frames.
 
@@ -5078,7 +5078,7 @@ template <class T>
 CStreamRecordValue< T > lo6rs::serialization::record_framed(CStreamRecordValue< T > inner, std::shared_ptr< const CStreamFieldCodec > frame_ptr, std::size_t maximum_decoded_bytes)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:189`](../../include/lo6rs/stream/record_values.hpp#L189)
+Source: [`include/lo6rs/stream/record_values.hpp:197`](../../include/lo6rs/stream/record_values.hpp#L197)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5091,7 +5091,7 @@ template <std::integral T>
 CResult< CStreamRecordValue< T > > lo6rs::serialization::tryRecordInteger(std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:199`](../../include/lo6rs/stream/record_values.hpp#L199)
+Source: [`include/lo6rs/stream/record_values.hpp:208`](../../include/lo6rs/stream/record_values.hpp#L208)
 
 Bind an integral semantic value to a consecutive physical integer codec.
 
@@ -5104,7 +5104,7 @@ template <std::integral T>
 CStreamRecordValue< T > lo6rs::serialization::record_integer(std::shared_ptr< const CStreamIntegerCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:224`](../../include/lo6rs/stream/record_values.hpp#L224)
+Source: [`include/lo6rs/stream/record_values.hpp:234`](../../include/lo6rs/stream/record_values.hpp#L234)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5118,7 +5118,7 @@ CStreamRecordValue< T > lo6rs::serialization::record_scalar()
 requires std::is_arithmetic_v<T> && SerializableIn<T, F>
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:234`](../../include/lo6rs/stream/record_values.hpp#L234)
+Source: [`include/lo6rs/stream/record_values.hpp:243`](../../include/lo6rs/stream/record_values.hpp#L243)
 
 Use a native scalar codec within an explicitly selected grammar.
 
@@ -5132,7 +5132,7 @@ Text scalars require a separator supplied by the enclosing layout. Unlike [recor
 CResult< CStreamRecordValue< bool > > lo6rs::serialization::tryRecordBoolean(std::shared_ptr< const CStreamBooleanCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:277`](../../include/lo6rs/stream/record_values.hpp#L277)
+Source: [`include/lo6rs/stream/record_values.hpp:288`](../../include/lo6rs/stream/record_values.hpp#L288)
 
 An independent Boolean representation (also usable as an optional-value marker).
 
@@ -5144,7 +5144,7 @@ An independent Boolean representation (also usable as an optional-value marker).
 CStreamRecordValue< bool > lo6rs::serialization::record_boolean(std::shared_ptr< const CStreamBooleanCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:298`](../../include/lo6rs/stream/record_values.hpp#L298)
+Source: [`include/lo6rs/stream/record_values.hpp:309`](../../include/lo6rs/stream/record_values.hpp#L309)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5157,7 +5157,7 @@ template <class String = std::string>
 CResult< CStreamRecordValue< String > > lo6rs::serialization::tryRecordString(std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:306`](../../include/lo6rs/stream/record_values.hpp#L306)
+Source: [`include/lo6rs/stream/record_values.hpp:317`](../../include/lo6rs/stream/record_values.hpp#L317)
 
 A string representation independent of document pools and external sections.
 
@@ -5172,7 +5172,7 @@ template <class String = std::string>
 CStreamRecordValue< String > lo6rs::serialization::record_string(std::shared_ptr< const CStreamStringCodec > codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:338`](../../include/lo6rs/stream/record_values.hpp#L338)
+Source: [`include/lo6rs/stream/record_values.hpp:353`](../../include/lo6rs/stream/record_values.hpp#L353)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5185,7 +5185,7 @@ template <class String = std::string>
 CStreamRecordValue< String > lo6rs::serialization::record_bytes(std::size_t size)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:344`](../../include/lo6rs/stream/record_values.hpp#L344)
+Source: [`include/lo6rs/stream/record_values.hpp:358`](../../include/lo6rs/stream/record_values.hpp#L358)
 
 Unprefixed bytes with a fixed physical extent; no independent length field.
 
@@ -5198,7 +5198,7 @@ template <class T>
 CStreamRecordValue< std::optional< T > > lo6rs::serialization::record_optional(CStreamRecordValue< T > element, CStreamRecordValue< bool > presence)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:354`](../../include/lo6rs/stream/record_values.hpp#L354)
+Source: [`include/lo6rs/stream/record_values.hpp:368`](../../include/lo6rs/stream/record_values.hpp#L368)
 
 Compose nullability independently of the element representation or its containing collection.
 
@@ -5211,7 +5211,7 @@ template <class T>
 CStreamRecordValue< std::shared_ptr< T > > lo6rs::serialization::record_nullable_shared(CStreamRecordValue< std::shared_ptr< T > > element, CStreamRecordValue< bool > presence)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:385`](../../include/lo6rs/stream/record_values.hpp#L385)
+Source: [`include/lo6rs/stream/record_values.hpp:399`](../../include/lo6rs/stream/record_values.hpp#L399)
 
 Nullable owning storage with a caller-selected presence representation.
 
@@ -5226,7 +5226,7 @@ template <std::size_t N, class T>
 CStreamRecordValue< std::array< T, N > > lo6rs::serialization::record_array(CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:543`](../../include/lo6rs/stream/record_values.hpp#L543)
+Source: [`include/lo6rs/stream/record_values.hpp:562`](../../include/lo6rs/stream/record_values.hpp#L562)
 
 Consecutive fixed array elements, with no count or additional framing.
 
@@ -5241,7 +5241,7 @@ template <class Container, class T>
 CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::size_t count, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:567`](../../include/lo6rs/stream/record_values.hpp#L567)
+Source: [`include/lo6rs/stream/record_values.hpp:586`](../../include/lo6rs/stream/record_values.hpp#L586)
 
 A fixed-count sequence of any composed value, without an encoded count.
 
@@ -5254,7 +5254,7 @@ template <class Container, class T>
 CResult< CStreamRecordValue< Container > > lo6rs::serialization::tryRecordExtentSequence(std::size_t extent, CStreamRecordValue< T > element, std::size_t minimum=0, std::size_t maximum=std::numeric_limits< std::size_t >::max())
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:581`](../../include/lo6rs/stream/record_values.hpp#L581)
+Source: [`include/lo6rs/stream/record_values.hpp:603`](../../include/lo6rs/stream/record_values.hpp#L603)
 
 A count-free sequence occupying exactly the supplied byte extent, without emitting a count or length.
 
@@ -5269,7 +5269,7 @@ template <class Container, class T>
 CStreamRecordValue< Container > lo6rs::serialization::record_extent_sequence(std::size_t extent, CStreamRecordValue< T > element, std::size_t minimum=0, std::size_t maximum=std::numeric_limits< std::size_t >::max())
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:618`](../../include/lo6rs/stream/record_values.hpp#L618)
+Source: [`include/lo6rs/stream/record_values.hpp:647`](../../include/lo6rs/stream/record_values.hpp#L647)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5282,7 +5282,7 @@ template <class Container, class T>
 CResult< CStreamRecordValue< Container > > lo6rs::serialization::tryRecordSequence(std::shared_ptr< const CStreamCollectionCodec > codec_ptr, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:628`](../../include/lo6rs/stream/record_values.hpp#L628)
+Source: [`include/lo6rs/stream/record_values.hpp:657`](../../include/lo6rs/stream/record_values.hpp#L657)
 
 A sequence using an existing count or item-marker boundary codec.
 
@@ -5297,7 +5297,7 @@ template <class Container, class T>
 CStreamRecordValue< Container > lo6rs::serialization::record_sequence(std::shared_ptr< const CStreamCollectionCodec > codec_ptr, CStreamRecordValue< T > element)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:706`](../../include/lo6rs/stream/record_values.hpp#L706)
+Source: [`include/lo6rs/stream/record_values.hpp:738`](../../include/lo6rs/stream/record_values.hpp#L738)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -5485,7 +5485,7 @@ Source: [`include/lo6rs/stream/strings.hpp:475`](../../include/lo6rs/stream/stri
 CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::tryUnicodeLengthString(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit)
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:136`](../../include/lo6rs/stream/unicode.hpp#L136)
+Source: [`include/lo6rs/stream/unicode.hpp:140`](../../include/lo6rs/stream/unicode.hpp#L140)
 
 A strict UTF-8 semantic string, transcoded to the selected wire encoding and prefixed with the selected length unit.
 
@@ -5499,7 +5499,7 @@ The semantic byte limit is m\_maxString; the encoded payload byte budget is m\_m
 std::shared_ptr< const CStreamStringCodec > lo6rs::serialization::unicode_length_string(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit)
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:144`](../../include/lo6rs/stream/unicode.hpp#L144)
+Source: [`include/lo6rs/stream/unicode.hpp:149`](../../include/lo6rs/stream/unicode.hpp#L149)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 

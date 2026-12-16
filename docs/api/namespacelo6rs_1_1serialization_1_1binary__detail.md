@@ -658,7 +658,7 @@ Consumer-provided descriptor callbacks retain their contracts.
 CBinaryTypeLayout lo6rs::serialization::binary_detail::describe(const CType &t, const CBinaryConfiguration &f, const CContext &c, std::size_t depth)
 ```
 
-Source: [`include/lo6rs/binary/type_description.hpp:199`](../../include/lo6rs/binary/type_description.hpp#L199)
+Source: [`include/lo6rs/binary/type_description.hpp:212`](../../include/lo6rs/binary/type_description.hpp#L212)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 

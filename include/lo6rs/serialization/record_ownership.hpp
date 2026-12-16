@@ -9,8 +9,8 @@ namespace lo6rs::serialization::detail {
 // Existing owned subtrees are replaced, not patched. Refuse to discard
 // attached metadata or traverse unsupported ownership/collection shapes.
 inline CResult<std::monostate>
-replaceable_record_value_impl(const CType& type, const void* storage_ptr,
-                              const CContext& c, memory::UnorderedSet<const CObject*>& seen,
+replaceable_record_value_impl(const CType& type, const void* storage_ptr, const CContext& c,
+                              memory::UnorderedSet<const CObject*>& seen,
                               CCallStackDebugContext& ctx) {
     using Status = CResult<std::monostate>;
     if (type.kind() == TypeKind::OBJECT ||
@@ -24,17 +24,23 @@ replaceable_record_value_impl(const CType& type, const void* storage_ptr,
         if (!seen.insert(object_ptr).second)
             LO6RS_FAIL(ctx, CError("repeated object identity in replaced structural tree"));
         auto child = c.nestedImpl(ctx);
-        if (child.encounteredError()) return Status::propagateFailure(child);
-        auto coverage = CObjectMetadataCoverage::fixedFields().validateSupportedImpl(*object_ptr, ctx);
-        if (coverage.encounteredError()) return coverage;
-        if (object_ptr->definitionObject() || !child.value().classVisible(object_ptr->GetClassInfo()))
+        if (child.encounteredError())
+            return Status::propagateFailure(child);
+        auto coverage =
+            CObjectMetadataCoverage::fixedFields().validateSupportedImpl(*object_ptr, ctx);
+        if (coverage.encounteredError())
+            return coverage;
+        if (object_ptr->definitionObject() ||
+            !child.value().classVisible(object_ptr->GetClassInfo()))
             LO6RS_FAIL(ctx, CError("unavailable object in replaced structural tree"));
         for (const auto* property_ptr : object_ptr->GetClassInfo().properties()) {
             auto address = property_ptr->addressImpl(*object_ptr, ctx);
-            if (address.encounteredError()) return Status::propagateFailure(address);
+            if (address.encounteredError())
+                return Status::propagateFailure(address);
             auto valid = replaceable_record_value_impl(property_ptr->type(), address.value(),
                                                        child.value(), seen, ctx);
-            if (valid.encounteredError()) return valid;
+            if (valid.encounteredError())
+                return valid;
         }
     } else if (type.kind() == TypeKind::ARRAY || type.kind() == TypeKind::SEQUENCE ||
                type.kind() == TypeKind::OPTIONAL) {
@@ -50,11 +56,13 @@ replaceable_record_value_impl(const CType& type, const void* storage_ptr,
 #endif
             return type.elementCountImpl(storage_ptr, ctx);
         }();
-        if (count.encounteredError()) return Status::propagateFailure(count);
+        if (count.encounteredError())
+            return Status::propagateFailure(count);
         if (count.value() > c.limits().m_maxCollection)
             LO6RS_FAIL(ctx, CError("replaced structural tree collection exceeds limit"));
         auto child = c.nestedImpl(ctx);
-        if (child.encounteredError()) return Status::propagateFailure(child);
+        if (child.encounteredError())
+            return Status::propagateFailure(child);
         for (std::size_t i = 0; i < count.value(); ++i) {
             auto address = [&]() -> CResult<const void*> {
 #if LO6RS_HAS_EXCEPTIONS
@@ -63,9 +71,12 @@ replaceable_record_value_impl(const CType& type, const void* storage_ptr,
 #endif
                 return type.elementAddressImpl(storage_ptr, i, ctx);
             }();
-            if (address.encounteredError()) return Status::propagateFailure(address);
-            auto valid = replaceable_record_value_impl(*element_ptr, address.value(), child.value(), seen, ctx);
-            if (valid.encounteredError()) return valid;
+            if (address.encounteredError())
+                return Status::propagateFailure(address);
+            auto valid = replaceable_record_value_impl(*element_ptr, address.value(), child.value(),
+                                                       seen, ctx);
+            if (valid.encounteredError())
+                return valid;
         }
     } else if (type.objectReferenceKind() != ObjectReferenceKind::NONE ||
                type.kind() == TypeKind::ASSOCIATIVE || type.kind() == TypeKind::VARIANT) {

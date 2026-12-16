@@ -22,14 +22,14 @@ class CIntegerType final : public CCapabilityType<CIntegerType<T>, CNativeTypeBa
 public:
     CIntegerType(CValidated, T min, T max, T initial)
         : m_min(min), m_max(max), m_default(initial) {}
-    [[nodiscard]] static CResult<TypedType<T>>
-    tryCreate(T min, T max, std::optional<T> initial) {
+    [[nodiscard]] static CResult<TypedType<T>> tryCreate(T min, T max, std::optional<T> initial) {
         CCallStackDebugContext ctx;
         if (max < min)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "inverted bounds"));
         const T value = defaultFor(min, max, initial);
         if (!(value >= min && value <= max))
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "integer outside semantic range"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "integer outside semantic range"));
         return make_type<CIntegerType>(CValidated{}, min, max, value);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -105,9 +105,8 @@ public:
 template <std::integral T>
     requires(!std::same_as<T, bool>)
 [[nodiscard]] CResult<TypedType<T>>
-tryIntegerType(T min = std::numeric_limits<T>::lowest(),
-             T max = std::numeric_limits<T>::max(),
-             std::type_identity_t<std::optional<T>> initial = {}) {
+tryIntegerType(T min = std::numeric_limits<T>::lowest(), T max = std::numeric_limits<T>::max(),
+               std::type_identity_t<std::optional<T>> initial = {}) {
     return CIntegerType<T>::tryCreate(min, max, initial);
 }
 #if LO6RS_HAS_EXCEPTIONS
@@ -136,16 +135,15 @@ class CFloatType final : public CCapabilityType<CFloatType<T>, CNativeTypeBase<T
     }
 
 public:
-    CFloatType(CValidated, T min, T max, T initial)
-        : m_min(min), m_max(max), m_default(initial) {}
-    [[nodiscard]] static CResult<TypedType<T>>
-    tryCreate(T min, T max, std::optional<T> initial) {
+    CFloatType(CValidated, T min, T max, T initial) : m_min(min), m_max(max), m_default(initial) {}
+    [[nodiscard]] static CResult<TypedType<T>> tryCreate(T min, T max, std::optional<T> initial) {
         CCallStackDebugContext ctx;
         if (!(min <= max))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid floating bounds"));
         const T value = defaultFor(min, max, initial);
         if (!(value >= min && value <= max))
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "float outside semantic range"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "float outside semantic range"));
         return make_type<CFloatType>(CValidated{}, min, max, value);
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -220,8 +218,7 @@ public:
 };
 template <std::floating_point T>
 [[nodiscard]] CResult<TypedType<T>>
-tryFloatType(T min = std::numeric_limits<T>::lowest(),
-             T max = std::numeric_limits<T>::max(),
+tryFloatType(T min = std::numeric_limits<T>::lowest(), T max = std::numeric_limits<T>::max(),
              std::type_identity_t<std::optional<T>> initial = {}) {
     return CFloatType<T>::tryCreate(min, max, initial);
 }
@@ -254,7 +251,9 @@ public:
         return detail::result_native_scalar<T>;
     }
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
-    const T& initialValue() const noexcept { return m_default; }
+    const T& initialValue() const noexcept {
+        return m_default;
+    }
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     memory::any defaultValue() const override {

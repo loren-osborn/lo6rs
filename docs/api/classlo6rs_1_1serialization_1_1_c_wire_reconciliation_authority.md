@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:322`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L322)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:325`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L325)
 
 Authoritative snapshot.
 Every refinement round is batched; exceeding a negotiated ceiling rejects the exchange, permitting a fresh full-transfer exchange chosen by the host. No partial patch becomes agreed knowledge.
@@ -27,7 +27,7 @@ Every refinement round is batched; exceeding a negotiated ceiling rejects the ex
 static CResult< std::unique_ptr< CWireReconciliationAuthority > > lo6rs::serialization::CWireReconciliationAuthority::tryCreate(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:339`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L339)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:343`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L343)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1af88049a1335f9cc67a186640a0038a34"></a>
 
@@ -37,7 +37,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:339`](../../inclu
 lo6rs::serialization::CWireReconciliationAuthority::CWireReconciliationAuthority(CWireReconciliationContract contract, CReconciliationSnapshot::Entries entries)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:353`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L353)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:357`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L357)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:353`](../../inclu
 lo6rs::serialization::CWireReconciliationAuthority::CWireReconciliationAuthority(const CWireReconciliationAuthority &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:358`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L358)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:362`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L362)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1aba255048fec2f326cd51fb4cdef6e8ea"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:358`](../../inclu
 CWireReconciliationAuthority & lo6rs::serialization::CWireReconciliationAuthority::operator=(const CWireReconciliationAuthority &)=delete
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:359`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L359)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:363`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L363)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ae1e7f89f1d6b631688b3d97e01ad4a81"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:359`](../../inclu
 std::string_view lo6rs::serialization::CWireReconciliationAuthority::scope() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:360`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L360)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:364`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L364)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ac399ad574de2601fcff31fb2cd28c7a9"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:360`](../../inclu
 bool lo6rs::serialization::CWireReconciliationAuthority::initial() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:363`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L363)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:367`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L367)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1a9abca19b7e5015c98f6e9c3a3dd04539"></a>
 
@@ -89,7 +89,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:363`](../../inclu
 bool lo6rs::serialization::CWireReconciliationAuthority::ready() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:366`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L366)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:370`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L370)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1a5f8ea68b1ac9b76989eb3173e5132509"></a>
 
@@ -99,7 +99,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:366`](../../inclu
 CResult< const CReconciliationSnapshot::Entries * > lo6rs::serialization::CWireReconciliationAuthority::tryMapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:369`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L369)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:373`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L373)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ac9c2aa4bb1ba3647c56d5ce4472e2797"></a>
 
@@ -109,7 +109,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:369`](../../inclu
 const CReconciliationSnapshot::Entries & lo6rs::serialization::CWireReconciliationAuthority::mapping() const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:377`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L377)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:381`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L381)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:377`](../../inclu
 CResult< CWireDictionaryToken > lo6rs::serialization::CWireReconciliationAuthority::tryOffer()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:381`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L381)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:385`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L385)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ab2c14e0194834888ff86f276d41aa5d6"></a>
 
@@ -131,7 +131,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:381`](../../inclu
 CWireDictionaryToken lo6rs::serialization::CWireReconciliationAuthority::offer()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:391`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L391)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:395`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L395)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -143,7 +143,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:391`](../../inclu
 CResult< std::monostate > lo6rs::serialization::CWireReconciliationAuthority::tryStart(const CWireDictionaryReply &reply)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:395`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L395)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:399`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L399)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1a1826239cbf7e6fcceff3422cc7f25f6e"></a>
 
@@ -153,7 +153,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:395`](../../inclu
 void lo6rs::serialization::CWireReconciliationAuthority::start(const CWireDictionaryReply &reply)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:414`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L414)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:419`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L419)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -165,7 +165,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:414`](../../inclu
 bool lo6rs::serialization::CWireReconciliationAuthority::hasQueries() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:418`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L418)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:423`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L423)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1a2ca9ff560a14245f23e013f284aec29c"></a>
 
@@ -175,7 +175,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:418`](../../inclu
 CResult< CWireReconciliationBatch > lo6rs::serialization::CWireReconciliationAuthority::tryNextBatch()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:421`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L421)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:426`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L426)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1a896ad740f06299394571fcd157d63e05"></a>
 
@@ -185,7 +185,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:421`](../../inclu
 CWireReconciliationBatch lo6rs::serialization::CWireReconciliationAuthority::nextBatch()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:445`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L445)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:450`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L450)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -197,7 +197,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:445`](../../inclu
 CResult< std::monostate > lo6rs::serialization::CWireReconciliationAuthority::tryReceive(const CWireReconciliationReply &reply)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:449`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L449)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:454`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L454)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ae30ccd2a7bb360a4f3603a8296aeaaa8"></a>
 
@@ -207,7 +207,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:449`](../../inclu
 void lo6rs::serialization::CWireReconciliationAuthority::receive(const CWireReconciliationReply &reply)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:504`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L504)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:512`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L512)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -219,7 +219,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:504`](../../inclu
 CResult< CWireReconciliationPatch > lo6rs::serialization::CWireReconciliationAuthority::tryPatch()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:508`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L508)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:516`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L516)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1ac4375d5e48a368620b65dd531e3b17a3"></a>
 
@@ -229,7 +229,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:508`](../../inclu
 CWireReconciliationPatch lo6rs::serialization::CWireReconciliationAuthority::patch()
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:521`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L521)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:529`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L529)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -241,7 +241,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:521`](../../inclu
 CResult< std::monostate > lo6rs::serialization::CWireReconciliationAuthority::tryConfirm(const CWireDictionaryToken &token)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:525`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L525)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:533`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L533)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_authority_1aa40d6a6c68e02ccf1b57c0462268b634"></a>
 
@@ -251,6 +251,6 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:525`](../../inclu
 void lo6rs::serialization::CWireReconciliationAuthority::confirm(const CWireDictionaryToken &token)
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:537`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L537)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:545`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L545)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

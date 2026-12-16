@@ -32,7 +32,7 @@ private:
         if constexpr (!Legacy) {
             if (!m_pStorage->supportsResultValueOperations())
                 LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
-                                      "map requires legacy descriptor validation"));
+                                       "map requires legacy descriptor validation"));
         }
         auto validate = [&](const CType& type, const void* ptr) -> Status {
             if constexpr (Legacy) {
@@ -61,14 +61,14 @@ private:
         } else {
             const auto found = next.find(key);
             if (found == next.end())
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
-                                      "unknown associative key"));
+                LO6RS_FAIL(ctx,
+                           CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown associative key"));
             if (operation == Edit::ERASE) {
                 next.erase(found);
             } else if (found->first != *replacement_ptr) {
                 if (!next.emplace(*replacement_ptr, found->second).second)
                     LO6RS_FAIL(ctx, CError(ErrorCode::DUPLICATE_ASSOCIATIVE_KEY,
-                                          "duplicate associative key"));
+                                           "duplicate associative key"));
                 next.erase(found);
             }
         }
@@ -136,7 +136,8 @@ public:
         AssociativeEntries result;
         result.reserve(size());
         for (const auto& [key, value] : m_values)
-            result.emplace_back(keyType().copyValue(std::addressof(key)), mappedType().copyValue(std::addressof(value)));
+            result.emplace_back(keyType().copyValue(std::addressof(key)),
+                                mappedType().copyValue(std::addressof(value)));
         return result;
     }
     [[nodiscard]] Status trySet(const K& key, const V& value) {

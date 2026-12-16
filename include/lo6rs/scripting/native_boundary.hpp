@@ -38,7 +38,8 @@ try_to_native_boundary(const CSession& session, const CValue& value,
 /// category/width preferences are not represented there. Reject nonfinite,
 /// out-of-safe-range integer and inexact floating results instead of silently
 /// rounding them. Enum and callable identities require their own explicit API.
-inline CResult<CValue> try_from_native_boundary(const CSession& session, const ilcpl::BoundaryValue& value) {
+inline CResult<CValue> try_from_native_boundary(const CSession& session,
+                                                const ilcpl::BoundaryValue& value) {
     CCallStackDebugContext ctx;
     if (std::holds_alternative<ilcpl::CNull>(value))
         return CValue{};
@@ -52,18 +53,22 @@ inline CResult<CValue> try_from_native_boundary(const CSession& session, const i
                     constexpr std::uint64_t MAX_SAFE = 9007199254740991ULL;
                     if constexpr (std::signed_integral<Number>) {
                         if (number < -static_cast<std::int64_t>(MAX_SAFE))
-                            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "native integer exceeds script range"));
+                            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                                   "native integer exceeds script range"));
                     }
                     if (number > static_cast<Number>(MAX_SAFE))
-                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "native integer exceeds script range"));
+                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                               "native integer exceeds script range"));
                     return CValue{static_cast<double>(number)};
                 } else {
                     if (!std::isfinite(number) ||
                         std::abs(number) > std::numeric_limits<double>::max())
-                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "native number exceeds script range"));
+                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                               "native number exceeds script range"));
                     const auto projected = static_cast<double>(number);
                     if (static_cast<Number>(projected) != number)
-                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "native number not exactly representable"));
+                        LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                               "native number not exactly representable"));
                     return CValue{projected};
                 }
             },
@@ -127,8 +132,9 @@ inline CResult<CValue> try_invoke_native(CSession& session, const ilcpl::CCallab
         if (const auto index = error_ptr->argumentIndex())
             operation += " argument " + std::to_string(*index);
         CCallStackDebugContext::CFrame frame(ctx, {std::move(operation)});
-        LO6RS_FAIL(ctx, CError(ErrorCode::NATIVE_INVOCATION_FAILED, error_ptr->message().value_or(
-                            ilcpl::invocation_error_message(error_ptr->code()))));
+        LO6RS_FAIL(ctx, CError(ErrorCode::NATIVE_INVOCATION_FAILED,
+                               error_ptr->message().value_or(
+                                   ilcpl::invocation_error_message(error_ptr->code()))));
     }
     if (!result.value())
         return CValue{};
@@ -156,7 +162,9 @@ inline ilcpl::CCallableHandle export_native_callable(const std::shared_ptr<CSess
             for (std::size_t i = 0; i < arguments.size(); ++i) {
                 auto value = try_from_native_boundary(*active_ptr, arguments[i]);
                 if (const auto* error_ptr = value.getError())
-                    return {{}, ilcpl::InvocationError::ARGUMENT_CONVERSION, i,
+                    return {{},
+                            ilcpl::InvocationError::ARGUMENT_CONVERSION,
+                            i,
                             ilcpl::ConversionError::INCOMPATIBLE,
                             std::pmr::string(error_ptr->what(), resource_ptr)};
                 converted.push_back(::lo6rs::detail::take_fresh_success(std::move(value)));
@@ -180,11 +188,15 @@ inline ilcpl::CCallableHandle export_native_callable(const std::shared_ptr<CSess
 #endif
             auto returned = try_to_native_boundary(*active_ptr, result, resource_ptr);
             if (const auto* error_ptr = returned.getError())
-                return {{}, ilcpl::InvocationError::RETURN_CONVERSION, {},
+                return {{},
+                        ilcpl::InvocationError::RETURN_CONVERSION,
+                        {},
                         ilcpl::ConversionError::INCOMPATIBLE,
                         std::pmr::string(error_ptr->what(), resource_ptr)};
             return {::lo6rs::detail::take_fresh_success(std::move(returned)),
-                    ilcpl::InvocationError::NONE, {}, ilcpl::ConversionError::NONE};
+                    ilcpl::InvocationError::NONE,
+                    {},
+                    ilcpl::ConversionError::NONE};
         },
         memory::resource());
     if (!handle)

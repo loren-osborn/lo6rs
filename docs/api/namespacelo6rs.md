@@ -963,7 +963,7 @@ template <class T>
 using lo6rs::TypedType = std::shared_ptr<const CNativeTypeBase<T>>
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:815`](../../include/lo6rs/reflection/native_type.hpp#L815)
+Source: [`include/lo6rs/reflection/native_type.hpp:821`](../../include/lo6rs/reflection/native_type.hpp#L821)
 
 <a name="namespacelo6rs_1a8568b0892d0e3d73f3337014fe96af5b"></a>
 
@@ -1439,7 +1439,7 @@ Source: [`include/lo6rs/reflection/associative.hpp:460`](../../include/lo6rs/ref
 void lo6rs::visit_owned_resource_references(const CObject &obj, const ResourceReferenceVisitor &visit)
 ```
 
-Source: [`include/lo6rs/reflection/class_info.hpp:1130`](../../include/lo6rs/reflection/class_info.hpp#L1130)
+Source: [`include/lo6rs/reflection/class_info.hpp:1165`](../../include/lo6rs/reflection/class_info.hpp#L1165)
 
 <a name="namespacelo6rs_1a82286f13ce68ba140f994aea1c76243d"></a>
 
@@ -1592,7 +1592,7 @@ template <class T>
 CResult< TypedType< T > > lo6rs::tryCanonicalType(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:834`](../../include/lo6rs/reflection/native_type.hpp#L834)
+Source: [`include/lo6rs/reflection/native_type.hpp:840`](../../include/lo6rs/reflection/native_type.hpp#L840)
 
 <a name="namespacelo6rs_1a1ac23ecc3c14bb4977f7de480e6b0c0d"></a>
 
@@ -1603,7 +1603,7 @@ template <class T>
 TypedType< T > lo6rs::canonical_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:843`](../../include/lo6rs/reflection/native_type.hpp#L843)
+Source: [`include/lo6rs/reflection/native_type.hpp:849`](../../include/lo6rs/reflection/native_type.hpp#L849)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -1616,7 +1616,7 @@ template <class D, class... A>
 auto lo6rs::make_type(A &&... args)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:850`](../../include/lo6rs/reflection/native_type.hpp#L850)
+Source: [`include/lo6rs/reflection/native_type.hpp:856`](../../include/lo6rs/reflection/native_type.hpp#L856)
 
 <a name="namespacelo6rs_1a55df29d46bd78bc6c01e782b60bcdd70"></a>
 
@@ -1627,7 +1627,7 @@ template <class T>
 TypedType< T > lo6rs::value_type()
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:853`](../../include/lo6rs/reflection/native_type.hpp#L853)
+Source: [`include/lo6rs/reflection/native_type.hpp:860`](../../include/lo6rs/reflection/native_type.hpp#L860)
 
 <a name="namespacelo6rs_1a1fd64ec3f6ee8cc4822f808443f52c44"></a>
 
@@ -1788,7 +1788,7 @@ TypedType< T > lo6rs::integer_type(T min=std::numeric_limits< T >::lowest(), T m
 requires (!std::same_as<T, bool>)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:117`](../../include/lo6rs/reflection/scalar_types.hpp#L117)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:116`](../../include/lo6rs/reflection/scalar_types.hpp#L116)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -1800,7 +1800,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:117`](../../include/lo6rs/re
 TypedType< std::string > lo6rs::string_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:123`](../../include/lo6rs/reflection/scalar_types.hpp#L123)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:122`](../../include/lo6rs/reflection/scalar_types.hpp#L122)
 
 <a name="namespacelo6rs_1a6716aabb2de2c30b4f390990e577ae17"></a>
 
@@ -1811,7 +1811,7 @@ template <std::floating_point T>
 CResult< TypedType< T > > lo6rs::tryFloatType(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:223`](../../include/lo6rs/reflection/scalar_types.hpp#L223)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:221`](../../include/lo6rs/reflection/scalar_types.hpp#L221)
 
 <a name="namespacelo6rs_1a470e3540aea4e6da7bed8192e3246097"></a>
 
@@ -1822,7 +1822,7 @@ template <std::floating_point T>
 TypedType< T > lo6rs::float_type(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:231`](../../include/lo6rs/reflection/scalar_types.hpp#L231)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:228`](../../include/lo6rs/reflection/scalar_types.hpp#L228)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -1834,7 +1834,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:231`](../../include/lo6rs/re
 TypedType< void > lo6rs::void_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:237`](../../include/lo6rs/reflection/scalar_types.hpp#L237)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:234`](../../include/lo6rs/reflection/scalar_types.hpp#L234)
 
 <a name="namespacelo6rs_1a68e4e36b8f17772798eb38e705880c99"></a>
 
@@ -1846,7 +1846,7 @@ TypedType< T > lo6rs::value_type(T initial)
 requires std::copy_constructible<T> && std::equality_comparable<T>
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:296`](../../include/lo6rs/reflection/scalar_types.hpp#L296)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:295`](../../include/lo6rs/reflection/scalar_types.hpp#L295)
 
 <a name="namespacelo6rs_1a2a15a70c778c7bd57bbf471f112919bc"></a>
 
@@ -1856,7 +1856,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:296`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:299`](../../include/lo6rs/reflection/scalar_types.hpp#L299)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:298`](../../include/lo6rs/reflection/scalar_types.hpp#L298)
 
 <a name="namespacelo6rs_1a6699c8037064a0d977053dd3c96b1b9a"></a>
 
@@ -1866,7 +1866,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:299`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type(bool initial_bool)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:302`](../../include/lo6rs/reflection/scalar_types.hpp#L302)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:301`](../../include/lo6rs/reflection/scalar_types.hpp#L301)
 
 <a name="namespacelo6rs_1ac5e2cbf2a1a32642708949a65abd3f8b"></a>
 

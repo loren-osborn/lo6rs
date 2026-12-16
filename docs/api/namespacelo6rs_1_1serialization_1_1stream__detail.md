@@ -636,7 +636,7 @@ template <class T>
 T lo6rs::serialization::stream_detail::legacy_record_value(CResult< T > result)
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:56`](../../include/lo6rs/stream/record_value.hpp#L56)
+Source: [`include/lo6rs/stream/record_value.hpp:55`](../../include/lo6rs/stream/record_value.hpp#L55)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -660,7 +660,7 @@ template <class Codec>
 void lo6rs::serialization::stream_detail::require_record_codec(const std::shared_ptr< const Codec > &codec_ptr)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:72`](../../include/lo6rs/stream/record_values.hpp#L72)
+Source: [`include/lo6rs/stream/record_values.hpp:73`](../../include/lo6rs/stream/record_values.hpp#L73)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -673,7 +673,7 @@ template <std::integral T>
 CStreamIntegerShape lo6rs::serialization::stream_detail::record_integer_shape()
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:77`](../../include/lo6rs/stream/record_values.hpp#L77)
+Source: [`include/lo6rs/stream/record_values.hpp:78`](../../include/lo6rs/stream/record_values.hpp#L78)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a30adc500ff10cbb74ebc9fc66d7c2d57"></a>
 
@@ -683,7 +683,7 @@ Source: [`include/lo6rs/stream/record_values.hpp:77`](../../include/lo6rs/stream
 std::size_t lo6rs::serialization::stream_detail::record_blob_limit(std::size_t remaining, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:83`](../../include/lo6rs/stream/record_values.hpp#L83)
+Source: [`include/lo6rs/stream/record_values.hpp:84`](../../include/lo6rs/stream/record_values.hpp#L84)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a20e6f5d928c91f38ccbdc27a6cb2c09b"></a>
 
@@ -694,7 +694,7 @@ template <class String>
 RecordStatus lo6rs::serialization::stream_detail::read_record_bytes_impl(CRecordInput &in, String &value, std::size_t size, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:88`](../../include/lo6rs/stream/record_values.hpp#L88)
+Source: [`include/lo6rs/stream/record_values.hpp:89`](../../include/lo6rs/stream/record_values.hpp#L89)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a5b0dc993d38f266aa9b82e70418c6121"></a>
 
@@ -705,7 +705,7 @@ template <class String>
 RecordStatus lo6rs::serialization::stream_detail::write_record_bytes_impl(CRecordOutput &out, const String &value, std::size_t size, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:98`](../../include/lo6rs/stream/record_values.hpp#L98)
+Source: [`include/lo6rs/stream/record_values.hpp:99`](../../include/lo6rs/stream/record_values.hpp#L99)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1aed525c312c62e962641fed5b3a1e6855"></a>
 
@@ -716,7 +716,7 @@ template <class String>
 void lo6rs::serialization::stream_detail::read_record_bytes(CRecordInput &in, String &value, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:107`](../../include/lo6rs/stream/record_values.hpp#L107)
+Source: [`include/lo6rs/stream/record_values.hpp:108`](../../include/lo6rs/stream/record_values.hpp#L108)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -729,7 +729,7 @@ template <class String>
 void lo6rs::serialization::stream_detail::write_record_bytes(CRecordOutput &out, const String &value, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:113`](../../include/lo6rs/stream/record_values.hpp#L113)
+Source: [`include/lo6rs/stream/record_values.hpp:114`](../../include/lo6rs/stream/record_values.hpp#L114)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -742,7 +742,7 @@ template <class Container, class T>
 RecordStatus lo6rs::serialization::stream_detail::read_record_element_impl(CRecordInput &in, Container &values, const CStreamRecordValue< T > &element, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:416`](../../include/lo6rs/stream/record_values.hpp#L416)
+Source: [`include/lo6rs/stream/record_values.hpp:430`](../../include/lo6rs/stream/record_values.hpp#L430)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ab772718f793a21eccec6a51db8c21b61"></a>
 
@@ -753,7 +753,7 @@ template <class Container, class T>
 RecordStatus lo6rs::serialization::stream_detail::read_record_sequence_impl(CRecordInput &in, Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:433`](../../include/lo6rs/stream/record_values.hpp#L433)
+Source: [`include/lo6rs/stream/record_values.hpp:447`](../../include/lo6rs/stream/record_values.hpp#L447)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a85ef038adef587dc945dac63acc208c9"></a>
 
@@ -764,7 +764,7 @@ template <class Container, class T>
 RecordStatus lo6rs::serialization::stream_detail::write_record_sequence_impl(CRecordOutput &out, const Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:447`](../../include/lo6rs/stream/record_values.hpp#L447)
+Source: [`include/lo6rs/stream/record_values.hpp:461`](../../include/lo6rs/stream/record_values.hpp#L461)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a250aeee3eb9486bb82a9319443074f1c"></a>
 
@@ -775,7 +775,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::read_record_element(CRecordInput &in, Container &values, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:463`](../../include/lo6rs/stream/record_values.hpp#L463)
+Source: [`include/lo6rs/stream/record_values.hpp:477`](../../include/lo6rs/stream/record_values.hpp#L477)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -788,7 +788,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::read_record_sequence(CRecordInput &in, Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:470`](../../include/lo6rs/stream/record_values.hpp#L470)
+Source: [`include/lo6rs/stream/record_values.hpp:484`](../../include/lo6rs/stream/record_values.hpp#L484)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -801,7 +801,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::write_record_sequence(CRecordOutput &out, const Container &values, std::size_t count, const CStreamRecordValue< T > &element, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:477`](../../include/lo6rs/stream/record_values.hpp#L477)
+Source: [`include/lo6rs/stream/record_values.hpp:491`](../../include/lo6rs/stream/record_values.hpp#L491)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -814,7 +814,7 @@ template <class Container, class T>
 RecordStatus lo6rs::serialization::stream_detail::read_extent_elements_impl(CRecordInput &in, Container &values, const CStreamRecordValue< T > &element, std::size_t minimum, std::size_t maximum, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:486`](../../include/lo6rs/stream/record_values.hpp#L486)
+Source: [`include/lo6rs/stream/record_values.hpp:500`](../../include/lo6rs/stream/record_values.hpp#L500)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a84ac50b6a881006267f326b3502020df"></a>
 
@@ -825,7 +825,7 @@ template <class Container, class T>
 RecordStatus lo6rs::serialization::stream_detail::write_extent_elements_impl(CRecordOutput &out, const Container &values, const CStreamRecordValue< T > &element, std::size_t minimum, std::size_t maximum, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:507`](../../include/lo6rs/stream/record_values.hpp#L507)
+Source: [`include/lo6rs/stream/record_values.hpp:523`](../../include/lo6rs/stream/record_values.hpp#L523)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1ac192499a261108e1e2cc6642e0356f8f"></a>
 
@@ -836,7 +836,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::read_extent_elements(CRecordInput &in, Container &values, const CStreamRecordValue< T > &element, std::size_t minimum, std::size_t maximum, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:525`](../../include/lo6rs/stream/record_values.hpp#L525)
+Source: [`include/lo6rs/stream/record_values.hpp:542`](../../include/lo6rs/stream/record_values.hpp#L542)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -849,7 +849,7 @@ template <class Container, class T>
 void lo6rs::serialization::stream_detail::write_extent_elements(CRecordOutput &out, const Container &values, const CStreamRecordValue< T > &element, std::size_t minimum, std::size_t maximum, const CContext &c)
 ```
 
-Source: [`include/lo6rs/stream/record_values.hpp:532`](../../include/lo6rs/stream/record_values.hpp#L532)
+Source: [`include/lo6rs/stream/record_values.hpp:550`](../../include/lo6rs/stream/record_values.hpp#L550)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 

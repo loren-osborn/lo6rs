@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:127`](../../include/lo6rs/reflection/scalar_types.hpp#L127)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:126`](../../include/lo6rs/reflection/scalar_types.hpp#L126)
 
 ```cpp
 template <std::floating_point T>
@@ -29,7 +29,7 @@ class lo6rs::CFloatType
 lo6rs::CFloatType< T >::CFloatType(CValidated, T min, T max, T initial)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:139`](../../include/lo6rs/reflection/scalar_types.hpp#L139)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:138`](../../include/lo6rs/reflection/scalar_types.hpp#L138)
 
 <a name="classlo6rs_1_1_c_float_type_1afb706b243d91e7e2235209dc13aafbfb"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:139`](../../include/lo6rs/re
 lo6rs::CFloatType< T >::CFloatType(T min, T max, std::optional< T > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:153`](../../include/lo6rs/reflection/scalar_types.hpp#L153)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:151`](../../include/lo6rs/reflection/scalar_types.hpp#L151)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:153`](../../include/lo6rs/re
 memory::any lo6rs::CFloatType< T >::defaultValue() const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:162`](../../include/lo6rs/reflection/scalar_types.hpp#L162)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:160`](../../include/lo6rs/reflection/scalar_types.hpp#L160)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -63,7 +63,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:162`](../../include/lo6rs/re
 CResult< memory::any > lo6rs::CFloatType< T >::defaultValueImpl(CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:166`](../../include/lo6rs/reflection/scalar_types.hpp#L166)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:164`](../../include/lo6rs/reflection/scalar_types.hpp#L164)
 
 <a name="classlo6rs_1_1_c_float_type_1a668b4bc0807b5c2135b7ff9365ac5bec"></a>
 
@@ -73,7 +73,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:166`](../../include/lo6rs/re
 void lo6rs::CFloatType< T >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:173`](../../include/lo6rs/reflection/scalar_types.hpp#L173)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:171`](../../include/lo6rs/reflection/scalar_types.hpp#L171)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -85,7 +85,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:173`](../../include/lo6rs/re
 bool lo6rs::CFloatType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:177`](../../include/lo6rs/reflection/scalar_types.hpp#L177)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:175`](../../include/lo6rs/reflection/scalar_types.hpp#L175)
 
 <a name="classlo6rs_1_1_c_float_type_1a688dce2bcdb0d4a1baae87a5e15a7dce"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:177`](../../include/lo6rs/re
 TypeKind lo6rs::CFloatType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:180`](../../include/lo6rs/reflection/scalar_types.hpp#L180)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:178`](../../include/lo6rs/reflection/scalar_types.hpp#L178)
 
 <a name="classlo6rs_1_1_c_float_type_1a6fe74bc002c31a50c1a6d6de7faa8b8a"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:180`](../../include/lo6rs/re
 std::optional< CNumericBounds > lo6rs::CFloatType< T >::capNumericBounds() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:183`](../../include/lo6rs/reflection/scalar_types.hpp#L183)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:181`](../../include/lo6rs/reflection/scalar_types.hpp#L181)
 
 <a name="classlo6rs_1_1_c_float_type_1a9df0423fa68e40c27f90dffabe0f228f"></a>
 
@@ -115,7 +115,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:183`](../../include/lo6rs/re
 T lo6rs::CFloatType< T >::minimum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:186`](../../include/lo6rs/reflection/scalar_types.hpp#L186)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:184`](../../include/lo6rs/reflection/scalar_types.hpp#L184)
 
 <a name="classlo6rs_1_1_c_float_type_1a2dd99c0a78d7f704815924190202c7d9"></a>
 
@@ -125,7 +125,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:186`](../../include/lo6rs/re
 T lo6rs::CFloatType< T >::maximum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:189`](../../include/lo6rs/reflection/scalar_types.hpp#L189)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:187`](../../include/lo6rs/reflection/scalar_types.hpp#L187)
 
 <a name="classlo6rs_1_1_c_float_type_1a787107578642a688e3fca9c1f4515585"></a>
 
@@ -135,7 +135,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:189`](../../include/lo6rs/re
 T lo6rs::CFloatType< T >::initialValue() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:192`](../../include/lo6rs/reflection/scalar_types.hpp#L192)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:190`](../../include/lo6rs/reflection/scalar_types.hpp#L190)
 
 <a name="classlo6rs_1_1_c_float_type_1ab75f635aef41dc4ed8f51239086aba2f"></a>
 
@@ -145,7 +145,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:192`](../../include/lo6rs/re
 bool lo6rs::CFloatType< T >::equals(const CType &r) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:195`](../../include/lo6rs/reflection/scalar_types.hpp#L195)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:193`](../../include/lo6rs/reflection/scalar_types.hpp#L193)
 
 <a name="classlo6rs_1_1_c_float_type_1a3a22d21c7b22e64ce9dba425fa870ae1"></a>
 
@@ -155,7 +155,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:195`](../../include/lo6rs/re
 bool lo6rs::CFloatType< T >::supportsResultValueOperations() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:199`](../../include/lo6rs/reflection/scalar_types.hpp#L199)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:197`](../../include/lo6rs/reflection/scalar_types.hpp#L197)
 
 <a name="classlo6rs_1_1_c_float_type_1a09a859a4f9e3b719db0cf20eecde9e3a"></a>
 
@@ -165,7 +165,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:199`](../../include/lo6rs/re
 CType::OperationResult lo6rs::CFloatType< T >::validateImpl(const void *v_ptr, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:202`](../../include/lo6rs/reflection/scalar_types.hpp#L202)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:200`](../../include/lo6rs/reflection/scalar_types.hpp#L200)
 
 <a name="classlo6rs_1_1_c_float_type_1a4d563592051bfc8d864c324963a72d3e"></a>
 
@@ -175,7 +175,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:202`](../../include/lo6rs/re
 void lo6rs::CFloatType< T >::validate(const void *v_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:214`](../../include/lo6rs/reflection/scalar_types.hpp#L214)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:212`](../../include/lo6rs/reflection/scalar_types.hpp#L212)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -187,4 +187,4 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:214`](../../include/lo6rs/re
 static CResult< TypedType< T > > lo6rs::CFloatType< T >::tryCreate(T min, T max, std::optional< T > initial)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:142`](../../include/lo6rs/reflection/scalar_types.hpp#L142)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:139`](../../include/lo6rs/reflection/scalar_types.hpp#L139)

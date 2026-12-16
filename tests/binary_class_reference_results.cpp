@@ -78,29 +78,34 @@ void dictionarySectionResults() {
     check(native_bytes.hasValue());
     binary_detail::CClassDictionary native_reader(config, *index, *framing, values, c);
     check(native_reader.decodeClassesImpl(native_bytes.value(), c, false, ctx).hasValue());
-    auto native_order = native_reader.readOrderImpl(object.GetClassInfo(), c, nullptr,
-                                                     StreamDirection::READ, ctx);
+    auto native_order =
+        native_reader.readOrderImpl(object.GetClassInfo(), c, nullptr, StreamDirection::READ, ctx);
     check(native_order.hasValue() && native_order.value());
     check(native_order.value()->size() == object.GetClassInfo().properties().size());
     check(native_reader.validateDynamicTypesImpl(c, ctx).hasValue());
     CContext field_budget;
     field_budget.limits().m_maxCollection = 0;
-    check(serialization::detail::validate_field_budget_impl(
-              {}, nullptr, true, format<CWire>(), field_budget, ctx).encounteredError());
-    check(serialization::detail::validate_field_budget_impl(
-              {}, nullptr, false, format<CWire>(), field_budget, ctx).hasValue());
-    check(serialization::detail::validate_object_write_impl(object, format<CWire>(), c, ctx).hasValue());
+    check(serialization::detail::validate_field_budget_impl({}, nullptr, true, format<CWire>(),
+                                                            field_budget, ctx)
+              .encounteredError());
+    check(serialization::detail::validate_field_budget_impl({}, nullptr, false, format<CWire>(),
+                                                            field_budget, ctx)
+              .hasValue());
+    check(serialization::detail::validate_object_write_impl(object, format<CWire>(), c, ctx)
+              .hasValue());
     CContext shallow;
     shallow.limits().m_maxDepth = 0;
     check(serialization::detail::validate_object_write_impl(object, format<CWire>(), shallow, ctx)
               .encounteredError());
     std::ostringstream checked_body, legacy_body;
-    check(serialization::write_object_impl(checked_body, object, format<CWire>(), c, ctx).hasValue());
+    check(
+        serialization::write_object_impl(checked_body, object, format<CWire>(), c, ctx).hasValue());
     serialization::write_object(legacy_body, object, format<CWire>(), c);
     check(checked_body.str() == legacy_body.str() && !checked_body.str().empty());
     std::ostringstream rejected_body;
     check(serialization::write_object_impl(rejected_body, object, format<CWire>(), shallow, ctx)
-              .encounteredError() && rejected_body.str().empty());
+              .encounteredError() &&
+          rejected_body.str().empty());
     std::ostringstream bad_body;
     bad_body.setstate(std::ios::badbit);
     check(serialization::write_object_impl(bad_body, object, format<CWire>(), c, ctx)
@@ -108,8 +113,8 @@ void dictionarySectionResults() {
     CGenericData retained;
     retained.m_properties.emplace_back("extra", CGenericValue{});
     auto validate = [&] {
-        return serialization::detail::validate_retained_fields_impl(
-            object, retained, {}, false, format<CWire>(), c, ctx);
+        return serialization::detail::validate_retained_fields_impl(object, retained, {}, false,
+                                                                    format<CWire>(), c, ctx);
     };
     check(validate().hasValue());
     retained.m_properties.emplace_back("extra", CGenericValue{});
@@ -119,18 +124,22 @@ void dictionarySectionResults() {
     memory::Vector<serialization::detail::CBoundField> fields{{nullptr, nullptr, "native"}};
     const memory::Vector<std::string> complete_order{"extra", "native"};
     retained.m_properties.pop_back();
-    auto order_plan = serialization::detail::plan_retained_write_order_impl(
-        complete_order, fields, &retained, true, ctx);
+    auto order_plan = serialization::detail::plan_retained_write_order_impl(complete_order, fields,
+                                                                            &retained, true, ctx);
     check(order_plan.hasValue() && order_plan.value().size() == 2);
     check(order_plan.value()[0].m_bOpaque && !order_plan.value()[1].m_bOpaque);
-    check(serialization::detail::plan_retained_write_order_impl(
-        complete_order, fields, &retained, false, ctx).encounteredError());
-    check(serialization::detail::plan_retained_write_order_impl(
-        {"native"}, fields, &retained, true, ctx).encounteredError());
-    check(serialization::detail::plan_retained_write_order_impl(
-        {"native", "native"}, fields, nullptr, false, ctx).encounteredError());
-    check(serialization::detail::plan_retained_write_order_impl(
-        {"native"}, fields, nullptr, false, ctx).hasValue());
+    check(serialization::detail::plan_retained_write_order_impl(complete_order, fields, &retained,
+                                                                false, ctx)
+              .encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl({"native"}, fields, &retained, true,
+                                                                ctx)
+              .encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl({"native", "native"}, fields,
+                                                                nullptr, false, ctx)
+              .encounteredError());
+    check(serialization::detail::plan_retained_write_order_impl({"native"}, fields, nullptr, false,
+                                                                ctx)
+              .hasValue());
     std::stringstream class_ref;
     check(seeded.writeClassReferenceImpl(class_ref, "Child", c, ctx).hasValue());
     const auto read_ref = seeded.readClassImpl(class_ref, c, ctx);

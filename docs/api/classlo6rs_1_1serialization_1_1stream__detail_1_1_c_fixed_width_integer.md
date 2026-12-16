@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/numeric.hpp:174`](../../include/lo6rs/stream/nume
 static CResult< std::shared_ptr< const CStreamIntegerCodec > > lo6rs::serialization::stream_detail::CFixedWidthInteger::createImpl(unsigned bytes, StreamByteOrder order, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/numeric.hpp:182`](../../include/lo6rs/stream/numeric.hpp#L182)
+Source: [`include/lo6rs/stream/numeric.hpp:183`](../../include/lo6rs/stream/numeric.hpp#L183)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_fixed_width_integer_1a6bd152c205554735dfc2c969ada2f2f7"></a>
 

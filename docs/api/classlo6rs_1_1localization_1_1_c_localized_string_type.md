@@ -34,7 +34,7 @@ Source: [`include/lo6rs/localization.hpp:84`](../../include/lo6rs/localization.h
 CResult< memory::any > lo6rs::localization::CLocalizedStringType::defaultValueImpl(CCallStackDebugContext &) const override
 ```
 
-Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.hpp#L85)
+Source: [`include/lo6rs/localization.hpp:87`](../../include/lo6rs/localization.hpp#L87)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a9474407a62c40d3b1661d0d1296d1f77"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/localization.hpp:85`](../../include/lo6rs/localization.h
 bool lo6rs::localization::CLocalizedStringType::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.hpp#L88)
+Source: [`include/lo6rs/localization.hpp:90`](../../include/lo6rs/localization.hpp#L90)
 
 <a name="classlo6rs_1_1localization_1_1_c_localized_string_type_1a2e74ab72d92847c6a8cece87e3a2a73a"></a>
 
@@ -54,4 +54,4 @@ Source: [`include/lo6rs/localization.hpp:88`](../../include/lo6rs/localization.h
 SemanticKind lo6rs::localization::CLocalizedStringType::capSemanticKind() const noexcept
 ```
 
-Source: [`include/lo6rs/localization.hpp:91`](../../include/lo6rs/localization.hpp#L91)
+Source: [`include/lo6rs/localization.hpp:93`](../../include/lo6rs/localization.hpp#L93)

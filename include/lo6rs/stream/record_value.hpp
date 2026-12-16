@@ -52,8 +52,7 @@ auto record_callback_impl(CCallStackDebugContext& ctx, Operation&& operation)
 
 #if LO6RS_HAS_EXCEPTIONS
 /// @exceptionsonly
-template <class T>
-T legacy_record_value(CResult<T> result) {
+template <class T> T legacy_record_value(CResult<T> result) {
     // Preserve the field path in what(), but never serialize the entire cause
     // chain into a new cause. Recursive legacy crossings would double it.
     if (result.encounteredError()) {
@@ -91,15 +90,15 @@ private:
 public:
     template <class R, class W>
         requires std::constructible_from<Reader, R> && std::constructible_from<Writer, W>
-    CStreamRecordValue(R read, W write,
-                       std::optional<CBinaryTypeLayout> description = {})
+    CStreamRecordValue(R read, W write, std::optional<CBinaryTypeLayout> description = {})
         : m_read(std::move(read)), m_write(std::move(write)),
           m_description(std::move(description)) {}
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     using LegacyReader = std::function<void(stream_detail::CRecordInput&, T&, const CContext&)>;
     /// @exceptionsonly
-    using LegacyWriter = std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)>;
+    using LegacyWriter =
+        std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)>;
     /// @exceptionsonly
     CStreamRecordValue(LegacyReader read, LegacyWriter write,
                        std::optional<CBinaryTypeLayout> description = {})
@@ -107,14 +106,14 @@ public:
         if (!read || !write)
             throw CLegacyException("missing record value operation");
         m_read = [read = std::move(read)](auto& in, T& value, const CContext& c,
-                                         CCallStackDebugContext& ctx) -> Status {
+                                          CCallStackDebugContext& ctx) -> Status {
             return stream_detail::record_callback_impl(ctx, [&]() -> Status {
                 read(in, value, c);
                 return std::monostate{};
             });
         };
         m_write = [write = std::move(write)](auto& out, const T& value, const CContext& c,
-                                            CCallStackDebugContext& ctx) -> Status {
+                                             CCallStackDebugContext& ctx) -> Status {
             return stream_detail::record_callback_impl(ctx, [&]() -> Status {
                 write(out, value, c);
                 return std::monostate{};
@@ -128,7 +127,8 @@ public:
     Status readImpl(stream_detail::CRecordInput& in, T& value, const CContext& c,
                     CCallStackDebugContext& ctx) const {
         if (!m_read || !m_write)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing record value operation"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "missing record value operation"));
         const auto result = m_read(in, value, c, ctx);
         if (result.encounteredError())
             return result;
@@ -139,7 +139,8 @@ public:
     Status writeImpl(stream_detail::CRecordOutput& out, const T& value, const CContext& c,
                      CCallStackDebugContext& ctx) const {
         if (!m_read || !m_write)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing record value operation"));
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                   "missing record value operation"));
         const auto result = m_write(out, value, c, ctx);
         if (result.encounteredError())
             return result;

@@ -42,12 +42,18 @@ public:
                     std::optional<std::string> message = {})
         : m_code(code), m_argumentIndex(index), m_conversionError(conversion),
           m_message(std::move(message)) {}
-    [[nodiscard]] InvocationError code() const noexcept { return m_code; }
+    [[nodiscard]] InvocationError code() const noexcept {
+        return m_code;
+    }
     [[nodiscard]] std::optional<std::size_t> argumentIndex() const noexcept {
         return m_argumentIndex;
     }
-    [[nodiscard]] ConversionError conversionError() const noexcept { return m_conversionError; }
-    [[nodiscard]] const std::optional<std::string>& message() const noexcept { return m_message; }
+    [[nodiscard]] ConversionError conversionError() const noexcept {
+        return m_conversionError;
+    }
+    [[nodiscard]] const std::optional<std::string>& message() const noexcept {
+        return m_message;
+    }
 };
 
 /// Read-only outcome. Inspect getValue()/getError() or check before calling value().
@@ -65,10 +71,18 @@ public:
     CValueOrError(CValueOrError&&) = default;
     CValueOrError& operator=(const CValueOrError&) = delete;
     CValueOrError& operator=(CValueOrError&&) = delete;
-    [[nodiscard]] bool hasValue() const noexcept { return m_state.index() == 0; }
-    [[nodiscard]] bool encounteredError() const noexcept { return !hasValue(); }
-    [[nodiscard]] const T* getValue() const noexcept { return std::get_if<0>(&m_state); }
-    [[nodiscard]] const CError* getError() const noexcept { return std::get_if<1>(&m_state); }
+    [[nodiscard]] bool hasValue() const noexcept {
+        return m_state.index() == 0;
+    }
+    [[nodiscard]] bool encounteredError() const noexcept {
+        return !hasValue();
+    }
+    [[nodiscard]] const T* getValue() const noexcept {
+        return std::get_if<0>(&m_state);
+    }
+    [[nodiscard]] const CError* getError() const noexcept {
+        return std::get_if<1>(&m_state);
+    }
     [[nodiscard]] const T& value() const& noexcept {
         if (const auto* ptr = getValue())
             return *ptr;

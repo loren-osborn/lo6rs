@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:252`](../../include/lo6rs/stream/bit_record_values.hpp#L252)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:254`](../../include/lo6rs/stream/bit_record_values.hpp#L254)
 
 ```cpp
 template <class T, class Factory>
@@ -26,7 +26,7 @@ The factory is called in both directions. On read, a property that is not yet de
 using lo6rs::serialization::CDependentBitField< T, Factory >::Value = T
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:253`](../../include/lo6rs/stream/bit_record_values.hpp#L253)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:255`](../../include/lo6rs/stream/bit_record_values.hpp#L255)
 
 <a name="structlo6rs_1_1serialization_1_1_c_dependent_bit_field_1ac47a40abd787bce0c82f62e1b3bc91f3"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:253`](../../include/lo6rs/s
 std::string lo6rs::serialization::CDependentBitField< T, Factory >::m_name
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:254`](../../include/lo6rs/stream/bit_record_values.hpp#L254)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:256`](../../include/lo6rs/stream/bit_record_values.hpp#L256)
 
 <a name="structlo6rs_1_1serialization_1_1_c_dependent_bit_field_1af1bdd34cbbc72da6ae91a994a0bf5d09"></a>
 
@@ -46,4 +46,4 @@ Source: [`include/lo6rs/stream/bit_record_values.hpp:254`](../../include/lo6rs/s
 Factory lo6rs::serialization::CDependentBitField< T, Factory >::m_factory
 ```
 
-Source: [`include/lo6rs/stream/bit_record_values.hpp:255`](../../include/lo6rs/stream/bit_record_values.hpp#L255)
+Source: [`include/lo6rs/stream/bit_record_values.hpp:257`](../../include/lo6rs/stream/bit_record_values.hpp#L257)

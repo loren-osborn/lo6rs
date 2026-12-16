@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/callables.hpp:333`](../../include/ilcpl/callables.hpp#L333)
+Source: [`include/ilcpl/callables.hpp:332`](../../include/ilcpl/callables.hpp#L332)
 
 
 ## Related declarations
@@ -24,4 +24,4 @@ Source: [`include/ilcpl/callables.hpp:333`](../../include/ilcpl/callables.hpp#L3
 std::optional<void> ilcpl::CNativeCallResult< void >::m_value
 ```
 
-Source: [`include/ilcpl/callables.hpp:331`](../../include/ilcpl/callables.hpp#L331)
+Source: [`include/ilcpl/callables.hpp:330`](../../include/ilcpl/callables.hpp#L330)

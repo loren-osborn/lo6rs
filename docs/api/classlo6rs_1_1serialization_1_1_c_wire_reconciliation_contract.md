@@ -173,7 +173,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:202`](../../inclu
 void lo6rs::serialization::CWireReconciliationContract::validate(const CWireReconciliationBatch &batch) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:241`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L241)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:243`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L243)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -185,7 +185,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:241`](../../inclu
 CResult< std::monostate > lo6rs::serialization::CWireReconciliationContract::tryValidate(const CWireReconciliationReply &reply) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:245`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L245)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:247`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L247)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_contract_1a0205d6158873ec54b2741fe4587a3beb"></a>
 
@@ -195,7 +195,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:245`](../../inclu
 void lo6rs::serialization::CWireReconciliationContract::validate(const CWireReconciliationReply &reply) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:274`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L274)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:276`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L276)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -207,7 +207,7 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:274`](../../inclu
 CResult< std::monostate > lo6rs::serialization::CWireReconciliationContract::tryValidate(const CWireReconciliationPatch &patch) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:278`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L278)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:280`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L280)
 
 <a name="classlo6rs_1_1serialization_1_1_c_wire_reconciliation_contract_1abf2319fe2ca072e863fa23253ba4f75e"></a>
 
@@ -217,6 +217,6 @@ Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:278`](../../inclu
 void lo6rs::serialization::CWireReconciliationContract::validate(const CWireReconciliationPatch &patch) const
 ```
 
-Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:313`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L313)
+Source: [`include/lo6rs/stream/wire_reconciliation_session.hpp:316`](../../include/lo6rs/stream/wire_reconciliation_session.hpp#L316)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

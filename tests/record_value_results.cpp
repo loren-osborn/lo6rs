@@ -15,7 +15,7 @@ void check(bool condition, std::source_location loc = std::source_location::curr
         std::abort();
     }
 }
-}
+} // namespace
 int main() {
     CContext c;
     check(tryRecordInteger<int>(nullptr).encounteredError());
@@ -58,10 +58,12 @@ int main() {
     const CStreamRecordValue<char> value{
         [](auto& operation, char& ch, const CContext&, CCallStackDebugContext& context) -> Status {
             if (!operation.m_stream.get(ch))
-                LO6RS_FAIL(context, CError(ErrorCode::UNEXPECTED_END_OF_INPUT, "missing character"));
+                LO6RS_FAIL(context,
+                           CError(ErrorCode::UNEXPECTED_END_OF_INPUT, "missing character"));
             return std::monostate{};
         },
-        [](auto& operation, const char& ch, const CContext&, CCallStackDebugContext& context) -> Status {
+        [](auto& operation, const char& ch, const CContext&,
+           CCallStackDebugContext& context) -> Status {
             if (!operation.m_stream.put(ch))
                 LO6RS_FAIL(context, CError(ErrorCode::OUTPUT_FAILURE, "cannot write character"));
             return std::monostate{};
@@ -79,20 +81,28 @@ int main() {
     check(bad.readImpl(in, ch, c, ctx).getError() == failure.getError());
     check(bad.writeImpl(out, ch, c, ctx).getError() == failure.getError());
     const CStreamRecordValue<char> unchecked{
-        [](auto&, char&, const CContext&, CCallStackDebugContext&) -> Status { return std::monostate{}; },
-        [](auto&, const char&, const CContext&, CCallStackDebugContext&) -> Status { return std::monostate{}; }};
+        [](auto&, char&, const CContext&, CCallStackDebugContext&) -> Status {
+            return std::monostate{};
+        },
+        [](auto&, const char&, const CContext&, CCallStackDebugContext&) -> Status {
+            return std::monostate{};
+        }};
     check(unchecked.readImpl(in, ch, c, ctx).getError()->code() == ErrorCode::INPUT_FAILURE);
     check(unchecked.writeImpl(out, ch, c, ctx).getError()->code() == ErrorCode::OUTPUT_FAILURE);
-    const CStreamRecordValue<char> missing{CStreamRecordValue<char>::Reader{}, CStreamRecordValue<char>::Writer{}};
-    check(missing.readImpl(in, ch, c, ctx).getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
-    check(missing.writeImpl(out, ch, c, ctx).getError()->code() == ErrorCode::INVALID_STREAM_CONFIGURATION);
+    const CStreamRecordValue<char> missing{CStreamRecordValue<char>::Reader{},
+                                           CStreamRecordValue<char>::Writer{}};
+    check(missing.readImpl(in, ch, c, ctx).getError()->code() ==
+          ErrorCode::INVALID_STREAM_CONFIGURATION);
+    check(missing.writeImpl(out, ch, c, ctx).getError()->code() ==
+          ErrorCode::INVALID_STREAM_CONFIGURATION);
 
 #if LO6RS_HAS_EXCEPTIONS
     const CStreamRecordValue<char> legacy{
         [](auto&, char&, const CContext&) { throw CLegacyException("legacy input"); },
         [](auto&, const char&, const CContext&) { throw std::runtime_error("application bug"); }};
     const auto legacy_status = legacy.readImpl(in, ch, c, ctx);
-    check(legacy_status.encounteredError() && legacy_status.describeError().find("legacy input") != std::string::npos);
+    check(legacy_status.encounteredError() &&
+          legacy_status.describeError().find("legacy input") != std::string::npos);
     bool caught = false;
     try {
         (void)legacy.writeImpl(out, ch, c, ctx);

@@ -75,7 +75,7 @@ Require the canonical tagged representation and an exact round trip.
 CSchemaDocument lo6rs::schema::capture_runtime_schema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:568`](../../include/lo6rs/schema_definitions.hpp#L568)
+Source: [`include/lo6rs/schema_definitions.hpp:608`](../../include/lo6rs/schema_definitions.hpp#L608)
 
 Capture authoritative context-owned class declarations only.
 
@@ -89,7 +89,7 @@ Compatibility profiles, discovered overrides, catalogs and executable bindings a
 CResult< std::monostate > lo6rs::schema::tryValidateSchemaInstallation(const CSchemaDocument &document, const serialization::CContext &options, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:750`](../../include/lo6rs/schema_definitions.hpp#L750)
+Source: [`include/lo6rs/schema_definitions.hpp:797`](../../include/lo6rs/schema_definitions.hpp#L797)
 
 Check structural installation prerequisites without constructing classes.
 
@@ -101,7 +101,7 @@ Check structural installation prerequisites without constructing classes.
 CResult< std::monostate > lo6rs::schema::tryInstallRuntimeSchema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:762`](../../include/lo6rs/schema_definitions.hpp#L762)
+Source: [`include/lo6rs/schema_definitions.hpp:809`](../../include/lo6rs/schema_definitions.hpp#L809)
 
 Install an entire topologically ordered schema in a class-only savepoint.
 
@@ -115,7 +115,7 @@ A child can refer only to an earlier local record or an allowlisted native base.
 CResult< CSchemaDocument > lo6rs::schema::tryCaptureRuntimeSchema(const serialization::CAssetContext &context, const CSchemaRegistry &codecs)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:768`](../../include/lo6rs/schema_definitions.hpp#L768)
+Source: [`include/lo6rs/schema_definitions.hpp:816`](../../include/lo6rs/schema_definitions.hpp#L816)
 
 <a name="namespacelo6rs_1_1schema_1a4bce17f36ad515f37af9b03343b9743e"></a>
 
@@ -125,6 +125,6 @@ Source: [`include/lo6rs/schema_definitions.hpp:768`](../../include/lo6rs/schema_
 void lo6rs::schema::install_runtime_schema(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:774`](../../include/lo6rs/schema_definitions.hpp#L774)
+Source: [`include/lo6rs/schema_definitions.hpp:824`](../../include/lo6rs/schema_definitions.hpp#L824)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

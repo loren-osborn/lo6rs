@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/ilcpl/callables.hpp:330`](../../include/ilcpl/callables.hpp#L330)
+Source: [`include/ilcpl/callables.hpp:329`](../../include/ilcpl/callables.hpp#L329)
 
 ```cpp
 template <class R>
@@ -28,4 +28,4 @@ struct ilcpl::CNativeCallResult
 std::optional<R> ilcpl::CNativeCallResult< R >::m_value
 ```
 
-Source: [`include/ilcpl/callables.hpp:331`](../../include/ilcpl/callables.hpp#L331)
+Source: [`include/ilcpl/callables.hpp:330`](../../include/ilcpl/callables.hpp#L330)

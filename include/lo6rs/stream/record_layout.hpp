@@ -21,10 +21,10 @@ template <class Record> class CStreamRecordLayout {
     struct CField {
         std::string m_name;
         std::function<Status(stream_detail::CRecordInput&, Record&, const CContext&,
-                           stream_detail::CRecordLocals&, CCallStackDebugContext&)>
+                             stream_detail::CRecordLocals&, CCallStackDebugContext&)>
             m_read;
         std::function<Status(stream_detail::CRecordOutput&, const Record&, const CContext&,
-                           stream_detail::CRecordLocals&, CCallStackDebugContext&)>
+                             stream_detail::CRecordLocals&, CCallStackDebugContext&)>
             m_write;
         const void* m_local_ptr = nullptr;
         bool m_bPhysical = true;
@@ -38,10 +38,11 @@ template <class Record> class CStreamRecordLayout {
     std::optional<CTextDelimiters> m_textDelimiters;
     // Optional framing of the complete ordered list of physical steps.
     Status (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&, Record&,
-                            const CContext&, stream_detail::CRecordLocals&, CCallStackDebugContext&) = nullptr;
+                              const CContext&, stream_detail::CRecordLocals&,
+                              CCallStackDebugContext&) = nullptr;
     Status (*m_pWriteSequence)(const CStreamRecordLayout&, stream_detail::CRecordOutput&,
-                             const Record&, const CContext&,
-                             stream_detail::CRecordLocals&, CCallStackDebugContext&) = nullptr;
+                               const Record&, const CContext&, stream_detail::CRecordLocals&,
+                               CCallStackDebugContext&) = nullptr;
 
     bool hasLocal(const void* identity_ptr) const {
         return identity_ptr &&
@@ -145,9 +146,10 @@ template <class Record> class CStreamRecordLayout {
         });
     }
     template <class F>
-    static Status writeSequence(const CStreamRecordLayout& layout, stream_detail::CRecordOutput& out,
-                                const Record& record, const CContext& c,
-                                stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) {
+    static Status writeSequence(const CStreamRecordLayout& layout,
+                                stream_detail::CRecordOutput& out, const Record& record,
+                                const CContext& c, stream_detail::CRecordLocals& locals,
+                                CCallStackDebugContext& ctx) {
         return stream_detail::record_callback_impl(ctx, [&]() -> Status {
             const auto count = layout.physicalFieldCount();
             if (count > c.limits().m_maxCollection)
@@ -168,7 +170,8 @@ template <class Record> class CStreamRecordLayout {
             for (const auto& field : layout.m_fields) {
                 if (field.m_bPhysical) {
                     if constexpr (detail::NativeSequence<F>) {
-                        const auto begin = detail::sequence_item_begin_impl<F>(out.m_stream, c, index++, ctx);
+                        const auto begin =
+                            detail::sequence_item_begin_impl<F>(out.m_stream, c, index++, ctx);
                         if (begin.encounteredError())
                             return begin;
                     }
@@ -220,7 +223,8 @@ template <class Record> class CStreamRecordLayout {
         bool first_bool = true;
         for (const auto& field : m_fields) {
             if (field.m_bPhysical && !std::exchange(first_bool, false)) {
-                const auto separator = detail::expect_delimiter_impl(in.m_stream, syntax.m_separator, ctx);
+                const auto separator =
+                    detail::expect_delimiter_impl(in.m_stream, syntax.m_separator, ctx);
                 if (separator.encounteredError())
                     return separator;
             }
@@ -230,8 +234,9 @@ template <class Record> class CStreamRecordLayout {
         }
         return detail::expect_delimiter_impl(in.m_stream, syntax.m_close, ctx);
     }
-    Status writeDelimited(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
-                          stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) const {
+    Status writeDelimited(stream_detail::CRecordOutput& out, const Record& record,
+                          const CContext& c, stream_detail::CRecordLocals& locals,
+                          CCallStackDebugContext& ctx) const {
         if (c.hasRepresentationServices())
             LO6RS_FAIL(ctx, CError("delimited record requires native Text grammar"));
         if (physicalFieldCount() > c.limits().m_maxCollection)
@@ -251,7 +256,8 @@ template <class Record> class CStreamRecordLayout {
                     if (space.encounteredError())
                         return space;
                 }
-                const auto separator = detail::write_byte_impl(out.m_stream, syntax.m_separator, ctx);
+                const auto separator =
+                    detail::write_byte_impl(out.m_stream, syntax.m_separator, ctx);
                 if (separator.encounteredError())
                     return separator;
                 const auto space = detail::write_byte_impl(out.m_stream, ' ', ctx);
@@ -291,8 +297,8 @@ template <class Record> class CStreamRecordLayout {
         }
         return std::monostate{};
     }
-    Status writeFields(stream_detail::CRecordOutput& out, const Record& record,
-                       const CContext& c, CCallStackDebugContext& ctx) const {
+    Status writeFields(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
+                       CCallStackDebugContext& ctx) const {
         const auto depth = requireDepth(c, ctx);
         if (depth.encounteredError())
             return depth;
@@ -324,7 +330,8 @@ template <class Record> class CStreamRecordLayout {
         if (depth.encounteredError())
             return CResult<Record>::propagateFailure(depth);
         if (!in)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "record source stream is not readable"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::INPUT_FAILURE, "record source stream is not readable"));
         detail::CLimitedInput bounded(in.rdbuf(), limit);
         std::istream source(&bounded);
         stream_detail::CRecordInput operation{source, bounded};
@@ -360,7 +367,8 @@ public:
         if (!((open == '(' && close == ')') || (open == '[' && close == ']') ||
               (open == '{' && close == '}')) ||
             std::string_view(",;:-|").find(separator) == std::string_view::npos)
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "unsupported Text record delimiters"));
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "unsupported Text record delimiters"));
         m_textDelimiters = CTextDelimiters{open, close, separator};
         m_pReadSequence = nullptr;
         m_pWriteSequence = nullptr;
@@ -369,8 +377,7 @@ public:
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
     CStreamRecordLayout& textDelimitedFields(char open, char close, char separator) {
-        (void)detail::legacy_result_value(
-            tryTextDelimitedFields(open, close, separator));
+        (void)detail::legacy_result_value(tryTextDelimitedFields(open, close, separator));
         return *this;
     }
 #endif
@@ -403,13 +410,15 @@ public:
     /// Embed a snapshot as a nested record value. Nested records consume depth.
     CStreamRecordValue<Record> asValue() const {
         auto layout_ptr = prepare();
-        return {[layout_ptr](auto& in, Record& record, const CContext& c, CCallStackDebugContext& ctx) -> Status {
+        return {[layout_ptr](auto& in, Record& record, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
                     const auto child = c.nestedImpl(ctx);
                     if (child.encounteredError())
                         return Status::propagateFailure(child);
                     return layout_ptr->readFields(in, record, child.value(), ctx);
                 },
-                [layout_ptr](auto& out, const Record& record, const CContext& c, CCallStackDebugContext& ctx) -> Status {
+                [layout_ptr](auto& out, const Record& record, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
                     const auto child = c.nestedImpl(ctx);
                     if (child.encounteredError())
                         return Status::propagateFailure(child);
@@ -424,10 +433,12 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         m_suffixes.push_back({std::move(name),
-                              [access, codec](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                              [access, codec](auto& in, auto& record, const auto& c, auto&,
+                                              CCallStackDebugContext& ctx) -> Status {
                                   return codec.readImpl(in, std::invoke(access, record), c, ctx);
                               },
-                              [access, codec](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                              [access, codec](auto& out, const auto& record, const auto& c, auto&,
+                                              CCallStackDebugContext& ctx) -> Status {
                                   return codec.writeImpl(out, std::invoke(access, record), c, ctx);
                               }});
         return *this;
@@ -438,10 +449,12 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         m_fields.push_back({std::move(name),
-                            [access, codec](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [access, codec](auto& in, auto& record, const auto& c, auto&,
+                                            CCallStackDebugContext& ctx) -> Status {
                                 return codec.readImpl(in, std::invoke(access, record), c, ctx);
                             },
-                            [access, codec](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [access, codec](auto& out, const auto& record, const auto& c, auto&,
+                                            CCallStackDebugContext& ctx) -> Status {
                                 return codec.writeImpl(out, std::invoke(access, record), c, ctx);
                             },
                             nullptr, true, codec.binaryDescription()});
@@ -451,21 +464,24 @@ public:
     /// Each key may be declared only once in a layout. The derivation must return T exactly.
     template <class T, class Derive>
     [[nodiscard]] Status tryLocal(std::string name, CStreamRecordLocal<T> key,
-                               CStreamRecordValue<T> codec, Derive derive) {
+                                  CStreamRecordValue<T> codec, Derive derive) {
         CCallStackDebugContext context;
         static_assert(std::same_as<std::invoke_result_t<const Derive&, const Record&>, T>);
         if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid or duplicate record local declaration"));
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "invalid or duplicate record local declaration"));
         m_fields.push_back(
             {std::move(name),
-             [key, codec](auto& in, auto&, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [key, codec](auto& in, auto&, const auto& c, auto& locals,
+                          CCallStackDebugContext& ctx) -> Status {
                  T value{};
                  const auto status = codec.readImpl(in, value, c, ctx);
                  if (status.encounteredError())
                      return status;
                  return locals.setImpl(key, std::move(value), ctx);
              },
-             [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals,
+                                  CCallStackDebugContext& ctx) -> Status {
                  T value = std::invoke(derive, record);
                  const auto status = codec.writeImpl(out, value, c, ctx);
                  if (status.encounteredError())
@@ -490,22 +506,25 @@ public:
     template <class Access, class T>
         requires std::copy_constructible<T>
     [[nodiscard]] Status tryValueAsLocal(std::string name, Access access, CStreamRecordLocal<T> key,
-                                      CStreamRecordValue<T> codec) {
+                                         CStreamRecordValue<T> codec) {
         CCallStackDebugContext context;
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         if (!key.m_identity_ptr || hasLocal(key.m_identity_ptr.get()))
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid or duplicate record local declaration"));
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "invalid or duplicate record local declaration"));
         m_fields.push_back(
             {std::move(name),
-             [access, key, codec](auto& in, auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [access, key, codec](auto& in, auto& record, const auto& c, auto& locals,
+                                  CCallStackDebugContext& ctx) -> Status {
                  auto& value = std::invoke(access, record);
                  const auto status = codec.readImpl(in, value, c, ctx);
                  if (status.encounteredError())
                      return status;
                  return locals.setImpl(key, value, ctx);
              },
-             [access, key, codec](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [access, key, codec](auto& out, const auto& record, const auto& c, auto& locals,
+                                  CCallStackDebugContext& ctx) -> Status {
                  const auto& value = std::invoke(access, record);
                  const auto status = codec.writeImpl(out, value, c, ctx);
                  if (status.encounteredError())
@@ -529,9 +548,9 @@ public:
     /// Bind a value representation selected using an explicitly declared earlier local.
     template <class Access, class T, class Factory>
     [[nodiscard]] Status tryValueFrom(std::string name, Access access, CStreamRecordLocal<T> key,
-                                   Factory factory) {
+                                      Factory factory) {
         return tryValueFrom(std::move(name), std::move(access), std::tuple{std::move(key)},
-                         std::move(factory));
+                            std::move(factory));
     }
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
@@ -549,7 +568,7 @@ public:
     template <class Access, class... T, class Factory>
         requires(sizeof...(T) > 0)
     [[nodiscard]] Status tryValueFrom(std::string name, Access access,
-                                   std::tuple<CStreamRecordLocal<T>...> keys, Factory factory) {
+                                      std::tuple<CStreamRecordLocal<T>...> keys, Factory factory) {
         CCallStackDebugContext context;
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Factory&, const T&...>,
@@ -557,10 +576,12 @@ public:
         if (!std::apply(
                 [&](const auto&... key) { return (hasLocal(key.m_identity_ptr.get()) && ...); },
                 keys))
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "record local dependency must be declared first"));
-        auto select = [keys = std::move(keys), factory = std::move(factory)](
-                          const auto& locals, CCallStackDebugContext& ctx)
-            -> CResult<CStreamRecordValue<Value<Access>>> {
+            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
+                                       "record local dependency must be declared first"));
+        auto select =
+            [keys = std::move(keys), factory = std::move(factory)](
+                const auto& locals,
+                CCallStackDebugContext& ctx) -> CResult<CStreamRecordValue<Value<Access>>> {
             const auto values = std::apply(
                 [&](const auto&... key) { return std::tuple{locals.find(key)...}; }, keys);
             if (!std::apply([](auto... ptr) { return ((ptr != nullptr) && ...); }, values))
@@ -569,13 +590,15 @@ public:
         };
         m_fields.push_back(
             {std::move(name),
-             [access, select](auto& in, auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [access, select](auto& in, auto& record, const auto& c, auto& locals,
+                              CCallStackDebugContext& ctx) -> Status {
                  const auto selected = select(locals, ctx);
                  if (selected.encounteredError())
                      return Status::propagateFailure(selected);
                  return selected.value().readImpl(in, std::invoke(access, record), c, ctx);
              },
-             [access, select](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+             [access, select](auto& out, const auto& record, const auto& c, auto& locals,
+                              CCallStackDebugContext& ctx) -> Status {
                  const auto selected = select(locals, ctx);
                  if (selected.encounteredError())
                      return Status::propagateFailure(selected);
@@ -597,7 +620,7 @@ public:
     /// Bind a native integral field to an existing physical integer codec.
     template <class Access>
     [[nodiscard]] Status tryInteger(std::string name, Access access,
-                                 std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+                                    std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
         const auto codec_result = tryRecordInteger<Value<Access>>(std::move(codec_ptr));
         if (codec_result.encounteredError())
             return Status::propagateFailure(codec_result);
@@ -617,13 +640,14 @@ public:
     /// Emit and verify a format marker without adding semantic storage.
     template <std::integral T>
     [[nodiscard]] Status tryConstant(std::string name, T expected,
-                                  std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+                                     std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
         const auto codec_result = tryRecordInteger<T>(std::move(codec_ptr));
         if (codec_result.encounteredError())
             return Status::propagateFailure(codec_result);
         auto codec = codec_result.value();
         m_fields.push_back({std::move(name),
-                            [expected, codec](auto& in, auto&, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [expected, codec](auto& in, auto&, const auto& c, auto&,
+                                              CCallStackDebugContext& ctx) -> Status {
                                 T actual{};
                                 const auto status = codec.readImpl(in, actual, c, ctx);
                                 if (status.encounteredError())
@@ -632,7 +656,8 @@ public:
                                     LO6RS_FAIL(ctx, CError("record constant mismatch"));
                                 return std::monostate{};
                             },
-                            [expected, codec](auto& out, const auto&, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [expected, codec](auto& out, const auto&, const auto& c, auto&,
+                                              CCallStackDebugContext& ctx) -> Status {
                                 return codec.writeImpl(out, expected, c, ctx);
                             }});
         return std::monostate{};
@@ -653,22 +678,25 @@ public:
         requireAccess<Access>();
         static_assert(
             std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
-        m_fields.push_back(
-            {std::move(name),
-             [access, extent](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
-                 const auto size = std::invoke(extent, std::as_const(record));
-                 return stream_detail::read_record_bytes_impl(in, std::invoke(access, record), size, c, ctx);
-             },
-             [access, extent](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
-                 const auto size = std::invoke(extent, record);
-                 return stream_detail::write_record_bytes_impl(out, std::invoke(access, record), size, c, ctx);
-             }});
+        m_fields.push_back({std::move(name),
+                            [access, extent](auto& in, auto& record, const auto& c, auto&,
+                                             CCallStackDebugContext& ctx) -> Status {
+                                const auto size = std::invoke(extent, std::as_const(record));
+                                return stream_detail::read_record_bytes_impl(
+                                    in, std::invoke(access, record), size, c, ctx);
+                            },
+                            [access, extent](auto& out, const auto& record, const auto& c, auto&,
+                                             CCallStackDebugContext& ctx) -> Status {
+                                const auto size = std::invoke(extent, record);
+                                return stream_detail::write_record_bytes_impl(
+                                    out, std::invoke(access, record), size, c, ctx);
+                            }});
         return *this;
     }
     /// Bind a string using a self-delimiting, context-independent string codec.
     template <class Access>
     [[nodiscard]] Status tryString(std::string name, Access access,
-                                std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+                                   std::shared_ptr<const CStreamStringCodec> codec_ptr) {
         const auto codec_result = tryRecordString<Value<Access>>(std::move(codec_ptr));
         if (codec_result.encounteredError())
             return Status::propagateFailure(codec_result);
@@ -680,8 +708,7 @@ public:
     template <class Access>
     CStreamRecordLayout& string(std::string name, Access access,
                                 std::shared_ptr<const CStreamStringCodec> codec_ptr) {
-        (void)detail::legacy_result_value(
-            tryString(std::move(name), access, std::move(codec_ptr)));
+        (void)detail::legacy_result_value(tryString(std::move(name), access, std::move(codec_ptr)));
         return *this;
     }
 #endif
@@ -691,33 +718,37 @@ public:
                                     CStreamRecordValue<T> element) {
         requireAccess<Access>();
         static_assert(std::same_as<std::invoke_result_t<const Count&, const Record&>, std::size_t>);
-        m_fields.push_back(
-            {std::move(name),
-             [access, count, element](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
-                 const auto size = std::invoke(count, std::as_const(record));
-                 return stream_detail::read_record_sequence_impl(in, std::invoke(access, record), size, element, c, ctx);
-             },
-             [access, count, element](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
-                 const auto size = std::invoke(count, record);
-                 return stream_detail::write_record_sequence_impl(out, std::invoke(access, record), size, element, c, ctx);
-             }});
+        m_fields.push_back({std::move(name),
+                            [access, count, element](auto& in, auto& record, const auto& c, auto&,
+                                                     CCallStackDebugContext& ctx) -> Status {
+                                const auto size = std::invoke(count, std::as_const(record));
+                                return stream_detail::read_record_sequence_impl(
+                                    in, std::invoke(access, record), size, element, c, ctx);
+                            },
+                            [access, count, element](auto& out, const auto& record, const auto& c,
+                                                     auto&, CCallStackDebugContext& ctx) -> Status {
+                                const auto size = std::invoke(count, record);
+                                return stream_detail::write_record_sequence_impl(
+                                    out, std::invoke(access, record), size, element, c, ctx);
+                            }});
         return *this;
     }
     /// Convenience composition: a dependent sequence of optional nested records.
     /// The supplied nested builder is snapshotted when this field is added.
     template <class Access, class Count, class Item>
-    [[nodiscard]] Status tryNullableRecords(std::string name, Access access, Count count,
-                                         std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
-                                         std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
+    [[nodiscard]] Status
+    tryNullableRecords(std::string name, Access access, Count count,
+                       std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
+                       std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
         CCallStackDebugContext context;
         if (!item_ptr)
-            LO6RS_FAIL(context, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing nested record"));
+            LO6RS_FAIL(context,
+                       CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing nested record"));
         const auto codec_result = tryRecordBoolean(std::move(presence_ptr));
         if (codec_result.encounteredError())
             return Status::propagateFailure(codec_result);
-        collection(
-            std::move(name), access, count,
-            record_optional(item_ptr->asValue(), codec_result.value()));
+        collection(std::move(name), access, count,
+                   record_optional(item_ptr->asValue(), codec_result.value()));
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -726,20 +757,22 @@ public:
     CStreamRecordLayout& nullableRecords(std::string name, Access access, Count count,
                                          std::shared_ptr<const CStreamRecordLayout<Item>> item_ptr,
                                          std::shared_ptr<const CStreamBooleanCodec> presence_ptr) {
-        (void)detail::legacy_result_value(
-            tryNullableRecords(std::move(name), access, count, std::move(item_ptr), std::move(presence_ptr)));
+        (void)detail::legacy_result_value(tryNullableRecords(
+            std::move(name), access, count, std::move(item_ptr), std::move(presence_ptr)));
         return *this;
     }
 #endif
     /// Validate a record at an explicit point in the layout, without consuming bytes.
     template <class Predicate> CStreamRecordLayout& check(std::string name, Predicate predicate) {
         m_fields.push_back({std::move(name),
-                            [predicate](auto&, auto& record, const auto&, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [predicate](auto&, auto& record, const auto&, auto&,
+                                        CCallStackDebugContext& ctx) -> Status {
                                 if (!std::invoke(predicate, std::as_const(record)))
                                     LO6RS_FAIL(ctx, CError("record constraint failed"));
                                 return std::monostate{};
                             },
-                            [predicate](auto&, const auto& record, const auto&, auto&, CCallStackDebugContext& ctx) -> Status {
+                            [predicate](auto&, const auto& record, const auto&, auto&,
+                                        CCallStackDebugContext& ctx) -> Status {
                                 if (!std::invoke(predicate, record))
                                     LO6RS_FAIL(ctx, CError("record constraint failed"));
                                 return std::monostate{};

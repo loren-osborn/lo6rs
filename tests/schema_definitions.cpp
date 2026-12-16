@@ -65,9 +65,10 @@ void native_layout_envelope() {
     const CSchemaNativeBase duplicate[] = {trusted, trusted};
     check(tryValidateSchemaInstallation(empty, options, duplicate).encounteredError(),
           "duplicate native bridge");
-    check(tryValidateSchemaInstallation(empty, environment(CompatibilityMode::STRICT),
-                                       {&trusted, 1}).encounteredError(),
-          "strict context cannot install schema");
+    check(
+        tryValidateSchemaInstallation(empty, environment(CompatibilityMode::STRICT), {&trusted, 1})
+            .encounteredError(),
+        "strict context cannot install schema");
     CSchemaDocument ancestry;
     auto& parent = ancestry.m_classes.emplace_back();
     parent.m_programmatic = "Sprint42Parent";
@@ -1457,7 +1458,8 @@ void type_codecs() {
         check(checked.hasValue(), "checked standard schema capture");
         auto rebuilt = codecs.tryRebuild(checked.value());
         check(rebuilt.hasValue() && type_ptr->equals(*rebuilt.value()) &&
-              rebuilt.value()->equals(*type_ptr), "checked standard schema rebuild");
+                  rebuilt.value()->equals(*type_ptr),
+              "checked standard schema rebuild");
     }
     auto malformed = codecs.capture(*integer_type<std::int8_t>());
     malformed.m_arguments[0] = std::uint64_t{255}; // Not the canonical signed representation of -1.
@@ -1484,9 +1486,12 @@ void type_codecs() {
     auto rebuild = [](const SchemaArguments&, CCallStackDebugContext&) -> CResult<TypedType<int>> {
         return integer_type<int>();
     };
-    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).hasValue(), "checked codec registration");
-    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).encounteredError(), "checked duplicate codec");
-    check(codecs.tryAddType<int>("", capture, rebuild).encounteredError(), "checked empty codec id");
+    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).hasValue(),
+          "checked codec registration");
+    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).encounteredError(),
+          "checked duplicate codec");
+    check(codecs.tryAddType<int>("", capture, rebuild).encounteredError(),
+          "checked empty codec id");
     missing.m_kind = "checked.custom";
     check(codecs.tryRebuild(missing).hasValue(), "checked custom reconstruction");
     auto source = environment();
@@ -1507,13 +1512,16 @@ void type_codecs() {
           "checked invalid property name");
     check(source.knowledge().m_pAssetContext->classes().empty(), "checked failed batch published");
     doc.m_classes.front().m_properties.front().m_programmatic = "extra";
-    check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).hasValue(), "checked schema install");
+    check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).hasValue(),
+          "checked schema install");
     check(source.knowledge().m_pAssetContext->classes().size() == 1, "checked batch missing class");
     auto recovered = tryCaptureRuntimeSchema(*source.knowledge().m_pAssetContext, codecs);
-    check(recovered.hasValue() && recovered.value().m_classes.size() == 1, "checked schema capture");
+    check(recovered.hasValue() && recovered.value().m_classes.size() == 1,
+          "checked schema capture");
     check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).encounteredError(),
           "checked duplicate schema install");
-    check(source.knowledge().m_pAssetContext->classes().size() == 1, "checked duplicate changed inventory");
+    check(source.knowledge().m_pAssetContext->classes().size() == 1,
+          "checked duplicate changed inventory");
 
     CSchemaRegistry ambiguous;
     ambiguous.addType<int>(

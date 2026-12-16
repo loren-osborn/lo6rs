@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/record_value.hpp:77`](../../include/lo6rs/stream/record_value.hpp#L77)
+Source: [`include/lo6rs/stream/record_value.hpp:76`](../../include/lo6rs/stream/record_value.hpp#L76)
 
 ```cpp
 template <class T>
@@ -26,7 +26,7 @@ Callbacks borrow private staging storage and context only for the call. Native r
 using lo6rs::serialization::CStreamRecordValue< T >::Value = T
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:79`](../../include/lo6rs/stream/record_value.hpp#L79)
+Source: [`include/lo6rs/stream/record_value.hpp:78`](../../include/lo6rs/stream/record_value.hpp#L78)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a2e63a3036c0e768e28db03c2f8813940"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/stream/record_value.hpp:79`](../../include/lo6rs/stream/
 using lo6rs::serialization::CStreamRecordValue< T >::Status = stream_detail::RecordStatus
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:80`](../../include/lo6rs/stream/record_value.hpp#L80)
+Source: [`include/lo6rs/stream/record_value.hpp:79`](../../include/lo6rs/stream/record_value.hpp#L79)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1ad07d6091c96a0bfdfcfa4042109abec7"></a>
 
@@ -47,7 +47,7 @@ using lo6rs::serialization::CStreamRecordValue< T >::Reader = std::function<Stat
                                        CCallStackDebugContext&)>
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:81`](../../include/lo6rs/stream/record_value.hpp#L81)
+Source: [`include/lo6rs/stream/record_value.hpp:80`](../../include/lo6rs/stream/record_value.hpp#L80)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a5a5498b91560ad0e10dc9277a92c68e9"></a>
 
@@ -58,7 +58,7 @@ using lo6rs::serialization::CStreamRecordValue< T >::Writer = std::function<Stat
                                        CCallStackDebugContext&)>
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:83`](../../include/lo6rs/stream/record_value.hpp#L83)
+Source: [`include/lo6rs/stream/record_value.hpp:82`](../../include/lo6rs/stream/record_value.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1adaec2e5948440d64142ae4f9e4b8fe28"></a>
 
@@ -68,19 +68,20 @@ Source: [`include/lo6rs/stream/record_value.hpp:83`](../../include/lo6rs/stream/
 using lo6rs::serialization::CStreamRecordValue< T >::LegacyReader = std::function<void(stream_detail::CRecordInput&, T&, const CContext&)>
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:100`](../../include/lo6rs/stream/record_value.hpp#L100)
+Source: [`include/lo6rs/stream/record_value.hpp:98`](../../include/lo6rs/stream/record_value.hpp#L98)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
-<a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a34bfaf18e3a1bd7e0bdcdc0fbd58a3b2"></a>
+<a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a5f72d784296a881b46ca01ea7a2b3502"></a>
 
 ### LegacyWriter
 
 ```cpp
-using lo6rs::serialization::CStreamRecordValue< T >::LegacyWriter = std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)>
+using lo6rs::serialization::CStreamRecordValue< T >::LegacyWriter =
+std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)>
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:102`](../../include/lo6rs/stream/record_value.hpp#L102)
+Source: [`include/lo6rs/stream/record_value.hpp:100`](../../include/lo6rs/stream/record_value.hpp#L100)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -94,7 +95,7 @@ lo6rs::serialization::CStreamRecordValue< T >::CStreamRecordValue(R read, W writ
 requires std::constructible_from<Reader, R> && std::constructible_from<Writer, W>
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:94`](../../include/lo6rs/stream/record_value.hpp#L94)
+Source: [`include/lo6rs/stream/record_value.hpp:93`](../../include/lo6rs/stream/record_value.hpp#L93)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1a3c360ac994bb72b4c4e4dd1a458bf82b"></a>
 
@@ -104,7 +105,7 @@ Source: [`include/lo6rs/stream/record_value.hpp:94`](../../include/lo6rs/stream/
 lo6rs::serialization::CStreamRecordValue< T >::CStreamRecordValue(LegacyReader read, LegacyWriter write, std::optional< CBinaryTypeLayout > description={})
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:104`](../../include/lo6rs/stream/record_value.hpp#L104)
+Source: [`include/lo6rs/stream/record_value.hpp:103`](../../include/lo6rs/stream/record_value.hpp#L103)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -116,7 +117,7 @@ Source: [`include/lo6rs/stream/record_value.hpp:104`](../../include/lo6rs/stream
 const std::optional< CBinaryTypeLayout > & lo6rs::serialization::CStreamRecordValue< T >::binaryDescription() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:125`](../../include/lo6rs/stream/record_value.hpp#L125)
+Source: [`include/lo6rs/stream/record_value.hpp:124`](../../include/lo6rs/stream/record_value.hpp#L124)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1ab4121fb3a15249314e5ee1c8ed726508"></a>
 
@@ -126,7 +127,7 @@ Source: [`include/lo6rs/stream/record_value.hpp:125`](../../include/lo6rs/stream
 Status lo6rs::serialization::CStreamRecordValue< T >::readImpl(stream_detail::CRecordInput &in, T &value, const CContext &c, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:128`](../../include/lo6rs/stream/record_value.hpp#L128)
+Source: [`include/lo6rs/stream/record_value.hpp:127`](../../include/lo6rs/stream/record_value.hpp#L127)
 
 <a name="classlo6rs_1_1serialization_1_1_c_stream_record_value_1ab4acd8dd5479cdac20eebb40918b1945"></a>
 
@@ -146,7 +147,7 @@ Source: [`include/lo6rs/stream/record_value.hpp:139`](../../include/lo6rs/stream
 void lo6rs::serialization::CStreamRecordValue< T >::read(stream_detail::CRecordInput &in, T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:152`](../../include/lo6rs/stream/record_value.hpp#L152)
+Source: [`include/lo6rs/stream/record_value.hpp:153`](../../include/lo6rs/stream/record_value.hpp#L153)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -158,6 +159,6 @@ Source: [`include/lo6rs/stream/record_value.hpp:152`](../../include/lo6rs/stream
 void lo6rs::serialization::CStreamRecordValue< T >::write(stream_detail::CRecordOutput &out, const T &value, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/stream/record_value.hpp:157`](../../include/lo6rs/stream/record_value.hpp#L157)
+Source: [`include/lo6rs/stream/record_value.hpp:158`](../../include/lo6rs/stream/record_value.hpp#L158)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

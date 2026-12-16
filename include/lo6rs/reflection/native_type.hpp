@@ -179,6 +179,7 @@ public:
                 return std::nullopt;
         return static_cast<double>(native);
     }
+
 private:
     template <bool Legacy>
     CResult<T> fallbackFromDouble(double value) const
@@ -189,18 +190,21 @@ private:
             if (!std::isfinite(value) || std::trunc(value) != value ||
                 value < static_cast<double>(std::numeric_limits<T>::lowest()) ||
                 value > static_cast<double>(std::numeric_limits<T>::max()))
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid fallback integer double"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                       "invalid fallback integer double"));
         } else if constexpr (std::same_as<T, float>) {
             if (std::isnan(value) ||
                 (std::isfinite(value) &&
                  (value < -static_cast<double>(std::numeric_limits<T>::max()) ||
                   value > static_cast<double>(std::numeric_limits<T>::max()))))
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "invalid fallback float double"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                       "invalid fallback float double"));
         }
         const auto native = static_cast<T>(value);
         if constexpr (!std::same_as<T, double>)
             if (static_cast<double>(native) != value)
-                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "inexact fallback double conversion"));
+                LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION,
+                                       "inexact fallback double conversion"));
         if constexpr (Legacy) {
             // A custom descriptor may implement only the original validator.
             this->validate(&native);
@@ -231,6 +235,7 @@ public:
     {
         return static_cast<std::uint64_t>(memory::any_cast<T>(value));
     }
+
 private:
     template <bool Legacy>
     CResult<T> fallbackFromWord(std::uint64_t bits) const
@@ -241,7 +246,8 @@ private:
         // its canonical re-encoding rejects truncated and noncanonical bits.
         const auto native = static_cast<T>(bits);
         if (static_cast<std::uint64_t>(native) != bits)
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "noncanonical fallback word"));
+            LO6RS_FAIL(ctx,
+                       CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "noncanonical fallback word"));
         if constexpr (Legacy) {
             // A custom descriptor may implement only the original validator.
             this->validate(&native);
@@ -848,7 +854,8 @@ template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
 }
 #endif
 template <class D, class... A> auto make_type(A&&... args) {
-    return detail::intern_type<typename D::Native>(memory::make_shared<D>(std::forward<A>(args)...));
+    return detail::intern_type<typename D::Native>(
+        memory::make_shared<D>(std::forward<A>(args)...));
 }
 template <class T> TypedType<T> value_type() {
     return make_type<CNativeType<T>>();

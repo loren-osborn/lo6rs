@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/native_type.hpp:668`](../../include/lo6rs/reflection/native_type.hpp#L668)
+Source: [`include/lo6rs/reflection/native_type.hpp:674`](../../include/lo6rs/reflection/native_type.hpp#L674)
 
 ```cpp
 template <class T>
@@ -30,7 +30,7 @@ Finality makes its fast paths and exact identity safe without compiler RTTI. Cus
 using lo6rs::CNativeType< T >::Lo6rsNativeCastSelf = CNativeType
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/reflection/native_type.hpp#L670)
+Source: [`include/lo6rs/reflection/native_type.hpp:676`](../../include/lo6rs/reflection/native_type.hpp#L676)
 
 <a name="classlo6rs_1_1_c_native_type_1a4947f308a247620adabd1d332e78a2d2"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/ref
 const void * lo6rs::CNativeType< T >::nativeAddress(::lo6rs::detail::CNativeClassId type) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/reflection/native_type.hpp#L670)
+Source: [`include/lo6rs/reflection/native_type.hpp:676`](../../include/lo6rs/reflection/native_type.hpp#L676)
 
 <a name="classlo6rs_1_1_c_native_type_1a159bb4adf451f2366b0aee054407d9ff"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/ref
 ::lo6rs::detail::CNativeClassId lo6rs::CNativeType< T >::nativeExactClass() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/reflection/native_type.hpp#L670)
+Source: [`include/lo6rs/reflection/native_type.hpp:676`](../../include/lo6rs/reflection/native_type.hpp#L676)
 
 <a name="classlo6rs_1_1_c_native_type_1a1b070bc562e6a5acf85ffefa78b09868"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:670`](../../include/lo6rs/ref
 bool lo6rs::CNativeType< T >::supportsResultValueOperations() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:671`](../../include/lo6rs/reflection/native_type.hpp#L671)
+Source: [`include/lo6rs/reflection/native_type.hpp:677`](../../include/lo6rs/reflection/native_type.hpp#L677)
 
 <a name="classlo6rs_1_1_c_native_type_1a50c7f33349d002bc450b61f85975709f"></a>
 
@@ -70,7 +70,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:671`](../../include/lo6rs/ref
 bool lo6rs::CNativeType< T >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:674`](../../include/lo6rs/reflection/native_type.hpp#L674)
+Source: [`include/lo6rs/reflection/native_type.hpp:680`](../../include/lo6rs/reflection/native_type.hpp#L680)
 
 <a name="classlo6rs_1_1_c_native_type_1a39a2846b50c31bcb7cd68ef5896d5a84"></a>
 
@@ -80,7 +80,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:674`](../../include/lo6rs/ref
 CResult< memory::any > lo6rs::CNativeType< T >::defaultValueImpl(CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:677`](../../include/lo6rs/reflection/native_type.hpp#L677)
+Source: [`include/lo6rs/reflection/native_type.hpp:683`](../../include/lo6rs/reflection/native_type.hpp#L683)
 
 <a name="classlo6rs_1_1_c_native_type_1a38f2f616e13d5f2607b5673bf2f7c495"></a>
 
@@ -90,7 +90,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:677`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::constructDefaultOwnedValue(void *ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:688`](../../include/lo6rs/reflection/native_type.hpp#L688)
+Source: [`include/lo6rs/reflection/native_type.hpp:694`](../../include/lo6rs/reflection/native_type.hpp#L694)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -102,7 +102,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:688`](../../include/lo6rs/ref
 void lo6rs::CNativeType< T >::copyConstructOwnedValue(void *destination_ptr, const void *source_ptr) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:702`](../../include/lo6rs/reflection/native_type.hpp#L702)
+Source: [`include/lo6rs/reflection/native_type.hpp:708`](../../include/lo6rs/reflection/native_type.hpp#L708)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -114,7 +114,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:702`](../../include/lo6rs/ref
 CType::OperationResult lo6rs::CNativeType< T >::restoreNativeValueImpl(void *destination_ptr, const void *source_ptr, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:713`](../../include/lo6rs/reflection/native_type.hpp#L713)
+Source: [`include/lo6rs/reflection/native_type.hpp:719`](../../include/lo6rs/reflection/native_type.hpp#L719)
 
 <a name="classlo6rs_1_1_c_native_type_1a0a273460e9b90b4eb0faa562c1865f60"></a>
 
@@ -124,7 +124,7 @@ Source: [`include/lo6rs/reflection/native_type.hpp:713`](../../include/lo6rs/ref
 CType::OperationResult lo6rs::CNativeType< T >::assignNativeValueImpl(void *destination_ptr, const void *source_ptr, CCallStackDebugContext &ctx) const override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:732`](../../include/lo6rs/reflection/native_type.hpp#L732)
+Source: [`include/lo6rs/reflection/native_type.hpp:738`](../../include/lo6rs/reflection/native_type.hpp#L738)
 
 <a name="classlo6rs_1_1_c_native_type_1af04cd94e24bcb2d2d8611d8bc7d5799a"></a>
 
@@ -134,4 +134,4 @@ Source: [`include/lo6rs/reflection/native_type.hpp:732`](../../include/lo6rs/ref
 bool lo6rs::CNativeType< T >::supportsDirectNativeAssignment() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:742`](../../include/lo6rs/reflection/native_type.hpp#L742)
+Source: [`include/lo6rs/reflection/native_type.hpp:748`](../../include/lo6rs/reflection/native_type.hpp#L748)

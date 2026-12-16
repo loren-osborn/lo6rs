@@ -31,7 +31,7 @@ inline bool rangeLess(const CReconciliationRange& a, const CReconciliationRange&
     return b.m_lower && (!a.m_lower || less(*a.m_lower, *b.m_lower));
 }
 inline CResult<std::monostate> validateRangeOrder(const CReconciliationRange& range,
-                               const CReconciliationRange* previous_ptr) {
+                                                  const CReconciliationRange* previous_ptr) {
     CCallStackDebugContext ctx;
     if ((range.m_lower && range.m_upper && !less(*range.m_lower, *range.m_upper)) ||
         (previous_ptr && (!previous_ptr->m_upper || !range.m_lower ||
@@ -131,8 +131,8 @@ public:
     /// @exceptionsonly
     CWireReconciliationContract(std::string scope, std::shared_ptr<const CStreamDigest> digest_ptr,
                                 CReconciliationLimits limits = {}, SnapshotValidator validator = {})
-        : CWireReconciliationContract(detail::legacy_result_value(tryCreate(
-              std::move(scope), std::move(digest_ptr), limits, std::move(validator)))) {}
+        : CWireReconciliationContract(detail::legacy_result_value(
+              tryCreate(std::move(scope), std::move(digest_ptr), limits, std::move(validator)))) {}
 #endif
     std::string_view scope() const noexcept {
         return m_scope;
@@ -184,7 +184,7 @@ public:
     }
 #endif
     CResult<std::monostate> tryRequireSame(const CWireDictionaryToken& expected,
-                     const CWireDictionaryToken& supplied) const {
+                                           const CWireDictionaryToken& supplied) const {
         CCallStackDebugContext ctx;
         if (auto status = tryValidate(supplied); status.encounteredError())
             return status;
@@ -211,7 +211,9 @@ public:
             return status;
         const CReconciliationRange* previous_ptr = nullptr;
         for (const auto& query : batch.m_queries) {
-            if (auto status = reconciliation_detail::validateRangeOrder(query.m_range, previous_ptr); status.encounteredError())
+            if (auto status =
+                    reconciliation_detail::validateRangeOrder(query.m_range, previous_ptr);
+                status.encounteredError())
                 return status;
             previous_ptr = &query.m_range;
             if (query.m_pivots.size() >= m_limits.m_fanout)
@@ -290,7 +292,8 @@ public:
             return status;
         const CReconciliationRange* previous_ptr = nullptr;
         for (const auto& range : patch.m_removals) {
-            if (auto status = reconciliation_detail::validateRangeOrder(range, previous_ptr); status.encounteredError())
+            if (auto status = reconciliation_detail::validateRangeOrder(range, previous_ptr);
+                status.encounteredError())
                 return status;
             previous_ptr = &range;
             if (auto status = budget.range(range); status.encounteredError())
@@ -332,7 +335,8 @@ class CWireReconciliationAuthority {
 
     CWireReconciliationAuthority(CWireReconciliationContract contract,
                                  CReconciliationSnapshot snapshot, CWireDictionaryToken token)
-        : m_contract(std::move(contract)), m_snapshot(std::move(snapshot)), m_token(std::move(token)) {}
+        : m_contract(std::move(contract)), m_snapshot(std::move(snapshot)),
+          m_token(std::move(token)) {}
 
 public:
     static CResult<std::unique_ptr<CWireReconciliationAuthority>>
@@ -397,7 +401,8 @@ public:
         CCallStackDebugContext ctx;
         if (m_state != State::WAIT_REPLY)
             LO6RS_FAIL(ctx, CError("reconciliation reply out of order"));
-        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token); status.encounteredError())
+        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token);
+            status.encounteredError())
             return Result::propagateFailure(status);
         if (reply.m_decision == WireDictionaryDecision::MATCH) {
             m_state = State::READY;
@@ -452,7 +457,8 @@ public:
         if (m_state != State::WAIT_BATCH || reply.m_sequence != m_sequence ||
             reply.m_answers.size() != m_sent.size())
             LO6RS_FAIL(ctx, CError("reconciliation answer out of order"));
-        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token); status.encounteredError())
+        if (auto status = m_contract.tryRequireSame(m_token, reply.m_token);
+            status.encounteredError())
             return Result::propagateFailure(status);
         if (auto status = m_contract.tryValidate(reply); status.encounteredError())
             return Result::propagateFailure(status);
@@ -490,7 +496,9 @@ public:
             return reconciliation_detail::less(a.m_key, b.m_key);
         });
         // Bound staged data before changing state, including cumulative patch bytes.
-        if (auto status = m_contract.tryValidate(CWireReconciliationPatch{m_token, m_sequence, removals, updates}); status.encounteredError())
+        if (auto status = m_contract.tryValidate(
+                CWireReconciliationPatch{m_token, m_sequence, removals, updates});
+            status.encounteredError())
             return Result::propagateFailure(status);
         m_pending = std::move(pending);
         m_removals = std::move(removals);
@@ -552,7 +560,7 @@ class CWireReconciliationReceiver {
     std::size_t m_sequence = 0, m_queries = 0;
 
     CWireReconciliationReceiver(std::in_place_t, CWireReconciliationContract contract,
-                                 CReconciliationSnapshot snapshot)
+                                CReconciliationSnapshot snapshot)
         : m_contract(std::move(contract)), m_snapshot(std::move(snapshot)) {}
 
 public:
@@ -563,7 +571,8 @@ public:
         if (snapshot.encounteredError())
             return Result::propagateFailure(snapshot);
         return std::unique_ptr<CWireReconciliationReceiver>(new CWireReconciliationReceiver(
-            std::in_place, std::move(contract), ::lo6rs::detail::take_fresh_success(std::move(snapshot))));
+            std::in_place, std::move(contract),
+            ::lo6rs::detail::take_fresh_success(std::move(snapshot))));
     }
 #if LO6RS_HAS_EXCEPTIONS
     /// @exceptionsonly
@@ -622,7 +631,8 @@ public:
             batch.m_sequence != m_sequence + 1 ||
             batch.m_queries.size() > limits.m_maxQueries - m_queries)
             LO6RS_FAIL(ctx, CError("reconciliation batch out of order or over budget"));
-        if (auto status = m_contract.tryRequireSame(*m_token, batch.m_token); status.encounteredError())
+        if (auto status = m_contract.tryRequireSame(*m_token, batch.m_token);
+            status.encounteredError())
             return Result::propagateFailure(status);
         if (auto status = m_contract.tryValidate(batch); status.encounteredError())
             return Result::propagateFailure(status);
@@ -650,7 +660,8 @@ public:
         CCallStackDebugContext ctx;
         if (m_state != State::REFINE || !m_sequence || patch.m_sequence != m_sequence)
             LO6RS_FAIL(ctx, CError("reconciliation patch out of order"));
-        if (auto status = m_contract.tryRequireSame(*m_token, patch.m_token); status.encounteredError())
+        if (auto status = m_contract.tryRequireSame(*m_token, patch.m_token);
+            status.encounteredError())
             return Result::propagateFailure(status);
         if (auto status = m_contract.tryValidate(patch); status.encounteredError())
             return Result::propagateFailure(status);

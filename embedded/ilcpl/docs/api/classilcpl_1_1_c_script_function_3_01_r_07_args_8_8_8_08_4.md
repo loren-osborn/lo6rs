@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/callables.hpp:382`](../../include/ilcpl/callables.hpp#L382)
+Source: [`include/ilcpl/callables.hpp:381`](../../include/ilcpl/callables.hpp#L381)
 
 ```cpp
 template <class R, class... Args>
@@ -24,7 +24,7 @@ class ilcpl::CScriptFunction< R(Args...)>
 static CScriptFunction ilcpl::CScriptFunction< R(Args...)>::bind(CTypeCatalog &types, CCallableHandle callable, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:390`](../../include/ilcpl/callables.hpp#L390)
+Source: [`include/ilcpl/callables.hpp:389`](../../include/ilcpl/callables.hpp#L389)
 
 <a name="classilcpl_1_1_c_script_function_3_01_r_07_args_8_8_8_08_4_1a5ec5db107f3ad5dc772778f56e10d7f3"></a>
 
@@ -34,7 +34,7 @@ Source: [`include/ilcpl/callables.hpp:390`](../../include/ilcpl/callables.hpp#L3
 static CScriptFunction ilcpl::CScriptFunction< R(Args...)>::bindNamed(CTypeCatalog &types, const CCallableDirectory &directory, std::string_view name, CConversionPolicy policy={}, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:397`](../../include/ilcpl/callables.hpp#L397)
+Source: [`include/ilcpl/callables.hpp:396`](../../include/ilcpl/callables.hpp#L396)
 
 The directory must outlive this wrapper. Names are resolved on every call.
 
@@ -46,7 +46,7 @@ The directory must outlive this wrapper. Names are resolved on every call.
 const CFunctionSignature & ilcpl::CScriptFunction< R(Args...)>::signature() const noexcept
 ```
 
-Source: [`include/ilcpl/callables.hpp:403`](../../include/ilcpl/callables.hpp#L403)
+Source: [`include/ilcpl/callables.hpp:402`](../../include/ilcpl/callables.hpp#L402)
 
 <a name="classilcpl_1_1_c_script_function_3_01_r_07_args_8_8_8_08_4_1aff606097c42fcf84621ad0e9ec150d13"></a>
 
@@ -56,4 +56,4 @@ Source: [`include/ilcpl/callables.hpp:403`](../../include/ilcpl/callables.hpp#L4
 CNativeCallResult< R > ilcpl::CScriptFunction< R(Args...)>::invoke(Args... arguments) const
 ```
 
-Source: [`include/ilcpl/callables.hpp:406`](../../include/ilcpl/callables.hpp#L406)
+Source: [`include/ilcpl/callables.hpp:405`](../../include/ilcpl/callables.hpp#L405)

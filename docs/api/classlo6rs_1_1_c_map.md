@@ -210,7 +210,7 @@ Source: [`include/lo6rs/maps/map.hpp:135`](../../include/lo6rs/maps/map.hpp#L135
 Status lo6rs::CMap< K, V >::trySet(const K &key, const V &value)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:142`](../../include/lo6rs/maps/map.hpp#L142)
+Source: [`include/lo6rs/maps/map.hpp:143`](../../include/lo6rs/maps/map.hpp#L143)
 
 <a name="classlo6rs_1_1_c_map_1a46767ec21b98e3184e45404695c56368"></a>
 
@@ -220,7 +220,7 @@ Source: [`include/lo6rs/maps/map.hpp:142`](../../include/lo6rs/maps/map.hpp#L142
 Status lo6rs::CMap< K, V >::tryErase(const K &key)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:145`](../../include/lo6rs/maps/map.hpp#L145)
+Source: [`include/lo6rs/maps/map.hpp:146`](../../include/lo6rs/maps/map.hpp#L146)
 
 <a name="classlo6rs_1_1_c_map_1a6d177921ed7178d00a6b14bc7f413e81"></a>
 
@@ -230,7 +230,7 @@ Source: [`include/lo6rs/maps/map.hpp:145`](../../include/lo6rs/maps/map.hpp#L145
 Status lo6rs::CMap< K, V >::tryRename(const K &old_key, const K &new_key)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:148`](../../include/lo6rs/maps/map.hpp#L148)
+Source: [`include/lo6rs/maps/map.hpp:149`](../../include/lo6rs/maps/map.hpp#L149)
 
 <a name="classlo6rs_1_1_c_map_1abf251801de93866eb88f96a48bbf681d"></a>
 
@@ -240,7 +240,7 @@ Source: [`include/lo6rs/maps/map.hpp:148`](../../include/lo6rs/maps/map.hpp#L148
 void lo6rs::CMap< K, V >::set(const K &key, const V &value)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:151`](../../include/lo6rs/maps/map.hpp#L151)
+Source: [`include/lo6rs/maps/map.hpp:152`](../../include/lo6rs/maps/map.hpp#L152)
 
 <a name="classlo6rs_1_1_c_map_1a91b4591a2e9b7c6fefdf72d87206ee66"></a>
 
@@ -250,7 +250,7 @@ Source: [`include/lo6rs/maps/map.hpp:151`](../../include/lo6rs/maps/map.hpp#L151
 void lo6rs::CMap< K, V >::erase(const K &key)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:155`](../../include/lo6rs/maps/map.hpp#L155)
+Source: [`include/lo6rs/maps/map.hpp:156`](../../include/lo6rs/maps/map.hpp#L156)
 
 <a name="classlo6rs_1_1_c_map_1a27b4fd08568c208ac3cadfcfb0fc9223"></a>
 
@@ -260,7 +260,7 @@ Source: [`include/lo6rs/maps/map.hpp:155`](../../include/lo6rs/maps/map.hpp#L155
 void lo6rs::CMap< K, V >::rename(const K &old_key, const K &new_key)
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:158`](../../include/lo6rs/maps/map.hpp#L158)
+Source: [`include/lo6rs/maps/map.hpp:159`](../../include/lo6rs/maps/map.hpp#L159)
 
 <a name="classlo6rs_1_1_c_map_1a4d0424f8a0115b58d1ab54282c7ea1c1"></a>
 
@@ -270,7 +270,7 @@ Source: [`include/lo6rs/maps/map.hpp:158`](../../include/lo6rs/maps/map.hpp#L158
 void lo6rs::CMap< K, V >::setUntyped(const memory::any &key, const memory::any &value) override
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:162`](../../include/lo6rs/maps/map.hpp#L162)
+Source: [`include/lo6rs/maps/map.hpp:163`](../../include/lo6rs/maps/map.hpp#L163)
 
 <a name="classlo6rs_1_1_c_map_1a127c7b2e3b2191b3102a033a4733f9cd"></a>
 
@@ -280,7 +280,7 @@ Source: [`include/lo6rs/maps/map.hpp:162`](../../include/lo6rs/maps/map.hpp#L162
 void lo6rs::CMap< K, V >::eraseUntyped(const memory::any &key) override
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:165`](../../include/lo6rs/maps/map.hpp#L165)
+Source: [`include/lo6rs/maps/map.hpp:166`](../../include/lo6rs/maps/map.hpp#L166)
 
 <a name="classlo6rs_1_1_c_map_1a578dd7a50bbea7538d22a15f7341ac45"></a>
 
@@ -290,4 +290,4 @@ Source: [`include/lo6rs/maps/map.hpp:165`](../../include/lo6rs/maps/map.hpp#L165
 void lo6rs::CMap< K, V >::renameUntyped(const memory::any &old_key, const memory::any &new_key) override
 ```
 
-Source: [`include/lo6rs/maps/map.hpp:168`](../../include/lo6rs/maps/map.hpp#L168)
+Source: [`include/lo6rs/maps/map.hpp:169`](../../include/lo6rs/maps/map.hpp#L169)

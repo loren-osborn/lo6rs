@@ -301,8 +301,9 @@ inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const CFormat&
                          });
     return bag;
 }
-inline CResult<std::monostate> check_dynamic_schema_impl(
-    const CClassInfo& cls, const memory::Vector<CBoundField>& fields, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> check_dynamic_schema_impl(const CClassInfo& cls,
+                                                         const memory::Vector<CBoundField>& fields,
+                                                         CCallStackDebugContext& ctx) {
     if (dynamic_property_schema()) {
         for (const auto& field : fields)
             if (field.m_name == DYNAMIC_SECTION_NAME)

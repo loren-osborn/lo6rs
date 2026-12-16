@@ -200,8 +200,8 @@ int main() {
     const auto borrowed = reference->tryInvoke(value);
     ILCPL_TEST_CHECK(borrowed.hasValue() && &borrowed.value().get() == &value);
     ILCPL_TEST_CHECK(nothing->tryInvoke(value).hasValue() && value == 12);
-    auto owned = CAdaptedCallable<std::unique_ptr<int>()>::bind(
-        [] { return std::make_unique<int>(42); });
+    auto owned =
+        CAdaptedCallable<std::unique_ptr<int>()>::bind([] { return std::make_unique<int>(42); });
     const auto owner = owned->tryInvoke();
     ILCPL_TEST_CHECK(owner.hasValue() && *owner.value() == 42);
     static_assert(!std::is_copy_assignable_v<CValueOrError<int>>);
@@ -212,21 +212,26 @@ int main() {
     ILCPL_TEST_CHECK(returned.hasValue() && returned.value() &&
                      convert<int>(*returned.value()).m_value == 9);
     auto rejected = make_callable([](auto, auto*) {
-        return CInvocationResult{{}, InvocationError::ARGUMENT_CONVERSION, 2,
-                                 ConversionError::INCOMPATIBLE, std::pmr::string("bad input")};
+        return CInvocationResult{{},
+                                 InvocationError::ARGUMENT_CONVERSION,
+                                 2,
+                                 ConversionError::INCOMPATIBLE,
+                                 std::pmr::string("bad input")};
     });
     const auto rejected_result = try_invoke_callable(rejected, {});
     const auto* diagnostic = rejected_result.getError();
     ILCPL_TEST_CHECK(diagnostic && diagnostic->argumentIndex() == 2 &&
                      diagnostic->conversionError() == ConversionError::INCOMPATIBLE &&
                      diagnostic->message() == "bad input");
-    const auto empty_result = try_invoke_callable(make_callable(
-        [](auto, auto*) { return CInvocationResult{}; }), {});
+    const auto empty_result =
+        try_invoke_callable(make_callable([](auto, auto*) { return CInvocationResult{}; }), {});
     ILCPL_TEST_CHECK(empty_result.hasValue() && !empty_result.value());
-    const auto null_result = try_invoke_callable(make_callable([](auto, auto*) {
-        return CInvocationResult{BoundaryValue{CNull{}}, InvocationError::NONE, {},
-                                 ConversionError::NONE};
-    }), {});
+    const auto null_result = try_invoke_callable(
+        make_callable([](auto, auto*) {
+            return CInvocationResult{
+                BoundaryValue{CNull{}}, InvocationError::NONE, {}, ConversionError::NONE};
+        }),
+        {});
     ILCPL_TEST_CHECK(null_result.hasValue() && null_result.value() &&
                      std::holds_alternative<CNull>(*null_result.value()));
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)

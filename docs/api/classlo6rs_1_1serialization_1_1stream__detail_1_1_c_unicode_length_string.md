@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/unicode.hpp:10`](../../include/lo6rs/stream/unico
 static CResult< std::shared_ptr< const CStreamStringCodec > > lo6rs::serialization::stream_detail::CUnicodeLengthString::createImpl(std::shared_ptr< const CStreamIndexCodec > length_ptr, StreamCharacterEncoding encoding, StreamCharacterLengthUnit unit, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:23`](../../include/lo6rs/stream/unicode.hpp#L23)
+Source: [`include/lo6rs/stream/unicode.hpp:24`](../../include/lo6rs/stream/unicode.hpp#L24)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a4a939f2a9a3c6309b413cacab5d6cf97"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/unicode.hpp:23`](../../include/lo6rs/stream/unico
 StreamRepresentation lo6rs::serialization::stream_detail::CUnicodeLengthString::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:42`](../../include/lo6rs/stream/unicode.hpp#L42)
+Source: [`include/lo6rs/stream/unicode.hpp:46`](../../include/lo6rs/stream/unicode.hpp#L46)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1ab84f7aa45a3c2d659460bf9bff79c2be"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/unicode.hpp:42`](../../include/lo6rs/stream/unico
 CStreamBoundary lo6rs::serialization::stream_detail::CUnicodeLengthString::boundaryContract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:46`](../../include/lo6rs/stream/unicode.hpp#L46)
+Source: [`include/lo6rs/stream/unicode.hpp:50`](../../include/lo6rs/stream/unicode.hpp#L50)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a04f77177f2b2c549097637dfe2d102f3"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/unicode.hpp:46`](../../include/lo6rs/stream/unico
 CResult< std::monostate > lo6rs::serialization::stream_detail::CUnicodeLengthString::writeImpl(std::ostream &out, std::string_view value, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:57`](../../include/lo6rs/stream/unicode.hpp#L57)
+Source: [`include/lo6rs/stream/unicode.hpp:61`](../../include/lo6rs/stream/unicode.hpp#L61)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_c_unicode_length_string_1a343ef3a9682a84394bc8b249a3b2f8b4"></a>
 
@@ -63,4 +63,4 @@ Source: [`include/lo6rs/stream/unicode.hpp:57`](../../include/lo6rs/stream/unico
 CResult< std::string > lo6rs::serialization::stream_detail::CUnicodeLengthString::readImpl(std::istream &in, const CContext &c, const CStreamStringServices &, CCallStackDebugContext &context) const override
 ```
 
-Source: [`include/lo6rs/stream/unicode.hpp:91`](../../include/lo6rs/stream/unicode.hpp#L91)
+Source: [`include/lo6rs/stream/unicode.hpp:95`](../../include/lo6rs/stream/unicode.hpp#L95)

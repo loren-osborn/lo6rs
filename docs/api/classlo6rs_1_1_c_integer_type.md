@@ -187,4 +187,4 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:98`](../../include/lo6rs/ref
 static CResult< TypedType< T > > lo6rs::CIntegerType< T >::tryCreate(T min, T max, std::optional< T > initial)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:25`](../../include/lo6rs/reflection/scalar_types.hpp#L25)

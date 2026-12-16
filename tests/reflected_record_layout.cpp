@@ -141,27 +141,34 @@ void resultPublication() {
 void direct() {
     check(layout().tryValidateBindings().hasValue());
     check(CReflectedRecordLayout(CCoordinates::GetStaticClassInfo())
-              .tryValidateBindings().encounteredError());
+              .tryValidateBindings()
+              .encounteredError());
     CReflectedRecordLayout checked(CCoordinates::GetStaticClassInfo());
     check(checked.tryValue("missing", coordinate_codec()).encounteredError());
-    check(checked.tryValue("m_x", record_integer<std::uint16_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER))).encounteredError());
+    check(checked
+              .tryValue("m_x", record_integer<std::uint16_t>(
+                                   fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER)))
+              .encounteredError());
     check(checked.tryValue("m_y", coordinate_codec()).hasValue());
     check(checked.tryValue("m_y", coordinate_codec()).encounteredError());
     check(checked.tryValue("m_x", coordinate_codec()).hasValue());
     check(checked.tryValidateBindings().hasValue());
     check(checked.tryValidateEffectiveDefinition(CContext{}).hasValue());
     check(checked.tryCheckValues({}).encounteredError());
-    check(checked.tryCheckValues([](const auto& values, CCallStackDebugContext& ctx)
-                                -> CResult<std::monostate> {
-        auto x = values.template getImpl<std::int32_t>("m_x", ctx);
-        auto y = values.template getImpl<std::int32_t>("m_y", ctx);
-        check(x.hasValue() && y.hasValue());
-        check(values.template getImpl<std::int32_t>("missing", ctx).encounteredError());
-        check(values.template getImpl<std::uint16_t>("m_x", ctx).encounteredError());
-        if (*x.value() >= *y.value())
-            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "coordinate order"));
-        return std::monostate{};
-    }).hasValue());
+    check(checked
+              .tryCheckValues([](const auto& values,
+                                 CCallStackDebugContext& ctx) -> CResult<std::monostate> {
+                  auto x = values.template getImpl<std::int32_t>("m_x", ctx);
+                  auto y = values.template getImpl<std::int32_t>("m_y", ctx);
+                  check(x.hasValue() && y.hasValue());
+                  check(values.template getImpl<std::int32_t>("missing", ctx).encounteredError());
+                  check(values.template getImpl<std::uint16_t>("m_x", ctx).encounteredError());
+                  if (*x.value() >= *y.value())
+                      LO6RS_FAIL(ctx,
+                                 CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "coordinate order"));
+                  return std::monostate{};
+              })
+              .hasValue());
     CCoordinates checked_object;
     const auto checked_bytes = checked.encodeObject(checked_object);
     auto native_bytes = checked.tryEncodeObject(checked_object);
@@ -183,7 +190,8 @@ void direct() {
     const auto setter_calls = checked_object.m_assignments;
     check(checked.tryReadObject(rejected, invalid_bytes.size(), checked_object).encounteredError());
     std::istringstream truncated(checked_bytes.substr(0, 1));
-    check(checked.tryReadObject(truncated, checked_bytes.size(), checked_object).encounteredError());
+    check(
+        checked.tryReadObject(truncated, checked_bytes.size(), checked_object).encounteredError());
     check(checked.tryAsValue<CCoordinates>().hasValue());
     check(checked.tryAsValue<CRecordRollback>().encounteredError());
     check(checked.tryAsUniqueValue().hasValue());
@@ -200,23 +208,37 @@ void direct() {
     operation_limits.limits().m_maxCollection = 0;
     check(layout().tryValidateOperation(operation_limits).encounteredError());
     check(layout().tryValidateOperation(CContext{}).hasValue());
-    check(serialization::detail::tryRetainSerializationClass(CCoordinates::GetStaticClassInfo()).hasValue());
-    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, TypedType<std::int32_t>{}).encounteredError());
-    check(local.tryAddProperty({"x", "X"}, static_cast<std::int32_t CCoordinates::*>(nullptr),
-                               integer_type<std::int32_t>()).encounteredError());
-    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>()).hasValue());
-    check(local.tryAddProperty({"x", "X2"}, &CCoordinates::m_y, integer_type<std::int32_t>()).encounteredError());
-    check(local.tryAddProperty({"other", "X"}, &CCoordinates::m_y, integer_type<std::int32_t>()).encounteredError());
+    check(serialization::detail::tryRetainSerializationClass(CCoordinates::GetStaticClassInfo())
+              .hasValue());
+    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, TypedType<std::int32_t>{})
+              .encounteredError());
+    check(local
+              .tryAddProperty({"x", "X"}, static_cast<std::int32_t CCoordinates::*>(nullptr),
+                              integer_type<std::int32_t>())
+              .encounteredError());
+    check(local.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>())
+              .hasValue());
+    check(local.tryAddProperty({"x", "X2"}, &CCoordinates::m_y, integer_type<std::int32_t>())
+              .encounteredError());
+    check(local.tryAddProperty({"other", "X"}, &CCoordinates::m_y, integer_type<std::int32_t>())
+              .encounteredError());
     check(local.ownProperties().size() == 1);
-    CRuntimeDefinedClass runtime({"LocalRuntime", "Local Runtime"}, &CCoordinates::GetStaticClassInfo());
-    check(runtime.tryAddRuntimeProperty({"extra", "Extra"}, integer_type<std::int32_t>()).hasValue());
-    check(runtime.tryAddRuntimeProperty({"extra", "Extra Again"}, integer_type<std::int32_t>()).encounteredError());
+    CRuntimeDefinedClass runtime({"LocalRuntime", "Local Runtime"},
+                                 &CCoordinates::GetStaticClassInfo());
+    check(
+        runtime.tryAddRuntimeProperty({"extra", "Extra"}, integer_type<std::int32_t>()).hasValue());
+    check(runtime.tryAddRuntimeProperty({"extra", "Extra Again"}, integer_type<std::int32_t>())
+              .encounteredError());
     check(runtime.ownProperties().size() == 1);
     ilcpl::CObjectRegistry native_registry;
     CCoordinates native;
-    check(native.GetClassInfo().tryBorrowNativeObject(native_registry, CObjectView(native)).hasValue());
+    check(native.GetClassInfo()
+              .tryBorrowNativeObject(native_registry, CObjectView(native))
+              .hasValue());
     check(local.tryBorrowNativeObject(native_registry, CObjectView(native)).encounteredError());
-    check(CCoordinates::GetStaticClassInfo().tryBorrowNativeObject(native_registry, CObjectView{}).encounteredError());
+    check(CCoordinates::GetStaticClassInfo()
+              .tryBorrowNativeObject(native_registry, CObjectView{})
+              .encounteredError());
     auto constraint = [](const std::int32_t&, CCallStackDebugContext&) -> CType::OperationResult {
         return std::monostate{};
     };
@@ -235,33 +257,40 @@ void direct() {
     check(local.tryMarkInspectionOnly().encounteredError() && !local.inspectionOnly());
     CClassInfo inspection({"Inspect", "Inspect"}, nullptr);
     check(inspection.tryMarkInspectionOnly().hasValue() && inspection.inspectionOnly());
-    check(inspection.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>()).encounteredError());
+    check(inspection.tryAddProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>())
+              .encounteredError());
     check(inspection.trySetFactory<CCoordinates>().encounteredError());
-    check(inspection.tryAddReadOnlyProperty<CCoordinates, std::int32_t>(
-        {"x", "X"}, integer_type<std::int32_t>(), [](const CCoordinates& value) -> const std::int32_t& {
-            return value.m_x;
-        }).hasValue());
+    check(inspection
+              .tryAddReadOnlyProperty<CCoordinates, std::int32_t>(
+                  {"x", "X"}, integer_type<std::int32_t>(),
+                  [](const CCoordinates& value) -> const std::int32_t& { return value.m_x; })
+              .hasValue());
 
     CCallStackDebugContext slot_context;
     const auto point = std::make_shared<CCoordinates>();
     std::vector<std::shared_ptr<CCoordinates>> objects{point, nullptr};
     std::vector<std::string> names{"point", ""};
-    auto packed = serialization::detail::pack_named_shared_slots_impl(names, objects, CContext{}, slot_context);
+    auto packed = serialization::detail::pack_named_shared_slots_impl(names, objects, CContext{},
+                                                                      slot_context);
     check(packed.hasValue() && packed.value().size() == 2);
+    check(serialization::detail::pack_named_shared_slots_impl(std::vector<std::string>{"point"},
+                                                              objects, CContext{}, slot_context)
+              .encounteredError());
     check(serialization::detail::pack_named_shared_slots_impl(
-        std::vector<std::string>{"point"}, objects, CContext{}, slot_context).encounteredError());
-    check(serialization::detail::pack_named_shared_slots_impl(
-        std::vector<std::string>{"point", "hole"}, objects, CContext{}, slot_context).encounteredError());
+              std::vector<std::string>{"point", "hole"}, objects, CContext{}, slot_context)
+              .encounteredError());
     auto slots = lo6rs::detail::take_fresh_success(std::move(packed));
     slots[1] = CNamedRecordItem<std::shared_ptr<CCoordinates>>{"invalid", nullptr};
     std::vector<std::string> out_names;
     std::vector<std::shared_ptr<CCoordinates>> out_objects;
-    check(serialization::detail::unpack_named_shared_slots_impl(
-        slots, out_names, out_objects, CContext{}, slot_context).encounteredError());
+    check(serialization::detail::unpack_named_shared_slots_impl(slots, out_names, out_objects,
+                                                                CContext{}, slot_context)
+              .encounteredError());
     check(out_names.empty() && out_objects.empty() && slots[0]->m_value == point);
     slots[1].reset();
-    check(serialization::detail::unpack_named_shared_slots_impl(
-        slots, out_names, out_objects, CContext{}, slot_context).hasValue());
+    check(serialization::detail::unpack_named_shared_slots_impl(slots, out_names, out_objects,
+                                                                CContext{}, slot_context)
+              .hasValue());
     check(out_names == names && out_objects == objects);
     auto builder = layout();
     auto plan_ptr = builder.prepare();

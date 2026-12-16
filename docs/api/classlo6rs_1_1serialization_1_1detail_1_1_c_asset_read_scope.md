@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/formats/context.hpp:591`](../../include/lo6rs/formats/context.hpp#L591)
+Source: [`include/lo6rs/formats/context.hpp:593`](../../include/lo6rs/formats/context.hpp#L593)
 
 The outermost operation owns one working state; nested reads borrow it.
 Borrowed options and thread-local construction catalog selection require synchronous, properly nested lifetimes, including for result-owned scopes.
@@ -25,7 +25,7 @@ Borrowed options and thread-local construction catalog selection require synchro
 static CResult< std::unique_ptr< CAssetReadScope > > lo6rs::serialization::detail::CAssetReadScope::tryBegin(const CContext &options, bool allow_legacy=false)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:662`](../../include/lo6rs/formats/context.hpp#L662)
+Source: [`include/lo6rs/formats/context.hpp:664`](../../include/lo6rs/formats/context.hpp#L664)
 
 Prepare a scoped transaction without requiring compiler exceptions.
 
@@ -39,7 +39,7 @@ The returned owner must remain on the originating thread and outlive all nested 
 static CResult< std::unique_ptr< CAssetReadScope > > lo6rs::serialization::detail::CAssetReadScope::tryBegin(CContext &&)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:671`](../../include/lo6rs/formats/context.hpp#L671)
+Source: [`include/lo6rs/formats/context.hpp:673`](../../include/lo6rs/formats/context.hpp#L673)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1aa8e7d8513fe1a13b28523177409808cf"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/formats/context.hpp:671`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetReadScope::CAssetReadScope(const CContext &options)
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:675`](../../include/lo6rs/formats/context.hpp#L675)
+Source: [`include/lo6rs/formats/context.hpp:677`](../../include/lo6rs/formats/context.hpp#L677)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/formats/context.hpp:675`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetReadScope::CAssetReadScope(CContext &&)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:681`](../../include/lo6rs/formats/context.hpp#L681)
+Source: [`include/lo6rs/formats/context.hpp:683`](../../include/lo6rs/formats/context.hpp#L683)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1ab4b931f30376edf2663055e07e1c3e72"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/formats/context.hpp:681`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetReadScope::CAssetReadScope(const CAssetReadScope &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:682`](../../include/lo6rs/formats/context.hpp#L682)
+Source: [`include/lo6rs/formats/context.hpp:684`](../../include/lo6rs/formats/context.hpp#L684)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1a826424f2f82d524f211b2a83617985c1"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/formats/context.hpp:682`](../../include/lo6rs/formats/co
 CAssetReadScope & lo6rs::serialization::detail::CAssetReadScope::operator=(const CAssetReadScope &)=delete
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:683`](../../include/lo6rs/formats/context.hpp#L683)
+Source: [`include/lo6rs/formats/context.hpp:685`](../../include/lo6rs/formats/context.hpp#L685)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1a03410100dc7a3b0611cf7a648c500601"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/formats/context.hpp:683`](../../include/lo6rs/formats/co
 lo6rs::serialization::detail::CAssetReadScope::~CAssetReadScope()
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:684`](../../include/lo6rs/formats/context.hpp#L684)
+Source: [`include/lo6rs/formats/context.hpp:686`](../../include/lo6rs/formats/context.hpp#L686)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1ada22dce8104eb74e5822ff32054c2244"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/formats/context.hpp:684`](../../include/lo6rs/formats/co
 const CContext & lo6rs::serialization::detail::CAssetReadScope::options() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:687`](../../include/lo6rs/formats/context.hpp#L687)
+Source: [`include/lo6rs/formats/context.hpp:689`](../../include/lo6rs/formats/context.hpp#L689)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1a1e6ae4e55cffe0baca3d7fe7361a7956"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/formats/context.hpp:687`](../../include/lo6rs/formats/co
 bool lo6rs::serialization::detail::CAssetReadScope::ownsTransaction() const noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:690`](../../include/lo6rs/formats/context.hpp#L690)
+Source: [`include/lo6rs/formats/context.hpp:692`](../../include/lo6rs/formats/context.hpp#L692)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_asset_read_scope_1ae12f9190aa24fed732b6c769cacfcc60"></a>
 
@@ -121,4 +121,4 @@ Source: [`include/lo6rs/formats/context.hpp:690`](../../include/lo6rs/formats/co
 void lo6rs::serialization::detail::CAssetReadScope::commit() noexcept
 ```
 
-Source: [`include/lo6rs/formats/context.hpp:693`](../../include/lo6rs/formats/context.hpp#L693)
+Source: [`include/lo6rs/formats/context.hpp:695`](../../include/lo6rs/formats/context.hpp#L695)

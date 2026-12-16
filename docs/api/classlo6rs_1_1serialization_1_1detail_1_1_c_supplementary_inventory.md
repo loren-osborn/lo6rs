@@ -23,7 +23,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:30`](../../incl
 Status lo6rs::serialization::detail::CSupplementaryInventory::collectImpl(const SupplementaryPath &path, const CObject &object, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:97`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L97)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:111`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L111)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a7e22157f97f48db02fb9fb321babc833"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:97`](../../incl
 CResult< CDynamicPropertyBag > lo6rs::serialization::detail::CSupplementaryInventory::takeImpl(const SupplementaryPath &path, const CClassInfo &cls, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:108`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L108)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:124`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L124)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a896dab3eab8f80b69c183a5495077ede"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:108`](../../inc
 Status lo6rs::serialization::detail::CSupplementaryInventory::requireConsumedImpl(CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:121`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L121)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:138`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L138)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a1bcb551e1daa3038b44809cab6d84a8c"></a>
 
@@ -54,7 +54,7 @@ template <class F>
 CResult< std::string > lo6rs::serialization::detail::CSupplementaryInventory::encodeImpl(const CContext &c, std::size_t budget, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:126`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L126)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:144`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L144)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a78fe5a53ce185ce696c60ac1103f4784"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:126`](../../inc
 void lo6rs::serialization::detail::CSupplementaryInventory::collect(const SupplementaryPath &path, const CObject &object, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:225`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L225)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:272`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L272)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:225`](../../inc
 CDynamicPropertyBag lo6rs::serialization::detail::CSupplementaryInventory::take(const SupplementaryPath &path, const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:229`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L229)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:277`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L277)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -88,7 +88,7 @@ Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:229`](../../inc
 void lo6rs::serialization::detail::CSupplementaryInventory::requireConsumed() const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:233`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L233)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:282`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L282)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -101,7 +101,7 @@ template <class F>
 std::string lo6rs::serialization::detail::CSupplementaryInventory::encode(const CContext &c, std::size_t budget) const
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:237`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L237)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:287`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L287)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -114,7 +114,7 @@ template <class F>
 static CResult< CSupplementaryInventory > lo6rs::serialization::detail::CSupplementaryInventory::decodeImpl(std::istream &in, std::size_t size, const CContext &c, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:161`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L161)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:194`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L194)
 
 <a name="classlo6rs_1_1serialization_1_1detail_1_1_c_supplementary_inventory_1a2aaff6e86f6d8b9248adf5dc8e8cf6ac"></a>
 
@@ -125,6 +125,6 @@ template <class F>
 static CSupplementaryInventory lo6rs::serialization::detail::CSupplementaryInventory::decode(std::istream &in, std::size_t size, const CContext &c)
 ```
 
-Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:241`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L241)
+Source: [`include/lo6rs/serialization/supplementary_metadata.hpp:293`](../../include/lo6rs/serialization/supplementary_metadata.hpp#L293)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:795`](../../include/lo6rs/physical_profiles.hpp#L795)
+Source: [`include/lo6rs/physical_profiles.hpp:821`](../../include/lo6rs/physical_profiles.hpp#L821)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:795`](../../include/lo6rs/physical
 const CPhysicalComponentDefinition* lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_pDefinition
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:796`](../../include/lo6rs/physical_profiles.hpp#L796)
+Source: [`include/lo6rs/physical_profiles.hpp:822`](../../include/lo6rs/physical_profiles.hpp#L822)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node_1ab53dd557ed923cc3ebe6bf63b0a93695"></a>
 
@@ -29,7 +29,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:796`](../../include/lo6rs/physical
 const CDefinitionFactory* lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_pFactory
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:797`](../../include/lo6rs/physical_profiles.hpp#L797)
+Source: [`include/lo6rs/physical_profiles.hpp:823`](../../include/lo6rs/physical_profiles.hpp#L823)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node_1a8631f4571dd9f1c6b325d2f5ac5a548c"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:797`](../../include/lo6rs/physical
 std::vector<std::string> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_dependencies
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:798`](../../include/lo6rs/physical_profiles.hpp#L798)
+Source: [`include/lo6rs/physical_profiles.hpp:824`](../../include/lo6rs/physical_profiles.hpp#L824)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node_1aa3540078876f86f9059f9d08cf9c693d"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:798`](../../include/lo6rs/physical
 std::vector<std::size_t> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_dependents
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:799`](../../include/lo6rs/physical_profiles.hpp#L799)
+Source: [`include/lo6rs/physical_profiles.hpp:825`](../../include/lo6rs/physical_profiles.hpp#L825)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node_1a817574453546c7454ad11620dd9a41fd"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:799`](../../include/lo6rs/physical
 std::size_t lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_pending = 0
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:800`](../../include/lo6rs/physical_profiles.hpp#L800)
+Source: [`include/lo6rs/physical_profiles.hpp:826`](../../include/lo6rs/physical_profiles.hpp#L826)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_node_1ad740ec4da6e6cc97e298593ba21b0f53"></a>
 
@@ -69,4 +69,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:800`](../../include/lo6rs/physical
 std::size_t lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionNode::m_depth = 1
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:801`](../../include/lo6rs/physical_profiles.hpp#L801)
+Source: [`include/lo6rs/physical_profiles.hpp:827`](../../include/lo6rs/physical_profiles.hpp#L827)

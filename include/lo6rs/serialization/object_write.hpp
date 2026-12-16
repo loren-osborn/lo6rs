@@ -10,8 +10,9 @@
 
 namespace lo6rs::serialization {
 namespace detail {
-inline CResult<std::monostate> validate_object_write_impl(
-    const CObject& o, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> validate_object_write_impl(const CObject& o, const CFormat& f,
+                                                          const CContext& c,
+                                                          CCallStackDebugContext& ctx) {
     if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
         LO6RS_FAIL(ctx, CError("live metadata definitions are inspection-only"));
     if (auto valid = check_format_impl(f, ctx); valid.encounteredError())
@@ -24,16 +25,18 @@ inline CResult<std::monostate> validate_object_write_impl(
 }
 /// Validate retained-data restrictions once the selected body and binary layout
 /// are known. Does not emit output or invoke a representation callback.
-inline CResult<std::monostate> validate_write_provenance_impl(
-    const CObject& object, bool binary_opaque_bool, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> validate_write_provenance_impl(const CObject& object,
+                                                              bool binary_opaque_bool,
+                                                              CCallStackDebugContext& ctx) {
     if (object.genericData() && object.genericData()->m_pStreamProvenance && !binary_opaque_bool)
         LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
                                "incompatible opaque stream provenance"));
     return std::monostate{};
 }
-inline CResult<std::monostate> validate_retained_write_context_impl(
-    const CObject& object, const CFormat& f, const CContext& c, bool binary_opaque_bool,
-    bool has_binary_order, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate>
+validate_retained_write_context_impl(const CObject& object, const CFormat& f, const CContext& c,
+                                     bool binary_opaque_bool, bool has_binary_order,
+                                     CCallStackDebugContext& ctx) {
     const auto* generic_ptr = object.genericData();
     if (binary_opaque_bool && !has_binary_order && generic_ptr &&
         !generic_ptr->m_properties.empty())
@@ -48,16 +51,17 @@ inline CResult<std::monostate> validate_retained_write_context_impl(
             LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
                                    "opaque values require their original stream components"));
         if (context_execution(c).m_bRequireOriginalGraphForOpaque)
-            LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
-                                   "opaque graph fields require the original ObjectGraph identity order"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                            "opaque graph fields require the original ObjectGraph identity order"));
         if (!binary_opaque_bool && (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id))
             LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
                                    "opaque properties require their original named-field format"));
     }
     return std::monostate{};
 }
-inline CResult<std::monostate> validate_profile_write_impl(
-    const CObject& object, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> validate_profile_write_impl(const CObject& object, const CContext& c,
+                                                           CCallStackDebugContext& ctx) {
     for (auto cls_ptr = &object.GetClassInfo(); cls_ptr; cls_ptr = cls_ptr->parent()) {
         auto profile = c.selectedProfileImpl(*cls_ptr, ctx);
         if (profile.encounteredError())
@@ -66,17 +70,20 @@ inline CResult<std::monostate> validate_profile_write_impl(
             if (!object.dynamicProperties().empty() ||
                 (object.genericData() &&
                  (!object.genericProperties().empty() || object.genericData()->m_unknownClassName)))
-                LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
-                                       "selected class profile cannot emit undeclared retained properties"));
+                LO6RS_FAIL(
+                    ctx,
+                    CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                           "selected class profile cannot emit undeclared retained properties"));
             break;
         }
     }
     return std::monostate{};
 }
 /// Check names and overrides before filtering native fields or writing payloads.
-inline CResult<std::monostate> validate_retained_fields_impl(
-    const CObject& o, const CGenericData& retained, const memory::Vector<CBoundField>& fields,
-    bool binary_opaque_bool, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate>
+validate_retained_fields_impl(const CObject& o, const CGenericData& retained,
+                              const memory::Vector<CBoundField>& fields, bool binary_opaque_bool,
+                              const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
     memory::UnorderedSet<std::string_view> keys;
     for (auto& p : retained.m_properties) {
         if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
@@ -105,9 +112,11 @@ inline CResult<std::monostate> validate_retained_fields_impl(
     }
     return std::monostate{};
 }
-inline CResult<std::monostate> validate_field_budget_impl(
-    const memory::Vector<CBoundField>& fields, const CGenericData* generic_ptr,
-    bool dynamic_section_bool, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+inline CResult<std::monostate> validate_field_budget_impl(const memory::Vector<CBoundField>& fields,
+                                                          const CGenericData* generic_ptr,
+                                                          bool dynamic_section_bool,
+                                                          const CFormat& f, const CContext& c,
+                                                          CCallStackDebugContext& ctx) {
     // Validate the exact number of emitted fields before touching the stream.
     // Unknown placeholders intentionally omit declared fields absent from the
     // original document; ordinary objects always emit their selected schema.
@@ -156,8 +165,8 @@ inline CResult<memory::Vector<CWriteOrderEntry>> plan_retained_write_order_impl(
             }
         if (!found && binary_opaque_bool && generic_ptr)
             for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
-                if (!opaque_emitted[i] && generic_ptr->m_properties[i].m_key ==
-                                              std::string_view(name)) {
+                if (!opaque_emitted[i] &&
+                    generic_ptr->m_properties[i].m_key == std::string_view(name)) {
                     plan.push_back({true, i});
                     opaque_emitted[i] = true;
                     found = true;
@@ -181,8 +190,9 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
     using Status = CResult<std::monostate>;
     if (auto valid = detail::validate_object_write_impl(o, f, c, ctx); valid.encounteredError())
         return valid;
-    CCallStackDebugContext::CFrame frame(ctx, {"write reflected object", {}, {},
-                                             std::string(o.GetClassInfo().name().m_programmatic)});
+    CCallStackDebugContext::CFrame frame(
+        ctx,
+        {"write reflected object", {}, {}, std::string(o.GetClassInfo().name().m_programmatic)});
     // Profiles can project a member through an entirely different CType. The
     // native property constraint still applies, even to fields omitted by a
     // profile, just as it does at the end of a reflected read transaction.
@@ -195,15 +205,16 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
     if (auto valid = detail::require_binary_inline_format_impl(f, c, ctx); valid.encounteredError())
         return valid;
     if (detail::context_execution(c).m_pTextClassBodies && o.genericData())
-        LO6RS_FAIL(ctx, CError(
-            "selected Text document bodies cannot preserve retained generic data"));
+        LO6RS_FAIL(ctx,
+                   CError("selected Text document bodies cannot preserve retained generic data"));
     if (detail::context_execution(c).m_pTextClassBodies &&
         detail::context_execution(c).m_pTextClassBodies->write(s, o, c))
         return std::monostate{};
     // Reflected bodies include the tagged dynamic section. Check its reader
     // vocabulary before emitting fields or invoking layout observers.
     if (auto valid = CObjectMetadataCoverage::reflectedFields(RetainedDataCoverage::NONE)
-                         .validateDynamicPropertiesImpl(o, ctx); valid.encounteredError())
+                         .validateDynamicPropertiesImpl(o, ctx);
+        valid.encounteredError())
         return valid;
     if (detail::context_execution(c).m_observeObjectLayout)
         detail::context_execution(c).m_observeObjectLayout(o, c);
@@ -243,16 +254,18 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
             return Status::propagateFailure(order);
         binary_order_ptr = order.value();
     }
-    if (auto valid = detail::validate_retained_write_context_impl(
-            o, f, c, binary_opaque_bool, binary_order_ptr != nullptr, ctx); valid.encounteredError())
+    if (auto valid = detail::validate_retained_write_context_impl(o, f, c, binary_opaque_bool,
+                                                                  binary_order_ptr != nullptr, ctx);
+        valid.encounteredError())
         return valid;
     if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
         if (c.knowledge().m_pAssetContext && c.knowledge().m_pAssetContext->frozen())
             c.validateObservation(detail::object_observation(o));
         if (!binary_opaque_bool)
             require_opaque_context(*generic_ptr, f, c);
-        if (auto valid = detail::validate_retained_fields_impl(
-                o, *generic_ptr, fields, binary_opaque_bool, f, c, ctx); valid.encounteredError())
+        if (auto valid = detail::validate_retained_fields_impl(o, *generic_ptr, fields,
+                                                               binary_opaque_bool, f, c, ctx);
+            valid.encounteredError())
             return valid;
     }
     auto schema = detail::field_schema(fields);
@@ -267,13 +280,14 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
         });
     if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
         LO6RS_FAIL(ctx, CError("unknown object cannot change its original schema"));
-    if (auto valid = detail::validate_field_budget_impl(
-            fields, generic_ptr, dynamic_section_bool, f, c, ctx); valid.encounteredError())
+    if (auto valid = detail::validate_field_budget_impl(fields, generic_ptr, dynamic_section_bool,
+                                                        f, c, ctx);
+        valid.encounteredError())
         return valid;
     memory::Vector<detail::CWriteOrderEntry> binary_order;
     if (binary_order_ptr) {
-        auto planned = detail::plan_retained_write_order_impl(
-            *binary_order_ptr, fields, generic_ptr, binary_opaque_bool, ctx);
+        auto planned = detail::plan_retained_write_order_impl(*binary_order_ptr, fields,
+                                                              generic_ptr, binary_opaque_bool, ctx);
         if (planned.encounteredError())
             return Status::propagateFailure(planned);
         binary_order = ::lo6rs::detail::take_fresh_success(std::move(planned));
@@ -284,8 +298,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
                                  ? &*generic_ptr->m_layout
                                  : nullptr;
     const auto* result_layout_ptr = f.m_pResultFields ? f.m_pResultFields->m_pLayout : nullptr;
-    auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque_bool)
-        -> Status {
+    auto start_field = [&](std::string_view name, std::string_view spelling,
+                           bool opaque_bool) -> Status {
         if (layout_ptr) {
             auto it = layout_ptr->m_fields.find(memory::String(name));
             if (it == layout_ptr->m_fields.end() && f.m_pFieldLayout->m_pNewField &&
@@ -330,8 +344,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
         return std::monostate{};
     };
     auto write_field = [&](const detail::CBoundField& field) -> Status {
-        CCallStackDebugContext::CFrame field_frame(ctx, {"write reflected field", {},
-                                                       std::string(field.m_name)});
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"write reflected field", {}, std::string(field.m_name)});
         if (binary_order_ptr) {
             auto representation = binary_ptr->recoveredField(o.GetClassInfo(), field.m_name);
             if (representation && representation->m_bDifferentLayout)
@@ -356,13 +370,15 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
                             return Status::propagateFailure(address);
                         if (property_ptr->hasFieldType()) {
                             if (property_ptr->type().supportsResultValueOperations()) {
-                                auto valid = property_ptr->type().validateImpl(address.value(), ctx);
+                                auto valid =
+                                    property_ptr->type().validateImpl(address.value(), ctx);
                                 if (valid.encounteredError())
                                     return valid;
                             } else
                                 property_ptr->type().validate(address.value());
                         }
-                        return field.type().writeImpl(target, address.value(), f, field_options, ctx);
+                        return field.type().writeImpl(target, address.value(), f, field_options,
+                                                      ctx);
                     }
                     if (property_ptr->hasFieldType())
                         property_ptr->type().validate(property_ptr->address(o));
@@ -385,8 +401,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
         return end_field();
     };
     auto write_generic = [&](const CGenericProperty& p) -> Status {
-        CCallStackDebugContext::CFrame field_frame(ctx, {"write retained field", {},
-                                                       std::string(p.m_key)});
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"write retained field", {}, std::string(p.m_key)});
         if (auto started = start_field(p.m_key, p.m_headerSpelling, true);
             started.encounteredError())
             return started;
@@ -400,19 +416,27 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
                                  [&](const auto& type_ptr) {
                                      return type_ptr->equals(*p.m_pPromoted->descriptor());
                                  }))
-                    LO6RS_FAIL(ctx, CError("typed binary field does not match retained source layout"));
-                auto written = binary_ptr->writePayloadImpl(s, c, [&](std::ostream& target) -> Status {
-                    p.m_pPromoted->write(target, f, c); // legacy fallback storage codec
-                    return std::monostate{};
-                }, ctx);
+                    LO6RS_FAIL(ctx,
+                               CError("typed binary field does not match retained source layout"));
+                auto written = binary_ptr->writePayloadImpl(
+                    s, c,
+                    [&](std::ostream& target) -> Status {
+                        p.m_pPromoted->write(target, f, c); // legacy fallback storage codec
+                        return std::monostate{};
+                    },
+                    ctx);
                 if (written.encounteredError())
                     return written;
             } else {
                 if (p.m_pPromoted)
                     LO6RS_FAIL(ctx, CError("invalid opaque binary field representation"));
-                auto written = binary_ptr->writePayloadImpl(s, c, [&](std::ostream& target) {
-                    return detail::write_bytes_impl(target, std::string_view(p.m_value.m_spelling), ctx);
-                }, ctx);
+                auto written = binary_ptr->writePayloadImpl(
+                    s, c,
+                    [&](std::ostream& target) {
+                        return detail::write_bytes_impl(
+                            target, std::string_view(p.m_value.m_spelling), ctx);
+                    },
+                    ctx);
                 if (written.encounteredError())
                     return written;
             }
@@ -434,7 +458,7 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
             started.encounteredError())
             return started;
     } else if (f.m_type == ilcpl::type_id<CText>() &&
-             detail::context_execution(c).m_pStreamTextSyntax)
+               detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_begin(s, c);
     else
         f.m_pBeginWrite(s);
@@ -443,7 +467,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
     if (binary_order_ptr) {
         for (const auto& entry : binary_order) {
             if (entry.m_bOpaque) {
-                if (auto written = write_generic(generic_ptr->m_properties[entry.m_index]); written.encounteredError())
+                if (auto written = write_generic(generic_ptr->m_properties[entry.m_index]);
+                    written.encounteredError())
                     return written;
                 opaque_emitted[entry.m_index] = true;
             } else {
@@ -462,7 +487,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
                 }
             for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
                 if (!opaque_emitted[i] && generic_ptr->m_properties[i].m_key == name) {
-                    if (auto written = write_generic(generic_ptr->m_properties[i]); written.encounteredError())
+                    if (auto written = write_generic(generic_ptr->m_properties[i]);
+                        written.encounteredError())
                         return written;
                     opaque_emitted[i] = true;
                 }
@@ -475,7 +501,8 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
     if (generic_ptr)
         for (std::size_t i = 0; i < generic_ptr->m_properties.size(); ++i)
             if (!opaque_emitted[i])
-                if (auto written = write_generic(generic_ptr->m_properties[i]); written.encounteredError())
+                if (auto written = write_generic(generic_ptr->m_properties[i]);
+                    written.encounteredError())
                     return written;
     if (dynamic_section_bool) {
         if (auto started = start_field(DYNAMIC_SECTION_NAME, {}, false); started.encounteredError())
@@ -514,7 +541,7 @@ inline CResult<std::monostate> write_object_impl(std::ostream& s, const CObject&
         if (auto ended = detail::object_end_write_impl(s, f, c, ctx); ended.encounteredError())
             return ended;
     } else if (f.m_type == ilcpl::type_id<CText>() &&
-             detail::context_execution(c).m_pStreamTextSyntax)
+               detail::context_execution(c).m_pStreamTextSyntax)
         detail::text_object_end(s, c);
     else
         f.m_pEndWrite(s);

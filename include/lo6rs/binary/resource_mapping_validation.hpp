@@ -208,9 +208,10 @@ private:
           m_provider(std::move(provider)) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamSectionComponent>> createImpl(
-        std::string name, std::string catalog, std::shared_ptr<const CStreamDigest> digest_ptr,
-        ResourceMappingProvider provider, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamSectionComponent>>
+    createImpl(std::string name, std::string catalog,
+               std::shared_ptr<const CStreamDigest> digest_ptr, ResourceMappingProvider provider,
+               CCallStackDebugContext& ctx) {
         if (name.empty() || catalog.empty() || !digest_ptr || digest_ptr->identity().empty() ||
             !provider)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,

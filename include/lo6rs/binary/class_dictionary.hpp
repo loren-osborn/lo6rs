@@ -67,13 +67,13 @@ class CClassDictionary {
         FieldLayouts result;
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             const auto& field = selected[i];
-            CCallStackDebugContext::CFrame frame(ctx, {"describe Binary property", {},
-                                                       std::string(field.m_name)});
+            CCallStackDebugContext::CFrame frame(
+                ctx, {"describe Binary property", {}, std::string(field.m_name)});
             auto type = describeImpl(field.type(), m_configuration, c, c.limits().m_maxDepth, ctx);
             if (type.encounteredError())
                 return Result::propagateFailure(type);
-            result.push_back({std::string(field.m_name),
-                              ::lo6rs::detail::take_fresh_success(std::move(type))});
+            result.push_back(
+                {std::string(field.m_name), ::lo6rs::detail::take_fresh_success(std::move(type))});
         }
         return result;
     }
@@ -116,9 +116,8 @@ class CClassDictionary {
             layouts.push_back({std::string(name.value()->m_programmatic), parent,
                                ::lo6rs::detail::take_fresh_success(std::move(fields))});
         }
-        return canonical_class_description_impl(layouts, layouts.size() - 1,
-                                               {c.limits().m_maxGraphBytes, c.limits().m_maxDepth},
-                                               ctx);
+        return canonical_class_description_impl(
+            layouts, layouts.size() - 1, {c.limits().m_maxGraphBytes, c.limits().m_maxDepth}, ctx);
     }
     Status registerExternalClassImpl(const CClassInfo& cls, const CContext& c,
                                      CCallStackDebugContext& ctx) {
@@ -131,7 +130,8 @@ class CClassDictionary {
         if (candidate.encounteredError())
             return Status::propagateFailure(candidate);
         if (auto prior = m_externalEvidence.find(name); prior != m_externalEvidence.end()) {
-            if (verify_digest(algorithm, prior->second, candidate.value()) != DigestVerification::MATCH)
+            if (verify_digest(algorithm, prior->second, candidate.value()) !=
+                DigestVerification::MATCH)
                 LO6RS_FAIL(ctx, CError("inconsistent external class layout: " + name));
             return std::monostate{};
         }
@@ -219,7 +219,8 @@ class CClassDictionary {
     // Registration and emitted dictionary bytes belong to one private document
     // session. As with seedImpl, discard the session after any output failure.
     CResult<std::size_t> registerClassImpl(const CClassInfo& cls, const CContext& c,
-                                           std::size_t depth, const CRecoveryProvenance* recovery_ptr,
+                                           std::size_t depth,
+                                           const CRecoveryProvenance* recovery_ptr,
                                            CCallStackDebugContext& ctx) {
         using Result = CResult<std::size_t>;
         if (!depth)
@@ -350,8 +351,8 @@ public:
     /// has already succeeded. Validate a version before emitting its class name.
     Status writeClassReferenceImpl(std::ostream& out, std::string_view name, const CContext& c,
                                    CCallStackDebugContext& ctx) {
-        CCallStackDebugContext::CFrame frame(ctx, {"write Binary class reference", {}, {},
-                                                   std::string(name)});
+        CCallStackDebugContext::CFrame frame(
+            ctx, {"write Binary class reference", {}, {}, std::string(name)});
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
             if (name.empty())
                 return m_index.writeImpl(out, 0, ctx);
@@ -380,8 +381,8 @@ public:
             const auto cls = knownClassImpl(name, c, ctx);
             if (cls.encounteredError())
                 return Status::propagateFailure(cls);
-            const auto registered = registerClassImpl(*cls.value(), c, c.limits().m_maxDepth,
-                                                      recovery_ptr, ctx);
+            const auto registered =
+                registerClassImpl(*cls.value(), c, c.limits().m_maxDepth, recovery_ptr, ctx);
             if (registered.encounteredError())
                 return Status::propagateFailure(registered);
         }
@@ -431,7 +432,8 @@ public:
         return name;
     }
     Status registerObjectImpl(const CClassInfo& cls, const CContext& c,
-                              const CRecoveryProvenance* recovery_ptr, CCallStackDebugContext& ctx) {
+                              const CRecoveryProvenance* recovery_ptr,
+                              CCallStackDebugContext& ctx) {
         if (m_configuration.m_schemas == BinarySchemaSource::EMBEDDED) {
             auto registered = registerClassImpl(cls, c, c.limits().m_maxDepth, recovery_ptr, ctx);
             if (registered.encounteredError())
@@ -485,9 +487,9 @@ public:
         return *found;
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
-    CResult<const memory::Vector<std::string>*> readOrderImpl(
-        const CClassInfo& cls, const CContext& c, const CRecoveryProvenance* recovery_ptr,
-        StreamDirection direction, CCallStackDebugContext& ctx) {
+    CResult<const memory::Vector<std::string>*>
+    readOrderImpl(const CClassInfo& cls, const CContext& c, const CRecoveryProvenance* recovery_ptr,
+                  StreamDirection direction, CCallStackDebugContext& ctx) {
         using Result = CResult<const memory::Vector<std::string>*>;
         const bool writing_recovery_bool = recovery_ptr && direction == StreamDirection::WRITE;
         if (m_configuration.m_schemas != BinarySchemaSource::EMBEDDED) {
@@ -531,16 +533,16 @@ public:
         }
         // Selected shims are definitions, not reconciliation candidates. Check
         // the complete named physical schema before considering any recovery.
-        if (has_profile &&
-            (stored.size() != expected.size() ||
-             !std::equal(
-                 stored.begin(), stored.end(), expected.begin(),
-                 [](const auto* stored_ptr, const auto& field) { return *stored_ptr == field; })))
+        if (has_profile && (stored.size() != expected.size() ||
+                            !std::equal(stored.begin(), stored.end(), expected.begin(),
+                                        [](const auto* stored_ptr, const auto& field) {
+                                            return *stored_ptr == field;
+                                        })))
             LO6RS_FAIL(ctx, CError("selected binary class profile mismatch: " + name));
         bool type_mismatch_bool = false;
         RecoveryPlan recovery_plan;
-        const bool typed_recovery_bool = recovery_ptr && !has_profile &&
-                                         (writing_recovery_bool || c.acceptsDiscoveredFields());
+        const bool typed_recovery_bool =
+            recovery_ptr && !has_profile && (writing_recovery_bool || c.acceptsDiscoveredFields());
         for (auto ptr : stored) {
             auto i = std::find_if(native.begin(), native.end(),
                                   [&](auto& field) { return field.m_name == ptr->m_name; });
@@ -552,9 +554,10 @@ public:
                     LO6RS_FAIL(ctx, CError("unrecognized binary property: " + ptr->m_name));
                 if (recovery_ptr && recovery_ptr->m_kind == RecoveryDocumentKind::DIRECT_OBJECT &&
                     !direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth))
-                    LO6RS_FAIL(ctx, CError(
-                        "opaque direct-object field may depend on external identities: " +
-                        ptr->m_name));
+                    LO6RS_FAIL(
+                        ctx,
+                        CError("opaque direct-object field may depend on external identities: " +
+                               ptr->m_name));
                 if (typed_recovery_bool)
                     if (auto type_ptr = scalar_descriptor(ptr->m_type))
                         recovery_plan.emplace(ptr->m_name,
@@ -576,8 +579,8 @@ public:
                         LO6RS_FAIL(ctx, CError("property override candidate limit exceeded"));
                     for (const auto& type_ptr : alternatives) {
                         if (!detail::value_candidate(*type_ptr, c.limits().m_maxDepth))
-                            LO6RS_FAIL(ctx, CError(
-                                "property override candidate depth or value contract exceeded"));
+                            LO6RS_FAIL(ctx, CError("property override candidate depth or value "
+                                                   "contract exceeded"));
                         if (direct_opaque_shape(ptr->m_type, c.limits().m_maxDepth)) {
                             auto alternative = describeImpl(*type_ptr, m_configuration, c,
                                                             c.limits().m_maxDepth, ctx);
@@ -618,15 +621,17 @@ public:
         if (known_order_mismatch_bool && direction == StreamDirection::READ &&
             !c.allowsBinaryKnownFieldMismatch()) {
             if (!c.policy().m_authorizeBinarySchemaMismatch)
-                LO6RS_FAIL(ctx, CError(
-                    "binary class schema mismatch requires application authorization: " + name));
+                LO6RS_FAIL(
+                    ctx,
+                    CError("binary class schema mismatch requires application authorization: " +
+                           name));
             memory::Vector<CBinaryPropertyLayout> actual;
             actual.reserve(stored.size());
             for (const auto* property_ptr : stored)
                 actual.push_back(*property_ptr);
             if (!c.policy().m_authorizeBinarySchemaMismatch({name, actual, expected}))
-                LO6RS_FAIL(ctx, CError("application rejected binary class schema mismatch: " +
-                                       name));
+                LO6RS_FAIL(ctx,
+                           CError("application rejected binary class schema mismatch: " + name));
         }
         m_recoveryPlans.emplace(CClassReference(&cls), std::move(recovery_plan));
         auto [i, inserted] = m_plans.emplace(CClassReference(&cls), std::move(order));
@@ -686,7 +691,8 @@ public:
                     metadata.writeStringImpl(out, t.m_tag, c, StreamStringRole::SCHEMA, ctx);
                 status.encounteredError())
                 return Result::propagateFailure(status);
-            auto described = describeImpl(*t.m_pType, m_configuration, c, c.limits().m_maxDepth, ctx);
+            auto described =
+                describeImpl(*t.m_pType, m_configuration, c, c.limits().m_maxDepth, ctx);
             if (described.encounteredError())
                 return Result::propagateFailure(described);
             auto type = ::lo6rs::detail::take_fresh_success(std::move(described));
@@ -859,8 +865,8 @@ public:
             auto native_ptr = schema_ptr ? schema_ptr->find(t.m_name) : nullptr;
             if (!native_ptr)
                 LO6RS_FAIL(ctx, CError("incompatible binary dynamic property type: " + t.m_name));
-            auto description = describeImpl(*native_ptr->m_pType, m_configuration, c,
-                                            c.limits().m_maxDepth, ctx);
+            auto description =
+                describeImpl(*native_ptr->m_pType, m_configuration, c, c.limits().m_maxDepth, ctx);
             if (description.encounteredError())
                 return Status::propagateFailure(description);
             if (t.m_type != description.value())
@@ -900,7 +906,8 @@ public:
                 return Status::propagateFailure(id);
             m_classes.push_back(cls);
             memory::Vector<const CBinaryPropertyLayout*> fields;
-            const auto valid = flattenImpl(m_classes.size() - 1, fields, c, c.limits().m_maxDepth, ctx);
+            const auto valid =
+                flattenImpl(m_classes.size() - 1, fields, c, c.limits().m_maxDepth, ctx);
             if (valid.encounteredError())
                 return valid;
             const auto written = classMetadata().writeClassImpl(m_classOut, cls, c, ctx);

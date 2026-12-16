@@ -51,7 +51,7 @@ Source: [`include/lo6rs/serialization/text_class_name.hpp:17`](../../include/lo6
 CResult< std::monostate > lo6rs::serialization::CTextKnownClassName::writeImpl(std::ostream &out, const CClassInfo &expected, const CContext &c, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/serialization/text_class_name.hpp:28`](../../include/lo6rs/serialization/text_class_name.hpp#L28)
+Source: [`include/lo6rs/serialization/text_class_name.hpp:29`](../../include/lo6rs/serialization/text_class_name.hpp#L29)
 
 <a name="structlo6rs_1_1serialization_1_1_c_text_known_class_name_1ac6dbcb8dff3dd252259afe556a05f578"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/serialization/text_class_name.hpp:28`](../../include/lo6
 void lo6rs::serialization::CTextKnownClassName::read(std::istream &in, const CClassInfo &expected, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_class_name.hpp:40`](../../include/lo6rs/serialization/text_class_name.hpp#L40)
+Source: [`include/lo6rs/serialization/text_class_name.hpp:43`](../../include/lo6rs/serialization/text_class_name.hpp#L43)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -73,6 +73,6 @@ Source: [`include/lo6rs/serialization/text_class_name.hpp:40`](../../include/lo6
 void lo6rs::serialization::CTextKnownClassName::write(std::ostream &out, const CClassInfo &expected, const CContext &c) const
 ```
 
-Source: [`include/lo6rs/serialization/text_class_name.hpp:45`](../../include/lo6rs/serialization/text_class_name.hpp#L45)
+Source: [`include/lo6rs/serialization/text_class_name.hpp:48`](../../include/lo6rs/serialization/text_class_name.hpp#L48)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

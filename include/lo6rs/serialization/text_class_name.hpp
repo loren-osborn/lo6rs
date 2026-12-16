@@ -14,25 +14,28 @@ struct CTextKnownClassName {
     std::string m_alias;
     bool m_bEmit = false;
 
-    CResult<std::monostate> readImpl(std::istream& in, const CClassInfo& expected, const CContext& c,
-                                      CCallStackDebugContext& ctx) const {
+    CResult<std::monostate> readImpl(std::istream& in, const CClassInfo& expected,
+                                     const CContext& c, CCallStackDebugContext& ctx) const {
         if (c.hasRepresentationServices())
             LO6RS_FAIL(ctx, CError("class name envelope requires native Text grammar"));
         auto name = detail::read_text_name<false>(in, c.limits().m_maxString, ctx);
-        if (name.encounteredError()) return CResult<std::monostate>::propagateFailure(name);
+        if (name.encounteredError())
+            return CResult<std::monostate>::propagateFailure(name);
         if (name.value() && std::string_view(*name.value()) != expected.name().m_programmatic &&
             (m_alias.empty() || *name.value() != m_alias))
             LO6RS_FAIL(ctx, CError("embedded Text class name mismatch"));
         return std::monostate{};
     }
-    CResult<std::monostate> writeImpl(std::ostream& out, const CClassInfo& expected, const CContext& c,
-                                       CCallStackDebugContext& ctx) const {
+    CResult<std::monostate> writeImpl(std::ostream& out, const CClassInfo& expected,
+                                      const CContext& c, CCallStackDebugContext& ctx) const {
         if (c.hasRepresentationServices())
             LO6RS_FAIL(ctx, CError("class name envelope requires native Text grammar"));
         if (m_bEmit)
-            return detail::write_text_name_impl(out,
-                        m_alias.empty() ? std::string_view(expected.name().m_programmatic) : std::string_view(m_alias),
-                        c.limits().m_maxString, ctx);
+            return detail::write_text_name_impl(
+                out,
+                m_alias.empty() ? std::string_view(expected.name().m_programmatic)
+                                : std::string_view(m_alias),
+                c.limits().m_maxString, ctx);
         return std::monostate{};
     }
 #if LO6RS_HAS_EXCEPTIONS
@@ -47,6 +50,5 @@ struct CTextKnownClassName {
         (void)detail::legacy_result_value(writeImpl(out, expected, c, ctx));
     }
 #endif
-
 };
 } // namespace lo6rs::serialization

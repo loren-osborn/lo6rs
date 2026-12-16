@@ -61,8 +61,8 @@ class CProperty : public CObject {
     }
     struct CCheckedDefinition {};
     static Status validateDefinitionImpl(const CName& name, const TypePtr& type,
-                                          PropertyPresentation presentation,
-                                          CCallStackDebugContext& ctx) {
+                                         PropertyPresentation presentation,
+                                         CCallStackDebugContext& ctx) {
         if (auto valid = name.validateImpl(ctx); valid.encounteredError())
             return valid;
         if (!type)
@@ -70,7 +70,8 @@ class CProperty : public CObject {
         if (presentation != PropertyPresentation::NORMAL &&
             presentation != PropertyPresentation::NON_EDITABLE &&
             presentation != PropertyPresentation::HIDDEN)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid property presentation"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "invalid property presentation"));
         return std::monostate{};
     }
     CProperty(CCheckedDefinition, CName name, TypePtr type_ptr, PropertyPresentation presentation,
@@ -103,7 +104,8 @@ public:
                  std::same_as<std::invoke_result_t<Getter, const C&>, const T&>
     static CProperty readOnlyMember(CName name, TypedType<T> type_ptr, Getter getter) {
         CCallStackDebugContext ctx;
-        auto valid = validateDefinitionImpl(name, type_ptr, PropertyPresentation::NON_EDITABLE, ctx);
+        auto valid =
+            validateDefinitionImpl(name, type_ptr, PropertyPresentation::NON_EDITABLE, ctx);
         if (valid.encounteredError())
             throw std::invalid_argument(valid.getError()->what());
         return checkedReadOnly<C, T>(std::move(name), std::move(type_ptr), std::move(getter));
@@ -111,6 +113,7 @@ public:
     bool readOnly() const noexcept {
         return !m_bRuntime && !m_mutable;
     }
+
 private:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
@@ -126,8 +129,7 @@ private:
             return owner_ptr ? std::addressof(owner_ptr->*member_ptr) : nullptr;
         };
     }
-    template <class C, class T, class Setter>
-    void attachSetter(Setter setter) {
+    template <class C, class T, class Setter> void attachSetter(Setter setter) {
         if constexpr (std::is_invocable_r_v<Status, const Setter&, C&, const T&,
                                             CCallStackDebugContext&>) {
             m_resultSetter = [setter = std::move(setter)](CObject& obj, const memory::any& value,
@@ -149,12 +151,14 @@ private:
             };
         }
     }
+
 public:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
     CProperty(CName name, T C::* member_ptr, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CProperty(CCheckedDefinition{}, std::move(name), member_ptr, std::move(type), presentation) {
+        : CProperty(CCheckedDefinition{}, std::move(name), member_ptr, std::move(type),
+                    presentation) {
         CCallStackDebugContext ctx;
         const auto valid = validateDefinitionImpl(m_name, m_pType, presentation, ctx);
         if (valid.encounteredError())

@@ -36,9 +36,8 @@ template <class Action> void reject(Action action) {
     }
     throw std::runtime_error("invalid map operation accepted");
 }
-template <class Map> concept AcceptsStringKey = requires(Map& map) {
-    map.set(std::string("x"), 1);
-};
+template <class Map>
+concept AcceptsStringKey = requires(Map& map) { map.set(std::string("x"), 1); };
 static_assert(!AcceptsStringKey<CMap<int, int>>);
 static_assert(std::is_abstract_v<CVirtualMap>);
 void map_access() {

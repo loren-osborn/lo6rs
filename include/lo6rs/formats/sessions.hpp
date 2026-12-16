@@ -356,7 +356,7 @@ public:
 #endif
     virtual void registerObject(const CClassInfo&, const CContext&) = 0;
     virtual CResult<std::monostate> registerObjectImpl(const CClassInfo& cls, const CContext& c,
-                                                        CCallStackDebugContext& ctx) {
+                                                       CCallStackDebugContext& ctx) {
 #if LO6RS_HAS_EXCEPTIONS
         (void)ctx;
         registerObject(cls, c);
@@ -377,8 +377,9 @@ public:
         throw CLegacyException("selected embedded class schema unavailable in this session");
     }
 #endif
-    virtual CResult<const std::optional<CBinaryTypeLayout>*> inlineClassDescriptionImpl(
-        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) {
+    virtual CResult<const std::optional<CBinaryTypeLayout>*>
+    inlineClassDescriptionImpl(const CClassInfo& cls, const CContext& c,
+                               CCallStackDebugContext& ctx) {
 #if LO6RS_HAS_EXCEPTIONS
         // Compatibility with third-party sessions that implement only the old callback.
         (void)ctx;
@@ -390,8 +391,8 @@ public:
                                "selected embedded class schema unavailable in this session"));
 #endif
     }
-    virtual CResult<const memory::Vector<std::string>*> readOrderImpl(
-        const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) {
+    virtual CResult<const memory::Vector<std::string>*>
+    readOrderImpl(const CClassInfo& cls, const CContext& c, CCallStackDebugContext& ctx) {
 #if LO6RS_HAS_EXCEPTIONS
         (void)ctx;
         return readOrder(cls, c);
@@ -407,8 +408,8 @@ public:
                               const std::function<void(std::ostream&)>&) = 0;
     using PayloadWriter = std::function<CResult<std::monostate>(std::ostream&)>;
     virtual CResult<std::monostate> writePayloadImpl(std::ostream& out, const CContext& c,
-                                                    const PayloadWriter& value,
-                                                    CCallStackDebugContext& ctx) {
+                                                     const PayloadWriter& value,
+                                                     CCallStackDebugContext& ctx) {
 #if LO6RS_HAS_EXCEPTIONS
         (void)ctx;
         writePayload(out, c, [&](std::ostream& target) {
@@ -462,8 +463,8 @@ public:
         (void)detail::legacy_result_value(tryNoteTypedRecovery());
     }
 #endif
-    virtual CResult<const memory::Vector<std::string>*> writeOrderImpl(
-        const CObject& object, const CContext& c, CCallStackDebugContext& ctx) {
+    virtual CResult<const memory::Vector<std::string>*>
+    writeOrderImpl(const CObject& object, const CContext& c, CCallStackDebugContext& ctx) {
 #if LO6RS_HAS_EXCEPTIONS
         (void)ctx;
         return writeOrder(object, c);

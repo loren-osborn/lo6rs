@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:203`](../../include/lo6rs/serialization/record_layout.hpp#L203)
+Source: [`include/lo6rs/serialization/record_layout.hpp:212`](../../include/lo6rs/serialization/record_layout.hpp#L212)
 
 Borrowed read-only view of the complete source or privately decoded record.
 Valid only during a derivation or validation callback; do not retain it.
@@ -22,7 +22,7 @@ template <class T>
 CResult< const T * > lo6rs::serialization::CReflectedRecordLayout::CValues::getImpl(std::string_view name, CCallStackDebugContext &ctx) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:214`](../../include/lo6rs/serialization/record_layout.hpp#L214)
+Source: [`include/lo6rs/serialization/record_layout.hpp:224`](../../include/lo6rs/serialization/record_layout.hpp#L224)
 
 Borrow a typed dependency; missing, mismatched or not-yet-decoded fields report errors rather than accessing an absent or incorrectly typed value.
 
@@ -35,4 +35,4 @@ template <class T>
 const T & lo6rs::serialization::CReflectedRecordLayout::CValues::get(std::string_view name) const
 ```
 
-Source: [`include/lo6rs/serialization/record_layout.hpp:238`](../../include/lo6rs/serialization/record_layout.hpp#L238)
+Source: [`include/lo6rs/serialization/record_layout.hpp:247`](../../include/lo6rs/serialization/record_layout.hpp#L247)

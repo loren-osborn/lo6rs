@@ -47,7 +47,8 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
             return object_call_detail::invoke<Args...>(*objects_ptr, callable, arguments, policy);
         return ::ilcpl::detail::invoke_guarded(
             [&]() {
-                return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
+                return call<Args...>(callable, arguments, policy,
+                                     std::index_sequence_for<Args...>{});
             },
             [&]() { return failure(InvocationError::NATIVE_EXCEPTION); });
     }

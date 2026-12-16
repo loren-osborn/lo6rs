@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:342`](../../include/lo6rs/serialization/field_selection.hpp#L342)
+Source: [`include/lo6rs/serialization/field_selection.hpp:343`](../../include/lo6rs/serialization/field_selection.hpp#L343)
 
 A selected native property or custom migration field; descriptors outlive the operation.
 
@@ -20,7 +20,7 @@ A selected native property or custom migration field; descriptors outlive the op
 const CProperty* lo6rs::serialization::detail::CBoundField::m_pProperty
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:343`](../../include/lo6rs/serialization/field_selection.hpp#L343)
+Source: [`include/lo6rs/serialization/field_selection.hpp:344`](../../include/lo6rs/serialization/field_selection.hpp#L344)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field_1a81caef1e3711d3bed1f6cd1093ee5779"></a>
 
@@ -30,7 +30,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:343`](../../include/lo
 const CSerializedField* lo6rs::serialization::detail::CBoundField::m_pAdapter
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:344`](../../include/lo6rs/serialization/field_selection.hpp#L344)
+Source: [`include/lo6rs/serialization/field_selection.hpp:345`](../../include/lo6rs/serialization/field_selection.hpp#L345)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field_1a8a68aef92ca9ad3a588574254f0609c3"></a>
 
@@ -40,7 +40,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:344`](../../include/lo
 std::string_view lo6rs::serialization::detail::CBoundField::m_name
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:345`](../../include/lo6rs/serialization/field_selection.hpp#L345)
+Source: [`include/lo6rs/serialization/field_selection.hpp:346`](../../include/lo6rs/serialization/field_selection.hpp#L346)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field_1a69050c588779c721d0ad252e159a0457"></a>
 
@@ -50,7 +50,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:345`](../../include/lo
 const CCompatibilityProfile* lo6rs::serialization::detail::CBoundField::m_pTranslationProfile = nullptr
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:346`](../../include/lo6rs/serialization/field_selection.hpp#L346)
+Source: [`include/lo6rs/serialization/field_selection.hpp:347`](../../include/lo6rs/serialization/field_selection.hpp#L347)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field_1a1cb9bb9b480b2d96f195da2d2130c32a"></a>
 
@@ -60,7 +60,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:346`](../../include/lo
 const CCompatibilityProfile* lo6rs::serialization::detail::CBoundField::m_pProfile = nullptr
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:347`](../../include/lo6rs/serialization/field_selection.hpp#L347)
+Source: [`include/lo6rs/serialization/field_selection.hpp:348`](../../include/lo6rs/serialization/field_selection.hpp#L348)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_bound_field_1a4cdcc47fc2ba3541a403e906101a19f6"></a>
 
@@ -70,4 +70,4 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:347`](../../include/lo
 const CType & lo6rs::serialization::detail::CBoundField::type() const
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:349`](../../include/lo6rs/serialization/field_selection.hpp#L349)
+Source: [`include/lo6rs/serialization/field_selection.hpp:350`](../../include/lo6rs/serialization/field_selection.hpp#L350)

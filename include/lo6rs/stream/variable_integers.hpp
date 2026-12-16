@@ -14,8 +14,8 @@ class CBase128Integer final : public CStreamIntegerCodec {
     explicit CBase128Integer(StreamByteOrder order) noexcept : m_order(order) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamIntegerCodec>> createImpl(
-        StreamByteOrder order, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamIntegerCodec>>
+    createImpl(StreamByteOrder order, CCallStackDebugContext& ctx) {
         if (!valid_integer_order(order))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
                                    "invalid base128 group order"));
@@ -43,8 +43,8 @@ class CBase128Index final : public CStreamIndexCodec {
     explicit CBase128Index(StreamByteOrder order) noexcept : m_order(order) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamIndexCodec>> createImpl(
-        StreamByteOrder order, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamIndexCodec>>
+    createImpl(StreamByteOrder order, CCallStackDebugContext& ctx) {
         if (!valid_integer_order(order))
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,
                                    "invalid base128 group order"));

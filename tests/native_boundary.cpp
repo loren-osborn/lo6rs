@@ -146,7 +146,8 @@ static void callable_bridge() {
     const auto invalid_handle = try_invoke_native(*session_ptr, {}, {});
     LO6RS_TEST_CHECK(invalid_handle.encounteredError());
     LO6RS_TEST_CHECK(try_to_native_boundary(*session_ptr, CObjectToken{999}).encounteredError());
-    LO6RS_TEST_CHECK(try_from_native_boundary(*session_ptr, ilcpl::CObjectHandle{}).encounteredError());
+    LO6RS_TEST_CHECK(
+        try_from_native_boundary(*session_ptr, ilcpl::CObjectHandle{}).encounteredError());
     LO6RS_TEST_CHECK(try_to_native_boundary(*session_ptr, Array{}).encounteredError());
     LO6RS_TEST_CHECK(try_invoke_native(*session_ptr, exported, {Array{}}).encounteredError());
     LO6RS_TEST_CHECK(std::get<CObjectToken>(imported({token})) == token);

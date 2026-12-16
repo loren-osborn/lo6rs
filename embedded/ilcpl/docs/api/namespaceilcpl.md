@@ -568,7 +568,7 @@ Source: [`include/ilcpl/callables.hpp:163`](../../include/ilcpl/callables.hpp#L1
 CValueOrError< std::optional< BoundaryValue > > ilcpl::try_invoke_callable(const CCallableHandle &callable, std::span< const BoundaryValue > arguments, std::pmr::memory_resource *resource_ptr=std::pmr::get_default_resource())
 ```
 
-Source: [`include/ilcpl/callables.hpp:178`](../../include/ilcpl/callables.hpp#L178)
+Source: [`include/ilcpl/callables.hpp:176`](../../include/ilcpl/callables.hpp#L176)
 
 Preserve void (empty optional) separately from a successful [CNull](structilcpl_1_1_c_null.md) value.
 

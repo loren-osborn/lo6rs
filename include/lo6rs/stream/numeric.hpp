@@ -179,11 +179,11 @@ class CFixedWidthInteger final : public CStreamIntegerCodec {
         : m_bytes(bytes), m_order(order) {}
 
 public:
-    static CResult<std::shared_ptr<const CStreamIntegerCodec>> createImpl(
-        unsigned bytes, StreamByteOrder order, CCallStackDebugContext& ctx) {
+    static CResult<std::shared_ptr<const CStreamIntegerCodec>>
+    createImpl(unsigned bytes, StreamByteOrder order, CCallStackDebugContext& ctx) {
         if (!bytes || bytes > 8)
-            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_INTEGER_SHAPE,
-                                   "invalid fixed integer byte width"));
+            LO6RS_FAIL(
+                ctx, CError(ErrorCode::INVALID_INTEGER_SHAPE, "invalid fixed integer byte width"));
         if (order != StreamByteOrder::LITTLE_ENDIAN_ORDER &&
             order != StreamByteOrder::BIG_ENDIAN_ORDER)
             LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION,

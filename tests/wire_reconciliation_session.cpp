@@ -41,9 +41,12 @@ void synchronize() {
     auto invalid_token = token;
     invalid_token.m_scope.clear();
     check(contract.tryValidate(invalid_token).encounteredError(), "missing scope");
-    check(contract.tryValidate(CWireReconciliationBatch{token, 0, {}}).encounteredError(), "empty batch");
-    check(contract.tryValidate(CWireReconciliationReply{token, 0, {}}).encounteredError(), "empty reply");
-    check(contract.tryValidate(CWireReconciliationPatch{token, 0, {}, {}}).hasValue(), "empty patch");
+    check(contract.tryValidate(CWireReconciliationBatch{token, 0, {}}).encounteredError(),
+          "empty batch");
+    check(contract.tryValidate(CWireReconciliationReply{token, 0, {}}).encounteredError(),
+          "empty reply");
+    check(contract.tryValidate(CWireReconciliationPatch{token, 0, {}, {}}).hasValue(),
+          "empty patch");
     auto initial = receiver.answer(token);
     check(initial.m_decision == WireDictionaryDecision::REQUEST, "mismatch should refine");
     sender.start(initial);

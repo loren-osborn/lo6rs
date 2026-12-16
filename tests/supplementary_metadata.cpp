@@ -128,13 +128,15 @@ template <class F> void exercise(unsigned int mode) {
     {
         std::istringstream primary(bytes.m_primary), metadata(bytes.m_supplementary);
         check(plan.template tryReadSupplemented<F>(primary, bytes.m_primary.size(), metadata,
-                                                bytes.m_supplementary.size(), target).hasValue());
+                                                   bytes.m_supplementary.size(), target)
+                  .hasValue());
         unchanged();
     }
     {
         std::istringstream primary(bytes.m_primary), metadata(bytes.m_supplementary.substr(0, 1));
         check(plan.template tryReadSupplemented<F>(primary, bytes.m_primary.size(), metadata,
-                                               bytes.m_supplementary.size(), target).encounteredError());
+                                                   bytes.m_supplementary.size(), target)
+                  .encounteredError());
         unchanged();
     }
     check(score(target.m_first) == 2 && score(target.m_second) == 3 &&

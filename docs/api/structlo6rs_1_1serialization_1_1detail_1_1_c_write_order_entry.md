@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/object_write.hpp:138`](../../include/lo6rs/serialization/object_write.hpp#L138)
+Source: [`include/lo6rs/serialization/object_write.hpp:147`](../../include/lo6rs/serialization/object_write.hpp#L147)
 
 Resolve every retained layout slot before an object body emits any bytes.
 
@@ -20,7 +20,7 @@ Resolve every retained layout slot before an object body emits any bytes.
 bool lo6rs::serialization::detail::CWriteOrderEntry::m_bOpaque
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:139`](../../include/lo6rs/serialization/object_write.hpp#L139)
+Source: [`include/lo6rs/serialization/object_write.hpp:148`](../../include/lo6rs/serialization/object_write.hpp#L148)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_write_order_entry_1ae6365154c76d002bbdc62b4bc09f68b7"></a>
 
@@ -30,4 +30,4 @@ Source: [`include/lo6rs/serialization/object_write.hpp:139`](../../include/lo6rs
 std::size_t lo6rs::serialization::detail::CWriteOrderEntry::m_index
 ```
 
-Source: [`include/lo6rs/serialization/object_write.hpp:140`](../../include/lo6rs/serialization/object_write.hpp#L140)
+Source: [`include/lo6rs/serialization/object_write.hpp:149`](../../include/lo6rs/serialization/object_write.hpp#L149)

@@ -70,7 +70,7 @@ Numeric category/width preferences are not represented there. Reject nonfinite, 
 ilcpl::BoundaryValue lo6rs::scripting::to_native_boundary(const CSession &session, const CValue &value, std::pmr::memory_resource *resource_ptr=memory::resource())
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:99`](../../include/lo6rs/scripting/native_boundary.hpp#L99)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:104`](../../include/lo6rs/scripting/native_boundary.hpp#L104)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -82,7 +82,7 @@ Source: [`include/lo6rs/scripting/native_boundary.hpp:99`](../../include/lo6rs/s
 CValue lo6rs::scripting::from_native_boundary(const CSession &session, const ilcpl::BoundaryValue &value)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:104`](../../include/lo6rs/scripting/native_boundary.hpp#L104)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:109`](../../include/lo6rs/scripting/native_boundary.hpp#L109)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -94,7 +94,7 @@ Source: [`include/lo6rs/scripting/native_boundary.hpp:104`](../../include/lo6rs/
 CResult< CValue > lo6rs::scripting::try_invoke_native(CSession &session, const ilcpl::CCallableHandle &handle, const Array &arguments)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:111`](../../include/lo6rs/scripting/native_boundary.hpp#L111)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:116`](../../include/lo6rs/scripting/native_boundary.hpp#L116)
 
 Invoke a retained neutral target with script arguments.
 
@@ -108,7 +108,7 @@ No callback runs after failed argument conversion. An empty return maps to scrip
 ilcpl::CCallableHandle lo6rs::scripting::export_native_callable(const std::shared_ptr< CSession > &session_ptr, CSession::Callable callable)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:141`](../../include/lo6rs/scripting/native_boundary.hpp#L141)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:147`](../../include/lo6rs/scripting/native_boundary.hpp#L147)
 
 Export a script callable to an ordinary neutral ILCPL callable.
 
@@ -122,7 +122,7 @@ The session is weakly retained; the original engine lease remains owned by the c
 CSession::Callable lo6rs::scripting::import_native_callable(const std::shared_ptr< CSession > &session_ptr, ilcpl::CCallableHandle handle)
 ```
 
-Source: [`include/lo6rs/scripting/native_boundary.hpp:198`](../../include/lo6rs/scripting/native_boundary.hpp#L198)
+Source: [`include/lo6rs/scripting/native_boundary.hpp:210`](../../include/lo6rs/scripting/native_boundary.hpp#L210)
 
 Import a neutral callable into a legacy engine host function.
 

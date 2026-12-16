@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:399`](../../include/lo6rs/serialization/field_selection.hpp#L399)
+Source: [`include/lo6rs/serialization/field_selection.hpp:400`](../../include/lo6rs/serialization/field_selection.hpp#L400)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:399`](../../include/lo
 const CCompatibilityProfile* lo6rs::serialization::detail::CTranslationSources::CEntry::m_pProfile
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:400`](../../include/lo6rs/serialization/field_selection.hpp#L400)
+Source: [`include/lo6rs/serialization/field_selection.hpp:401`](../../include/lo6rs/serialization/field_selection.hpp#L401)
 
 <a name="structlo6rs_1_1serialization_1_1detail_1_1_c_translation_sources_1_1_c_entry_1a78321cbcb93dba2bd017731a9a36386c"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/serialization/field_selection.hpp:400`](../../include/lo
 std::unique_ptr<CObject> lo6rs::serialization::detail::CTranslationSources::CEntry::m_pSource
 ```
 
-Source: [`include/lo6rs/serialization/field_selection.hpp:401`](../../include/lo6rs/serialization/field_selection.hpp#L401)
+Source: [`include/lo6rs/serialization/field_selection.hpp:402`](../../include/lo6rs/serialization/field_selection.hpp#L402)

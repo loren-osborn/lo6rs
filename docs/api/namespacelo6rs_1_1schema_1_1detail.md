@@ -95,7 +95,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:229`](../../include/lo6rs/schema_
 void lo6rs::schema::detail::check_clean(const CObject &object)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:235`](../../include/lo6rs/schema_definitions.hpp#L235)
+Source: [`include/lo6rs/schema_definitions.hpp:236`](../../include/lo6rs/schema_definitions.hpp#L236)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1aaf9786f14777074c42d4b513d9020c70"></a>
 
@@ -106,7 +106,7 @@ template <class Select>
 CResult< CSchemaDocument > lo6rs::schema::detail::capture_runtime_schema_if_impl(const serialization::CAssetContext &context, const CSchemaRegistry &codecs, Select select, CCallStackDebugContext &ctx, bool allow_legacy)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:506`](../../include/lo6rs/schema_definitions.hpp#L506)
+Source: [`include/lo6rs/schema_definitions.hpp:540`](../../include/lo6rs/schema_definitions.hpp#L540)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a37d2edce45dc89b4d252c16a345fc2fd"></a>
 
@@ -117,7 +117,7 @@ template <class Select>
 CSchemaDocument lo6rs::schema::detail::capture_runtime_schema_if(const serialization::CAssetContext &context, const CSchemaRegistry &codecs, Select select)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:556`](../../include/lo6rs/schema_definitions.hpp#L556)
+Source: [`include/lo6rs/schema_definitions.hpp:595`](../../include/lo6rs/schema_definitions.hpp#L595)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).
 
@@ -129,7 +129,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:556`](../../include/lo6rs/schema_
 bool lo6rs::schema::detail::same_runtime_declaration(const CClassInfo &existing, const CClassInfo &candidate)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:584`](../../include/lo6rs/schema_definitions.hpp#L584)
+Source: [`include/lo6rs/schema_definitions.hpp:624`](../../include/lo6rs/schema_definitions.hpp#L624)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a43026d0bf93a5411a603f3ce85fb56b9"></a>
 
@@ -139,7 +139,7 @@ Source: [`include/lo6rs/schema_definitions.hpp:584`](../../include/lo6rs/schema_
 CResult< std::monostate > lo6rs::schema::detail::validate_schema_installation_impl(const CSchemaDocument &document, const serialization::CContext &options, std::span< const CSchemaNativeBase > bases, CCallStackDebugContext &ctx)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:604`](../../include/lo6rs/schema_definitions.hpp#L604)
+Source: [`include/lo6rs/schema_definitions.hpp:643`](../../include/lo6rs/schema_definitions.hpp#L643)
 
 Check the schema installation boundary before opening a class transaction.
 
@@ -151,7 +151,7 @@ Check the schema installation boundary before opening a class transaction.
 CResult< std::monostate > lo6rs::schema::detail::install_runtime_schema_checked(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases, bool reuse_existing_bool, CCallStackDebugContext &ctx, bool allow_legacy)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:668`](../../include/lo6rs/schema_definitions.hpp#L668)
+Source: [`include/lo6rs/schema_definitions.hpp:708`](../../include/lo6rs/schema_definitions.hpp#L708)
 
 <a name="namespacelo6rs_1_1schema_1_1detail_1a48cde87b1bf68c750af02f3de33df792"></a>
 
@@ -161,6 +161,6 @@ Source: [`include/lo6rs/schema_definitions.hpp:668`](../../include/lo6rs/schema_
 void lo6rs::schema::detail::install_runtime_schema_impl(const CSchemaDocument &document, const serialization::CContext &options, const CSchemaRegistry &codecs, std::span< const CSchemaNativeBase > bases, bool reuse_existing_bool)
 ```
 
-Source: [`include/lo6rs/schema_definitions.hpp:735`](../../include/lo6rs/schema_definitions.hpp#L735)
+Source: [`include/lo6rs/schema_definitions.hpp:782`](../../include/lo6rs/schema_definitions.hpp#L782)
 
 **Note:** Availability: requires compiler exception support (LO6RS\_HAS\_EXCEPTIONS).

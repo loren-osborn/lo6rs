@@ -551,10 +551,11 @@ class CAssetClassBatch {
           m_staged{m_pTarget->m_mode, {}, m_pTarget->m_classes, {}, 0, {}, {}},
           m_originalCount(m_staged.m_classes.size()) {}
     static CResult<std::monostate> validateTarget(const CContext& active,
-                                                   CCallStackDebugContext& ctx) {
+                                                  CCallStackDebugContext& ctx) {
         if (!active.hasActiveAssetRead())
             LO6RS_FAIL(ctx, CError("compatibility changes require an active asset read"));
-        if (auto valid = active.knowledge().m_pAssetContext->checkMutable(ctx); valid.encounteredError())
+        if (auto valid = active.knowledge().m_pAssetContext->checkMutable(ctx);
+            valid.encounteredError())
             return valid;
         if (active.compatibilityMode() == CompatibilityMode::STRICT)
             LO6RS_FAIL(ctx, CError("class batch requires translated or permissive context"));
@@ -571,9 +572,10 @@ public:
     }
     CAssetClassBatch(const CAssetClassBatch&) = delete;
     CAssetClassBatch& operator=(const CAssetClassBatch&) = delete;
-    CResult<const CClassInfo*> addClassImpl(std::unique_ptr<CClassInfo>,
-                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>,
-                               CCallStackDebugContext&, bool allow_legacy = false);
+    CResult<const CClassInfo*>
+    addClassImpl(std::unique_ptr<CClassInfo>,
+                 std::function<std::unique_ptr<CObject>(const CClassInfo&)>,
+                 CCallStackDebugContext&, bool allow_legacy = false);
     CResult<std::monostate> commitImpl(CCallStackDebugContext& ctx) {
         if (auto valid = validateTarget(m_active, ctx); valid.encounteredError())
             return valid;

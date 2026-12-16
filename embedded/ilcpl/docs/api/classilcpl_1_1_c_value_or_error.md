@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/ilcpl/result.hpp:54`](../../include/ilcpl/result.hpp#L54)
+Source: [`include/ilcpl/result.hpp:60`](../../include/ilcpl/result.hpp#L60)
 
 ```cpp
 template <class T>
@@ -25,7 +25,7 @@ Read-only outcome. Inspect [getValue()](classilcpl_1_1_c_value_or_error.md#class
 ilcpl::CValueOrError< T >::CValueOrError(T value)
 ```
 
-Source: [`include/ilcpl/result.hpp:60`](../../include/ilcpl/result.hpp#L60)
+Source: [`include/ilcpl/result.hpp:66`](../../include/ilcpl/result.hpp#L66)
 
 <a name="classilcpl_1_1_c_value_or_error_1a8cff9af06839e1e53c0b3c4f3fb86083"></a>
 
@@ -35,7 +35,7 @@ Source: [`include/ilcpl/result.hpp:60`](../../include/ilcpl/result.hpp#L60)
 ilcpl::CValueOrError< T >::CValueOrError(const CValueOrError &)=default
 ```
 
-Source: [`include/ilcpl/result.hpp:64`](../../include/ilcpl/result.hpp#L64)
+Source: [`include/ilcpl/result.hpp:70`](../../include/ilcpl/result.hpp#L70)
 
 <a name="classilcpl_1_1_c_value_or_error_1afd5190fc7d6c594fd25d7cf2dd343550"></a>
 
@@ -45,7 +45,7 @@ Source: [`include/ilcpl/result.hpp:64`](../../include/ilcpl/result.hpp#L64)
 ilcpl::CValueOrError< T >::CValueOrError(CValueOrError &&)=default
 ```
 
-Source: [`include/ilcpl/result.hpp:65`](../../include/ilcpl/result.hpp#L65)
+Source: [`include/ilcpl/result.hpp:71`](../../include/ilcpl/result.hpp#L71)
 
 <a name="classilcpl_1_1_c_value_or_error_1a9f370556e0142834076d52194609896e"></a>
 
@@ -55,7 +55,7 @@ Source: [`include/ilcpl/result.hpp:65`](../../include/ilcpl/result.hpp#L65)
 CValueOrError & ilcpl::CValueOrError< T >::operator=(const CValueOrError &)=delete
 ```
 
-Source: [`include/ilcpl/result.hpp:66`](../../include/ilcpl/result.hpp#L66)
+Source: [`include/ilcpl/result.hpp:72`](../../include/ilcpl/result.hpp#L72)
 
 <a name="classilcpl_1_1_c_value_or_error_1a57d40f29f66efd3b1c76ab1bcaec1019"></a>
 
@@ -65,7 +65,7 @@ Source: [`include/ilcpl/result.hpp:66`](../../include/ilcpl/result.hpp#L66)
 CValueOrError & ilcpl::CValueOrError< T >::operator=(CValueOrError &&)=delete
 ```
 
-Source: [`include/ilcpl/result.hpp:67`](../../include/ilcpl/result.hpp#L67)
+Source: [`include/ilcpl/result.hpp:73`](../../include/ilcpl/result.hpp#L73)
 
 <a name="classilcpl_1_1_c_value_or_error_1a446370c18135180f74e93da375fd4746"></a>
 
@@ -75,7 +75,7 @@ Source: [`include/ilcpl/result.hpp:67`](../../include/ilcpl/result.hpp#L67)
 bool ilcpl::CValueOrError< T >::hasValue() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:68`](../../include/ilcpl/result.hpp#L68)
+Source: [`include/ilcpl/result.hpp:74`](../../include/ilcpl/result.hpp#L74)
 
 <a name="classilcpl_1_1_c_value_or_error_1ad2ed9cc9c1f8bc366c1df0bc1d96f1c3"></a>
 
@@ -85,7 +85,7 @@ Source: [`include/ilcpl/result.hpp:68`](../../include/ilcpl/result.hpp#L68)
 bool ilcpl::CValueOrError< T >::encounteredError() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:69`](../../include/ilcpl/result.hpp#L69)
+Source: [`include/ilcpl/result.hpp:77`](../../include/ilcpl/result.hpp#L77)
 
 <a name="classilcpl_1_1_c_value_or_error_1a64146b574c0aafcdb41a3a682861d594"></a>
 
@@ -95,7 +95,7 @@ Source: [`include/ilcpl/result.hpp:69`](../../include/ilcpl/result.hpp#L69)
 const T * ilcpl::CValueOrError< T >::getValue() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:70`](../../include/ilcpl/result.hpp#L70)
+Source: [`include/ilcpl/result.hpp:80`](../../include/ilcpl/result.hpp#L80)
 
 <a name="classilcpl_1_1_c_value_or_error_1ad3950ac8d5cf7113284f009f00abecad"></a>
 
@@ -105,7 +105,7 @@ Source: [`include/ilcpl/result.hpp:70`](../../include/ilcpl/result.hpp#L70)
 const CError * ilcpl::CValueOrError< T >::getError() const noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:71`](../../include/ilcpl/result.hpp#L71)
+Source: [`include/ilcpl/result.hpp:83`](../../include/ilcpl/result.hpp#L83)
 
 <a name="classilcpl_1_1_c_value_or_error_1ad5d2e0dd189f6d236035418dac35f602"></a>
 
@@ -115,7 +115,7 @@ Source: [`include/ilcpl/result.hpp:71`](../../include/ilcpl/result.hpp#L71)
 const T & ilcpl::CValueOrError< T >::value() const &noexcept
 ```
 
-Source: [`include/ilcpl/result.hpp:72`](../../include/ilcpl/result.hpp#L72)
+Source: [`include/ilcpl/result.hpp:86`](../../include/ilcpl/result.hpp#L86)
 
 <a name="classilcpl_1_1_c_value_or_error_1a1a7b96cd2a384160fa286ab2197b9aa8"></a>
 
@@ -125,7 +125,7 @@ Source: [`include/ilcpl/result.hpp:72`](../../include/ilcpl/result.hpp#L72)
 const T & ilcpl::CValueOrError< T >::value() const &&=delete
 ```
 
-Source: [`include/ilcpl/result.hpp:77`](../../include/ilcpl/result.hpp#L77)
+Source: [`include/ilcpl/result.hpp:91`](../../include/ilcpl/result.hpp#L91)
 
 <a name="classilcpl_1_1_c_value_or_error_1aa7caa84b40b1977ff9fc801d79566c45"></a>
 
@@ -135,4 +135,4 @@ Source: [`include/ilcpl/result.hpp:77`](../../include/ilcpl/result.hpp#L77)
 static CValueOrError ilcpl::CValueOrError< T >::failure(CError error)
 ```
 
-Source: [`include/ilcpl/result.hpp:61`](../../include/ilcpl/result.hpp#L61)
+Source: [`include/ilcpl/result.hpp:67`](../../include/ilcpl/result.hpp#L67)

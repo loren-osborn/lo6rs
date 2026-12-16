@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/physical_profiles.hpp:803`](../../include/lo6rs/physical_profiles.hpp#L803)
+Source: [`include/lo6rs/physical_profiles.hpp:829`](../../include/lo6rs/physical_profiles.hpp#L829)
 
 
 ## Members
@@ -19,7 +19,7 @@ Source: [`include/lo6rs/physical_profiles.hpp:803`](../../include/lo6rs/physical
 std::vector<CDefinitionNode> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionPlan::m_nodes
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:804`](../../include/lo6rs/physical_profiles.hpp#L804)
+Source: [`include/lo6rs/physical_profiles.hpp:830`](../../include/lo6rs/physical_profiles.hpp#L830)
 
 <a name="structlo6rs_1_1serialization_1_1_c_physical_component_registry_1_1_c_definition_plan_1aa33b0f530e1e5a27d2033cfec323ef7a"></a>
 
@@ -29,4 +29,4 @@ Source: [`include/lo6rs/physical_profiles.hpp:804`](../../include/lo6rs/physical
 std::vector<std::size_t> lo6rs::serialization::CPhysicalComponentRegistry::CDefinitionPlan::m_order
 ```
 
-Source: [`include/lo6rs/physical_profiles.hpp:805`](../../include/lo6rs/physical_profiles.hpp#L805)
+Source: [`include/lo6rs/physical_profiles.hpp:831`](../../include/lo6rs/physical_profiles.hpp#L831)

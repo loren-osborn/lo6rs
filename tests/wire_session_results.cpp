@@ -62,5 +62,6 @@ int main() {
     const auto ack = b.tryAccept(patch.value());
     check(ack.hasValue() && a.tryConfirm(ack.value()).hasValue());
     const auto left = a.tryMapping(), right = b.tryMapping();
-    check(left.hasValue() && right.hasValue() && *left.value() == target && *right.value() == target);
+    check(left.hasValue() && right.hasValue() && *left.value() == target &&
+          *right.value() == target);
 }

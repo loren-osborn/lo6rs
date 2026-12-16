@@ -167,9 +167,7 @@ invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> 
     if (!target_ptr)
         return callable_detail::failure(InvocationError::INVALID_CALLABLE);
     return ::ilcpl::detail::invoke_guarded(
-        [&]() {
-            return target_ptr->invoke(arguments, resource_ptr);
-        },
+        [&]() { return target_ptr->invoke(arguments, resource_ptr); },
         [&]() { return callable_detail::failure(InvocationError::NATIVE_EXCEPTION); });
 }
 
@@ -184,8 +182,8 @@ try_invoke_callable(const CCallableHandle& callable, std::span<const BoundaryVal
     std::optional<std::string> message;
     if (result.m_message)
         message.emplace(result.m_message->data(), result.m_message->size());
-    return Result::failure(CError(result.m_error, result.m_argumentIndex,
-                                  result.m_conversionError, std::move(message)));
+    return Result::failure(CError(result.m_error, result.m_argumentIndex, result.m_conversionError,
+                                  std::move(message)));
 }
 
 /// Exact typed transport for application adapters with their own argument,
@@ -227,7 +225,8 @@ public:
     [[nodiscard]] const CCallableHandle& handle() const noexcept {
         return m_handle;
     }
-    using CheckedValue = std::conditional_t<std::is_void_v<R>, std::monostate,
+    using CheckedValue = std::conditional_t<
+        std::is_void_v<R>, std::monostate,
         std::conditional_t<std::is_reference_v<R>,
                            std::reference_wrapper<std::remove_reference_t<R>>, R>>;
     /// References remain borrowed. As with operator(), the referent must outlive use.
@@ -411,15 +410,20 @@ public:
                     function_detail::to_boundary<Args>(arguments, m_pResource)...};
                 for (std::size_t i = 0; i < values.size(); ++i)
                     if (!function_detail::valid_boundary_enum(values[i]))
-                        return callable_detail::convert_return<R>({{},
-                                                                   InvocationError::ARGUMENT_CONVERSION,
-                                                                   i,
-                                                                   ConversionError::INVALID_ENUM},
-                                                                  m_policy, m_pResource);
+                        return callable_detail::convert_return<R>(
+                            {{},
+                             InvocationError::ARGUMENT_CONVERSION,
+                             i,
+                             ConversionError::INVALID_ENUM},
+                            m_policy, m_pResource);
                 return callable_detail::convert_return<R>(
                     invoke_callable(callable, values, m_pResource), m_policy, m_pResource);
             },
-            [&]() { return callable_detail::convert_return<R>( callable_detail::failure(InvocationError::NATIVE_EXCEPTION), m_policy, m_pResource); });
+            [&]() {
+                return callable_detail::convert_return<R>(
+                    callable_detail::failure(InvocationError::NATIVE_EXCEPTION), m_policy,
+                    m_pResource);
+            });
     }
 
 private:

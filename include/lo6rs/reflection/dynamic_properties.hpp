@@ -35,8 +35,8 @@ class CDynamicPropertySchema {
 
 public:
     /// Validate the complete vocabulary before it can be installed.
-    static CResult<CDynamicPropertySchema> createImpl(
-        std::initializer_list<CDynamicPropertyType> types, CCallStackDebugContext& ctx) {
+    static CResult<CDynamicPropertySchema>
+    createImpl(std::initializer_list<CDynamicPropertyType> types, CCallStackDebugContext& ctx) {
         CDynamicPropertySchema next;
         for (const auto& type : types) {
             if (type.m_tag.empty() || !detail::valid_owned_value_layout(type.m_pType) ||
@@ -66,7 +66,7 @@ public:
         return nullptr;
     }
     CResult<const CDynamicPropertyType*> requireImpl(std::string_view tag,
-                                                    CCallStackDebugContext& ctx) const {
+                                                     CCallStackDebugContext& ctx) const {
         if (auto property_ptr = find(tag))
             return property_ptr;
         LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION,
@@ -93,8 +93,8 @@ inline const CDynamicPropertySchema* dynamic_property_schema() noexcept {
     return schema ? &*schema : nullptr;
 }
 /// Install once; rejection never replaces the previous vocabulary.
-inline CType::OperationResult configure_dynamic_properties_impl(
-    CDynamicPropertySchema schema, CCallStackDebugContext& ctx) {
+inline CType::OperationResult configure_dynamic_properties_impl(CDynamicPropertySchema schema,
+                                                                CCallStackDebugContext& ctx) {
     auto& storage = detail::dynamic_schema_storage();
     if (storage)
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
@@ -128,8 +128,8 @@ class CDynamicPropertyBag : public memory::CAllocated, public detail::CDynamicSt
             LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "unknown dynamic property"));
         return std::addressof(*p);
     }
-    CResult<const CDynamicPropertyType*> prepareAddImpl(
-        std::string_view key, std::string_view tag, CCallStackDebugContext& ctx) {
+    CResult<const CDynamicPropertyType*> prepareAddImpl(std::string_view key, std::string_view tag,
+                                                        CCallStackDebugContext& ctx) {
         const auto* schema_ptr = dynamic_property_schema();
         if (!schema_ptr)
             LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
