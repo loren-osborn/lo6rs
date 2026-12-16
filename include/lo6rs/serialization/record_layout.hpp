@@ -170,19 +170,24 @@ class CReflectedRecordLayout {
         };
         memory::Vector<CField> m_fields;
 
-        const CProperty& property(std::string_view name) const {
+        CResult<const CProperty*> propertyImpl(std::string_view name,
+                                                CCallStackDebugContext& ctx) const {
             for (const auto& field : m_fields)
                 if (field.m_name == name)
-                    return *field.m_pProperty;
-            throw CLegacyException("property is absent from the selected record definition");
+                    return field.m_pProperty;
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY,
+                                   "property is absent from the selected record definition"));
         }
-        bool matches(const CClassInfo& cls, const CContext& c) const {
-            for (auto cls_ptr = &cls; cls_ptr; cls_ptr = cls_ptr->parent())
-                if (m_context.selectedProfile(*cls_ptr) != c.selectedProfile(*cls_ptr))
-                    return false;
-            return true;
+        const CProperty& property(std::string_view name) const {
+            CCallStackDebugContext ctx;
+            return *detail::legacy_result_value(propertyImpl(name, ctx));
         }
     };
+    static CResult<const CProperty*> resolvePropertyImpl(
+        const CClassInfo& cls, const CFieldSelection* selection_ptr,
+        std::string_view name, CCallStackDebugContext& ctx) {
+        return selection_ptr ? selection_ptr->propertyImpl(name, ctx) : cls.propertyImpl(name, ctx);
+    }
     static const CProperty& resolveProperty(const CClassInfo& cls,
                                             const CFieldSelection* selection_ptr,
                                             std::string_view name) {
@@ -201,16 +206,35 @@ public:
             : m_class(cls), m_record(record), m_pSelection(selection_ptr) {}
 
     public:
-        template <class T> const T& get(std::string_view name) const {
-            const auto& property = resolveProperty(m_class, m_pSelection, name);
+        /// Borrow a typed dependency; missing, mismatched or not-yet-decoded fields
+        /// report errors rather than accessing an absent or incorrectly typed value.
+        template <class T> CResult<const T*> getImpl(std::string_view name,
+                                                    CCallStackDebugContext& ctx) const {
+            auto selected = resolvePropertyImpl(m_class, m_pSelection, name, ctx);
+            if (selected.encounteredError())
+                return CResult<const T*>::propagateFailure(selected);
+            const auto& property = *selected.value();
             if (property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
-                throw CLegacyException("reflected record value type mismatch");
-            if (m_record.m_pSource)
-                return property.get<T>(*m_record.m_pSource);
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                       "reflected record value type mismatch"));
+            if (m_record.m_pSource) {
+                auto storage = property.addressImpl(*m_record.m_pSource, ctx);
+                if (storage.encounteredError())
+                    return CResult<const T*>::propagateFailure(storage);
+                return static_cast<const T*>(storage.value());
+            }
             const auto found = m_record.m_values.find(&property);
             if (found == m_record.m_values.end())
-                throw CLegacyException("reflected record dependency has not been decoded");
-            return memory::any_cast<const T&>(found->second);
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "reflected record dependency has not been decoded"));
+            if (const auto* ptr = memory::any_cast<T>(&found->second))
+                return ptr;
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "reflected record staged value type mismatch"));
+        }
+        template <class T> const T& get(std::string_view name) const {
+            CCallStackDebugContext ctx;
+            return *detail::legacy_result_value(getImpl<T>(name, ctx));
         }
     };
 
@@ -245,6 +269,7 @@ public:
     }
     /// Preflight the class and profile selection without constructing an object
     /// or reading bytes. Execution repeats this check on its actual options.
+    [[nodiscard]] CResult<std::monostate> tryValidateEffectiveDefinition(const CContext& c) const;
     void requireEffectiveDefinition(const CContext& c) const;
     /// Physical shape of this prepared standalone body, when all serialized
     /// steps have stable Binary descriptions. Includes nested body structure.
@@ -276,6 +301,11 @@ public:
     template <class T>
         requires(detail::CRecordBinding<T>::SUPPORTED)
     CReflectedRecordLayout& value(std::string_view name, CStreamRecordValue<T> codec);
+    /// Register a scalar/value binding without throwing on invalid declarations.
+    template <class T>
+        requires(detail::CRecordBinding<T>::SUPPORTED)
+    [[nodiscard]] CResult<std::monostate> tryValue(std::string_view name,
+                                                 CStreamRecordValue<T> codec);
     /// Bind one element of a fixed native array at this physical position.
     /// All elements must be bound exactly once, and the whole property is
     /// validated and assigned once after decoding the complete record.
@@ -283,6 +313,10 @@ public:
         requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
     CReflectedRecordLayout& arrayElement(std::string_view name, std::size_t index,
                                          CStreamRecordValue<T> codec);
+    template <class T, std::size_t N>
+        requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
+    [[nodiscard]] CResult<std::monostate> tryArrayElement(std::string_view name, std::size_t index,
+                                                        CStreamRecordValue<T> codec);
     /// Split array binding with an instance-dependent codec chosen from earlier locals.
     template <class T, std::size_t N, class... Local, class Factory>
         requires(sizeof...(Local) > 0 && detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
@@ -404,6 +438,11 @@ public:
     /// Runs before encoding, before any read setter, and after assignment to
     /// verify that managed setters did not violate the invariant.
     CReflectedRecordLayout& checkValues(std::function<void(const CValues&)> check);
+    /// Install a checked invariant; execution preserves the supplied error and
+    /// rolls back any already published values before returning the failure.
+    using ValueCheck = std::function<CResult<std::monostate>(const CValues&,
+                                                            CCallStackDebugContext&)>;
+    [[nodiscard]] CResult<std::monostate> tryCheckValues(ValueCheck check);
     /// A physical marker has no corresponding semantic property.
     template <std::integral T>
     CReflectedRecordLayout& constant(std::string name, T expected,
@@ -499,7 +538,7 @@ private:
     memory::Vector<const CProperty*> m_properties;
     memory::Vector<const CProperty*> m_ownedProperties;
     memory::Vector<CArrayBinding> m_arrayBindings;
-    memory::Vector<std::function<void(const CValues&)>> m_checks;
+    memory::Vector<std::variant<std::function<void(const CValues&)>, ValueCheck>> m_checks;
     using InlineCheck = std::function<void(const CObject&, const CContext&, bool)>;
     memory::Vector<InlineCheck> m_inlineChecks;
     using CPath = detail::SupplementaryPath;
@@ -607,10 +646,15 @@ private:
     bool m_bWholeTextList = false;
     bool m_bTextDynamicExtension = false;
 
-    void requireAdditionalFields() const {
+    CResult<std::monostate> additionalFieldsImpl(CCallStackDebugContext& ctx) const {
         if (m_bWholeTextList)
-            throw CLegacyException(
-                "a complete Text list body cannot acquire additional physical fields or framing");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "a complete Text list body cannot acquire additional physical fields or framing"));
+        return std::monostate{};
+    }
+    void requireAdditionalFields() const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(additionalFieldsImpl(ctx));
     }
     const CProperty& resolveProperty(std::string_view name) const {
         return resolveProperty(*m_class.get(), m_pSelection.get(), name);
@@ -623,17 +667,37 @@ private:
             throw CLegacyException("contextual structural records require direct field bindings");
     }
     template <class T, class Match, class Bind>
-    CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
-        requireAdditionalFields();
-        const auto& property = resolveProperty(name);
+    CResult<std::monostate> bindImpl(std::string_view name, Match matches, Bind action,
+                                    CCallStackDebugContext& ctx) {
+        auto additional = additionalFieldsImpl(ctx);
+        if (additional.encounteredError())
+            return additional;
+        auto selected = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), name, ctx);
+        if (selected.encounteredError())
+            return CResult<std::monostate>::propagateFailure(selected);
+        const auto& property = *selected.value();
         if (property.readOnly() || !matches(property.type()))
-            throw CLegacyException("unsupported reflected record property binding");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                   "unsupported reflected record property binding"));
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            throw CLegacyException("duplicate reflected record property binding");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "duplicate reflected record property binding"));
         detail::CRecordAppendCheckpoint checkpoint(m_properties);
         m_properties.push_back(&property);
-        action(CAccess<T>{&property});
+        auto bound = action(CAccess<T>{&property});
+        if (bound.encounteredError())
+            return bound;
         checkpoint.commit();
+        return std::monostate{};
+    }
+    template <class T, class Match, class Bind>
+    CReflectedRecordLayout& bindChecked(std::string_view name, Match matches, Bind action) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(bindImpl<T>(name, std::move(matches),
+            [&](auto access) -> CResult<std::monostate> {
+                action(access);
+                return std::monostate{};
+            }, ctx));
         return *this;
     }
     template <class T, class Bind>
@@ -641,34 +705,54 @@ private:
         return bindChecked<T>(name, detail::CRecordBinding<T>::matches, std::move(action));
     }
     template <class T, std::size_t N, class Bind>
-    CReflectedRecordLayout& bindArrayElement(std::string_view name, std::size_t index,
-                                             Bind action) {
-        requireAdditionalFields();
-        const auto& property = resolveProperty(name);
+    CResult<std::monostate> bindArrayElementImpl(std::string_view name, std::size_t index,
+                                                Bind action, CCallStackDebugContext& ctx) {
+        auto additional = additionalFieldsImpl(ctx);
+        if (additional.encounteredError())
+            return additional;
+        auto selected = resolvePropertyImpl(*m_class.get(), m_pSelection.get(), name, ctx);
+        if (selected.encounteredError())
+            return CResult<std::monostate>::propagateFailure(selected);
+        const auto& property = *selected.value();
         if (index >= N || property.readOnly() ||
             !detail::CRecordBinding<std::array<T, N>>::matches(property.type()))
-            throw CLegacyException("unsupported reflected record array element binding");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "unsupported reflected record array element binding"));
         auto group =
             std::find_if(m_arrayBindings.begin(), m_arrayBindings.end(),
                          [&](const auto& binding) { return binding.m_pProperty == &property; });
         auto access = CArrayAccess<T, N>{{&property}, index};
         if (group != m_arrayBindings.end()) {
             if (group->m_bound.at(index))
-                throw CLegacyException("duplicate reflected record array element binding");
-            action(access);
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "duplicate reflected record array element binding"));
+            auto bound = action(access);
+            if (bound.encounteredError())
+                return bound;
             group->m_bound[index] = 1;
-            return *this;
+            return std::monostate{};
         }
         if (std::find(m_properties.begin(), m_properties.end(), &property) != m_properties.end())
-            throw CLegacyException("reflected record array already bound as a whole");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record array already bound as a whole"));
         detail::CRecordAppendCheckpoint property_checkpoint(m_properties);
         detail::CRecordAppendCheckpoint array_checkpoint(m_arrayBindings);
         m_properties.push_back(&property);
         m_arrayBindings.push_back({&property, memory::Vector<std::uint8_t>(N, 0)});
-        action(access);
+        auto bound = action(access);
+        if (bound.encounteredError())
+            return bound;
         m_arrayBindings.back().m_bound[index] = 1;
         array_checkpoint.commit();
         property_checkpoint.commit();
+        return std::monostate{};
+    }
+    template <class T, std::size_t N, class Bind>
+    CReflectedRecordLayout& bindArrayElement(std::string_view name, std::size_t index,
+                                           Bind action) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(bindArrayElementImpl<T, N>(name, index,
+            [&](auto access) -> CResult<std::monostate> {
+                action(access);
+                return std::monostate{};
+            }, ctx));
         return *this;
     }
     static std::string arrayFieldName(std::string_view name, std::size_t index) {
@@ -766,10 +850,22 @@ private:
         for (const auto& check : m_inlineChecks)
             check(object, c, check_values_bool);
     }
-    void validateValues(const CRecord& record) const {
+    CResult<std::monostate> validateValuesImpl(const CRecord& record,
+                                              CCallStackDebugContext& ctx) const {
         const CValues values(*m_class.get(), record, m_pSelection.get());
-        for (const auto& check : m_checks)
-            check(values);
+        for (const auto& check : m_checks) {
+            if (const auto* checked_ptr = std::get_if<ValueCheck>(&check)) {
+                auto status = (*checked_ptr)(values, ctx);
+                if (status.encounteredError())
+                    return status;
+            } else
+                std::get<0>(check)(values); // Legacy callback compatibility.
+        }
+        return std::monostate{};
+    }
+    void validateValues(const CRecord& record) const {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(validateValuesImpl(record, ctx));
     }
 
     // Only direct property assignment is qualified for shared ownership. A
@@ -886,7 +982,8 @@ private:
             } else
                 property_ptr->validateBoxed(value);
         }
-        validateValues(record);
+        if (auto valid = validateValuesImpl(record, ctx); valid.encounteredError())
+            return valid;
         memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
         const auto capture = [&](const CProperty& property) -> Status {
             if (property.supportsResultOperations()) {
@@ -953,7 +1050,9 @@ private:
                     property_ptr->validate(std::as_const(object));
             }
             requireObject(object, c);
-            validateValues(CRecord{&object, {}});
+            if (auto valid = validateValuesImpl(CRecord{&object, {}}, ctx);
+                valid.encounteredError())
+                return valid;
             checkInline(object, c, true);
             if (finalize)
                 finalize();
@@ -1000,15 +1099,36 @@ inline CReflectedRecordLayout::CReflectedRecordLayout(const CClassInfo& cls,
     m_pSelection = std::move(selection_ptr);
 }
 
-inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c) const {
+inline CResult<std::monostate>
+CReflectedRecordLayout::tryValidateEffectiveDefinition(const CContext& c) const {
+    CCallStackDebugContext ctx;
     if (m_pSelection && ((c.knowledge().m_pAssetContext && !c.knowledge().m_profiles.empty()) ||
                          detail::context_execution(c).m_bStructuralTextDocumentBody ||
                          detail::context_execution(c).m_observeStructuralEmbedded))
-        throw CLegacyException("contextual record requires independent effective class options");
-    if (!c.classVisible(*m_class.get()) ||
-        (m_pSelection ? !m_pSelection->matches(*m_class.get(), c)
-                      : detail::has_selected_profile(*m_class.get(), c)))
-        throw CLegacyException("reflected record requires its prepared effective class definition");
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "contextual record requires independent effective class options"));
+    if (!c.classVisible(*m_class.get()))
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "reflected record requires its prepared effective class definition"));
+    for (auto cls_ptr = m_class.get(); cls_ptr; cls_ptr = cls_ptr->parent()) {
+        auto actual = c.selectedProfileImpl(*cls_ptr, ctx);
+        if (actual.encounteredError())
+            return CResult<std::monostate>::propagateFailure(actual);
+        const CCompatibilityProfile* expected_ptr = nullptr;
+        if (m_pSelection) {
+            auto expected = m_pSelection->m_context.selectedProfileImpl(*cls_ptr, ctx);
+            if (expected.encounteredError())
+                return CResult<std::monostate>::propagateFailure(expected);
+            expected_ptr = expected.value();
+        }
+        if (actual.value() != expected_ptr)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                                   "reflected record requires its prepared effective class definition"));
+    }
+    return std::monostate{};
+}
+inline void CReflectedRecordLayout::requireEffectiveDefinition(const CContext& c) const {
+    (void)detail::legacy_result_value(tryValidateEffectiveDefinition(c));
 }
 
 inline std::optional<CBinaryTypeLayout> CReflectedRecordLayout::binaryDescription() const {
@@ -1070,8 +1190,20 @@ template <class T>
     requires(detail::CRecordBinding<T>::SUPPORTED)
 CReflectedRecordLayout& CReflectedRecordLayout::value(std::string_view name,
                                                       CStreamRecordValue<T> codec) {
-    return bind<T>(
-        name, [&](auto access) { m_layout.value(std::string(name), access, std::move(codec)); });
+    (void)detail::legacy_result_value(tryValue(name, std::move(codec)));
+    return *this;
+}
+
+template <class T>
+    requires(detail::CRecordBinding<T>::SUPPORTED)
+CResult<std::monostate> CReflectedRecordLayout::tryValue(std::string_view name,
+                                                       CStreamRecordValue<T> codec) {
+    CCallStackDebugContext ctx;
+    return bindImpl<T>(name, detail::CRecordBinding<T>::matches,
+        [&](auto access) -> CResult<std::monostate> {
+            m_layout.value(std::string(name), access, std::move(codec));
+            return std::monostate{};
+        }, ctx);
 }
 
 template <class... Field>
@@ -1194,12 +1326,21 @@ CReflectedRecordLayout& CReflectedRecordLayout::namedSharedObjects(
 
 template <class T, std::size_t N>
     requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
-CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(std::string_view name,
-                                                             std::size_t index,
-                                                             CStreamRecordValue<T> codec) {
-    return bindArrayElement<T, N>(name, index, [&](auto access) {
+CReflectedRecordLayout& CReflectedRecordLayout::arrayElement(std::string_view name, std::size_t index,
+                                            CStreamRecordValue<T> codec) {
+    (void)detail::legacy_result_value(tryArrayElement<T, N>(name, index, std::move(codec)));
+    return *this;
+}
+
+template <class T, std::size_t N>
+    requires(detail::CRecordBinding<std::array<T, N>>::SUPPORTED)
+CResult<std::monostate> CReflectedRecordLayout::tryArrayElement(
+    std::string_view name, std::size_t index, CStreamRecordValue<T> codec) {
+    CCallStackDebugContext ctx;
+    return bindArrayElementImpl<T, N>(name, index, [&](auto access) -> CResult<std::monostate> {
         m_layout.value(arrayFieldName(name, index), access, std::move(codec));
-    });
+        return std::monostate{};
+    }, ctx);
 }
 
 template <class T, std::size_t N, class... Local, class Factory>
@@ -1333,6 +1474,15 @@ CReflectedRecordLayout::checkValues(std::function<void(const CValues&)> check) {
         throw CLegacyException("missing reflected record validation callback");
     m_checks.push_back(std::move(check));
     return *this;
+}
+
+inline CResult<std::monostate> CReflectedRecordLayout::tryCheckValues(ValueCheck check) {
+    CCallStackDebugContext ctx;
+    if (!check)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION,
+                               "missing reflected record validation callback"));
+    m_checks.emplace_back(std::move(check));
+    return std::monostate{};
 }
 
 template <std::integral T>

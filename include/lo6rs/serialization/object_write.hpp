@@ -22,6 +22,57 @@ inline CResult<std::monostate> validate_object_write_impl(
         LO6RS_FAIL(ctx, CError("object class is not available in this asset context"));
     return std::monostate{};
 }
+/// Validate retained-data restrictions once the selected body and binary layout
+/// are known. Does not emit output or invoke a representation callback.
+inline CResult<std::monostate> validate_write_provenance_impl(
+    const CObject& object, bool binary_opaque_bool, CCallStackDebugContext& ctx) {
+    if (object.genericData() && object.genericData()->m_pStreamProvenance && !binary_opaque_bool)
+        LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                               "incompatible opaque stream provenance"));
+    return std::monostate{};
+}
+inline CResult<std::monostate> validate_retained_write_context_impl(
+    const CObject& object, const CFormat& f, const CContext& c, bool binary_opaque_bool,
+    bool has_binary_order, CCallStackDebugContext& ctx) {
+    const auto* generic_ptr = object.genericData();
+    if (binary_opaque_bool && !has_binary_order && generic_ptr &&
+        !generic_ptr->m_properties.empty())
+        LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                               "opaque binary fields require their retained class layout"));
+    if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
+        if (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields())
+            LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                                   "asset context does not allow recovered fields"));
+        if (!binary_opaque_bool && context_execution(c).m_pStreamValues &&
+            !context_execution(c).m_pStreamValues->preservesOpaqueValues())
+            LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                                   "opaque values require their original stream components"));
+        if (context_execution(c).m_bRequireOriginalGraphForOpaque)
+            LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                                   "opaque graph fields require the original ObjectGraph identity order"));
+        if (!binary_opaque_bool && (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id))
+            LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                                   "opaque properties require their original named-field format"));
+    }
+    return std::monostate{};
+}
+inline CResult<std::monostate> validate_profile_write_impl(
+    const CObject& object, const CContext& c, CCallStackDebugContext& ctx) {
+    for (auto cls_ptr = &object.GetClassInfo(); cls_ptr; cls_ptr = cls_ptr->parent()) {
+        auto profile = c.selectedProfileImpl(*cls_ptr, ctx);
+        if (profile.encounteredError())
+            return CResult<std::monostate>::propagateFailure(profile);
+        if (profile.value()) {
+            if (!object.dynamicProperties().empty() ||
+                (object.genericData() &&
+                 (!object.genericProperties().empty() || object.genericData()->m_unknownClassName)))
+                LO6RS_FAIL(ctx, CError(ErrorCode::OPAQUE_CONTEXT_RESTRICTED,
+                                       "selected class profile cannot emit undeclared retained properties"));
+            break;
+        }
+    }
+    return std::monostate{};
+}
 /// Check names and overrides before filtering native fields or writing payloads.
 inline CResult<std::monostate> validate_retained_fields_impl(
     const CObject& o, const CGenericData& retained, const memory::Vector<CBoundField>& fields,
@@ -147,11 +198,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         .requireDynamicProperties(o);
     if (detail::context_execution(c).m_observeObjectLayout)
         detail::context_execution(c).m_observeObjectLayout(o, c);
-    if (detail::has_selected_profile(o.GetClassInfo(), c) &&
-        (!o.dynamicProperties().empty() ||
-         (o.genericData() &&
-          (!o.genericProperties().empty() || o.genericData()->m_unknownClassName))))
-        throw CLegacyException("selected class profile cannot emit undeclared retained properties");
+    (void)detail::legacy_result_value(detail::validate_profile_write_impl(o, c, write_context));
     auto fields = detail::fields(o.GetClassInfo(), c);
     detail::CTranslationSources translated;
     for (auto& field : fields)
@@ -168,28 +215,17 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     const auto* generic_ptr = o.genericData();
     const bool binary_opaque_bool =
         binary_ptr && generic_ptr && binary_ptr->acceptsOpaque(*generic_ptr);
-    if (generic_ptr && generic_ptr->m_pStreamProvenance && !binary_opaque_bool)
-        throw CLegacyException("incompatible opaque stream provenance");
+    // Reject incompatible provenance before resolving the retained class layout.
+    (void)detail::legacy_result_value(
+        detail::validate_write_provenance_impl(o, binary_opaque_bool, write_context));
     const auto* binary_order_ptr = binary_ptr ? binary_ptr->writeOrder(o, c) : nullptr;
-    if (binary_opaque_bool && !binary_order_ptr && !generic_ptr->m_properties.empty())
-        throw CLegacyException("opaque binary fields require their retained class layout");
+    (void)detail::legacy_result_value(detail::validate_retained_write_context_impl(
+        o, f, c, binary_opaque_bool, binary_order_ptr != nullptr, write_context));
     if (generic_ptr && (!generic_ptr->m_properties.empty() || generic_ptr->m_unknownClassName)) {
-        if (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields())
-            throw CLegacyException("asset context does not allow recovered fields");
         if (c.knowledge().m_pAssetContext && c.knowledge().m_pAssetContext->frozen())
             c.validateObservation(detail::object_observation(o));
-        if (!binary_opaque_bool && detail::context_execution(c).m_pStreamValues &&
-            !detail::context_execution(c).m_pStreamValues->preservesOpaqueValues())
-            throw CLegacyException("opaque values require their original stream components");
-        if (detail::context_execution(c).m_bRequireOriginalGraphForOpaque)
-            throw CLegacyException(
-                "opaque graph fields require the original ObjectGraph identity order");
-        if (!binary_opaque_bool) {
-            if (!f.m_pWriteGeneric || generic_ptr->m_format != f.m_id)
-                throw CLegacyException(
-                    "opaque properties require their original named-field format");
+        if (!binary_opaque_bool)
             require_opaque_context(*generic_ptr, f, c);
-        }
         CCallStackDebugContext ctx;
         (void)detail::legacy_result_value(detail::validate_retained_fields_impl(
             o, *generic_ptr, fields, binary_opaque_bool, f, c, ctx));

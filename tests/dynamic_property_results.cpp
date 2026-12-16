@@ -94,7 +94,19 @@ void test() {
     CItem object;
     CCallStackDebugContext ctx;
     check(object.addDynamicPropertyImpl("x", "int", 3, ctx).encounteredError());
-    configure_dynamic_properties({{"int", integer_type<int>(1, 10)}, {"text", string_type()}});
+    check(CDynamicPropertySchema::createImpl({{"", integer_type<int>()}}, ctx).encounteredError());
+    check(CDynamicPropertySchema::createImpl({{"x", TypePtr{}}}, ctx).encounteredError());
+    check(CDynamicPropertySchema::createImpl(
+              {{"x", integer_type<int>()}, {"x", string_type()}}, ctx).encounteredError());
+    check(!dynamic_property_schema());
+    auto schema = CDynamicPropertySchema::createImpl(
+        {{"int", integer_type<int>(1, 10)}, {"text", string_type()}}, ctx);
+    check(schema.hasValue());
+    check(schema.value().requireImpl("int", ctx).hasValue());
+    check(schema.value().requireImpl("missing", ctx).encounteredError());
+    check(configure_dynamic_properties_impl(schema.value(), ctx).hasValue());
+    check(configure_dynamic_properties_impl(schema.value(), ctx).encounteredError());
+    check(dynamic_property_schema()->types().size() == 2);
     check(object.addDynamicPropertyImpl("x", "int", 3, ctx).hasValue());
     check(object.addDynamicPropertyImpl("y", "text", std::string("hello"), ctx).hasValue());
     for (auto f : serialization::formats())

@@ -142,6 +142,40 @@ void direct() {
     check(layout().tryValidateBindings().hasValue());
     check(CReflectedRecordLayout(CCoordinates::GetStaticClassInfo())
               .tryValidateBindings().encounteredError());
+    CReflectedRecordLayout checked(CCoordinates::GetStaticClassInfo());
+    check(checked.tryValue("missing", coordinate_codec()).encounteredError());
+    check(checked.tryValue("m_x", record_integer<std::uint16_t>(fixed_width_integer(2, StreamByteOrder::BIG_ENDIAN_ORDER))).encounteredError());
+    check(checked.tryValue("m_y", coordinate_codec()).hasValue());
+    check(checked.tryValue("m_y", coordinate_codec()).encounteredError());
+    check(checked.tryValue("m_x", coordinate_codec()).hasValue());
+    check(checked.tryValidateBindings().hasValue());
+    check(checked.tryValidateEffectiveDefinition(CContext{}).hasValue());
+    check(checked.tryCheckValues({}).encounteredError());
+    check(checked.tryCheckValues([](const auto& values, CCallStackDebugContext& ctx)
+                                -> CResult<std::monostate> {
+        auto x = values.template getImpl<std::int32_t>("m_x", ctx);
+        auto y = values.template getImpl<std::int32_t>("m_y", ctx);
+        check(x.hasValue() && y.hasValue());
+        check(values.template getImpl<std::int32_t>("missing", ctx).encounteredError());
+        check(values.template getImpl<std::uint16_t>("m_x", ctx).encounteredError());
+        if (*x.value() >= *y.value())
+            LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "coordinate order"));
+        return std::monostate{};
+    }).hasValue());
+    CCoordinates checked_object;
+    const auto checked_bytes = checked.encodeObject(checked_object);
+    checked_object.m_x = 4;
+    rejects([&] { (void)checked.encodeObject(checked_object); });
+    std::istringstream accepted(checked_bytes);
+    checked.readObject(accepted, checked_bytes.size(), checked_object);
+    check(checked_object.m_x == 1 && checked_object.m_y == 2);
+    // Physical order is y then x; reject the decoded invariant before any setter.
+    std::string invalid_bytes("\x00\x02\x00\x04", 4);
+    std::istringstream rejected(invalid_bytes);
+    const auto setter_calls = checked_object.m_assignments;
+    rejects([&] { checked.readObject(rejected, invalid_bytes.size(), checked_object); });
+    check(checked_object.m_x == 1 && checked_object.m_y == 2 &&
+          checked_object.m_assignments == setter_calls);
     CClassInfo local({"Local", "Local"}, nullptr);
     check(local.tryMarkRuntimeExtensible("absent", RuntimeOverride::REQUIRED).encounteredError());
     check(local.tryAddPropertyMetadata("absent", "key", memory::any(1)).encounteredError());
@@ -153,6 +187,12 @@ void direct() {
     check(layout().tryValidateOperation(CContext{}).hasValue());
     check(serialization::detail::tryRetainSerializationClass(CCoordinates::GetStaticClassInfo()).hasValue());
     local.addProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>());
+    auto constraint = [](const std::int32_t&, CCallStackDebugContext&) -> CType::OperationResult {
+        return std::monostate{};
+    };
+    check(local.tryAddPropertyConstraint<std::int32_t>("missing", constraint).encounteredError());
+    check(local.tryAddPropertyConstraint<std::int32_t>("x", constraint).hasValue());
+    check(local.tryAddPropertyConstraint<std::int32_t>("x", constraint).encounteredError());
     check(local.tryAddPropertyMetadata("x", "key", memory::any(1)).hasValue());
     check(local.tryAddPropertyMetadata("x", "key", memory::any(2)).encounteredError());
     check(local.trySetPropertyFieldType("x", string_type()).encounteredError());

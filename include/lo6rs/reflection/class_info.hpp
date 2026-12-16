@@ -592,26 +592,36 @@ public:
         addNativeMethod(std::move(n), fn, std::move(d)...);
     }
 
-private:
-    void addMethodDescriptor(CMethod method) {
+public:
+    /// Register a prepared method atomically; invalid overloads leave the class unchanged.
+    [[nodiscard]] CResult<std::monostate> tryAddMethodDescriptor(CMethod method) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
         if (m_bInspectionOnly && !method.isConst())
-            throw std::logic_error("inspection-only class requires const methods");
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "inspection-only class requires const methods"));
         for (const auto& existing : m_methods) {
             if (existing.name().m_programmatic != method.name().m_programmatic)
                 continue;
             if (existing.isRuntimeExtensible())
-                throw std::invalid_argument("runtime override requires a unique method name");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime override requires a unique method name"));
             if (existing.name().m_human != method.name().m_human)
-                throw std::invalid_argument("overload group requires one display name");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "overload group requires one display name"));
             const auto a = existing.nativeSignature().m_parameters;
             const auto b = method.nativeSignature().m_parameters;
             if (existing.isConst() == method.isConst() && a.size() == b.size() &&
                 std::equal(a.begin(), a.end(), b.begin(), [](const auto& left, const auto& right) {
                     return left.m_pType->id() == right.m_pType->id();
                 }))
-                throw std::invalid_argument("duplicate method signature");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "duplicate method signature"));
         }
         m_methods.push_back(std::move(method));
+        return std::monostate{};
+    }
+private:
+    void addMethodDescriptor(CMethod method) {
+        requirePropertyBinding(tryAddMethodDescriptor(std::move(method)));
     }
 
 public:
@@ -816,6 +826,26 @@ public:
     void setPropertyInteractionType(std::string_view name, TypePtr type_ptr) {
         requirePropertyBinding(trySetPropertyInteractionType(name, std::move(type_ptr)));
     }
+private:
+    template <class T>
+    CResult<CProperty*> constraintTargetImpl(std::string_view name, bool has_callback,
+                                             CCallStackDebugContext& ctx) {
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
+        for (auto& property : m_properties) {
+            if (property.name().m_programmatic != name)
+                continue;
+            if (!has_callback || property.isRuntime() || property.readOnly() ||
+                property.hasManagedSetter() || property.hasConstraint() ||
+                property.type().nativeType() != ilcpl::type_id<T>())
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE,
+                                       "invalid native property constraint"));
+            return &property;
+        }
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_PROPERTY, "no own property for constraint"));
+    }
+public:
     /// Attach one read-only, deterministic validation callback to an own native
     /// property before publication. Throw on rejection. This changes neither
     /// the reusable CType nor its physical schema or semantic default.
@@ -823,50 +853,47 @@ public:
     template <class T>
         requires std::same_as<T, std::remove_cvref_t<T>>
     void addPropertyConstraint(std::string_view name, std::function<void(const T&)> constraint) {
-        requireUnpublished();
-        for (auto& property : m_properties) {
-            if (property.name().m_programmatic != name)
-                continue;
-            if (!constraint || property.isRuntime() || property.readOnly() ||
-                property.hasManagedSetter() || property.hasConstraint() ||
-                property.type().nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
-                throw std::invalid_argument("invalid native property constraint");
-            property.m_constraint = [constraint = std::move(constraint)](const void* ptr) {
-                constraint(*static_cast<const T*>(ptr));
-            };
-            property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
-                return std::addressof(memory::any_cast<const T&>(value));
-            };
-            return;
-        }
-        throw std::out_of_range("no own property for constraint");
+        CCallStackDebugContext ctx;
+        auto target = constraintTargetImpl<T>(name, bool(constraint), ctx);
+        if (target.encounteredError())
+            requirePropertyBinding(CResult<std::monostate>::propagateFailure(target));
+        auto& property = *target.value();
+        property.m_constraint = [constraint = std::move(constraint)](const void* ptr) {
+            constraint(*static_cast<const T*>(ptr));
+        };
+        property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
+            return std::addressof(memory::any_cast<const T&>(value));
+        };
     }
     /// Result-native property-local constraint, using the active diagnostic context.
     template <class T, class Callback>
         requires std::same_as<T, std::remove_cvref_t<T>> &&
                  std::is_invocable_r_v<CType::OperationResult, const Callback&, const T&,
                                        CCallStackDebugContext&>
-    void addPropertyConstraint(std::string_view name, Callback callback) {
-        requireUnpublished();
+    [[nodiscard]] CResult<std::monostate>
+    tryAddPropertyConstraint(std::string_view name, Callback callback) {
+        CCallStackDebugContext ctx;
         std::function<CType::OperationResult(const T&, CCallStackDebugContext&)> constraint(
             std::move(callback));
-        for (auto& property : m_properties) {
-            if (property.name().m_programmatic != name)
-                continue;
-            if (!constraint || property.isRuntime() || property.readOnly() ||
-                property.hasManagedSetter() || property.hasConstraint() ||
-                property.type().nativeType() != ilcpl::type_id<T>())
-                throw std::invalid_argument("invalid native property constraint");
-            property.m_resultConstraint =
-                [constraint = std::move(constraint)](const void* ptr, CCallStackDebugContext& ctx) {
-                    return constraint(*static_cast<const T*>(ptr), ctx);
-                };
-            property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
-                return memory::any_cast<T>(&value);
+        auto target = constraintTargetImpl<T>(name, bool(constraint), ctx);
+        if (target.encounteredError())
+            return CResult<std::monostate>::propagateFailure(target);
+        auto& property = *target.value();
+        property.m_resultConstraint =
+            [constraint = std::move(constraint)](const void* ptr, CCallStackDebugContext& ctx) {
+                return constraint(*static_cast<const T*>(ptr), ctx);
             };
-            return;
-        }
-        throw std::out_of_range("no own property for constraint");
+        property.m_pConstraintAddress = [](const memory::any& value) -> const void* {
+            return memory::any_cast<T>(&value);
+        };
+        return std::monostate{};
+    }
+    template <class T, class Callback>
+        requires std::same_as<T, std::remove_cvref_t<T>> &&
+                 std::is_invocable_r_v<CType::OperationResult, const Callback&, const T&,
+                                       CCallStackDebugContext&>
+    void addPropertyConstraint(std::string_view name, Callback callback) {
+        requirePropertyBinding(tryAddPropertyConstraint<T>(name, std::move(callback)));
     }
     template <class C, class T, class Setter>
     void addManagedProperty(CName n, T C::* member_ptr, TypedType<T> type, Setter setter,
@@ -915,10 +942,11 @@ inline CClassReference::CClassReference(const CClassInfo* ptr) : m_value(ptr) {
             m_value = std::move(owner_ptr);
     }
 }
-inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,
-                                                                 CCallStackDebugContext& ctx) {
-    CCallStackDebugContext::CFrame frame(ctx, {"publish dynamic properties"});
-    if (definitionObject())
+namespace detail {
+inline CType::OperationResult validate_dynamic_keys_impl(const CObject& object,
+                                                       const CDynamicPropertyBag& next,
+                                                       CCallStackDebugContext& ctx) {
+    if (object.definitionObject())
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
                                "read-only definition cannot have dynamic properties"));
     if (!next.empty() && !dynamic_property_schema())
@@ -927,14 +955,27 @@ inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropert
     for (const auto& entry : next.entries()) {
         CCallStackDebugContext::CFrame field_frame(
             ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
-        for (auto ptr : GetClassInfo().properties())
+        for (auto ptr : object.GetClassInfo().properties())
             if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
                 LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY,
                                        "dynamic property collides with declared property"));
-        for (const auto& field : genericProperties())
+        for (const auto& field : object.genericProperties())
             if (field.m_key == entry.m_key)
                 LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_KEY,
                                        "dynamic property collides with recovered property"));
+    }
+    return std::monostate{};
+}
+} // namespace detail
+inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropertyBag next,
+                                                                 CCallStackDebugContext& ctx) {
+    CCallStackDebugContext::CFrame frame(ctx, {"publish dynamic properties"});
+    auto keys = detail::validate_dynamic_keys_impl(*this, next, ctx);
+    if (keys.encounteredError())
+        return keys;
+    for (const auto& entry : next.entries()) {
+        CCallStackDebugContext::CFrame field_frame(
+            ctx, {"validate dynamic property", {}, std::string(entry.m_key)});
         const auto address = entry.m_value.addressImpl(ctx);
         if (address.encounteredError())
             return CType::OperationResult::propagateFailure(address);
@@ -948,17 +989,9 @@ inline CResult<std::monostate> CObject::setDynamicPropertiesImpl(CDynamicPropert
     return std::monostate{};
 }
 inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
-    if (definitionObject())
-        throw std::logic_error("read-only definition cannot have dynamic properties");
-    if (!next.empty() && !dynamic_property_schema())
-        throw std::logic_error("dynamic property mode disabled");
+    CCallStackDebugContext ctx;
+    detail::require_dynamic_status(detail::validate_dynamic_keys_impl(*this, next, ctx).getError());
     for (const auto& entry : next.entries()) {
-        for (auto ptr : GetClassInfo().properties())
-            if (ptr->name().m_programmatic == entry.m_key || ptr->name().m_human == entry.m_key)
-                throw std::invalid_argument("dynamic property collides with declared property");
-        for (const auto& field : genericProperties())
-            if (field.m_key == entry.m_key)
-                throw std::invalid_argument("dynamic property collides with recovered property");
         entry.m_value.type().validate(entry.m_value.address());
     }
     auto staged_ptr =
