@@ -55,6 +55,35 @@ See [portability restoration](development/portability-restoration.md) for the
 native casting implementation and the remaining mandatory release gates.
 All R01–R25 requirements and prior interface review findings remain in force.
 
+## Doxygen and native class declaration consistency — owner direction (2026-12-16)
+
+Correct the API reference on the active exception/RTTI development branch before
+changing the native registration architecture.
+
+- Remove stale Doxygen-only substitutions for the class declaration macros.
+  Prefer expansion of the real source definitions, selectively if necessary;
+  document any unavoidable parser-specific substitutions and test them against
+  the actual interface. Preserve both `GetStaticClassInfo()` (static) and
+  `GetClassInfo() const` (virtual), and keep warnings fatal.
+- Configure the reference for a deliberate compiler feature profile. Document
+  throwing entry points with explicit availability requirements for
+  `LO6RS_HAS_EXCEPTIONS` or, where applicable, `LO6RS_ENABLE_EXCEPTIONS`.
+  Distinguish compiler support from the opt-in propagation policy. Consider
+  configuration-specific reference generation as a regression check.
+- Resolve unmatched conditional Text declarations/definitions and README links
+  to guides excluded from Doxygen input. Regenerate the checked-in reference
+  with the pinned Doxygen version; test the XML, Markdown conversion, and
+  freshness check without suppressing unrelated diagnostics.
+- Separately audit and generalize the matched declaration/begin/end registration
+  macro family for ordinary classes, header-defined inline classes, abstract
+  classes, class templates, and core/internal registration. Preserve class
+  identity publication, factory/bridge policies, application metadata
+  requirements, template specialization registration, linkage and startup
+  behavior. Keep abstractness independent of recovery/runtime bridge policy.
+  Share implementation machinery across variants; retain justified bootstrap
+  exceptions. Qualify representative positive and negative usage, multi-TU
+  linkage and runtime reconstruction before migrating the existing classes.
+
 ## Contextual class descriptions — owner clarification (2026-12-09)
 
 The [multi-game editor contract](asset-contexts.md#owner-approved-contextual-class-definitions-2026-12-09)

@@ -1,5 +1,12 @@
 # LO6RS project goals and current roadmap — December 10, 2026
 
+**Owner follow-up (December 16):** repair Doxygen configuration, document compiler-
+and policy-dependent throwing APIs, regenerate and qualify the reference, and
+track the separate matched registration macro generalization in the
+[roadmap](../roadmap.md#doxygen-and-native-class-declaration-consistency--owner-direction-2026-12-16).
+Preserve the exception/RTTI migration priorities and defer architectural macro
+refactoring until its registration and linkage contracts are understood.
+
 **Latest owner direction (December 14):** prioritize mandatory exception removal
 using the [agreed design migration](../design-migration/decisions.md); monitor
 CI performance rather than repeatedly diverting to speculative optimizations.
