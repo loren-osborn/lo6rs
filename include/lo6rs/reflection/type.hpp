@@ -26,9 +26,15 @@ namespace detail {
 // No metaclass is constructed during native type construction.
 template <class T> inline constinit const CClassInfo& (*g_pDescriptorClass)() = nullptr;
 template <class T> const CClassInfo& descriptor_class() {
-    if (!g_pDescriptorClass<T>)
-        throw std::logic_error("include lo6rs/self_reflection.hpp and initialize self-reflection");
-    return g_pDescriptorClass<T>();
+    if (const auto accessor = g_pDescriptorClass<T>)
+        return accessor();
+    // GetClassInfo returns a reference. As for error_class, callers of this
+    // mandatory interface must have initialized self-reflection.
+#if LO6RS_HAS_EXCEPTIONS
+    throw std::logic_error("include lo6rs/self_reflection.hpp and initialize self-reflection");
+#else
+    std::terminate();
+#endif
 }
 } // namespace detail
 /** Type-erased semantic contract for actual native C++ storage.
@@ -49,6 +55,7 @@ protected:
         return std::get<const C*>(capabilityTable());
     }
 
+#if LO6RS_HAS_EXCEPTIONS
     // Only the original throwing facade needs the historical logic_error.
     // A table may implement only some operations, so check the slot as well.
     template <class C, class F>
@@ -58,6 +65,7 @@ protected:
             throw std::logic_error(message);
         return operation.value();
     }
+#endif
 
 public:
     CType() : CObject(ReflectionAccess::DEFINITION) {}
@@ -105,6 +113,14 @@ public:
             return ops_ptr->m_pVisitResourceReferences(*this, storage_ptr, visit);
     }
     ~CType() override = default;
+    /// Check optional descriptor reflection before using the reference API.
+    [[nodiscard]] static CResult<const CClassInfo*> tryStaticClassInfo() {
+        if (const auto accessor = detail::g_pDescriptorClass<CType>)
+            return std::addressof(accessor());
+        CCallStackDebugContext ctx;
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                               "type self-reflection is not initialized"));
+    }
     static const CClassInfo& GetStaticClassInfo() {
         return detail::descriptor_class<CType>();
     }
@@ -152,6 +168,7 @@ public:
                 return &member;
         LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "unknown bitfield member"));
     }
+#if LO6RS_HAS_EXCEPTIONS
     memory::any bitfieldGet(const memory::any& value, std::string_view name) const {
         return legacyOperation(&CBitfieldCapability::m_pBitfieldGet, "not a bitfield")(
             *this, value, name);
@@ -167,6 +184,7 @@ public:
                 return member;
         throw std::out_of_range("unknown bitfield member");
     }
+#endif
     /// Explicit physical evidence for the descriptor's own Binary codec.
     /// Not a declaration of compatibility or permission to accept input.
     std::optional<serialization::CBinaryTypeLayout> binaryTypeLayout() const {
@@ -251,6 +269,7 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
                                "no result-native associative operation"));
     }
+#if LO6RS_HAS_EXCEPTIONS
     AssociativeEntries entries(const memory::any& value) const {
         return legacyOperation(&CAssociativeCapability::m_pEntries, "not an associative collection")(
             *this, value);
@@ -278,6 +297,7 @@ public:
         return legacyOperation(&CAssociativeCapability::m_pVisitMappedValues, "not an associative collection")(
             *this, storage_ptr, visit);
     }
+#endif
     ClassAccessor classAccessor() const noexcept {
         if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pClassAccessor)
             return ops_ptr->m_pClassAccessor(*this);
@@ -303,6 +323,7 @@ public:
             return ops_ptr->m_pContextTargetList(*this, context);
         return targetList();
     }
+#if LO6RS_HAS_EXCEPTIONS
     memory::any listValueLike(std::int32_t id, const memory::any& value) const {
         if (auto* ops_ptr = capability<CListCapability>(); ops_ptr && ops_ptr->m_pListValueLike)
             return ops_ptr->m_pListValueLike(*this, id, value);
@@ -316,6 +337,7 @@ public:
         return legacyOperation(&CListCapability::m_pListValue, "not a list item type")(
             *this, id);
     }
+#endif
     const CObject* objectTarget(const void* storage_ptr) const {
         if (auto* ops_ptr = capability<CObjectCapability>(); ops_ptr && ops_ptr->m_pObjectTarget)
             return ops_ptr->m_pObjectTarget(*this, storage_ptr);
@@ -346,6 +368,7 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
                                "no result-native object reference composition"));
     }
+#if LO6RS_HAS_EXCEPTIONS
     const CObject* objectFromValue(const memory::any& value) const {
         return legacyOperation(&CObjectCapability::m_pObjectFromValue, "not an object pointer type")(
             *this, value);
@@ -354,6 +377,7 @@ public:
         return legacyOperation(&CObjectCapability::m_pObjectValue, "not an object pointer type")(
             *this, object_ptr, read_only_bool);
     }
+#endif
     bool pointeeConst() const noexcept {
         if (auto* ops_ptr = capability<CReferenceCapability>(); ops_ptr && ops_ptr->m_pPointeeConst)
             return ops_ptr->m_pPointeeConst(*this);
@@ -363,6 +387,7 @@ public:
     /// by this descriptor. Independent of ordinary value validation: a read
     /// may correct an otherwise invalid scalar value. The address is non-null.
     virtual void requireReadReplacement(const void*) const {}
+#if LO6RS_HAS_EXCEPTIONS
     virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
                                     const serialization::CContext&) const = 0;
     virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
@@ -373,6 +398,7 @@ public:
         return legacyOperation(&CReferenceCapability::m_pDereference, "not dereferenceable")(
             *this, storage_ptr);
     }
+#endif
     bool nullable() const noexcept {
         if (auto* ops_ptr = capability<CNullableCapability>(); ops_ptr && ops_ptr->m_pNullable)
             return ops_ptr->m_pNullable(*this);
@@ -418,6 +444,7 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
                                "no result-native collection operation"));
     }
+#if LO6RS_HAS_EXCEPTIONS
     std::vector<memory::any> elements(const memory::any& value) const {
         return legacyOperation(&CCollectionCapability::m_pElements, "not a collection")(
             *this, value);
@@ -426,6 +453,7 @@ public:
         return legacyOperation(&CCollectionCapability::m_pCompose, "not a collection")(
             *this, values);
     }
+#endif
     /// Convert between boxed enum values and canonical programmatic names.
     CResult<std::string> enumNameImpl(const memory::any& value, CCallStackDebugContext& ctx) const {
         if (auto* ops_ptr = capability<CEnumerationCapability>();
@@ -464,6 +492,7 @@ public:
         return result.value();
     }
 #endif
+#if LO6RS_HAS_EXCEPTIONS
     std::size_t elementCount(const void* storage_ptr) const {
         return legacyOperation(&CCollectionCapability::m_pElementCount, "not a collection")(
             *this, storage_ptr);
@@ -476,6 +505,7 @@ public:
         return legacyOperation(&CCollectionCapability::m_pMutableElementAddress, "not a collection")(
             *this, storage_ptr, index);
     }
+#endif
     std::size_t alternativeCount() const noexcept {
         if (auto* ops_ptr = capability<CVariantCapability>())
             return ops_ptr->m_pAlternativeCount(*this);
@@ -528,6 +558,7 @@ public:
         LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
                                "no result-native variant operation"));
     }
+#if LO6RS_HAS_EXCEPTIONS
     const CType* alternativeType(std::size_t index) const {
         return legacyOperation(&CVariantCapability::m_pAlternativeType, "not a variant type")(
             *this, index);
@@ -552,6 +583,7 @@ public:
         return legacyOperation(&CVariantCapability::m_pAlternativeAddress, "not a variant type")(
             *this, storage_ptr);
     }
+#endif
     /// Native storage identity, ignoring top-level cv/ref qualifiers.
     virtual ilcpl::CTypeId nativeType() const noexcept = 0;
     /// Optional native identity for custom descriptors. Standard native storage
@@ -664,6 +696,7 @@ public:
             return OperationResult::propagateFailure(value);
         return assignValueImpl(ptr, value.value(), ctx);
     }
+#if LO6RS_HAS_EXCEPTIONS
     virtual void validate(const void*) const = 0;
     virtual memory::any copyValue(const void*) const = 0;
     // A semantic default is distinct from an unvalidated deserialization scratch value.
@@ -681,11 +714,13 @@ public:
     virtual memory::any copyBoxed(const memory::any& value) const {
         return value;
     }
+#endif
     // Optional lifetime contract for independently allocated runtime values.
     // Construction either starts one lifetime or throws without starting one.
     virtual bool supportsOwnedValue() const noexcept {
         return false;
     }
+#if LO6RS_HAS_EXCEPTIONS
     virtual void constructOwnedValue(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
@@ -698,15 +733,19 @@ public:
     virtual void copyConstructOwnedValue(void* destination_ptr, const void* source_ptr) const {
         constructOwnedValue(destination_ptr, copyValue(source_ptr));
     }
+#endif
     virtual void destroyOwnedValue(void*) const noexcept {
         std::terminate();
     }
+#if LO6RS_HAS_EXCEPTIONS
     virtual void assignValue(void*, const memory::any&) const = 0;
     virtual void restoreValue(void*, const memory::any&) const = 0;
+#endif
     // Native assignment is optional. The default retains descriptor snapshot hooks.
     virtual bool supportsDirectNativeAssignment() const noexcept {
         return false;
     }
+#if LO6RS_HAS_EXCEPTIONS
     virtual void assignNativeValue(void* destination_ptr, const void* source_ptr) const {
         assignValue(destination_ptr, copyValue(source_ptr));
     }
@@ -717,6 +756,7 @@ public:
                        const serialization::CContext&) const = 0;
     virtual void read(std::istream&, void*, const serialization::CFormat&,
                       const serialization::CContext&) const = 0;
+#endif
 };
 namespace detail {
 /// Validate the common layout preconditions before accepting an owned value type.

@@ -15,6 +15,7 @@ namespace lo6rs {
 template <class Tag> class CListIndex;
 template <class Tag> class CContextListIndex;
 namespace detail {
+#if LO6RS_HAS_EXCEPTIONS
 // Only the legacy interface translates the new diagnostics to its historical catches.
 template <class T> T legacy_property_result(CResult<T> result) {
     if (const auto* error_ptr = result.getError()) {
@@ -28,6 +29,7 @@ template <class T> T legacy_property_result(CResult<T> result) {
     }
     return serialization::detail::legacy_result_value(std::move(result));
 }
+#endif
 template <class T> struct CIsVector : std::false_type {};
 template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
 // Only known copyable storage families may use the result-native lifetime
@@ -111,6 +113,7 @@ template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_
 /// Extensible native storage implementation; subclasses define semantic behavior.
 /// The base deliberately retains generic lifetime hooks and identity-only equality.
 template <class T> class CNativeTypeBase : public CType {
+#if LO6RS_HAS_EXCEPTIONS
     void restoreNative(void* ptr, const T& value) const {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(ptr);
@@ -121,12 +124,14 @@ template <class T> class CNativeTypeBase : public CType {
         else
             throw std::logic_error("value is not copy assignable");
     }
+#endif
 
 protected:
     static constexpr bool NATIVE_ASSIGNMENT_POSSIBLE =
         std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
         (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
          detail::CSafeCopyAssignment<T>::value);
+#if LO6RS_HAS_EXCEPTIONS
     void constructNativeCopy(void* ptr, const T& value) const {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             if constexpr (memory::is_pmr_value<T>)
@@ -136,6 +141,7 @@ protected:
         } else
             throw std::logic_error("type does not support owned values");
     }
+#endif
 
     // Plain value_type<T>() participates too; semantic CRTP descriptors replace
     // this table with their generated table, including the inherited adapters.
@@ -194,7 +200,7 @@ private:
                 LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "inexact fallback double conversion"));
         if constexpr (Legacy) {
             // A custom descriptor may implement only the original validator.
-            validate(&native);
+            this->validate(&native);
         } else {
             const auto valid = validateImpl(&native, ctx);
             if (valid.encounteredError())
@@ -209,11 +215,13 @@ public:
     {
         return fallbackFromDouble<false>(value);
     }
+#if LO6RS_HAS_EXCEPTIONS
     memory::any capFallbackFromDouble(double value) const
         requires(FALLBACK_DOUBLE)
     {
         return detail::legacy_property_result(fallbackFromDouble<true>(value));
     }
+#endif
     std::uint64_t capFallbackWord(const memory::any& value) const
         requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
     {
@@ -232,7 +240,7 @@ private:
             LO6RS_FAIL(ctx, CError(ErrorCode::PROPERTY_RANGE_VIOLATION, "noncanonical fallback word"));
         if constexpr (Legacy) {
             // A custom descriptor may implement only the original validator.
-            validate(&native);
+            this->validate(&native);
         } else {
             const auto valid = validateImpl(&native, ctx);
             if (valid.encounteredError())
@@ -247,11 +255,13 @@ public:
     {
         return fallbackFromWord<false>(bits);
     }
+#if LO6RS_HAS_EXCEPTIONS
     memory::any capFallbackFromWord(std::uint64_t bits) const
         requires(std::integral<T> && sizeof(T) <= sizeof(std::uint64_t))
     {
         return detail::legacy_property_result(fallbackFromWord<true>(bits));
     }
+#endif
 
     ilcpl::CTypeId nativeType() const noexcept override {
         return ilcpl::type_id<std::remove_cvref_t<T>>();
@@ -456,6 +466,7 @@ public:
         }
         return CType::writeImpl(out, ptr, f, c, ctx);
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const void*) const override {}
     memory::any defaultValue() const override {
         if constexpr (memory::is_pmr_value<T>) {
@@ -531,9 +542,11 @@ public:
         else
             return value;
     }
+#endif
     bool supportsOwnedValue() const noexcept override {
         return std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>;
     }
+#if LO6RS_HAS_EXCEPTIONS
     void constructOwnedValue(void* ptr, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validateBoxed(a);
@@ -541,12 +554,14 @@ public:
         } else
             throw std::logic_error("type does not support owned values");
     }
+#endif
     void destroyOwnedValue(void* ptr) const noexcept override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>)
             std::destroy_at(static_cast<T*>(ptr));
         else
             std::terminate();
     }
+#if LO6RS_HAS_EXCEPTIONS
     void restoreValue(void* ptr, const memory::any& a) const override {
         if (supportsResultValueOperations()) {
             CCallStackDebugContext ctx;
@@ -625,6 +640,7 @@ public:
         } else
             throw serialization::CLegacyException("type has no deserialization contract");
     }
+#endif
 };
 /// Ordinary unconstrained native descriptor. Finality makes its fast paths
 /// and exact identity safe without compiler RTTI. Custom descriptors derive
@@ -647,6 +663,7 @@ public:
         } else
             return CType::defaultValueImpl(ctx);
     }
+#if LO6RS_HAS_EXCEPTIONS
     void constructDefaultOwnedValue(void* ptr) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
                       !std::is_same_v<T, memory::any>) {
@@ -667,6 +684,7 @@ public:
         } else
             throw std::logic_error("type does not support owned values");
     }
+#endif
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->NATIVE_ASSIGNMENT_POSSIBLE;
     }
@@ -693,6 +711,7 @@ public:
     bool equals(const CType& r) const noexcept override {
         return this == &r;
     }
+#if LO6RS_HAS_EXCEPTIONS
     void validate(const void*) const override {}
     memory::any readDefault(std::istream&, const serialization::CFormat&,
                             const serialization::CContext&) const override {
@@ -721,6 +740,7 @@ public:
               const serialization::CContext&) const override {
         throw serialization::CLegacyException("void cannot be deserialized");
     }
+#endif
 };
 template <> class CNativeType<void> final : public CNativeTypeBase<void> {
 public:
@@ -731,9 +751,8 @@ public:
 };
 template <class T> using TypedType = std::shared_ptr<const CNativeTypeBase<T>>;
 // Intern immutable descriptors by semantic equality, without extending their lifetimes.
-template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
-    if (!candidate)
-        throw std::invalid_argument("null type descriptor");
+namespace detail {
+template <class T> TypedType<T> intern_type(TypedType<T> candidate) {
     static std::mutex mutex;
     static memory::Vector<std::weak_ptr<typename TypedType<T>::element_type>> pool;
     std::lock_guard lock(mutex);
@@ -748,8 +767,24 @@ template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     pool.push_back(candidate);
     return candidate;
 }
+} // namespace detail
+template <class T> [[nodiscard]] CResult<TypedType<T>> tryCanonicalType(TypedType<T> candidate) {
+    if (!candidate) {
+        CCallStackDebugContext ctx;
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "null type descriptor"));
+    }
+    return detail::intern_type<T>(std::move(candidate));
+}
+#if LO6RS_HAS_EXCEPTIONS
+template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
+    const auto result = tryCanonicalType<T>(std::move(candidate));
+    if (result.encounteredError())
+        throw std::invalid_argument(result.getError()->what());
+    return result.value();
+}
+#endif
 template <class D, class... A> auto make_type(A&&... args) {
-    return canonical_type<typename D::Native>(memory::make_shared<D>(std::forward<A>(args)...));
+    return detail::intern_type<typename D::Native>(memory::make_shared<D>(std::forward<A>(args)...));
 }
 template <class T> TypedType<T> value_type() {
     return make_type<CNativeType<T>>();
