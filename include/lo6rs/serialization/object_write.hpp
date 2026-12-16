@@ -9,16 +9,58 @@
 #include <lo6rs/serialization/asset_evidence.hpp>
 
 namespace lo6rs::serialization {
+namespace detail {
+inline CResult<std::monostate> validate_object_write_impl(
+    const CObject& o, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+    if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
+        LO6RS_FAIL(ctx, CError("live metadata definitions are inspection-only"));
+    if (auto valid = check_format_impl(f, ctx); valid.encounteredError())
+        return valid;
+    if (!c.limits().m_maxDepth)
+        LO6RS_FAIL(ctx, CError("object depth limit exceeded"));
+    if (!c.classVisible(o.GetClassInfo()))
+        LO6RS_FAIL(ctx, CError("object class is not available in this asset context"));
+    return std::monostate{};
+}
+/// Check names and overrides before filtering native fields or writing payloads.
+inline CResult<std::monostate> validate_retained_fields_impl(
+    const CObject& o, const CGenericData& retained, const memory::Vector<CBoundField>& fields,
+    bool binary_opaque_bool, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+    memory::UnorderedSet<std::string_view> keys;
+    for (auto& p : retained.m_properties) {
+        if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
+            LO6RS_FAIL(ctx, CError("opaque field uses reserved dynamic section name"));
+        for (auto& entry : o.dynamicProperties())
+            if (entry.m_key == p.m_key)
+                LO6RS_FAIL(ctx, CError("opaque field collides with dynamic property"));
+        if (p.m_key.empty())
+            LO6RS_FAIL(ctx, CError("empty generic property name"));
+        if (!keys.insert(p.m_key).second)
+            LO6RS_FAIL(ctx, CError("duplicate generic property: " + std::string(p.m_key)));
+        if (p.m_pOverrideNative) {
+            if (!p.m_pPromoted || (binary_opaque_bool ? !p.m_bTypedBinary : !f.m_pNextField) ||
+                (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields()) ||
+                std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
+                    return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
+                }))
+                LO6RS_FAIL(ctx, CError("property override requires its compatible source schema"));
+        } else {
+            for (auto& field : fields)
+                if (field.m_name == p.m_key)
+                    LO6RS_FAIL(ctx, CError("generic property collides with declared schema"));
+            if (detail::declared_property_name(o.GetClassInfo(), p.m_key))
+                LO6RS_FAIL(ctx, CError("generic property collides with declared property"));
+        }
+    }
+    return std::monostate{};
+}
+} // namespace detail
+
 /// Emit an object body; reference identities and outer framing belong to its caller.
 inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                          const CContext& c = {}) {
-    if (o.definitionObject() || o.GetClassInfo().inspectionOnly())
-        throw CLegacyException("live metadata definitions are inspection-only");
-    detail::check_format(f);
-    if (!c.limits().m_maxDepth)
-        throw CLegacyException("object depth limit exceeded");
-    if (!c.classVisible(o.GetClassInfo()))
-        throw CLegacyException("object class is not available in this asset context");
+    CCallStackDebugContext write_context;
+    (void)detail::legacy_result_value(detail::validate_object_write_impl(o, f, c, write_context));
     // Profiles can project a member through an entirely different CType. The
     // native property constraint still applies, even to fields omitted by a
     // profile, just as it does at the end of a reflected read transaction.
@@ -82,33 +124,9 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                     "opaque properties require their original named-field format");
             require_opaque_context(*generic_ptr, f, c);
         }
-        memory::UnorderedSet<std::string_view> keys;
-        for (auto& p : generic_ptr->m_properties) {
-            if (dynamic_property_schema() && p.m_key == DYNAMIC_SECTION_NAME)
-                throw CLegacyException("opaque field uses reserved dynamic section name");
-            for (auto& entry : o.dynamicProperties())
-                if (entry.m_key == p.m_key)
-                    throw CLegacyException("opaque field collides with dynamic property");
-            if (p.m_key.empty())
-                throw CLegacyException("empty generic property name");
-            if (!keys.insert(p.m_key).second)
-                throw CLegacyException("duplicate generic property: " + std::string(p.m_key));
-            if (p.m_pOverrideNative) {
-                if (!p.m_pPromoted || (binary_opaque_bool ? !p.m_bTypedBinary : !f.m_pNextField) ||
-                    (c.knowledge().m_pAssetContext && !c.acceptsDiscoveredFields()) ||
-                    std::none_of(fields.begin(), fields.end(), [&](const auto& field) {
-                        return field.m_pProperty == p.m_pOverrideNative && field.m_name == p.m_key;
-                    }))
-                    throw CLegacyException(
-                        "property override requires its compatible source schema");
-            } else {
-                for (auto& field : fields)
-                    if (field.m_name == p.m_key)
-                        throw CLegacyException("generic property collides with declared schema");
-                if (detail::declared_property_name(o.GetClassInfo(), p.m_key))
-                    throw CLegacyException("generic property collides with declared property");
-            }
-        }
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(detail::validate_retained_fields_impl(
+            o, *generic_ptr, fields, binary_opaque_bool, f, c, ctx));
     }
     auto schema = detail::field_schema(fields);
     // An override occupies the original serialized slot, not a second property.

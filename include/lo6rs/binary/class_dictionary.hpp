@@ -728,19 +728,33 @@ public:
         auto id = m_classIds.find(name);
         return id && *id < recovery.m_classes.size();
     }
-    /// Replay original class IDs in order before discovering any new classes.
-    void seed(const CRecoveryProvenance& recovery, const CContext& c) {
+    /// Replay original IDs into a fresh document session. As with decodeClassesImpl,
+    /// discard the session on failure because the output codec may have emitted a prefix.
+    Status seedImpl(const CRecoveryProvenance& recovery, const CContext& c,
+                    CCallStackDebugContext& ctx) {
         if (recovery.m_classes.size() > c.limits().m_maxCollection)
-            throw CLegacyException("retained binary class count exceeded");
-        for (const auto& cls : recovery.m_classes) {
-            (void)m_classIds.append(cls.m_name, c.limits().m_maxCollection);
-            m_classes.push_back(cls);
+            LO6RS_FAIL(ctx, CError("retained binary class count exceeded"));
+        for (const auto& cls : recovery.m_classes)
             if (cls.m_properties.size() > c.limits().m_maxCollection)
-                throw CLegacyException("retained binary field count exceeded");
+                LO6RS_FAIL(ctx, CError("retained binary field count exceeded"));
+        for (const auto& cls : recovery.m_classes) {
+            const auto id = m_classIds.appendImpl(cls.m_name, c.limits().m_maxCollection, ctx);
+            if (id.encounteredError())
+                return Status::propagateFailure(id);
+            m_classes.push_back(cls);
             memory::Vector<const CBinaryPropertyLayout*> fields;
-            flatten(m_classes.size() - 1, fields, c, c.limits().m_maxDepth);
-            emitClass(m_classes.back(), c);
+            const auto valid = flattenImpl(m_classes.size() - 1, fields, c, c.limits().m_maxDepth, ctx);
+            if (valid.encounteredError())
+                return valid;
+            const auto written = classMetadata().writeClassImpl(m_classOut, cls, c, ctx);
+            if (written.encounteredError())
+                return written;
         }
+        return std::monostate{};
+    }
+    void seed(const CRecoveryProvenance& recovery, const CContext& c) {
+        CCallStackDebugContext ctx;
+        (void)detail::legacy_result_value(seedImpl(recovery, c, ctx));
     }
 };
 } // namespace lo6rs::serialization::binary_detail

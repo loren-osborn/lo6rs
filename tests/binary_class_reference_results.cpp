@@ -1,4 +1,5 @@
 #include <lo6rs/configured_stream.hpp>
+#include <lo6rs/color.hpp>
 #include <cstdlib>
 #include <cstdio>
 #include <source_location>
@@ -44,6 +45,33 @@ void dictionarySectionResults() {
     binary_detail::CClassMetadataCodec metadata(*index, values);
     const memory::Vector<CBinaryClassLayout> classes{{"Base", {}, {{"a", {"int", {}, {}}}}},
                                                      {"Child", 0, {{"b", {"int", {}, {}}}}}};
+    binary_detail::CRecoveryProvenance recovery;
+    recovery.m_classes = classes;
+    binary_detail::CClassDictionary seeded(config, *index, *framing, values, c);
+    CContext tiny;
+    tiny.limits().m_maxCollection = 1;
+    check(seeded.seedImpl(recovery, tiny, ctx).encounteredError());
+    check(seeded.classes().empty());
+    check(seeded.seedImpl(recovery, c, ctx).hasValue());
+    check(seeded.classes().size() == 2 && seeded.classes()[1].m_parent == 0);
+
+    CColor object;
+    check(serialization::detail::validate_object_write_impl(object, format<CWire>(), c, ctx).hasValue());
+    CContext shallow;
+    shallow.limits().m_maxDepth = 0;
+    check(serialization::detail::validate_object_write_impl(object, format<CWire>(), shallow, ctx)
+              .encounteredError());
+    CGenericData retained;
+    retained.m_properties.emplace_back("extra", CGenericValue{});
+    auto validate = [&] {
+        return serialization::detail::validate_retained_fields_impl(
+            object, retained, {}, false, format<CWire>(), c, ctx);
+    };
+    check(validate().hasValue());
+    retained.m_properties.emplace_back("extra", CGenericValue{});
+    check(validate().encounteredError());
+    retained.m_properties.back().m_key.clear();
+    check(validate().encounteredError());
     auto encode = [&](const memory::Vector<CBinaryClassLayout>& entries) {
         std::ostringstream out;
         check(index->writeImpl(out, entries.size(), ctx).hasValue());
@@ -82,8 +110,6 @@ void dictionarySectionResults() {
     limited = {};
     limited.limits().m_maxGraphBytes = bytes.size() - 1;
     check(decode(bytes, limited).encounteredError());
-    binary_detail::CRecoveryProvenance recovery;
-    recovery.m_classes = classes;
     binary_detail::CClassDictionary writer(config, *index, *framing, values, c);
     writer.seed(recovery, c);
     const auto encoded = writer.encodeClassesImpl(c, ctx);
