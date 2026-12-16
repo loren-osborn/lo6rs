@@ -125,6 +125,36 @@ inline const CClassInfo& CSchemaDocument::GetStaticClassInfo() {
         });
 }
 
+/// Require the canonical tagged representation and an exact round trip.
+template <class T>
+    requires std::is_arithmetic_v<T>
+[[nodiscard]] CResult<T> tryNumericArgument(const SchemaArgument& arg) {
+    CCallStackDebugContext ctx;
+    if constexpr (std::integral<T>) {
+        const auto* bits_ptr = std::get_if<std::uint64_t>(&arg);
+        if (!bits_ptr)
+            LO6RS_FAIL(ctx, CError("schema integer requires a word argument"));
+        const auto bits = *bits_ptr;
+        const auto result = static_cast<T>(bits);
+        if (static_cast<std::uint64_t>(result) != bits)
+            LO6RS_FAIL(ctx, CError("noncanonical schema integer"));
+        return result;
+    } else {
+        const auto* number_ptr = std::get_if<double>(&arg);
+        if (!number_ptr)
+            LO6RS_FAIL(ctx, CError("schema floating value requires a double argument"));
+        const auto number = *number_ptr;
+        if (!std::isfinite(number) ||
+            number < static_cast<double>(std::numeric_limits<T>::lowest()) ||
+            number > static_cast<double>(std::numeric_limits<T>::max()))
+            LO6RS_FAIL(ctx, CError("invalid schema floating value"));
+        const auto result = static_cast<T>(number);
+        if (static_cast<double>(result) != number)
+            LO6RS_FAIL(ctx, CError("inexact schema floating value"));
+        return result;
+    }
+}
+
 namespace detail {
 using serialization::CError;
 inline void argument_count(const SchemaArguments& args, std::size_t count) {
@@ -132,29 +162,7 @@ inline void argument_count(const SchemaArguments& args, std::size_t count) {
         throw CLegacyException("wrong schema argument count");
 }
 template <class T> T numeric_argument(const SchemaArgument& arg) {
-    if constexpr (std::integral<T>) {
-        const auto* bits_ptr = std::get_if<std::uint64_t>(&arg);
-        if (!bits_ptr)
-            throw CLegacyException("schema integer requires a word argument");
-        const auto bits = *bits_ptr;
-        const auto result = static_cast<T>(bits);
-        if (static_cast<std::uint64_t>(result) != bits)
-            throw CLegacyException("noncanonical schema integer");
-        return result;
-    } else {
-        const auto* number_ptr = std::get_if<double>(&arg);
-        if (!number_ptr)
-            throw CLegacyException("schema floating value requires a double argument");
-        const auto number = *number_ptr;
-        if (!std::isfinite(number) ||
-            number < static_cast<double>(std::numeric_limits<T>::lowest()) ||
-            number > static_cast<double>(std::numeric_limits<T>::max()))
-            throw CLegacyException("invalid schema floating value");
-        const auto result = static_cast<T>(number);
-        if (static_cast<double>(result) != number)
-            throw CLegacyException("inexact schema floating value");
-        return result;
-    }
+    return serialization::detail::legacy_result_value(tryNumericArgument<T>(arg));
 }
 template <class T> SchemaArgument number(T value) {
     if constexpr (std::integral<T>)

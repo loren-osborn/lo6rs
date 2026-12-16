@@ -48,6 +48,13 @@ LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CBase>());
 LO6RS_END_CLASS()
 
 void native_layout_envelope() {
+    const auto integer = tryNumericArgument<int>(std::uint64_t{3});
+    check(integer.hasValue() && integer.value() == 3, "integer");
+    check(tryNumericArgument<unsigned char>(std::uint64_t{256}).encounteredError(), "overflow");
+    check(tryNumericArgument<int>(1.0).encounteredError(), "wrong tag");
+    const auto fraction = tryNumericArgument<float>(0.5);
+    check(fraction.hasValue() && fraction.value() == 0.5f, "float");
+    check(tryNumericArgument<float>(0.1).encounteredError(), "inexact");
     CSchemaRegistry codecs;
     const auto envelope = CTextRuntimeSchemaEnvelope::withClassLayouts();
     CNativeEnvelope source;

@@ -100,28 +100,34 @@ private:
     };
     memory::Map<CClassReference, CDefinitionFactory, CClassReferenceLess> m_definitionFactories;
 
-    static void validateId(std::string_view id) {
+    static CResult<std::monostate> tryValidateId(std::string_view id) {
+        CCallStackDebugContext ctx;
         if (id.empty() || !std::all_of(id.begin(), id.end(), [](char ch) {
                 return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
                        (ch >= '0' && ch <= '9') || ch == '.' || ch == '-' || ch == '_';
             }))
-            throw CLegacyException("invalid physical component identity");
+            LO6RS_FAIL(ctx, CError("invalid physical component identity"));
+        return std::monostate{};
+    }
+    static void validateId(std::string_view id) {
+        (void)detail::legacy_result_value(tryValidateId(id));
+    }
+    template <class Interface>
+    CResult<std::monostate> tryInsert(std::string id, std::shared_ptr<const Interface> component_ptr) {
+        if (auto valid = tryValidateId(id); valid.encounteredError())
+            return valid;
+        CCallStackDebugContext ctx;
+        if (!component_ptr ||
+            !m_components.emplace(std::move(id), Component(std::move(component_ptr))).second)
+            LO6RS_FAIL(ctx, CError("null or duplicate physical component"));
+        return std::monostate{};
     }
     template <class Interface>
     void insert(std::string id, std::shared_ptr<const Interface> component_ptr) {
-        validateId(id);
-        if (!component_ptr ||
-            !m_components.emplace(std::move(id), Component(std::move(component_ptr))).second)
-            throw CLegacyException("null or duplicate physical component");
+        (void)detail::legacy_result_value(tryInsert(std::move(id), std::move(component_ptr)));
     }
     template <class Interface> std::shared_ptr<const Interface> resolve(std::string_view id) const {
-        auto found = m_components.find(std::string(id));
-        if (found == m_components.end())
-            throw CLegacyException("unknown physical component: " + std::string(id));
-        auto result_ptr = std::get_if<std::shared_ptr<const Interface>>(&found->second);
-        if (!result_ptr)
-            throw CLegacyException("wrong physical component family: " + std::string(id));
-        return *result_ptr;
+        return detail::legacy_result_value(tryResolve<Interface>(id));
     }
     static CDocumentConfiguration base(std::string_view name) {
         if (name == "lo6rs.text.v1")
@@ -509,12 +515,30 @@ public:
         insert("lo6rs.header.binary.v1", default_binary_header());
         insert("lo6rs.crc32-iso-hdlc.v1", crc32_digest());
     }
+    /// Resolve a registered component without changing the registry on failure.
+    template <class Interface>
+    [[nodiscard]] CResult<std::shared_ptr<const Interface>> tryResolve(std::string_view id) const {
+        CCallStackDebugContext ctx;
+        auto found = m_components.find(std::string(id));
+        if (found == m_components.end())
+            LO6RS_FAIL(ctx, CError("unknown physical component: " + std::string(id)));
+        auto result_ptr = std::get_if<std::shared_ptr<const Interface>>(&found->second);
+        if (!result_ptr)
+            LO6RS_FAIL(ctx, CError("wrong physical component family: " + std::string(id)));
+        return *result_ptr;
+    }
     /// Register an application-owned component under its own stable namespace.
     template <class Interface>
-    void addComponent(std::string id, std::shared_ptr<const Interface> component_ptr) {
+    [[nodiscard]] CResult<std::monostate>
+    tryAddComponent(std::string id, std::shared_ptr<const Interface> component_ptr) {
+        CCallStackDebugContext ctx;
         if (id.starts_with("lo6rs."))
-            throw CLegacyException("reserved physical component namespace");
-        insert(std::move(id), std::move(component_ptr));
+            LO6RS_FAIL(ctx, CError("reserved physical component namespace"));
+        return tryInsert(std::move(id), std::move(component_ptr));
+    }
+    template <class Interface>
+    void addComponent(std::string id, std::shared_ptr<const Interface> component_ptr) {
+        (void)detail::legacy_result_value(tryAddComponent(std::move(id), std::move(component_ptr)));
     }
     /// Resolve the declaration, then reuse the existing executable compiler.
     /// No mutable registry state is retained by the returned format.

@@ -79,6 +79,13 @@ void reader_knowledge() {
     const CKnowledgeFact strings{{KnowledgeKind::STRING_DICTIONARY, "document strings"},
                                  KnowledgeFidelity::EXACT};
     CPhysicalComponentRegistry registry;
+    check(registry.tryAddComponent("custom.crc", crc32_digest()).hasValue(), "new digest");
+    check(registry.tryAddComponent("custom.crc", crc32_digest()).encounteredError(), "duplicate");
+    check(registry.tryAddComponent("lo6rs.bad", crc32_digest()).encounteredError(), "reserved");
+    check(registry.tryAddComponent("bad id", crc32_digest()).encounteredError(), "bad id");
+    check(registry.tryResolve<CStreamDigest>("custom.crc").hasValue(), "lookup");
+    check(registry.tryResolve<CStreamIntegerCodec>("custom.crc").encounteredError(), "family");
+    check(registry.tryResolve<CStreamDigest>("missing").encounteredError(), "missing");
     CPhysicalProfile profile;
     profile.m_base = "lo6rs.binary.v1";
     const auto embedded = registry.compile(profile).readerKnowledge();
