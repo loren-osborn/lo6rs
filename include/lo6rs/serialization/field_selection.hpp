@@ -246,14 +246,15 @@ inline const CClassInfo& CContext::addCompatibilityClass(
     return detail::legacy_contextual_class(
         addCompatibilityClassImpl(std::move(info_ptr), std::move(factory), ctx, true));
 }
-inline const CClassInfo& detail::CAssetClassBatch::addClass(
-    std::unique_ptr<CClassInfo> info_ptr,
-    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory) {
-    if (m_bCommitted)
-        throw CLegacyException("asset class batch already committed");
-    return CAssetContext::addClass(m_staged, std::move(info_ptr), std::move(factory));
-}
 #endif
+inline CResult<const CClassInfo*> detail::CAssetClassBatch::addClassImpl(
+    std::unique_ptr<CClassInfo> info_ptr,
+    std::function<std::unique_ptr<CObject>(const CClassInfo&)> factory,
+    CCallStackDebugContext& ctx, bool allow_legacy) {
+    if (m_bCommitted)
+        LO6RS_FAIL(ctx, CError("asset class batch already committed"));
+    return CAssetContext::addClassImpl(m_staged, std::move(info_ptr), std::move(factory), ctx, allow_legacy);
+}
 inline bool CContext::classVisible(const CClassInfo& cls) const {
     if (!knowledge().m_pAssetContext)
         return true;

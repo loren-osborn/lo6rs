@@ -1453,19 +1453,68 @@ void type_codecs() {
         auto restored_ptr = codecs.rebuild(record);
         check(type_ptr->equals(*restored_ptr) && restored_ptr->equals(*type_ptr),
               "standard schema codec changed descriptor");
+        auto checked = codecs.tryCapture(*type_ptr);
+        check(checked.hasValue(), "checked standard schema capture");
+        auto rebuilt = codecs.tryRebuild(checked.value());
+        check(rebuilt.hasValue() && type_ptr->equals(*rebuilt.value()) &&
+              rebuilt.value()->equals(*type_ptr), "checked standard schema rebuild");
     }
     auto malformed = codecs.capture(*integer_type<std::int8_t>());
     malformed.m_arguments[0] = std::uint64_t{255}; // Not the canonical signed representation of -1.
+    check(codecs.tryRebuild(malformed).encounteredError(), "checked malformed schema argument");
     rejects([&] { codecs.rebuild(malformed); });
     malformed = codecs.capture(*boolean_type());
     malformed.m_arguments[0] = std::uint64_t{2};
+    check(codecs.tryRebuild(malformed).encounteredError(), "checked malformed schema argument");
     rejects([&] { codecs.rebuild(malformed); });
     malformed = codecs.capture(*float_type<float>());
     malformed.m_arguments[2] = 0.1; // Cannot be represented exactly by a float.
+    check(codecs.tryRebuild(malformed).encounteredError(), "checked malformed schema argument");
     rejects([&] { codecs.rebuild(malformed); });
     malformed.m_arguments.clear();
+    check(codecs.tryRebuild(malformed).encounteredError(), "checked malformed schema argument");
     rejects([&] { codecs.rebuild(malformed); });
     rejects([&] { codecs.capture(*sequence_type(integer_type<int>())); });
+    check(codecs.tryCapture(*sequence_type(integer_type<int>())).encounteredError(),
+          "checked unsupported descriptor");
+    CSchemaType missing;
+    missing.m_kind = "unknown";
+    check(codecs.tryRebuild(missing).encounteredError(), "checked unknown schema codec");
+    auto capture = [](const CType&) -> std::optional<SchemaArguments> { return std::nullopt; };
+    auto rebuild = [](const SchemaArguments&, CCallStackDebugContext&) -> CResult<TypedType<int>> {
+        return integer_type<int>();
+    };
+    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).hasValue(), "checked codec registration");
+    check(codecs.tryAddType<int>("checked.custom", capture, rebuild).encounteredError(), "checked duplicate codec");
+    check(codecs.tryAddType<int>("", capture, rebuild).encounteredError(), "checked empty codec id");
+    missing.m_kind = "checked.custom";
+    check(codecs.tryRebuild(missing).hasValue(), "checked custom reconstruction");
+    auto source = environment();
+    CSchemaDocument doc;
+    CSchemaClass declaration;
+    declaration.m_programmatic = "CheckedLocal";
+    declaration.m_human = "Checked Local";
+    declaration.m_parent = CBase::GetStaticClassInfo().name().m_programmatic;
+    CSchemaProperty property;
+    property.m_programmatic = "extra";
+    property.m_human = "Extra";
+    property.m_type = codecs.capture(*integer_type<int>());
+    declaration.m_properties.push_back(property);
+    doc.m_classes.push_back(declaration);
+    const CSchemaNativeBase trusted{&CBase::GetStaticClassInfo(), factory()};
+    doc.m_classes.front().m_properties.front().m_programmatic.clear();
+    check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).encounteredError(),
+          "checked invalid property name");
+    check(source.knowledge().m_pAssetContext->classes().empty(), "checked failed batch published");
+    doc.m_classes.front().m_properties.front().m_programmatic = "extra";
+    check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).hasValue(), "checked schema install");
+    check(source.knowledge().m_pAssetContext->classes().size() == 1, "checked batch missing class");
+    auto recovered = tryCaptureRuntimeSchema(*source.knowledge().m_pAssetContext, codecs);
+    check(recovered.hasValue() && recovered.value().m_classes.size() == 1, "checked schema capture");
+    check(tryInstallRuntimeSchema(doc, source, codecs, {&trusted, 1}).encounteredError(),
+          "checked duplicate schema install");
+    check(source.knowledge().m_pAssetContext->classes().size() == 1, "checked duplicate changed inventory");
+
     CSchemaRegistry ambiguous;
     ambiguous.addType<int>(
         "test.duplicate",

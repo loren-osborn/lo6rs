@@ -244,6 +244,7 @@ public:
         return detail::result_native_scalar<T>;
     }
     explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
+    const T& initialValue() const noexcept { return m_default; }
 #if LO6RS_HAS_EXCEPTIONS
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);

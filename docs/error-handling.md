@@ -93,6 +93,22 @@ incompatible authoritative descriptor is rejected before exposing a handle.
 Legacy registration and exposure methods retain compatibility exceptions;
 application-defined non-result descriptor hooks remain a legacy boundary.
 
+### Runtime schema construction
+
+`CSchemaRegistry::tryCapture`, `tryRebuild` and `tryAddType<T>` provide checked
+descriptor operations. A checked reconstruction callback takes the schema
+arguments and the current call-stack context and returns
+`CResult<TypedType<T>>`; ordinary built-in numeric, Boolean, string and
+localized string descriptor reconstruction uses this path. Capture callbacks
+recognize descriptor identity and must return an optional argument list.
+
+`schema::tryInstallRuntimeSchema` validates the declaration, privately stages
+its entire class inventory and publishes that inventory only after success.
+`tryCaptureRuntimeSchema` checks declaration portability. The legacy
+`addType` callback remains supported by the compatibility capture, rebuild and
+installation methods, not by checked reconstruction. Legacy application
+preparation and custom descriptors remain compatibility boundaries.
+
 ## Results
 
 `<lo6rs/error.hpp>` defines the diagnostic `lo6rs::CError`, including an

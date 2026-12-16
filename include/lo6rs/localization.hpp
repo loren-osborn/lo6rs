@@ -44,6 +44,9 @@ public:
     auto operator<=>(const CLocalizedString&) const = default;
 };
 } // namespace lo6rs::localization
+namespace lo6rs::detail {
+template <> struct CResultNativeStorage<localization::CLocalizedString> : std::true_type {};
+}
 namespace lo6rs::serialization {
 template <class F> struct CCodec<localization::CLocalizedString, F> {
     static void write(std::ostream& out, const localization::CLocalizedString& value,
@@ -78,6 +81,10 @@ namespace lo6rs::localization {
 class CLocalizedStringType final
     : public CCapabilityType<CLocalizedStringType, CNativeTypeBase<CLocalizedString>> {
 public:
+    bool supportsResultValueOperations() const noexcept override { return true; }
+    CResult<memory::any> defaultValueImpl(CCallStackDebugContext&) const override {
+        return memory::any(CLocalizedString{});
+    }
     bool equals(const CType& rhs) const noexcept override {
         return object_cast<const CLocalizedStringType>(&rhs) != nullptr;
     }

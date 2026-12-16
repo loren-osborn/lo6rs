@@ -521,12 +521,7 @@ inline CContextExecution& context_execution(CContext& context) noexcept {
 inline const CContextExecution& context_execution(const CContext& context) noexcept {
     return context.m_execution;
 }
-#if LO6RS_HAS_EXCEPTIONS
-/// A class-only savepoint. Build a batch against a private class inventory,
-/// retaining existing definitions so parent/duplicate checks work normally.
-/// Commit only that inventory, preserving the enclosing transaction object,
-/// mode, profiles, observations and catalog bindings. The working inventory
-/// is never exposed through a CContext while it is incomplete.
+/// A class-only savepoint. Build against a private class inventory.
 class CAssetClassBatch {
     const CContext& m_active;
     std::shared_ptr<CAssetContext::CState> m_pTarget;
@@ -534,34 +529,46 @@ class CAssetClassBatch {
     std::size_t m_originalCount;
     bool m_bCommitted = false;
 
-    static std::shared_ptr<CAssetContext::CState> target(const CContext& active) {
-        active.requireAssetRead();
-        active.knowledge().m_pAssetContext->requireMutable();
-        return active.m_assetReadState.m_pState;
+    struct CChecked {};
+    CAssetClassBatch(CChecked, const CContext& active)
+        : m_active(active), m_pTarget(active.m_assetReadState.m_pState),
+          m_staged{m_pTarget->m_mode, {}, m_pTarget->m_classes, {}, 0, {}, {}},
+          m_originalCount(m_staged.m_classes.size()) {}
+    static CResult<std::monostate> validateTarget(const CContext& active,
+                                                   CCallStackDebugContext& ctx) {
+        if (!active.hasActiveAssetRead())
+            LO6RS_FAIL(ctx, CError("compatibility changes require an active asset read"));
+        if (auto valid = active.knowledge().m_pAssetContext->checkMutable(ctx); valid.encounteredError())
+            return valid;
+        if (active.compatibilityMode() == CompatibilityMode::STRICT)
+            LO6RS_FAIL(ctx, CError("class batch requires translated or permissive context"));
+        return std::monostate{};
     }
 
 public:
-    explicit CAssetClassBatch(const CContext& active)
-        : m_active(active), m_pTarget(target(active)),
-          m_staged{m_pTarget->m_mode, {}, m_pTarget->m_classes, {}, 0, {}, {}},
-          m_originalCount(m_staged.m_classes.size()) {
-        if (m_staged.m_mode == CompatibilityMode::STRICT)
-            throw CLegacyException("class batch requires translated or permissive context");
+    static CResult<std::unique_ptr<CAssetClassBatch>> beginImpl(const CContext& active,
+                                                                CCallStackDebugContext& ctx) {
+        auto valid = validateTarget(active, ctx);
+        if (valid.encounteredError())
+            return CResult<std::unique_ptr<CAssetClassBatch>>::propagateFailure(valid);
+        return std::unique_ptr<CAssetClassBatch>(new CAssetClassBatch(CChecked{}, active));
     }
     CAssetClassBatch(const CAssetClassBatch&) = delete;
     CAssetClassBatch& operator=(const CAssetClassBatch&) = delete;
-    const CClassInfo& addClass(std::unique_ptr<CClassInfo>,
-                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>);
-    void commit() {
-        if (m_bCommitted || target(m_active) != m_pTarget ||
+    CResult<const CClassInfo*> addClassImpl(std::unique_ptr<CClassInfo>,
+                               std::function<std::unique_ptr<CObject>(const CClassInfo&)>,
+                               CCallStackDebugContext&, bool allow_legacy = false);
+    CResult<std::monostate> commitImpl(CCallStackDebugContext& ctx) {
+        if (auto valid = validateTarget(m_active, ctx); valid.encounteredError())
+            return valid;
+        if (m_bCommitted || m_active.m_assetReadState.m_pState != m_pTarget ||
             m_pTarget->m_classes.size() != m_originalCount || m_pTarget->m_mode != m_staged.m_mode)
-            throw CLegacyException("asset class batch target changed during staging");
-        // memory::CAllocator is always equal; swapping vectors is noexcept.
+            LO6RS_FAIL(ctx, CError("asset class batch target changed during staging"));
         m_pTarget->m_classes.swap(m_staged.m_classes);
         m_bCommitted = true;
+        return std::monostate{};
     }
 };
-#endif // legacy class-only savepoint
 /// The outermost operation owns one working state; nested reads borrow it.
 /// Borrowed options and thread-local construction catalog selection require
 /// synchronous, properly nested lifetimes, including for result-owned scopes.
@@ -636,11 +643,11 @@ public:
     /// The returned owner must remain on the originating thread and outlive
     /// all nested scopes. A failed preparation never publishes staged state.
     [[nodiscard]] static CResult<std::unique_ptr<CAssetReadScope>>
-    tryBegin(const CContext& options) {
+    tryBegin(const CContext& options, bool allow_legacy = false) {
         CCallStackDebugContext context;
         auto scope_ptr =
             std::unique_ptr<CAssetReadScope>(new CAssetReadScope(options, CUninitialized{}));
-        auto result = scope_ptr->initialize(context, false);
+        auto result = scope_ptr->initialize(context, allow_legacy);
         if (result.encounteredError())
             return CResult<std::unique_ptr<CAssetReadScope>>::propagateFailure(result);
         return scope_ptr;

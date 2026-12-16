@@ -195,12 +195,11 @@ template <class T>
 
 namespace detail {
 using serialization::CError;
-inline void argument_count(const SchemaArguments& args, std::size_t count) {
+inline CResult<std::monostate> argument_count_impl(const SchemaArguments& args,
+                                                   std::size_t count, CCallStackDebugContext& ctx) {
     if (args.size() != count)
-        throw CLegacyException("wrong schema argument count");
-}
-template <class T> T numeric_argument(const SchemaArgument& arg) {
-    return serialization::detail::legacy_result_value(tryNumericArgument<T>(arg));
+        LO6RS_FAIL(ctx, CError("wrong schema argument count"));
+    return std::monostate{};
 }
 template <class T> SchemaArgument number(T value) {
     if constexpr (std::integral<T>)
@@ -242,24 +241,24 @@ inline void check_clean(const CObject& object) {
 /// Allowlisted descriptor factories. A schema may select only a registered
 /// codec key. Native callbacks never form part of the persisted document.
 class CSchemaRegistry {
+    using Status = CResult<std::monostate>;
     struct CCodecEntry {
         std::string m_kind;
         std::function<std::optional<SchemaArguments>(const CType&)> m_capture;
-        std::function<TypePtr(const SchemaArguments&)> m_rebuild;
-        std::function<void(CRuntimeDefinedClass&, CName, const SchemaArguments&,
-                           PropertyPresentation)>
-            m_add;
+        std::function<CResult<TypePtr>(const SchemaArguments&, CCallStackDebugContext&, bool)> m_rebuild;
+        std::function<Status(CRuntimeDefinedClass&, CName, const SchemaArguments&,
+                             PropertyPresentation, CCallStackDebugContext&, bool)> m_add;
     };
     std::vector<CCodecEntry> m_codecs;
-    const CCodecEntry& find(std::string_view key) const {
+    CResult<const CCodecEntry*> findImpl(std::string_view key, CCallStackDebugContext& ctx) const {
         for (const auto& codec : m_codecs)
             if (codec.m_kind == key)
-                return codec;
-        throw serialization::CLegacyException("unregistered schema type: " + std::string(key));
+                return &codec;
+        LO6RS_FAIL(ctx, CError("unregistered schema type: " + std::string(key)));
     }
     template <class T, class Descriptor, class Factory>
     void addNumeric(std::string key, Factory factory) {
-        addType<T>(
+        registerBuiltin<T>(
             std::move(key),
             [](const CType& type) -> std::optional<SchemaArguments> {
                 auto* descriptor_ptr = descriptor_cast<Descriptor>(&type);
@@ -269,21 +268,28 @@ class CSchemaRegistry {
                                        detail::number(descriptor_ptr->maximum()),
                                        detail::number(descriptor_ptr->initialValue())};
             },
-            [factory](const SchemaArguments& args) {
-                detail::argument_count(args, 3);
-                return factory(detail::numeric_argument<T>(args[0]),
-                               detail::numeric_argument<T>(args[1]),
-                               detail::numeric_argument<T>(args[2]));
+            [factory](const SchemaArguments& args, CCallStackDebugContext& ctx) -> CResult<TypedType<T>> {
+                using Result = CResult<TypedType<T>>;
+                auto count = detail::argument_count_impl(args, 3, ctx);
+                if (count.encounteredError())
+                    return Result::propagateFailure(count);
+                auto min = tryNumericArgument<T>(args[0]);
+                if (min.encounteredError()) return Result::propagateFailure(min);
+                auto max = tryNumericArgument<T>(args[1]);
+                if (max.encounteredError()) return Result::propagateFailure(max);
+                auto initial = tryNumericArgument<T>(args[2]);
+                if (initial.encounteredError()) return Result::propagateFailure(initial);
+                return factory(min.value(), max.value(), initial.value());
             });
     }
     template <std::integral T> void addInteger(std::string key) {
         addNumeric<T, CIntegerType<T>>(std::move(key), [](T minimum, T maximum, T initial) {
-            return integer_type<T>(minimum, maximum, initial);
+            return tryIntegerType<T>(minimum, maximum, initial);
         });
     }
     template <std::floating_point T> void addFloat(std::string key) {
         addNumeric<T, CFloatType<T>>(std::move(key), [](T minimum, T maximum, T initial) {
-            return float_type<T>(minimum, maximum, initial);
+            return tryFloatType<T>(minimum, maximum, initial);
         });
     }
 
@@ -302,7 +308,7 @@ public:
         addInteger<std::uint64_t>("u64");
         addFloat<float>("f32");
         addFloat<double>("f64");
-        addType<bool>(
+        registerBuiltin<bool>(
             "bool",
             [](const CType& type) -> std::optional<SchemaArguments> {
                 if (type.equals(*boolean_type()))
@@ -311,110 +317,190 @@ public:
                     return SchemaArguments{std::uint64_t{1}};
                 return std::nullopt;
             },
-            [](const SchemaArguments& args) {
-                detail::argument_count(args, 1);
-                return boolean_type(detail::numeric_argument<bool>(args[0]));
+            [](const SchemaArguments& args, CCallStackDebugContext& ctx) -> CResult<TypedType<bool>> {
+                auto count = detail::argument_count_impl(args, 1, ctx);
+                if (count.encounteredError()) return CResult<TypedType<bool>>::propagateFailure(count);
+                auto value = tryNumericArgument<bool>(args[0]);
+                if (value.encounteredError()) return CResult<TypedType<bool>>::propagateFailure(value);
+                return boolean_type(value.value());
             });
-        addType<std::string>(
+        registerBuiltin<std::string>(
             "string",
             [](const CType& type) -> std::optional<SchemaArguments> {
                 if (type.equals(*string_type()))
                     return SchemaArguments{};
-                if (type.nativeType() == ilcpl::type_id<std::string>() &&
-                    object_cast<const CDefaultValueType<std::string>>(&type))
-                    return SchemaArguments{memory::any_cast<std::string>(type.defaultValue())};
+                if (auto* descriptor = object_cast<const CDefaultValueType<std::string>>(&type))
+                    return SchemaArguments{descriptor->initialValue()};
                 return std::nullopt;
             },
-            [](const SchemaArguments& args) {
-                if (args.empty())
-                    return string_type();
-                detail::argument_count(args, 1);
+            [](const SchemaArguments& args, CCallStackDebugContext& ctx) -> CResult<TypedType<std::string>> {
+                if (args.empty()) return string_type();
+                auto count = detail::argument_count_impl(args, 1, ctx);
+                if (count.encounteredError()) return CResult<TypedType<std::string>>::propagateFailure(count);
                 const auto* text_ptr = std::get_if<std::string>(&args[0]);
                 if (!text_ptr)
-                    throw serialization::CLegacyException(
-                        "schema string default requires a string argument");
+                    LO6RS_FAIL(ctx, CError("schema string default requires a string argument"));
                 return value_type(*text_ptr);
             });
-        addType<localization::CLocalizedString>(
+        registerBuiltin<localization::CLocalizedString>(
             "localized-string",
             [](const CType& type) -> std::optional<SchemaArguments> {
                 if (type.equals(*localization::localized_string_type()))
                     return SchemaArguments{};
                 return std::nullopt;
             },
-            [](const SchemaArguments& args) {
-                detail::argument_count(args, 0);
+            [](const SchemaArguments& args, CCallStackDebugContext& ctx)
+                -> CResult<TypedType<localization::CLocalizedString>> {
+                auto count = detail::argument_count_impl(args, 0, ctx);
+                if (count.encounteredError())
+                    return CResult<TypedType<localization::CLocalizedString>>::propagateFailure(count);
                 return localization::localized_string_type();
             });
     }
-    /// Capture must recognize the exact supported semantic descriptor, or
-    /// return nullopt. Rebuild must return a validated typed owned descriptor.
+private:
     template <class T, class Capture, class Rebuild>
-    void addType(std::string key, Capture capture, Rebuild rebuild) {
-        if (key.empty() || std::any_of(m_codecs.begin(), m_codecs.end(),
-                                       [&](const auto& codec) { return codec.m_kind == key; }))
-            throw std::invalid_argument("empty or duplicate schema codec key");
-        auto checked = [rebuild = std::move(rebuild)](const SchemaArguments& args) -> TypedType<T> {
-            auto type_ptr = std::invoke(rebuild, args);
+    Status registerCodec(std::string key, Capture capture, Rebuild rebuild, bool legacy) {
+        CCallStackDebugContext ctx;
+        if (key.empty() || hasCodec(key))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "empty or duplicate schema codec key"));
+        auto checked = [rebuild = std::move(rebuild), legacy](const SchemaArguments& args,
+                       CCallStackDebugContext& context, bool allow_legacy) -> CResult<TypedType<T>> {
+            if (legacy && !allow_legacy)
+                LO6RS_FAIL(context, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION, "legacy schema codec requires compatibility mode"));
+            auto result = std::invoke(rebuild, args, context);
+            if (result.encounteredError()) return result;
+            const auto& type_ptr = result.value();
             if (!lo6rs::detail::valid_owned_value_layout(type_ptr) ||
                 type_ptr->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
-                throw serialization::CLegacyException("invalid reconstructed schema type");
-            // A schema-defined property must have a usable initial value.
-            // Exercise the actual owned-storage contract, not a raw byte copy.
-            CRuntimeValue initial(type_ptr);
-            type_ptr->validate(initial.address());
+                LO6RS_FAIL(context, CError("invalid reconstructed schema type"));
+#if LO6RS_HAS_EXCEPTIONS
+            if (allow_legacy && !type_ptr->supportsResultValueOperations()) {
+                CRuntimeValue initial(type_ptr);
+                type_ptr->validate(initial.address());
+            } else
+#endif
+            {
+                auto initial = CRuntimeValue::createDefaultImpl(type_ptr, context);
+                if (initial.encounteredError())
+                    return CResult<TypedType<T>>::propagateFailure(initial);
+                auto valid = type_ptr->validateImpl(initial.value().address(), context);
+                if (valid.encounteredError())
+                    return CResult<TypedType<T>>::propagateFailure(valid);
+            }
             return type_ptr;
         };
-        m_codecs.push_back(
-            {std::move(key), std::move(capture),
-             [checked](const SchemaArguments& args) -> TypePtr { return checked(args); },
-             [checked](CRuntimeDefinedClass& cls, CName name, const SchemaArguments& args,
-                       PropertyPresentation presentation) {
-                 cls.addRuntimeProperty(std::move(name), checked(args), presentation);
-             }});
+        m_codecs.push_back({std::move(key), std::move(capture),
+            [checked](const SchemaArguments& args, CCallStackDebugContext& context, bool allow_legacy) -> CResult<TypePtr> {
+                auto result = checked(args, context, allow_legacy);
+                if (result.encounteredError()) return CResult<TypePtr>::propagateFailure(result);
+                return TypePtr(result.value());
+            },
+            [checked](CRuntimeDefinedClass& cls, CName name, const SchemaArguments& args,
+                      PropertyPresentation presentation, CCallStackDebugContext& context, bool allow_legacy) -> Status {
+                auto result = checked(args, context, allow_legacy);
+                if (result.encounteredError()) return Status::propagateFailure(result);
+                return cls.addRuntimePropertyImpl(std::move(name), result.value(), presentation, context, allow_legacy);
+            }});
+        return std::monostate{};
     }
+    template <class T, class Capture, class Rebuild>
+    void registerBuiltin(std::string key, Capture capture, Rebuild rebuild) {
+        auto result = registerCodec<T>(std::move(key), std::move(capture), std::move(rebuild), false);
+        (void)serialization::detail::legacy_result_value(std::move(result));
+    }
+public:
+    /// A checked reconstruction callback returns a typed descriptor result.
+    template <class T, class Capture, class Rebuild>
+    [[nodiscard]] Status tryAddType(std::string key, Capture capture, Rebuild rebuild) {
+        return registerCodec<T>(std::move(key), std::move(capture), std::move(rebuild), false);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    template <class T, class Capture, class Rebuild>
+    void addType(std::string key, Capture capture, Rebuild rebuild) {
+        auto result = registerCodec<T>(std::move(key), std::move(capture),
+            [rebuild = std::move(rebuild)](const SchemaArguments& args, CCallStackDebugContext&) -> CResult<TypedType<T>> {
+                return TypedType<T>(std::invoke(rebuild, args));
+            }, true);
+        // Preserve the legacy registration's invalid-argument category.
+        if (result.encounteredError())
+            throw std::invalid_argument(result.getError()->what());
+    }
+#endif
     /// Whether a portable type key can be interpreted by this registry.
     bool hasCodec(std::string_view key) const noexcept {
         return std::any_of(m_codecs.begin(), m_codecs.end(),
                            [&](const auto& codec) { return codec.m_kind == key; });
     }
-    CSchemaType capture(const CType& type) const {
+    CResult<CSchemaType> captureImpl(const CType& type, CCallStackDebugContext& ctx,
+                                     bool allow_legacy = false) const {
+        using Result = CResult<CSchemaType>;
         CSchemaType result;
         for (const auto& codec : m_codecs) {
             auto args = codec.m_capture(type);
-            if (!args)
-                continue;
+            if (!args) continue;
             if (!result.m_kind.empty())
-                throw serialization::CLegacyException("ambiguous schema type codec");
-            auto recreated_ptr = codec.m_rebuild(*args);
-            if (!type.equals(*recreated_ptr) || !recreated_ptr->equals(type))
-                throw serialization::CLegacyException("schema codec changed semantic descriptor");
+                LO6RS_FAIL(ctx, CError("ambiguous schema type codec"));
+            auto recreated = codec.m_rebuild(*args, ctx, allow_legacy);
+            if (recreated.encounteredError()) return Result::propagateFailure(recreated);
+            if (!type.equals(*recreated.value()) || !recreated.value()->equals(type))
+                LO6RS_FAIL(ctx, CError("schema codec changed semantic descriptor"));
             result.m_kind = codec.m_kind;
             result.m_arguments = std::move(*args);
         }
         if (result.m_kind.empty())
-            throw serialization::CLegacyException("unsupported schema descriptor");
+            LO6RS_FAIL(ctx, CError("unsupported schema descriptor"));
         return result;
     }
+    CResult<TypePtr> rebuildImpl(const CSchemaType& type, CCallStackDebugContext& ctx,
+                                  bool allow_legacy = false) const {
+        if (auto valid = detail::check_clean_impl(type, ctx); valid.encounteredError())
+            return CResult<TypePtr>::propagateFailure(valid);
+        auto codec = findImpl(type.m_kind, ctx);
+        if (codec.encounteredError()) return CResult<TypePtr>::propagateFailure(codec);
+        return codec.value()->m_rebuild(type.m_arguments, ctx, allow_legacy);
+    }
+    Status addPropertyImpl(CRuntimeDefinedClass& cls, const CSchemaProperty& property,
+                           CCallStackDebugContext& ctx, bool allow_legacy = false) const {
+        if (auto valid = detail::check_clean_impl(property, ctx); valid.encounteredError()) return valid;
+        if (auto valid = detail::check_clean_impl(property.m_type, ctx); valid.encounteredError()) return valid;
+        auto name = CName::tryCreate(property.m_programmatic, property.m_human);
+        if (name.encounteredError()) return Status::propagateFailure(name);
+        auto codec = findImpl(property.m_type.m_kind, ctx);
+        if (codec.encounteredError()) return Status::propagateFailure(codec);
+        return codec.value()->m_add(cls, name.value(), property.m_type.m_arguments, property.m_presentation,
+                                    ctx, allow_legacy);
+    }
+    [[nodiscard]] CResult<CSchemaType> tryCapture(const CType& type) const {
+        CCallStackDebugContext ctx;
+        return captureImpl(type, ctx);
+    }
+    [[nodiscard]] CResult<TypePtr> tryRebuild(const CSchemaType& type) const {
+        CCallStackDebugContext ctx;
+        return rebuildImpl(type, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    CSchemaType capture(const CType& type) const {
+        CCallStackDebugContext ctx;
+        return serialization::detail::legacy_result_value(captureImpl(type, ctx, true));
+    }
     TypePtr rebuild(const CSchemaType& type) const {
-        detail::check_clean(type);
-        return find(type.m_kind).m_rebuild(type.m_arguments);
+        CCallStackDebugContext ctx;
+        return serialization::detail::legacy_result_value(rebuildImpl(type, ctx, true));
     }
     void addProperty(CRuntimeDefinedClass& cls, const CSchemaProperty& property) const {
-        detail::check_clean(property);
-        detail::check_clean(property.m_type);
-        find(property.m_type.m_kind)
-            .m_add(cls, {property.m_programmatic, property.m_human}, property.m_type.m_arguments,
-                   property.m_presentation);
+        CCallStackDebugContext ctx;
+        (void)serialization::detail::legacy_result_value(addPropertyImpl(cls, property, ctx, true));
     }
+#endif
+
 };
 
 namespace detail {
 // A caller selecting a subset must include all its context-owned ancestors.
 // Keep the original context ordering and do not inspect excluded declarations.
 template <class Select>
-CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& context,
-                                          const CSchemaRegistry& codecs, Select select) {
+CResult<CSchemaDocument> capture_runtime_schema_if_impl(const serialization::CAssetContext& context,
+                                          const CSchemaRegistry& codecs, Select select, CCallStackDebugContext& ctx, bool allow_legacy) {
     // Reserve the transport class names before validating declarations, even
     // when this is the first schema operation in the process.
     (void)CSchemaDocument::GetStaticClassInfo();
@@ -425,13 +511,13 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
         const auto* runtime_ptr = object_cast<const CRuntimeDefinedClass>(cls_ptr.get());
         if (!runtime_ptr || !cls_ptr->parent() || !cls_ptr->ownMethods().empty() ||
             !cls_ptr->profiles().empty() || !cls_ptr->metadataValues().empty())
-            throw serialization::CLegacyException("unsupported runtime schema declaration");
+            LO6RS_FAIL(ctx, CError("unsupported runtime schema declaration"));
         for (const auto* method_ptr : cls_ptr->methods())
             if (method_ptr->isRuntimeExtensible() &&
-                runtime_ptr->hasRuntimeImplementation(method_ptr->name().m_programmatic))
-                throw serialization::CLegacyException(
-                    "runtime method implementation is not portable schema data");
-        detail::check_class_name(cls_ptr->name());
+                runtime_ptr->hasRuntimeImplementation(*method_ptr))
+                LO6RS_FAIL(ctx, CError("runtime method implementation is not portable schema data"));
+        if (auto valid = detail::check_class_name_impl(cls_ptr->name(), ctx); valid.encounteredError())
+            return CResult<CSchemaDocument>::propagateFailure(valid);
         CSchemaClass cls;
         cls.m_programmatic = cls_ptr->name().m_programmatic;
         cls.m_human = cls_ptr->name().m_human;
@@ -440,23 +526,34 @@ CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& co
             context.classes().begin(), context.classes().end(),
             [&](const auto& owner_ptr) { return owner_ptr.get() == cls_ptr->parent(); });
         if (cls.m_bParentLocal && !select(*cls_ptr->parent()))
-            throw serialization::CLegacyException("selected runtime schema omits local parent");
+            LO6RS_FAIL(ctx, CError("selected runtime schema omits local parent"));
         if (!cls.m_bParentLocal && !cls_ptr->parent()->nativeDefinition())
-            throw serialization::CLegacyException("schema parent is not a native or local class");
+            LO6RS_FAIL(ctx, CError("schema parent is not a native or local class"));
         for (const auto& property : cls_ptr->ownProperties()) {
             if (!property.isRuntime() || !property.metadataValues().empty())
-                throw serialization::CLegacyException("unsupported runtime schema property");
+                LO6RS_FAIL(ctx, CError("unsupported runtime schema property"));
             CSchemaProperty declaration;
             declaration.m_programmatic = property.name().m_programmatic;
             declaration.m_human = property.name().m_human;
             declaration.m_presentation = property.presentation();
-            declaration.m_type = codecs.capture(property.type());
+            auto type = codecs.captureImpl(property.type(), ctx, allow_legacy);
+            if (type.encounteredError()) return CResult<CSchemaDocument>::propagateFailure(type);
+            declaration.m_type = type.value();
             cls.m_properties.push_back(std::move(declaration));
         }
         result.m_classes.push_back(std::move(cls));
     }
     return result;
 }
+
+#if LO6RS_HAS_EXCEPTIONS
+template <class Select>
+CSchemaDocument capture_runtime_schema_if(const serialization::CAssetContext& context,
+                                          const CSchemaRegistry& codecs, Select select) {
+    CCallStackDebugContext ctx;
+    return serialization::detail::legacy_result_value(capture_runtime_schema_if_impl(context, codecs, select, ctx, true));
+}
+#endif
 
 } // namespace detail
 
@@ -530,8 +627,9 @@ validate_schema_installation_impl(const CSchemaDocument& document,
                                                   declaration.m_programmatic});
         if (auto clean = check_clean_impl(declaration, ctx); clean.encounteredError())
             return clean;
-        if (auto valid = check_class_name_impl({declaration.m_programmatic, declaration.m_human}, ctx);
-            valid.encounteredError())
+        auto name = CName::tryCreate(declaration.m_programmatic, declaration.m_human);
+        if (name.encounteredError()) return CResult<std::monostate>::propagateFailure(name);
+        if (auto valid = check_class_name_impl(name.value(), ctx); valid.encounteredError())
             return valid;
         std::size_t depth = 0;
         if (declaration.m_bParentLocal) {
@@ -562,25 +660,26 @@ validate_schema_installation_impl(const CSchemaDocument& document,
     return std::monostate{};
 }
 
-inline void install_runtime_schema_impl(const CSchemaDocument& document,
+inline CResult<std::monostate> install_runtime_schema_checked(const CSchemaDocument& document,
                                         const serialization::CContext& options,
                                         const CSchemaRegistry& codecs,
                                         std::span<const CSchemaNativeBase> bases,
-                                        bool reuse_existing_bool) {
+                                        bool reuse_existing_bool, CCallStackDebugContext& ctx, bool allow_legacy) {
     using namespace serialization;
-    CCallStackDebugContext ctx;
     (void)CSchemaDocument::GetStaticClassInfo();
-    (void)serialization::detail::legacy_result_value(
-        validate_schema_installation_impl(document, options, bases, ctx));
+    using Status = CResult<std::monostate>;
+    if (auto valid = validate_schema_installation_impl(document, options, bases, ctx); valid.encounteredError())
+        return valid;
     // Use the outer asset read if present; a private class inventory below
     // prevents a failed batch from leaking into that transaction.
-    serialization::detail::CAssetReadScope scope(options);
-    const auto& active = scope.options();
+    auto scope = serialization::detail::CAssetReadScope::tryBegin(options, allow_legacy);
+    if (scope.encounteredError()) return Status::propagateFailure(scope);
+    const auto& active = scope.value()->options();
     if (active.compatibilityMode() == CompatibilityMode::STRICT ||
         options.knowledge().m_pAssetContext->frozen())
-        throw CLegacyException(
-            "schema installation requires mutable translated or permissive context");
-    serialization::detail::CAssetClassBatch batch(active);
+        LO6RS_FAIL(ctx, CError("schema installation requires mutable translated or permissive context"));
+    auto batch = serialization::detail::CAssetClassBatch::beginImpl(active, ctx);
+    if (batch.encounteredError()) return Status::propagateFailure(batch);
     struct CInstalled {
         const CClassInfo* m_pClass;
         RuntimeClassFactory m_factory;
@@ -599,7 +698,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         CName name{declaration.m_programmatic, declaration.m_human};
         auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(std::move(name), parent.m_pClass);
         for (const auto& property : declaration.m_properties) {
-            codecs.addProperty(*cls_ptr, property);
+            auto added = codecs.addPropertyImpl(*cls_ptr, property, ctx, allow_legacy);
+            if (added.encounteredError()) return added;
         }
         const CClassInfo* existing_ptr = nullptr;
         if (reuse_existing_bool) {
@@ -609,18 +709,34 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
                     std::string_view(owner_ptr->name().m_human) != declaration.m_human)
                     continue;
                 if (existing_ptr || !same_runtime_declaration(*owner_ptr, *cls_ptr))
-                    throw CLegacyException("conflicting existing runtime schema class");
+                    LO6RS_FAIL(ctx, CError("conflicting existing runtime schema class"));
                 existing_ptr = owner_ptr.get();
             }
         }
-        const auto& cls =
-            existing_ptr ? *existing_ptr : batch.addClass(std::move(cls_ptr), parent.m_factory);
+        if (!existing_ptr) {
+            auto added = batch.value()->addClassImpl(std::move(cls_ptr), parent.m_factory, ctx, allow_legacy);
+            if (added.encounteredError()) return Status::propagateFailure(added);
+            existing_ptr = added.value();
+        }
         installed.emplace(declaration.m_programmatic,
-                          CInstalled{&cls, parent.m_factory, parent.m_depth + 1});
+                          CInstalled{existing_ptr, parent.m_factory, parent.m_depth + 1});
     }
-    batch.commit();
-    scope.commit();
+    if (auto committed = batch.value()->commitImpl(ctx); committed.encounteredError()) return committed;
+    scope.value()->commit();
+    return std::monostate{};
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline void install_runtime_schema_impl(const CSchemaDocument& document,
+                                        const serialization::CContext& options,
+                                        const CSchemaRegistry& codecs,
+                                        std::span<const CSchemaNativeBase> bases,
+                                        bool reuse_existing_bool) {
+    CCallStackDebugContext ctx;
+    (void)serialization::detail::legacy_result_value(
+        install_runtime_schema_checked(document, options, codecs, bases, reuse_existing_bool, ctx, true));
+}
+#endif
+
 } // namespace detail
 
 /// Check structural installation prerequisites without constructing classes.
@@ -636,10 +752,23 @@ tryValidateSchemaInstallation(const CSchemaDocument& document,
 /// A child can refer only to an earlier local record or an allowlisted native
 /// base. A successful nested batch is visible to the enclosing asset read;
 /// only its outermost successful operation publishes to the asset context.
+[[nodiscard]] inline CResult<std::monostate>
+tryInstallRuntimeSchema(const CSchemaDocument& document, const serialization::CContext& options,
+                        const CSchemaRegistry& codecs, std::span<const CSchemaNativeBase> bases) {
+    CCallStackDebugContext ctx;
+    return detail::install_runtime_schema_checked(document, options, codecs, bases, false, ctx, false);
+}
+[[nodiscard]] inline CResult<CSchemaDocument>
+tryCaptureRuntimeSchema(const serialization::CAssetContext& context, const CSchemaRegistry& codecs) {
+    CCallStackDebugContext ctx;
+    return detail::capture_runtime_schema_if_impl(context, codecs, [](const CClassInfo&) { return true; }, ctx, false);
+}
+#if LO6RS_HAS_EXCEPTIONS
 inline void install_runtime_schema(const CSchemaDocument& document,
                                    const serialization::CContext& options,
                                    const CSchemaRegistry& codecs,
                                    std::span<const CSchemaNativeBase> bases) {
     detail::install_runtime_schema_impl(document, options, codecs, bases, false);
 }
+#endif
 } // namespace lo6rs::schema
