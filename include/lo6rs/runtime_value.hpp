@@ -15,10 +15,12 @@ class CRuntimeValue {
     struct CUninitialized {};
     CRuntimeValue(CUninitialized, TypePtr type) noexcept : m_pType(std::move(type)) {}
 
+#if LO6RS_HAS_EXCEPTIONS
     static void check(const TypePtr& type) {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
+#endif
     auto allocateStorage() const {
         // Retain raw storage until construction starts a native lifetime.
         // Destruction of an unconstructed value is never permitted, regardless
@@ -31,11 +33,13 @@ class CRuntimeValue {
         return std::unique_ptr<void, decltype(release_storage)>(memory::allocate(size, alignment),
                                                                 release_storage);
     }
+#if LO6RS_HAS_EXCEPTIONS
     template <class Construct> void initializeWith(Construct construct) {
         auto storage_ptr = allocateStorage();
         construct(storage_ptr.get());
         m_pStorage = storage_ptr.release();
     }
+#endif
     template <class Construct>
     CType::OperationResult initializeWithImpl(const Construct& construct,
                                               CCallStackDebugContext& ctx) {
@@ -49,9 +53,11 @@ class CRuntimeValue {
         m_pStorage = storage_ptr.release();
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     void initialize(const memory::any& value) {
         initializeWith([&](void* ptr) { m_pType->constructOwnedValue(ptr, value); });
     }
+#endif
     void clear() noexcept {
         if (m_pStorage) {
             m_pType->destroyOwnedValue(m_pStorage);
@@ -129,6 +135,7 @@ public:
         swap(staged);
         return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
     explicit CRuntimeValue(TypePtr type_ptr) : m_pType(std::move(type_ptr)) {
         check(m_pType);
         initializeWith([&](void* ptr) { m_pType->constructDefaultOwnedValue(ptr); });
@@ -142,6 +149,9 @@ public:
             initializeWith(
                 [&](void* ptr) { m_pType->copyConstructOwnedValue(ptr, other.address()); });
     }
+#else
+    CRuntimeValue(const CRuntimeValue&) = delete;
+#endif
     CRuntimeValue(CRuntimeValue&& other) noexcept
         : m_pType(std::move(other.m_pType)), m_pStorage(std::exchange(other.m_pStorage, nullptr)) {}
     ~CRuntimeValue() {
@@ -151,6 +161,7 @@ public:
         m_pType.swap(other.m_pType);
         std::swap(m_pStorage, other.m_pStorage);
     }
+#if LO6RS_HAS_EXCEPTIONS
     CRuntimeValue& operator=(const CRuntimeValue& other) {
         if (this != &other) {
             CRuntimeValue next(other);
@@ -158,6 +169,9 @@ public:
         }
         return *this;
     }
+#else
+    CRuntimeValue& operator=(const CRuntimeValue&) = delete;
+#endif
     CRuntimeValue& operator=(CRuntimeValue&& other) noexcept {
         if (this != &other) {
             CRuntimeValue next(std::move(other));
@@ -168,13 +182,29 @@ public:
     explicit operator bool() const noexcept {
         return m_pStorage != nullptr;
     }
+    /// Borrow the type or a typed value only while this owner has a live value.
+    CResult<const CType*> typeImpl(CCallStackDebugContext& ctx) const {
+        if (!m_pStorage)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_PROPERTY_STORAGE, "empty runtime value"));
+        return m_pType.get();
+    }
+    template <class T> CResult<const T*> getImpl(CCallStackDebugContext& ctx) const {
+        const auto type = typeImpl(ctx);
+        if (type.encounteredError())
+            return CResult<const T*>::propagateFailure(type);
+        if (type.value()->nativeType() != ilcpl::type_id<std::remove_cvref_t<T>>())
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_BOXED_PROPERTY_TYPE,
+                                   "runtime value native type mismatch"));
+        return static_cast<const T*>(m_pStorage);
+    }
+    TypePtr descriptor() const noexcept {
+        return m_pType;
+    }
+#if LO6RS_HAS_EXCEPTIONS
     const CType& type() const {
         if (!m_pStorage)
             throw std::logic_error("empty runtime value");
         return *m_pType;
-    }
-    TypePtr descriptor() const noexcept {
-        return m_pType;
     }
     const void* address() const {
         (void)type();
@@ -198,5 +228,6 @@ public:
         CRuntimeValue next(m_pType);
         swap(next);
     }
+#endif
 };
 } // namespace lo6rs
