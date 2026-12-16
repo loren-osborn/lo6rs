@@ -866,6 +866,7 @@ public:
 
 private:
     static void requirePropertyBinding(const CResult<std::monostate>& result) {
+#if LO6RS_HAS_EXCEPTIONS
         if (const auto* error_ptr = result.getError()) {
             if (error_ptr->code() == ErrorCode::UNKNOWN_PROPERTY ||
                 error_ptr->code() == ErrorCode::UNKNOWN_METHOD)
@@ -874,6 +875,12 @@ private:
                 throw std::logic_error(error_ptr->what());
             throw std::invalid_argument(error_ptr->what());
         }
+#else
+        // Unchecked static registration has no recoverable failure contract.
+        // Runtime builders should use the checked APIs instead.
+        if (result.encounteredError())
+            std::terminate();
+#endif
     }
 
 public:

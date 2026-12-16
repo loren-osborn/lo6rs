@@ -175,13 +175,20 @@ void direct() {
     check(checked.tryEncodeObject(checked_object).encounteredError());
     rejects([&] { (void)checked.encodeObject(checked_object); });
     std::istringstream accepted(checked_bytes);
-    checked.readObject(accepted, checked_bytes.size(), checked_object);
+    check(checked.tryReadObject(accepted, checked_bytes.size(), checked_object).hasValue());
     check(checked_object.m_x == 1 && checked_object.m_y == 2);
     // Physical order is y then x; reject the decoded invariant before any setter.
     std::string invalid_bytes("\x00\x02\x00\x04", 4);
     std::istringstream rejected(invalid_bytes);
     const auto setter_calls = checked_object.m_assignments;
-    rejects([&] { checked.readObject(rejected, invalid_bytes.size(), checked_object); });
+    check(checked.tryReadObject(rejected, invalid_bytes.size(), checked_object).encounteredError());
+    std::istringstream truncated(checked_bytes.substr(0, 1));
+    check(checked.tryReadObject(truncated, checked_bytes.size(), checked_object).encounteredError());
+    check(checked.tryAsValue<CCoordinates>().hasValue());
+    check(checked.tryAsValue<CRecordRollback>().encounteredError());
+    check(checked.tryAsUniqueValue().hasValue());
+    check(checked.tryAsSharedValue<CCoordinates>().hasValue());
+    check(checked.tryAsSharedValue<CRecordRollback>().encounteredError());
     check(checked_object.m_x == 1 && checked_object.m_y == 2 &&
           checked_object.m_assignments == setter_calls);
     CClassInfo local({"Local", "Local"}, nullptr);

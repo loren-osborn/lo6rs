@@ -1598,3 +1598,30 @@ portable declarations remain separate work. The qualified direct shared-owning
 bindings are described [above](#bind-recursively-owned-reflected-objects); the
 ordinary value binding still excludes arbitrary ownership-bearing storage. These APIs are opt-in, not changes to default
 Binary, Wire, Text, tree or graph encodings.
+
+### Checked reflected layout construction and execution
+
+Use `CReflectedRecordLayout::tryForClass` or `tryForContextualClass` when
+the class or profile is selected at runtime. The checked forms validate
+class lifetime, profile selection and property storage before installing a
+binding. `trySequenceFields`, `tryTextDelimitedFields`,
+`tryTextDynamicExtension`, `tryBitFields` and `tryNamedSharedObjects`
+report invalid combinations as results; invalid packed property groups are
+rejected before any member of the group is installed.
+
+For execution, `tryPrepare`, `tryAsValue`, `tryAsSharedValue`,
+`tryAsUniqueValue`, `tryEncodeObject` and `tryReadObject` propagate
+checked definition, codec and storage errors. Bounded record reads stage the
+decoded values before publication and roll back changes on a checked failure.
+`tryEncodeSupplemented<CBinary/CWire>` and
+`tryReadSupplemented<CBinary/CWire>` also validate the supplementary
+metadata inventory, its byte and collection budgets, and any changes to
+metadata made by native setters. The two streams retain their original
+physical representation.
+
+These are migration-stage APIs: legacy user-supplied callbacks and some
+nested descriptor and Text operations still use their historical contracts,
+and the full reflected serialization dependency chain is not yet usable
+with compiler exceptions disabled. Prefer result-native callbacks and
+descriptors when composing checked layouts. The existing convenience
+operations remain compatibility entry points.

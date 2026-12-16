@@ -101,6 +101,10 @@ template <class F> void exercise(unsigned int mode) {
     source.m_second.addDynamicProperty("Label", "string", std::string("game-specific"));
     rejects([&] { (void)plan.encodeObject(source); });
     const auto bytes = plan.template encodeSupplemented<F>(source);
+    const auto checked = plan.template tryEncodeSupplemented<F>(source);
+    check(checked.hasValue());
+    check(checked.value().m_primary == bytes.m_primary &&
+          checked.value().m_supplementary == bytes.m_supplementary);
     check(bytes.m_primary == empty.m_primary && bytes.m_supplementary != empty.m_supplementary);
     check(score(source) == 1 && score(source.m_first) == 2 && score(source.m_second) == 3 &&
           score(source.m_points[1]) == 4 && score(source.m_polygon.m_vertices.at(0)) == 5);
@@ -121,6 +125,18 @@ template <class F> void exercise(unsigned int mode) {
         check(now.m_primary == bytes.m_primary && now.m_supplementary == bytes.m_supplementary);
     };
     unchanged();
+    {
+        std::istringstream primary(bytes.m_primary), metadata(bytes.m_supplementary);
+        check(plan.template tryReadSupplemented<F>(primary, bytes.m_primary.size(), metadata,
+                                                bytes.m_supplementary.size(), target).hasValue());
+        unchanged();
+    }
+    {
+        std::istringstream primary(bytes.m_primary), metadata(bytes.m_supplementary.substr(0, 1));
+        check(plan.template tryReadSupplemented<F>(primary, bytes.m_primary.size(), metadata,
+                                               bytes.m_supplementary.size(), target).encounteredError());
+        unchanged();
+    }
     check(score(target.m_first) == 2 && score(target.m_second) == 3 &&
           target.m_points[0].dynamicProperties().empty() && score(target.m_points[1]) == 4 &&
           score(target.m_polygon.m_vertices.at(0)) == 5 &&
