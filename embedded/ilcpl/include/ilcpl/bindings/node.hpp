@@ -550,98 +550,90 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
 
 inline napi_value CBinding::propertyCallback(napi_env env_ptr, napi_callback_info info_ptr,
                                              bool writing_bool) noexcept {
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-#endif
-        napi_value receiver_ptr{}, argument_ptr{};
-        void* opaque_ptr{};
-        std::size_t count = writing_bool ? 1 : 0;
-        if (napi_get_cb_info(env_ptr, info_ptr, &count, writing_bool ? &argument_ptr : nullptr,
-                             &receiver_ptr, &opaque_ptr) != napi_ok ||
-            !opaque_ptr)
-            return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
-        if (!proxy_ptr || !proxy_ptr->m_handle)
-            return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto execution = proxy_ptr->m_binding.objects().execution();
-        const auto& property = *static_cast<const CNamedProperty*>(opaque_ptr);
-        CInvocationResult result;
-        if (writing_bool) {
-            if (!property.m_setter || proxy_ptr->m_handle.isConst())
-                return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
-            if (count != 1)
-                return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
-            auto value = proxy_ptr->m_binding.read(argument_ptr);
-            if (!value)
-                return raise(env_ptr, value);
-            if (!value.m_value)
-                return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
-            result = property.m_setter->invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle,
-                                               std::span<const BoundaryValue>(&*value.m_value, 1));
-        } else {
-            result =
-                property.m_getter.invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle, {});
-        }
-        if (!result)
-            return raise(env_ptr, result);
-        napi_value output_ptr{};
-        if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
-                           : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
-            return output_ptr;
-        return raise(env_ptr,
-                     failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    } catch (...) {
-        return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-    }
-#endif
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() -> napi_value {
+            napi_value receiver_ptr{}, argument_ptr{};
+            void* opaque_ptr{};
+            std::size_t count = writing_bool ? 1 : 0;
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, writing_bool ? &argument_ptr : nullptr,
+                                 &receiver_ptr, &opaque_ptr) != napi_ok ||
+                !opaque_ptr)
+                return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
+            auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
+            if (!proxy_ptr || !proxy_ptr->m_handle)
+                return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
+            auto execution = proxy_ptr->m_binding.objects().execution();
+            const auto& property = *static_cast<const CNamedProperty*>(opaque_ptr);
+            CInvocationResult result;
+            if (writing_bool) {
+                if (!property.m_setter || proxy_ptr->m_handle.isConst())
+                    return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
+                if (count != 1)
+                    return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
+                auto value = proxy_ptr->m_binding.read(argument_ptr);
+                if (!value)
+                    return raise(env_ptr, value);
+                if (!value.m_value)
+                    return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
+                result = property.m_setter->invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle,
+                                                   std::span<const BoundaryValue>(&*value.m_value, 1));
+            } else {
+                result =
+                    property.m_getter.invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle, {});
+            }
+            if (!result)
+                return raise(env_ptr, result);
+            napi_value output_ptr{};
+            if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
+                               : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
+                return output_ptr;
+            return raise(env_ptr,
+                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+        },
+        [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
 
 inline napi_value CBinding::cellCallback(napi_env env_ptr, napi_callback_info info_ptr,
                                          bool writing_bool) noexcept {
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-#endif
-        napi_value receiver_ptr{}, argument_ptr{};
-        void* opaque_ptr{};
-        std::size_t count = writing_bool ? 1 : 0;
-        if (napi_get_cb_info(env_ptr, info_ptr, &count, writing_bool ? &argument_ptr : nullptr,
-                             &receiver_ptr, &opaque_ptr) != napi_ok ||
-            !opaque_ptr)
-            return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
-        const auto& cell = *static_cast<const CCellAccess*>(opaque_ptr);
-        if (!proxy_ptr || !proxy_ptr->m_handle || proxy_ptr->m_handle.type() != cell.m_type)
-            return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto execution = proxy_ptr->m_binding.objects().execution();
-        CInvocationResult result;
-        if (writing_bool) {
-            if (proxy_ptr->m_handle.isConst())
-                return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
-            if (count != 1)
-                return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
-            auto input = proxy_ptr->m_binding.read(argument_ptr);
-            if (!input)
-                return raise(env_ptr, input);
-            if (!input.m_value)
-                return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
-            result = cell.m_pWrite(proxy_ptr->m_handle, *input.m_value);
-        } else {
-            result = cell.m_pRead(proxy_ptr->m_handle);
-        }
-        if (!result)
-            return raise(env_ptr, result);
-        napi_value output_ptr{};
-        if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
-                           : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
-            return output_ptr;
-        return raise(env_ptr,
-                     failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    } catch (...) {
-        return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-    }
-#endif
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() -> napi_value {
+            napi_value receiver_ptr{}, argument_ptr{};
+            void* opaque_ptr{};
+            std::size_t count = writing_bool ? 1 : 0;
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, writing_bool ? &argument_ptr : nullptr,
+                                 &receiver_ptr, &opaque_ptr) != napi_ok ||
+                !opaque_ptr)
+                return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
+            auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
+            const auto& cell = *static_cast<const CCellAccess*>(opaque_ptr);
+            if (!proxy_ptr || !proxy_ptr->m_handle || proxy_ptr->m_handle.type() != cell.m_type)
+                return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
+            auto execution = proxy_ptr->m_binding.objects().execution();
+            CInvocationResult result;
+            if (writing_bool) {
+                if (proxy_ptr->m_handle.isConst())
+                    return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
+                if (count != 1)
+                    return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
+                auto input = proxy_ptr->m_binding.read(argument_ptr);
+                if (!input)
+                    return raise(env_ptr, input);
+                if (!input.m_value)
+                    return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
+                result = cell.m_pWrite(proxy_ptr->m_handle, *input.m_value);
+            } else {
+                result = cell.m_pRead(proxy_ptr->m_handle);
+            }
+            if (!result)
+                return raise(env_ptr, result);
+            napi_value output_ptr{};
+            if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
+                               : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
+                return output_ptr;
+            return raise(env_ptr,
+                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+        },
+        [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
 
 inline bool CBinding::write(const BoundaryValue& input, napi_value& output) const {
@@ -767,107 +759,99 @@ inline bool CBinding::exposeNumericCast(napi_value& function) const {
 
 inline napi_value CBinding::numericCastCallback(napi_env env_ptr,
                                                 napi_callback_info info_ptr) noexcept {
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-#endif
-        void* opaque_ptr{};
-        std::size_t count{};
-        if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
-            !opaque_ptr)
-            return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
-        if (count != 2)
-            return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
-        napi_value arguments[2]{};
-        if (napi_get_cb_info(env_ptr, info_ptr, &count, arguments, nullptr, nullptr) != napi_ok)
-            return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-        const auto& binding = *static_cast<CBinding*>(opaque_ptr);
-        auto execution = binding.objects().execution();
-        const auto name = binding.read(arguments[0]);
-        const auto input = binding.read(arguments[1]);
-        if (!name)
-            return raise(env_ptr, name);
-        if (!input)
-            return raise(env_ptr, input);
-        const auto* text_ptr =
-            name.m_value ? std::get_if<std::pmr::string>(&*name.m_value) : nullptr;
-        if (!text_ptr || !input.m_value)
-            return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION,
-                                          ConversionError::INCOMPATIBLE));
-        const auto normalized =
-            ilcpl::detail::normalize_type_name(*text_ptr, std::pmr::get_default_resource());
-        for (const auto& entry : ilcpl::detail::FUNDAMENTAL_NAMES) {
-            if (entry.m_name != normalized)
-                continue;
-            const auto converted = cast_native(entry.m_id, *input.m_value);
-            if (!converted)
-                return raise(env_ptr,
-                             failure(InvocationError::ARGUMENT_CONVERSION, converted.m_error));
-            const auto* number_ptr = std::get_if<CNumber>(&*converted.m_value);
-            if (!number_ptr)
-                break;
-            auto retained_ptr = std::make_unique<CNumber>(*number_ptr);
-            napi_value result_ptr{};
-            if (napi_create_object(env_ptr, &result_ptr) != napi_ok ||
-                napi_type_tag_object(env_ptr, result_ptr, &TYPED_NUMBER_TAG) != napi_ok ||
-                napi_wrap(
-                    env_ptr, result_ptr, retained_ptr.get(),
-                    [](napi_env, void* pointer_ptr, void*) {
-                        delete static_cast<CNumber*>(pointer_ptr);
-                    },
-                    nullptr, nullptr) != napi_ok)
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() -> napi_value {
+            void* opaque_ptr{};
+            std::size_t count{};
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
+                !opaque_ptr)
+                return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
+            if (count != 2)
+                return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
+            napi_value arguments[2]{};
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, arguments, nullptr, nullptr) != napi_ok)
                 return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-            (void)retained_ptr.release();
-            return result_ptr;
-        }
-        return raise(env_ptr,
-                     failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE));
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    } catch (...) {
-        return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-    }
-#endif
+            const auto& binding = *static_cast<CBinding*>(opaque_ptr);
+            auto execution = binding.objects().execution();
+            const auto name = binding.read(arguments[0]);
+            const auto input = binding.read(arguments[1]);
+            if (!name)
+                return raise(env_ptr, name);
+            if (!input)
+                return raise(env_ptr, input);
+            const auto* text_ptr =
+                name.m_value ? std::get_if<std::pmr::string>(&*name.m_value) : nullptr;
+            if (!text_ptr || !input.m_value)
+                return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION,
+                                              ConversionError::INCOMPATIBLE));
+            const auto normalized =
+                ilcpl::detail::normalize_type_name(*text_ptr, std::pmr::get_default_resource());
+            for (const auto& entry : ilcpl::detail::FUNDAMENTAL_NAMES) {
+                if (entry.m_name != normalized)
+                    continue;
+                const auto converted = cast_native(entry.m_id, *input.m_value);
+                if (!converted)
+                    return raise(env_ptr,
+                                 failure(InvocationError::ARGUMENT_CONVERSION, converted.m_error));
+                const auto* number_ptr = std::get_if<CNumber>(&*converted.m_value);
+                if (!number_ptr)
+                    break;
+                auto retained_ptr = std::make_unique<CNumber>(*number_ptr);
+                napi_value result_ptr{};
+                if (napi_create_object(env_ptr, &result_ptr) != napi_ok ||
+                    napi_type_tag_object(env_ptr, result_ptr, &TYPED_NUMBER_TAG) != napi_ok ||
+                    napi_wrap(
+                        env_ptr, result_ptr, retained_ptr.get(),
+                        [](napi_env, void* pointer_ptr, void*) {
+                            delete static_cast<CNumber*>(pointer_ptr);
+                        },
+                        nullptr, nullptr) != napi_ok)
+                    return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
+                (void)retained_ptr.release();
+                return result_ptr;
+            }
+            return raise(env_ptr,
+                         failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE));
+        },
+        [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
 
 inline napi_value CBinding::callback(napi_env env_ptr, napi_callback_info info_ptr) noexcept {
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-#endif
-        void* opaque_ptr{};
-        std::size_t count{};
-        if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
-            !opaque_ptr)
-            return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
-        auto& data = *static_cast<CCallback*>(opaque_ptr);
-        auto execution = data.m_binding.objects().execution();
-        std::vector<napi_value> arguments(count);
-        if (count && napi_get_cb_info(env_ptr, info_ptr, &count, arguments.data(), nullptr,
-                                      nullptr) != napi_ok)
-            return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-        std::pmr::vector<BoundaryValue> values;
-        values.reserve(count);
-        for (std::size_t i = 0; i < count; ++i) {
-            auto converted = data.m_binding.read(arguments[i]);
-            if (!converted)
-                return raise(env_ptr, converted);
-            if (!converted.m_value)
-                return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION,
-                                              ConversionError::INCOMPATIBLE));
-            values.push_back(std::move(*converted.m_value));
-        }
-        const auto result = invoke_callable(data.m_callable, values);
-        if (!result)
-            return raise(env_ptr, result);
-        napi_value output_ptr{};
-        if (result.m_value ? data.m_binding.write(*result.m_value, output_ptr)
-                           : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
-            return output_ptr;
-        return raise(env_ptr,
-                     failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    } catch (...) {
-        return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
-    }
-#endif
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() -> napi_value {
+            void* opaque_ptr{};
+            std::size_t count{};
+            if (napi_get_cb_info(env_ptr, info_ptr, &count, nullptr, nullptr, &opaque_ptr) != napi_ok ||
+                !opaque_ptr)
+                return raise(env_ptr, failure(InvocationError::INVALID_CALLABLE));
+            auto& data = *static_cast<CCallback*>(opaque_ptr);
+            auto execution = data.m_binding.objects().execution();
+            std::vector<napi_value> arguments(count);
+            if (count && napi_get_cb_info(env_ptr, info_ptr, &count, arguments.data(), nullptr,
+                                          nullptr) != napi_ok)
+                return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
+            std::pmr::vector<BoundaryValue> values;
+            values.reserve(count);
+            for (std::size_t i = 0; i < count; ++i) {
+                auto converted = data.m_binding.read(arguments[i]);
+                if (!converted)
+                    return raise(env_ptr, converted);
+                if (!converted.m_value)
+                    return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION,
+                                                  ConversionError::INCOMPATIBLE));
+                values.push_back(std::move(*converted.m_value));
+            }
+            const auto result = invoke_callable(data.m_callable, values);
+            if (!result)
+                return raise(env_ptr, result);
+            napi_value output_ptr{};
+            if (result.m_value ? data.m_binding.write(*result.m_value, output_ptr)
+                               : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
+                return output_ptr;
+            return raise(env_ptr,
+                         failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
+        },
+        [&]() { return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION)); });
 }
 
 } // namespace ilcpl::node

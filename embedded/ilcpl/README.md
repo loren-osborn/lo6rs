@@ -215,3 +215,22 @@ ILCPL is licensed under the [MIT License](LICENSE), copied from LO6RS.
 
 Development follows the [shared C++ coding standard](https://github.com/loren-osborn/lo6rs/blob/main/embedded/ilcpl/docs/coding-style.md),
 identical to the LO6RS policy.
+
+## Checked callable invocation
+
+Include `<ilcpl/callables.hpp>`. For a neutral handle, call
+`auto result = ilcpl::try_invoke_callable(handle, arguments);`.
+On failure, `result.getError()` exposes the invocation code, optional argument
+index, conversion category and an owned copy of any engine message. On success,
+`result.value()` is an optional boundary value. An empty optional means a void
+return. A populated optional containing CNull means an explicit null.
+
+For an exact signature, `adapter.tryInvoke(args...)` returns a read-only
+CValueOrError with an owned value, std::monostate for void, or a borrowed
+std::reference_wrapper for reference returns. The caller must keep the referent
+alive. A moved-from adapter reports INVALID_CALLABLE. With compiler exceptions
+enabled, thrown callbacks report NATIVE_EXCEPTION. Direct operator() retains
+the original adapter contract, including propagation of application exceptions
+and the requirement for a live target. Without compiler exceptions, callbacks
+must report failures explicitly. The ordinary CInvocationResult ABI remains
+available. The standalone diagnostics require no LO6RS metadata or RTTI.

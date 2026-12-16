@@ -166,15 +166,26 @@ invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> 
     auto target_ptr = callable_detail::CAccess::target(callable);
     if (!target_ptr)
         return callable_detail::failure(InvocationError::INVALID_CALLABLE);
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-        return target_ptr->invoke(arguments, resource_ptr);
-    } catch (...) {
-        return callable_detail::failure(InvocationError::NATIVE_EXCEPTION);
-    }
-#else
-    return target_ptr->invoke(arguments, resource_ptr);
-#endif
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() {
+            return target_ptr->invoke(arguments, resource_ptr);
+        },
+        [&]() { return callable_detail::failure(InvocationError::NATIVE_EXCEPTION); });
+}
+
+/// Preserve void (empty optional) separately from a successful CNull value.
+[[nodiscard]] inline CValueOrError<std::optional<BoundaryValue>>
+try_invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> arguments,
+                    std::pmr::memory_resource* resource_ptr = std::pmr::get_default_resource()) {
+    using Result = CValueOrError<std::optional<BoundaryValue>>;
+    auto result = invoke_callable(callable, arguments, resource_ptr);
+    if (result)
+        return Result(std::move(result.m_value));
+    std::optional<std::string> message;
+    if (result.m_message)
+        message.emplace(result.m_message->data(), result.m_message->size());
+    return Result::failure(CError(result.m_error, result.m_argumentIndex,
+                                  result.m_conversionError, std::move(message)));
 }
 
 /// Exact typed transport for application adapters with their own argument,
@@ -215,6 +226,31 @@ public:
     }
     [[nodiscard]] const CCallableHandle& handle() const noexcept {
         return m_handle;
+    }
+    using CheckedValue = std::conditional_t<std::is_void_v<R>, std::monostate,
+        std::conditional_t<std::is_reference_v<R>,
+                           std::reference_wrapper<std::remove_reference_t<R>>, R>>;
+    /// References remain borrowed. As with operator(), the referent must outlive use.
+    [[nodiscard]] CValueOrError<CheckedValue> tryInvoke(Args... args) const {
+        using Result = CValueOrError<CheckedValue>;
+        auto target_ptr = callable_detail::CAccess::target(m_handle);
+        if (!target_ptr)
+            return Result::failure(CError(InvocationError::INVALID_CALLABLE));
+        using Target = callable_detail::CAdaptedTarget<R(Args...)>;
+        auto& target = static_cast<Target&>(*target_ptr);
+        return detail::invoke_guarded(
+            [&]() -> Result {
+                if constexpr (std::is_void_v<R>) {
+                    target.invokeAdapted(std::forward<Args>(args)...);
+                    return Result(std::monostate{});
+                } else if constexpr (std::is_reference_v<R>) {
+                    auto&& ref = target.invokeAdapted(std::forward<Args>(args)...);
+                    return Result(std::ref(ref));
+                } else {
+                    return Result(target.invokeAdapted(std::forward<Args>(args)...));
+                }
+            },
+            [] { return Result::failure(CError(InvocationError::NATIVE_EXCEPTION)); });
     }
     /// Invoke a successfully bound/reconstructed, non-moved-from adapter.
     /// The local target retains the closure even if its directory entry changes.
@@ -368,27 +404,22 @@ public:
         return SIGNATURE;
     }
     [[nodiscard]] CNativeCallResult<R> invoke(Args... arguments) const {
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-        try {
-#endif
-            const auto callable = m_pDirectory ? m_pDirectory->find(m_name) : m_callable;
-            const std::array<BoundaryValue, sizeof...(Args)> values{
-                function_detail::to_boundary<Args>(arguments, m_pResource)...};
-            for (std::size_t i = 0; i < values.size(); ++i)
-                if (!function_detail::valid_boundary_enum(values[i]))
-                    return callable_detail::convert_return<R>({{},
-                                                               InvocationError::ARGUMENT_CONVERSION,
-                                                               i,
-                                                               ConversionError::INVALID_ENUM},
-                                                              m_policy, m_pResource);
-            return callable_detail::convert_return<R>(
-                invoke_callable(callable, values, m_pResource), m_policy, m_pResource);
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-        } catch (...) {
-            return callable_detail::convert_return<R>(
-                callable_detail::failure(InvocationError::NATIVE_EXCEPTION), m_policy, m_pResource);
-        }
-#endif
+        return ::ilcpl::detail::invoke_guarded(
+            [&]() {
+                const auto callable = m_pDirectory ? m_pDirectory->find(m_name) : m_callable;
+                const std::array<BoundaryValue, sizeof...(Args)> values{
+                    function_detail::to_boundary<Args>(arguments, m_pResource)...};
+                for (std::size_t i = 0; i < values.size(); ++i)
+                    if (!function_detail::valid_boundary_enum(values[i]))
+                        return callable_detail::convert_return<R>({{},
+                                                                   InvocationError::ARGUMENT_CONVERSION,
+                                                                   i,
+                                                                   ConversionError::INVALID_ENUM},
+                                                                  m_policy, m_pResource);
+                return callable_detail::convert_return<R>(
+                    invoke_callable(callable, values, m_pResource), m_policy, m_pResource);
+            },
+            [&]() { return callable_detail::convert_return<R>( callable_detail::failure(InvocationError::NATIVE_EXCEPTION), m_policy, m_pResource); });
     }
 
 private:

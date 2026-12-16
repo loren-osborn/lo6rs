@@ -45,15 +45,11 @@ struct CFreeFunctionBinding : CSignature<R, Noexcept, Args...> {
         };
         if (objects_ptr)
             return object_call_detail::invoke<Args...>(*objects_ptr, callable, arguments, policy);
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-        try {
-            return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
-        } catch (...) {
-            return failure(InvocationError::NATIVE_EXCEPTION);
-        }
-#else
-        return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
-#endif
+        return ::ilcpl::detail::invoke_guarded(
+            [&]() {
+                return call<Args...>(callable, arguments, policy, std::index_sequence_for<Args...>{});
+            },
+            [&]() { return failure(InvocationError::NATIVE_EXCEPTION); });
     }
 };
 

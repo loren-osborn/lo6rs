@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ilcpl/conversions.hpp>
+#include <ilcpl/result.hpp>
 #include <ilcpl/function_signature.hpp>
 #include <ilcpl/prepared_call.hpp>
 
@@ -11,26 +11,6 @@
 #include <utility>
 
 namespace ilcpl {
-
-enum class InvocationError {
-    NONE,
-    WRONG_ARITY,
-    ARGUMENT_CONVERSION,
-    NATIVE_EXCEPTION,
-    NO_VIABLE_OVERLOAD,
-    AMBIGUOUS_OVERLOAD,
-    INVALID_RECEIVER,
-    HANDLE_EXHAUSTED,
-    UNKNOWN_MEMBER,
-    READ_ONLY_MEMBER,
-    INVALID_CALLABLE,
-    SCRIPT_EXCEPTION,
-    RETURN_CONVERSION,
-    MISSING_RESULT,
-    UNEXPECTED_RESULT,
-    MISSING_OBJECT_REGISTRY,
-    INVALID_RETURN_LIFETIME
-};
 
 /// Explicit contract for non-owning pointer and reference results.
 enum class ReturnLifetime { NONE, REGISTERED_OBJECT, RECEIVER };
@@ -332,17 +312,12 @@ CInvocationResult invoke(CObjectRegistry& objects, Callable&& callable,
     if (values.size() != sizeof...(Args))
         return failure(InvocationError::WRONG_ARITY);
     auto execution = objects.execution();
-#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
-    try {
-        return call<Args...>(std::forward<Callable>(callable), values, policy,
-                             std::index_sequence_for<Args...>{});
-    } catch (...) {
-        return failure(InvocationError::NATIVE_EXCEPTION);
-    }
-#else
-    return call<Args...>(std::forward<Callable>(callable), values, policy,
-                         std::index_sequence_for<Args...>{});
-#endif
+    return ::ilcpl::detail::invoke_guarded(
+        [&]() {
+            return call<Args...>(std::forward<Callable>(callable), values, policy,
+                                 std::index_sequence_for<Args...>{});
+        },
+        [&]() { return failure(InvocationError::NATIVE_EXCEPTION); });
 }
 
 inline CInvocationResult handle_result(CObjectHandle handle) {

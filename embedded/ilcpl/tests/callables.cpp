@@ -190,8 +190,50 @@ int main() {
     ILCPL_TEST_CHECK(value == 8);
     ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(static_cast<int (*)()>(nullptr)));
     ILCPL_TEST_CHECK(!CAdaptedCallable<int()>::bind(std::function<int()>{}));
+    // The checked transport distinguishes empty, void, reference and owning results.
+    auto active = std::move(*copy);
+    const auto missing = copy->tryInvoke(value);
+    ILCPL_TEST_CHECK(missing.encounteredError() &&
+                     missing.getError()->code() == InvocationError::INVALID_CALLABLE);
+    const auto checked = active.tryInvoke(value);
+    ILCPL_TEST_CHECK(checked.hasValue() && checked.value() == 11 && value == 11);
+    const auto borrowed = reference->tryInvoke(value);
+    ILCPL_TEST_CHECK(borrowed.hasValue() && &borrowed.value().get() == &value);
+    ILCPL_TEST_CHECK(nothing->tryInvoke(value).hasValue() && value == 12);
+    auto owned = CAdaptedCallable<std::unique_ptr<int>()>::bind(
+        [] { return std::make_unique<int>(42); });
+    const auto owner = owned->tryInvoke();
+    ILCPL_TEST_CHECK(owner.hasValue() && *owner.value() == 42);
+    static_assert(!std::is_copy_assignable_v<CValueOrError<int>>);
+    const auto invalid = try_invoke_callable({}, {});
+    ILCPL_TEST_CHECK(invalid.encounteredError() &&
+                     invalid.getError()->code() == InvocationError::INVALID_CALLABLE);
+    const auto returned = try_invoke_callable(replacement, {});
+    ILCPL_TEST_CHECK(returned.hasValue() && returned.value() &&
+                     convert<int>(*returned.value()).m_value == 9);
+    auto rejected = make_callable([](auto, auto*) {
+        return CInvocationResult{{}, InvocationError::ARGUMENT_CONVERSION, 2,
+                                 ConversionError::INCOMPATIBLE, std::pmr::string("bad input")};
+    });
+    const auto rejected_result = try_invoke_callable(rejected, {});
+    const auto* diagnostic = rejected_result.getError();
+    ILCPL_TEST_CHECK(diagnostic && diagnostic->argumentIndex() == 2 &&
+                     diagnostic->conversionError() == ConversionError::INCOMPATIBLE &&
+                     diagnostic->message() == "bad input");
+    const auto empty_result = try_invoke_callable(make_callable(
+        [](auto, auto*) { return CInvocationResult{}; }), {});
+    ILCPL_TEST_CHECK(empty_result.hasValue() && !empty_result.value());
+    const auto null_result = try_invoke_callable(make_callable([](auto, auto*) {
+        return CInvocationResult{BoundaryValue{CNull{}}, InvocationError::NONE, {},
+                                 ConversionError::NONE};
+    }), {});
+    ILCPL_TEST_CHECK(null_result.hasValue() && null_result.value() &&
+                     std::holds_alternative<CNull>(*null_result.value()));
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     auto adapted_throw = CAdaptedCallable<void()>::bind([] { throw 7; });
+    const auto caught_result = adapted_throw->tryInvoke();
+    ILCPL_TEST_CHECK(caught_result.encounteredError() &&
+                     caught_result.getError()->code() == InvocationError::NATIVE_EXCEPTION);
     bool caught_bool = false;
     try {
         (*adapted_throw)();
