@@ -56,9 +56,12 @@ LO6RS_END_CLASS()
 void testArrayLimitAndEvidence() {
     const auto scalar = record_scalar<std::uint8_t, CBinary>();
     CReflectedRecordLayout split(CArrayOnly::GetStaticClassInfo());
-    split.arrayElement<std::uint8_t, 3>("m_values", 2, scalar)
-        .arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
-        .arrayElement<std::uint8_t, 3>("m_values", 1, scalar);
+    check(split.tryArrayElement<std::uint8_t, 3>("m_values", 3, scalar).encounteredError());
+    check(split.tryArrayElement<std::uint8_t, 2>("m_values", 0, scalar).encounteredError());
+    check(split.tryArrayElement<std::uint8_t, 3>("m_values", 2, scalar).hasValue());
+    check(split.tryArrayElement<std::uint8_t, 3>("m_values", 2, scalar).encounteredError());
+    check(split.tryArrayElement<std::uint8_t, 3>("m_values", 0, scalar).hasValue());
+    check(split.tryArrayElement<std::uint8_t, 3>("m_values", 1, scalar).hasValue());
     CReflectedRecordLayout other(CArrayOnly::GetStaticClassInfo());
     other.arrayElement<std::uint8_t, 3>("m_values", 0, scalar)
         .arrayElement<std::uint8_t, 3>("m_values", 1, scalar)
