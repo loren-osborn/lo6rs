@@ -9,10 +9,16 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
+inline RecordStatus bit_status(StreamBitError error, CCallStackDebugContext& ctx) {
+    if (error != StreamBitError::NONE)
+        LO6RS_FAIL(ctx, CError("bit record operation failed (StreamBitError " +
+                             std::to_string(static_cast<int>(error)) + ")"));
+    return std::monostate{};
+}
 inline void require_bit_success(StreamBitError error) {
     if (error != StreamBitError::NONE)
         throw CLegacyException("bit record operation failed (StreamBitError " +
-                               std::to_string(static_cast<int>(error)) + ")");
+                     std::to_string(static_cast<int>(error)) + ")");
 }
 inline std::size_t record_bit_budget(std::size_t remaining, const CContext& c) {
     return std::min({remaining, c.limits().m_maxGraphBytes,
@@ -25,22 +31,65 @@ inline std::size_t record_bit_budget(std::size_t remaining, const CContext& c) {
 /// private staging storage; callbacks may not retain cursor or context references.
 /// No implicit alignment or inference of stable physical schema evidence.
 template <class T> class CBitRecordValue {
-    std::function<void(CStreamBitReader&, T&, const CContext&)> m_read;
-    std::function<void(CStreamBitWriter&, const T&, const CContext&)> m_write;
-
 public:
     using Value = T;
-    CBitRecordValue(decltype(m_read) read, decltype(m_write) write)
-        : m_read(std::move(read)), m_write(std::move(write)) {
-        if (!m_read || !m_write)
+    using Status = stream_detail::RecordStatus;
+    using Reader = std::function<Status(CStreamBitReader&, T&, const CContext&, CCallStackDebugContext&)>;
+    using Writer = std::function<Status(CStreamBitWriter&, const T&, const CContext&, CCallStackDebugContext&)>;
+
+private:
+    Reader m_read;
+    Writer m_write;
+
+public:
+    template <class R, class W>
+        requires std::constructible_from<Reader, R> && std::constructible_from<Writer, W>
+    CBitRecordValue(R read, W write)
+        : m_read(std::move(read)), m_write(std::move(write)) {}
+#if LO6RS_HAS_EXCEPTIONS
+    using LegacyReader = std::function<void(CStreamBitReader&, T&, const CContext&)>;
+    using LegacyWriter = std::function<void(CStreamBitWriter&, const T&, const CContext&)>;
+    CBitRecordValue(LegacyReader read, LegacyWriter write) {
+        if (!read || !write)
             throw CLegacyException("missing bit record value operation");
+        m_read = [read = std::move(read)](auto& in, T& value, const CContext& c,
+                                         CCallStackDebugContext& ctx) -> Status {
+            return stream_detail::record_callback_impl(ctx, [&]() -> Status {
+                read(in, value, c);
+                return std::monostate{};
+            });
+        };
+        m_write = [write = std::move(write)](auto& out, const T& value, const CContext& c,
+                                            CCallStackDebugContext& ctx) -> Status {
+            return stream_detail::record_callback_impl(ctx, [&]() -> Status {
+                write(out, value, c);
+                return std::monostate{};
+            });
+        };
     }
+#endif
+    Status readImpl(CStreamBitReader& in, T& value, const CContext& c,
+                    CCallStackDebugContext& ctx) const {
+        if (!m_read || !m_write)
+            LO6RS_FAIL(ctx, CError("missing bit record value operation"));
+        return m_read(in, value, c, ctx);
+    }
+    Status writeImpl(CStreamBitWriter& out, const T& value, const CContext& c,
+                     CCallStackDebugContext& ctx) const {
+        if (!m_read || !m_write)
+            LO6RS_FAIL(ctx, CError("missing bit record value operation"));
+        return m_write(out, value, c, ctx);
+    }
+#if LO6RS_HAS_EXCEPTIONS
     void read(CStreamBitReader& in, T& value, const CContext& c) const {
-        m_read(in, value, c);
+        CCallStackDebugContext ctx;
+        (void)stream_detail::legacy_record_value(readImpl(in, value, c, ctx));
     }
     void write(CStreamBitWriter& out, const T& value, const CContext& c) const {
-        m_write(out, value, c);
+        CCallStackDebugContext ctx;
+        (void)stream_detail::legacy_record_value(writeImpl(out, value, c, ctx));
     }
+#endif
 };
 
 /// A context-dependent range and encoding, resolved by the same factory in
@@ -49,11 +98,11 @@ template <std::integral T, class Factory>
 CBitRecordValue<T> bit_bounded_integer_from(Factory factory) {
     static_assert(std::same_as<std::invoke_result_t<const Factory&, const CContext&>,
                                CBitBoundedIntegerCodec<T>>);
-    return {[factory](auto& in, T& value, const CContext& c) {
-                stream_detail::require_bit_success(std::invoke(factory, c).read(in, value));
+    return {[factory](auto& in, T& value, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::bit_status(std::invoke(factory, c).read(in, value), ctx);
             },
-            [factory](auto& out, const T& value, const CContext& c) {
-                stream_detail::require_bit_success(std::invoke(factory, c).write(out, value));
+            [factory](auto& out, const T& value, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::bit_status(std::invoke(factory, c).write(out, value), ctx);
             }};
 }
 /// A fixed range (not necessarily a fixed physical bit width).
@@ -68,28 +117,45 @@ CBitRecordValue<T> bit_bounded_integer(CBitBoundedIntegerCodec<T> codec) {
 /// group supplies only a maximum budget, not a separate length prefix.
 template <class T>
 CBitRecordValue<T> bit_aligned_value(CStreamRecordValue<T> value, StreamPaddingBit padding) {
-    return {[value, padding](auto& in, T& target, const CContext& c) {
-                stream_detail::require_bit_success(in.alignToByte(padding));
+    using Status = stream_detail::RecordStatus;
+    return {[value, padding](auto& in, T& target, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
+                const auto alignment = stream_detail::bit_status(in.alignToByte(padding), ctx);
+                if (alignment.encounteredError())
+                    return alignment;
                 const auto budget = std::min(in.remaining() / 8, c.limits().m_maxGraphBytes);
-                stream_detail::require_bit_success(
-                    in.withAlignedInput(budget, [&](std::istream& source) {
-                        detail::CLimitedInput bound(source.rdbuf(), budget);
-                        std::istream input(&bound);
-                        stream_detail::CRecordInput operation{input, bound};
-                        value.read(operation, target, c);
-                    }));
+                std::optional<Status> child;
+                const auto error = in.withAlignedInput(budget, [&](std::istream& source) {
+                    detail::CLimitedInput bound(source.rdbuf(), budget);
+                    std::istream input(&bound);
+                    stream_detail::CRecordInput operation{input, bound};
+                    child.emplace(value.readImpl(operation, target, c, ctx));
+                    if (child->encounteredError())
+                        source.setstate(std::ios::failbit);
+                });
+                if (child && child->encounteredError())
+                    return *child;
+                return stream_detail::bit_status(error, ctx);
             },
-            [value, padding](auto& out, const T& source, const CContext& c) {
-                stream_detail::require_bit_success(out.alignToByte(padding));
+            [value, padding](auto& out, const T& source, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
+                const auto alignment = stream_detail::bit_status(out.alignToByte(padding), ctx);
+                if (alignment.encounteredError())
+                    return alignment;
                 const auto budget = std::min(out.remaining() / 8, c.limits().m_maxGraphBytes);
-                stream_detail::require_bit_success(
-                    out.withAlignedOutput(budget, [&](std::ostream& target) {
-                        auto remaining = budget;
-                        detail::CLimitedOutput bound(target.rdbuf(), remaining);
-                        std::ostream output(&bound);
-                        stream_detail::CRecordOutput operation{output, remaining};
-                        value.write(operation, source, c);
-                    }));
+                std::optional<Status> child;
+                const auto error = out.withAlignedOutput(budget, [&](std::ostream& target) {
+                    auto remaining = budget;
+                    detail::CLimitedOutput bound(target.rdbuf(), remaining);
+                    std::ostream output(&bound);
+                    stream_detail::CRecordOutput operation{output, remaining};
+                    child.emplace(value.writeImpl(operation, source, c, ctx));
+                    if (child->encounteredError())
+                        target.setstate(std::ios::failbit);
+                });
+                if (child && child->encounteredError())
+                    return *child;
+                return stream_detail::bit_status(error, ctx);
             }};
 }
 
@@ -108,13 +174,17 @@ bit_variant_case(std::uint64_t tag, CBitRecordValue<std::variant_alternative_t<I
     static_assert(std::default_initializable<T> && std::is_nothrow_move_constructible_v<T>);
     return {tag,
             I,
-            {[body](auto& in, Variant& value, const CContext& c) {
+            {[body](auto& in, Variant& value, const CContext& c,
+                     CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                  T decoded{};
-                 body.read(in, decoded, c);
+                 const auto status = body.readImpl(in, decoded, c, ctx);
+                 if (status.encounteredError())
+                     return status;
                  value.template emplace<I>(std::move(decoded));
+                 return std::monostate{};
              },
-             [body](auto& out, const Variant& value, const CContext& c) {
-                 body.write(out, std::get<I>(value), c);
+             [body](auto& out, const Variant& value, const CContext& c, CCallStackDebugContext& ctx) {
+                 return body.writeImpl(out, std::get<I>(value), c, ctx);
              }}};
 }
 /// Freeze an explicitly supplied numeric table. Each alternative has exactly
@@ -136,24 +206,28 @@ CBitRecordValue<Variant> bit_variant(CBitRecordValue<std::uint64_t> tag,
     }
     auto table_ptr =
         std::make_shared<const std::vector<CBitVariantCase<Variant>>>(std::move(cases));
-    return {[tag, table_ptr](auto& in, Variant& value, const CContext& c) {
+    using Status = stream_detail::RecordStatus;
+    return {[tag, table_ptr](auto& in, Variant& value, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
                 std::uint64_t code{};
-                tag.read(in, code, c);
+                const auto status = tag.readImpl(in, code, c, ctx);
+                if (status.encounteredError())
+                    return status;
                 for (const auto& entry : *table_ptr)
-                    if (entry.m_tag == code) {
-                        entry.m_body.read(in, value, c);
-                        return;
-                    }
-                throw CLegacyException("unrecognized bit variant tag " + std::to_string(code));
+                    if (entry.m_tag == code)
+                        return entry.m_body.readImpl(in, value, c, ctx);
+                LO6RS_FAIL(ctx, CError("unrecognized bit variant tag " + std::to_string(code)));
             },
-            [tag, table_ptr](auto& out, const Variant& value, const CContext& c) {
+            [tag, table_ptr](auto& out, const Variant& value, const CContext& c,
+                             CCallStackDebugContext& ctx) -> Status {
                 for (const auto& entry : *table_ptr)
                     if (entry.m_alternative == value.index()) {
-                        tag.write(out, entry.m_tag, c);
-                        entry.m_body.write(out, value, c);
-                        return;
+                        const auto status = tag.writeImpl(out, entry.m_tag, c, ctx);
+                        if (status.encounteredError())
+                            return status;
+                        return entry.m_body.writeImpl(out, value, c, ctx);
                     }
-                throw CLegacyException("invalid bit variant value");
+                LO6RS_FAIL(ctx, CError("invalid bit variant value"));
             }};
 }
 
@@ -186,15 +260,18 @@ CDependentBitField<T, Factory> bit_field_from(std::string name, Factory factory)
 /// the following explicit alignment then consumes no further padding.
 inline CBitRecordValue<std::uint8_t> bit_padding_bits() {
     constexpr auto low = StreamValueBitOrder::LEAST_SIGNIFICANT_FIRST;
-    return {[](auto& in, std::uint8_t& value, const CContext&) {
+    return {[](auto& in, std::uint8_t& value, const CContext&, CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                 const auto width = static_cast<unsigned>((8 - in.position() % 8) % 8);
                 std::uint64_t bits{};
-                stream_detail::require_bit_success(in.readBits(bits, width, low));
+                const auto status = stream_detail::bit_status(in.readBits(bits, width, low), ctx);
+                if (status.encounteredError())
+                    return status;
                 value = static_cast<std::uint8_t>(bits);
+                return std::monostate{};
             },
-            [](auto& out, const std::uint8_t& value, const CContext&) {
+            [](auto& out, const std::uint8_t& value, const CContext&, CCallStackDebugContext& ctx) {
                 const auto width = static_cast<unsigned>((8 - out.position() % 8) % 8);
-                stream_detail::require_bit_success(out.writeBits(value, width, low));
+                return stream_detail::bit_status(out.writeBits(value, width, low), ctx);
             }};
 }
 
@@ -206,23 +283,28 @@ template <class Access, class Factory> struct CBitMember {
     Access m_access;
     Factory m_factory;
     template <class Record>
-    void read(CStreamBitReader& in, Record& record, const CContext& c) const {
-        try {
-            std::invoke(m_factory, std::as_const(record), c)
-                .read(in, std::invoke(m_access, record), c);
-        } catch (const CLegacyException& error) {
-            throw CLegacyException(m_name + " at bit " + std::to_string(in.position()) + ": " +
-                                   error.what());
-        }
+    RecordStatus readImpl(CStreamBitReader& in, Record& record, const CContext& c,
+                          CCallStackDebugContext& ctx) const {
+        const auto status = record_callback_impl(ctx, [&]() {
+            return std::invoke(m_factory, std::as_const(record), c)
+                .readImpl(in, std::invoke(m_access, record), c, ctx);
+        });
+        if (status.encounteredError())
+            return RecordStatus::propagateFailure(status, {"read bit field at bit " +
+                std::to_string(in.position()), {}, m_name});
+        return status;
     }
     template <class Record>
-    void write(CStreamBitWriter& out, const Record& record, const CContext& c) const {
-        try {
-            std::invoke(m_factory, record, c).write(out, std::invoke(m_access, record), c);
-        } catch (const CLegacyException& error) {
-            throw CLegacyException(m_name + " at bit " + std::to_string(out.position()) + ": " +
-                                   error.what());
-        }
+    RecordStatus writeImpl(CStreamBitWriter& out, const Record& record, const CContext& c,
+                           CCallStackDebugContext& ctx) const {
+        const auto status = record_callback_impl(ctx, [&]() {
+            return std::invoke(m_factory, record, c)
+                .writeImpl(out, std::invoke(m_access, record), c, ctx);
+        });
+        if (status.encounteredError())
+            return RecordStatus::propagateFailure(status, {"write bit field at bit " +
+                std::to_string(out.position()), {}, m_name});
+        return status;
     }
 };
 } // namespace stream_detail
@@ -258,20 +340,35 @@ CStreamRecordValue<Record> record_bit_group(StreamBitOrder order, StreamPaddingB
         (final_padding != StreamPaddingBit::ZERO && final_padding != StreamPaddingBit::ONE))
         throw CLegacyException("invalid bit group packing or padding");
     auto fields = std::tuple{std::move(members)...};
-    return {[fields, order, final_padding](auto& in, Record& record, const CContext& c) {
+    using Status = stream_detail::RecordStatus;
+    return {[fields, order, final_padding](auto& in, Record& record, const CContext& c,
+                                           CCallStackDebugContext& ctx) -> Status {
                 CStreamBitReader reader(in.m_stream,
                                         stream_detail::record_bit_budget(in.remaining(), c), order);
-                std::apply([&](const auto&... field) { (field.read(reader, record, c), ...); },
-                           fields);
-                stream_detail::require_bit_success(reader.alignToByte(final_padding));
+                std::optional<Status> status;
+                std::apply([&](const auto&... field) {
+                    (( !status || !status->encounteredError()
+                        ? (void)status.emplace(field.readImpl(reader, record, c, ctx)) : (void)0), ...);
+                }, fields);
+                if (status && status->encounteredError())
+                    return *status;
+                return stream_detail::bit_status(reader.alignToByte(final_padding), ctx);
             },
-            [fields, order, final_padding](auto& out, const Record& record, const CContext& c) {
+            [fields, order, final_padding](auto& out, const Record& record, const CContext& c,
+                                           CCallStackDebugContext& ctx) -> Status {
                 CStreamBitWriter writer(
                     out.m_stream, stream_detail::record_bit_budget(out.remaining(), c), order);
-                std::apply([&](const auto&... field) { (field.write(writer, record, c), ...); },
-                           fields);
-                stream_detail::require_bit_success(writer.alignToByte(final_padding));
-                stream_detail::require_bit_success(writer.finish(final_padding));
+                std::optional<Status> status;
+                std::apply([&](const auto&... field) {
+                    ((!status || !status->encounteredError()
+                        ? (void)status.emplace(field.writeImpl(writer, record, c, ctx)) : (void)0), ...);
+                }, fields);
+                if (status && status->encounteredError())
+                    return *status;
+                const auto alignment = stream_detail::bit_status(writer.alignToByte(final_padding), ctx);
+                if (alignment.encounteredError())
+                    return alignment;
+                return stream_detail::bit_status(writer.finish(final_padding), ctx);
             }};
 }
 } // namespace lo6rs::serialization

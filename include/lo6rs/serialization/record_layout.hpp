@@ -1428,6 +1428,8 @@ inline std::string CReflectedRecordLayout::encodeObject(const CObject& object,
     requireOrdinaryEntry(c);
     requireObject(object, c);
     stream_detail::CRecordTreeWriteScope scope(c);
+    if (!scope.valid())
+        throw CLegacyException("expired structural tree write scope");
     scope.options().claimRecordObject(object);
     return m_layout.encode(sourceRecord(object), scope.options());
 }

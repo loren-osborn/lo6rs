@@ -2,7 +2,7 @@
  * @brief Composable byte-oriented values for ordered structural layouts.
  */
 #pragma once
-#include <lo6rs/binary/layouts.hpp>
+#include <lo6rs/stream/record_value.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/formats/byte_io.hpp>
 #include <lo6rs/formats/context.hpp>
@@ -30,21 +30,6 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-// All child values execute synchronously against the same bounded transport.
-struct CRecordInput {
-    std::istream& m_stream;
-    const detail::CLimitedInput& m_bound;
-    std::size_t remaining() const noexcept {
-        return m_bound.remaining();
-    }
-};
-struct CRecordOutput {
-    std::ostream& m_stream;
-    const std::size_t& m_remaining;
-    std::size_t remaining() const noexcept {
-        return m_remaining;
-    }
-};
 // The outer staged record owns the identity set; nested records and transforms
 // inherit it through their context. Retained context copies expire on exit.
 class CRecordTreeWriteScope {
@@ -56,8 +41,10 @@ public:
         if (!m_options.m_pRecordTreeWrite) {
             m_options.m_pRecordTreeWrite = memory::make_shared<CContext::CRecordTreeWriteState>();
             m_bOwner = true;
-        } else if (!m_options.m_pRecordTreeWrite->m_bActive)
-            throw CLegacyException("expired structural tree write scope");
+        }
+    }
+    bool valid() const noexcept {
+        return m_options.m_pRecordTreeWrite->m_bActive;
     }
     ~CRecordTreeWriteScope() {
         if (m_bOwner)
@@ -87,55 +74,35 @@ inline std::size_t record_blob_limit(std::size_t remaining, const CContext& c) {
                      static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max())});
 }
 template <class String>
-void read_record_bytes(CRecordInput& in, String& value, std::size_t size, const CContext& c) {
+RecordStatus read_record_bytes_impl(CRecordInput& in, String& value, std::size_t size,
+                                    const CContext& c, CCallStackDebugContext& ctx) {
     if (size > record_blob_limit(in.remaining(), c))
-        throw CLegacyException("record byte extent exceeds remaining budget or blob limit");
+        LO6RS_FAIL(ctx, CError("record byte extent exceeds remaining budget or blob limit"));
     value.resize(size);
     if (size && !in.m_stream.read(value.data(), static_cast<std::streamsize>(size)))
-        throw CLegacyException("truncated record bytes");
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNEXPECTED_END_OF_INPUT, "truncated record bytes"));
+    return std::monostate{};
 }
 template <class String>
-void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size,
-                        const CContext& c) {
+RecordStatus write_record_bytes_impl(CRecordOutput& out, const String& value, std::size_t size,
+                                     const CContext& c, CCallStackDebugContext& ctx) {
     if (size > record_blob_limit(out.remaining(), c) || value.size() != size)
-        throw CLegacyException("record byte extent mismatch or limit exceeded");
-    detail::literal(out.m_stream, std::string_view(value));
+        LO6RS_FAIL(ctx, CError("record byte extent mismatch or limit exceeded"));
+    return detail::write_bytes_impl(out.m_stream, std::string_view(value), ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class String>
+void read_record_bytes(CRecordInput& in, String& value, std::size_t size, const CContext& c) {
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(read_record_bytes_impl(in, value, size, c, ctx));
+}
+template <class String>
+void write_record_bytes(CRecordOutput& out, const String& value, std::size_t size, const CContext& c) {
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(write_record_bytes_impl(out, value, size, c, ctx));
+}
+#endif
 } // namespace stream_detail
-
-/// A trusted executable value representation, independent of its storage binding.
-/// Callbacks must not retain operation references or mutate the prepared representation.
-/// Read callbacks populate private operation storage, not a published object.
-template <class T> class CStreamRecordValue {
-    std::function<void(stream_detail::CRecordInput&, T&, const CContext&)> m_read;
-    std::function<void(stream_detail::CRecordOutput&, const T&, const CContext&)> m_write;
-    std::optional<CBinaryTypeLayout> m_description;
-
-public:
-    using Value = T;
-    CStreamRecordValue(decltype(m_read) read, decltype(m_write) write,
-                       std::optional<CBinaryTypeLayout> description = {})
-        : m_read(std::move(read)), m_write(std::move(write)),
-          m_description(std::move(description)) {
-        if (!m_read || !m_write)
-            throw CLegacyException("missing record value operation");
-    }
-    /// Stable physical evidence for a standalone byte-oriented value. Custom
-    /// callbacks may supply a trusted exact description; absent means unknown.
-    const std::optional<CBinaryTypeLayout>& binaryDescription() const noexcept {
-        return m_description;
-    }
-    void read(stream_detail::CRecordInput& in, T& value, const CContext& c) const {
-        m_read(in, value, c);
-        if (!in.m_stream)
-            throw CLegacyException("record value read failed");
-    }
-    void write(stream_detail::CRecordOutput& out, const T& value, const CContext& c) const {
-        m_write(out, value, c);
-        if (!out.m_stream)
-            throw CLegacyException("record value write failed");
-    }
-};
 
 /// Compose an arbitrary typed value with an independently bounded payload
 /// frame, including consumer-owned transforming frames. The decoded payload
@@ -149,40 +116,51 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
     stream_detail::require_payload_frame(frame_ptr);
     require_stream_representation(frame_ptr->representation(), StreamDocumentKind::BINARY);
     return {
-        [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c) {
-            auto child = c.nested();
+        [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c,
+            CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
+            auto nested = c.nestedImpl(ctx);
+            if (nested.encounteredError())
+                return stream_detail::RecordStatus::propagateFailure(nested);
+            auto child = ::lo6rs::detail::take_fresh_success(std::move(nested));
             child.limits().m_maxGraphBytes =
                 std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
             framed.limits().m_maxGraphBytes =
                 std::min({c.limits().m_maxGraphBytes, in.remaining(),
                           frame_ptr->payloadByteBudget(child.limits().m_maxGraphBytes)});
-            stream_detail::read_framed_value(
-                *frame_ptr, in.m_stream, framed, [&](std::istream& payload) {
+            return stream_detail::read_framed_value_impl(
+                *frame_ptr, in.m_stream, framed, [&](std::istream& payload) -> stream_detail::RecordStatus {
                     detail::CLimitedInput bound(payload.rdbuf(), child.limits().m_maxGraphBytes);
                     std::istream decoded(&bound);
                     stream_detail::CRecordInput operation{decoded, bound};
-                    inner.read(operation, value, child);
+                    const auto status = inner.readImpl(operation, value, child, ctx);
+                    if (status.encounteredError())
+                        return status;
                     if (payload.rdbuf()->sgetc() != EOF)
-                        throw CLegacyException("unconsumed or oversized decoded record payload");
-                });
+                        LO6RS_FAIL(ctx, CError("unconsumed or oversized decoded record payload"));
+                    return std::monostate{};
+                }, ctx);
         },
-        [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c) {
-            auto child = c.nested();
+        [inner, frame_ptr, maximum_decoded_bytes](auto& out, const T& value, const CContext& c,
+            CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
+            auto nested = c.nestedImpl(ctx);
+            if (nested.encounteredError())
+                return stream_detail::RecordStatus::propagateFailure(nested);
+            auto child = ::lo6rs::detail::take_fresh_success(std::move(nested));
             child.limits().m_maxGraphBytes =
                 std::min(c.limits().m_maxGraphBytes, maximum_decoded_bytes);
             auto framed = c;
             framed.limits().m_maxGraphBytes =
                 std::min({c.limits().m_maxGraphBytes, out.remaining(),
                           frame_ptr->payloadByteBudget(child.limits().m_maxGraphBytes)});
-            stream_detail::write_framed_value(
+            return stream_detail::write_framed_value_impl(
                 *frame_ptr, out.m_stream, framed, [&](std::ostream& payload) {
                     auto remaining = child.limits().m_maxGraphBytes;
                     detail::CLimitedOutput bound(payload.rdbuf(), remaining);
                     std::ostream decoded(&bound);
                     stream_detail::CRecordOutput operation{decoded, remaining};
-                    inner.write(operation, value, child);
-                });
+                    return inner.writeImpl(operation, value, child, ctx);
+                }, ctx);
         }};
 }
 
@@ -191,16 +169,20 @@ template <std::integral T>
 CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
     stream_detail::require_record_codec(codec_ptr);
     constexpr auto shape = stream_detail::record_integer_shape<T>();
-    return {[codec_ptr, shape](auto& in, T& value, const auto&) {
-                const auto bits = codec_ptr->read(in.m_stream, shape);
+    return {[codec_ptr, shape](auto& in, T& value, const auto&, CCallStackDebugContext& ctx)
+                -> stream_detail::RecordStatus {
+                const auto bits = codec_ptr->readImpl(in.m_stream, shape, ctx);
+                if (bits.encounteredError())
+                    return stream_detail::RecordStatus::propagateFailure(bits);
                 using U = std::make_unsigned_t<T>;
-                if (bits > std::numeric_limits<U>::max())
-                    throw CLegacyException("record integer exceeds native width");
-                value = std::bit_cast<T>(static_cast<U>(bits));
+                if (bits.value() > std::numeric_limits<U>::max())
+                    LO6RS_FAIL(ctx, CError("record integer exceeds native width"));
+                value = std::bit_cast<T>(static_cast<U>(bits.value()));
+                return std::monostate{};
             },
-            [codec_ptr, shape](auto& out, const T& value, const auto&) {
-                codec_ptr->write(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value),
-                                 shape);
+            [codec_ptr, shape](auto& out, const T& value, const auto&, CCallStackDebugContext& ctx) {
+                return codec_ptr->writeImpl(out.m_stream, std::bit_cast<std::make_unsigned_t<T>>(value),
+                                            shape, ctx);
             }};
 }
 /// Use a native scalar codec within an explicitly selected grammar.
@@ -224,21 +206,46 @@ CStreamRecordValue<T> record_scalar() {
                                                                   : "unsigned"},
                                         {}};
     }
-    return {
-        [](auto& in, T& value, const CContext& c) { value = CCodec<T, F>::read(in.m_stream, c); },
-        [](auto& out, const T& value, const CContext& c) {
-            CCodec<T, F>::write(out.m_stream, value, c);
-        },
-        std::move(description)};
+    if constexpr (requires(std::istream& in, std::ostream& out, const T& value,
+                           const CContext& c, CCallStackDebugContext& ctx) {
+                      CCodec<T, F>::readImpl(in, c, ctx);
+                      CCodec<T, F>::writeImpl(out, value, c, ctx);
+                  }) {
+        return {
+            [](auto& in, T& value, const CContext& c, CCallStackDebugContext& ctx)
+                -> stream_detail::RecordStatus {
+                const auto decoded = CCodec<T, F>::readImpl(in.m_stream, c, ctx);
+                if (decoded.encounteredError())
+                    return stream_detail::RecordStatus::propagateFailure(decoded);
+                value = decoded.value();
+                return std::monostate{};
+            },
+            [](auto& out, const T& value, const CContext& c, CCallStackDebugContext& ctx) {
+                return CCodec<T, F>::writeImpl(out.m_stream, value, c, ctx);
+            }, std::move(description)};
+    } else {
+        return {
+            [](auto& in, T& value, const CContext& c) { value = CCodec<T, F>::read(in.m_stream, c); },
+            [](auto& out, const T& value, const CContext& c) {
+                CCodec<T, F>::write(out.m_stream, value, c);
+            }, std::move(description)};
+    }
 }
 /// An independent Boolean representation (also usable as an optional-value marker).
 inline CStreamRecordValue<bool>
 record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
     stream_detail::require_record_codec(codec_ptr);
     return {
-        [codec_ptr](auto& in, bool& value, const auto&) { value = codec_ptr->read(in.m_stream); },
-        [codec_ptr](auto& out, const bool& value, const auto&) {
-            codec_ptr->write(out.m_stream, value);
+        [codec_ptr](auto& in, bool& value, const auto&, CCallStackDebugContext& ctx)
+            -> stream_detail::RecordStatus {
+            const auto result = codec_ptr->readImpl(in.m_stream, ctx);
+            if (result.encounteredError())
+                return stream_detail::RecordStatus::propagateFailure(result);
+            value = result.value();
+            return std::monostate{};
+        },
+        [codec_ptr](auto& out, const bool& value, const auto&, CCallStackDebugContext& ctx) {
+            return codec_ptr->writeImpl(out.m_stream, value, ctx);
         }};
 }
 /// A string representation independent of document pools and external sections.
@@ -249,52 +256,62 @@ CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCode
     if (codec_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
         !codec_ptr->sectionDependencies().empty())
         throw CLegacyException("record string requires an independent codec");
-    return {[codec_ptr](auto& in, String& value, const CContext& c) {
+    return {[codec_ptr](auto& in, String& value, const CContext& c, CCallStackDebugContext& ctx)
+                -> stream_detail::RecordStatus {
                 auto options = c;
                 options.limits().m_maxGraphBytes = in.remaining();
-                auto data = codec_ptr->read(in.m_stream, options, {});
-                if (data.size() > c.limits().m_maxString)
-                    throw CLegacyException("record string exceeds limit");
-                value.assign(data.data(), data.size());
+                const auto data = codec_ptr->readImpl(in.m_stream, options, {}, ctx);
+                if (data.encounteredError())
+                    return stream_detail::RecordStatus::propagateFailure(data);
+                if (data.value().size() > c.limits().m_maxString)
+                    LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "record string exceeds limit"));
+                value.assign(data.value().data(), data.value().size());
+                return std::monostate{};
             },
-            [codec_ptr](auto& out, const String& value, const CContext& c) {
+            [codec_ptr](auto& out, const String& value, const CContext& c, CCallStackDebugContext& ctx)
+                -> stream_detail::RecordStatus {
                 if (value.size() > c.limits().m_maxString)
-                    throw CLegacyException("record string exceeds limit");
+                    LO6RS_FAIL(ctx, CError(ErrorCode::STRING_LIMIT_EXCEEDED, "record string exceeds limit"));
                 auto options = c;
                 options.limits().m_maxGraphBytes = out.remaining();
-                codec_ptr->write(out.m_stream, std::string_view(value), options, {});
+                return codec_ptr->writeImpl(out.m_stream, std::string_view(value), options, {}, ctx);
             }};
 }
 /// Unprefixed bytes with a fixed physical extent; no independent length field.
 template <class String = std::string> CStreamRecordValue<String> record_bytes(std::size_t size) {
-    return {[size](auto& in, String& value, const CContext& c) {
-                stream_detail::read_record_bytes(in, value, size, c);
+    return {[size](auto& in, String& value, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::read_record_bytes_impl(in, value, size, c, ctx);
             },
-            [size](auto& out, const String& value, const CContext& c) {
-                stream_detail::write_record_bytes(out, value, size, c);
+            [size](auto& out, const String& value, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::write_record_bytes_impl(out, value, size, c, ctx);
             }};
 }
 /// Compose nullability independently of the element representation or its containing collection.
 template <class T>
 CStreamRecordValue<std::optional<T>> record_optional(CStreamRecordValue<T> element,
                                                      CStreamRecordValue<bool> presence) {
-    return {[element, presence](auto& in, std::optional<T>& value, const CContext& c) {
+    return {[element, presence](auto& in, std::optional<T>& value, const CContext& c,
+                CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                 bool present = false;
-                presence.read(in, present, c);
+                const auto status = presence.readImpl(in, present, c, ctx);
+                if (status.encounteredError())
+                    return status;
                 if (!present) {
                     value.reset();
-                    return;
+                    return std::monostate{};
                 }
                 if (!c.limits().m_maxCollection)
-                    throw CLegacyException("record optional exceeds collection limit");
-                element.read(in, value.emplace(), c);
+                    LO6RS_FAIL(ctx, CError("record optional exceeds collection limit"));
+                return element.readImpl(in, value.emplace(), c, ctx);
             },
-            [element, presence](auto& out, const std::optional<T>& value, const CContext& c) {
+            [element, presence](auto& out, const std::optional<T>& value, const CContext& c,
+                CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                 if (value && !c.limits().m_maxCollection)
-                    throw CLegacyException("record optional exceeds collection limit");
-                presence.write(out, value.has_value(), c);
-                if (value)
-                    element.write(out, *value, c);
+                    LO6RS_FAIL(ctx, CError("record optional exceeds collection limit"));
+                const auto status = presence.writeImpl(out, value.has_value(), c, ctx);
+                if (status.encounteredError() || !value)
+                    return status;
+                return element.writeImpl(out, *value, c, ctx);
             }};
 }
 /// Nullable owning storage with a caller-selected presence representation.
@@ -304,94 +321,153 @@ template <class T>
 CStreamRecordValue<std::shared_ptr<T>>
 record_nullable_shared(CStreamRecordValue<std::shared_ptr<T>> element,
                        CStreamRecordValue<bool> presence) {
-    return {[element, presence](auto& in, std::shared_ptr<T>& value, const CContext& c) {
+    return {[element, presence](auto& in, std::shared_ptr<T>& value, const CContext& c,
+                CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                 bool present = false;
-                presence.read(in, present, c);
+                const auto status = presence.readImpl(in, present, c, ctx);
+                if (status.encounteredError())
+                    return status;
                 if (!present) {
                     value.reset();
-                    return;
+                    return std::monostate{};
                 }
                 std::shared_ptr<T> next;
-                element.read(in, next, c);
+                const auto decoded = element.readImpl(in, next, c, ctx);
+                if (decoded.encounteredError())
+                    return decoded;
                 if (!next)
-                    throw CLegacyException("nonnull shared record body returned null");
+                    LO6RS_FAIL(ctx, CError("nonnull shared record body returned null"));
                 value = std::move(next);
+                return std::monostate{};
             },
-            [element, presence](auto& out, const std::shared_ptr<T>& value, const CContext& c) {
-                presence.write(out, static_cast<bool>(value), c);
-                if (value)
-                    element.write(out, value, c);
+            [element, presence](auto& out, const std::shared_ptr<T>& value, const CContext& c,
+                CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
+                const auto status = presence.writeImpl(out, static_cast<bool>(value), c, ctx);
+                if (status.encounteredError() || !value)
+                    return status;
+                return element.writeImpl(out, value, c, ctx);
             }};
 }
 namespace stream_detail {
 template <class Container, class T>
-void read_record_element(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
-                         const CContext& c) {
+RecordStatus read_record_element_impl(CRecordInput& in, Container& values,
+                                      const CStreamRecordValue<T>& element, const CContext& c,
+                                      CCallStackDebugContext& ctx) {
     static_assert(std::same_as<typename Container::value_type, T>);
     if constexpr (std::same_as<decltype(values.back()), T&>) {
-        // Construct allocator-aware elements directly in their destination.
         values.emplace_back();
-        element.read(in, values.back(), c);
+        return element.readImpl(in, values.back(), c, ctx);
     } else {
-        // Proxy storage such as vector<bool> cannot supply a T&.
         T value{};
-        element.read(in, value, c);
+        const auto status = element.readImpl(in, value, c, ctx);
+        if (status.encounteredError())
+            return status;
         values.emplace_back(std::move(value));
+        return std::monostate{};
     }
+}
+template <class Container, class T>
+RecordStatus read_record_sequence_impl(CRecordInput& in, Container& values, std::size_t count,
+                                       const CStreamRecordValue<T>& element, const CContext& c,
+                                       CCallStackDebugContext& ctx) {
+    if (count > c.limits().m_maxCollection)
+        LO6RS_FAIL(ctx, CError("record collection exceeds limit"));
+    values.clear();
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto status = read_record_element_impl(in, values, element, c, ctx);
+        if (status.encounteredError())
+            return status;
+    }
+    return std::monostate{};
+}
+template <class Container, class T>
+RecordStatus write_record_sequence_impl(CRecordOutput& out, const Container& values,
+                                        std::size_t count, const CStreamRecordValue<T>& element,
+                                        const CContext& c, CCallStackDebugContext& ctx) {
+    static_assert(std::same_as<typename Container::value_type, T>);
+    if (count > c.limits().m_maxCollection || count != values.size())
+        LO6RS_FAIL(ctx, CError("record collection count mismatch or limit exceeded"));
+    for (const auto& value : values) {
+        const auto status = element.writeImpl(out, value, c, ctx);
+        if (status.encounteredError())
+            return status;
+    }
+    return std::monostate{};
+}
+#if LO6RS_HAS_EXCEPTIONS
+template <class Container, class T>
+void read_record_element(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
+                         const CContext& c) {
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(read_record_element_impl(in, values, element, c, ctx));
 }
 template <class Container, class T>
 void read_record_sequence(CRecordInput& in, Container& values, std::size_t count,
                           const CStreamRecordValue<T>& element, const CContext& c) {
-    static_assert(std::same_as<typename Container::value_type, T>);
-    if (count > c.limits().m_maxCollection)
-        throw CLegacyException("record collection exceeds limit");
-    values.clear();
-    // Do not reserve an unverified count. Populate one element at a time.
-    for (std::size_t i = 0; i < count; ++i)
-        read_record_element(in, values, element, c);
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(read_record_sequence_impl(in, values, count, element, c, ctx));
 }
 template <class Container, class T>
 void write_record_sequence(CRecordOutput& out, const Container& values, std::size_t count,
                            const CStreamRecordValue<T>& element, const CContext& c) {
-    static_assert(std::same_as<typename Container::value_type, T>);
-    if (count > c.limits().m_maxCollection || count != values.size())
-        throw CLegacyException("record collection count mismatch or limit exceeded");
-    for (const auto& value : values)
-        element.write(out, value, c);
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(write_record_sequence_impl(out, values, count, element, c, ctx));
 }
+#endif
 // Only call the reader with an independently established exact byte extent,
 // never a budget that merely caps the possible size of a consecutive record.
 template <class Container, class T>
-void read_extent_elements(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
-                          std::size_t minimum, std::size_t maximum, const CContext& c) {
+RecordStatus read_extent_elements_impl(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
+                          std::size_t minimum, std::size_t maximum, const CContext& c, CCallStackDebugContext& ctx) {
     maximum = std::min(maximum, c.limits().m_maxCollection);
     if (minimum > maximum)
-        throw CLegacyException("record sequence cardinality exceeds limit");
+        LO6RS_FAIL(ctx, CError("record sequence cardinality exceeds limit"));
     values.clear();
     while (in.remaining()) {
         if (values.size() >= maximum)
-            throw CLegacyException("record sequence cardinality exceeds limit");
+            LO6RS_FAIL(ctx, CError("record sequence cardinality exceeds limit"));
         const auto before = in.remaining();
-        read_record_element(in, values, element, c);
+        const auto status = read_record_element_impl(in, values, element, c, ctx);
+        if (status.encounteredError())
+            return status;
         if (in.remaining() == before)
-            throw CLegacyException("count-free record element consumed no bytes");
+            LO6RS_FAIL(ctx, CError("count-free record element consumed no bytes"));
     }
     if (values.size() < minimum)
-        throw CLegacyException("record sequence has too few elements");
+        LO6RS_FAIL(ctx, CError("record sequence has too few elements"));
+    return std::monostate{};
+}
+template <class Container, class T>
+RecordStatus write_extent_elements_impl(CRecordOutput& out, const Container& values,
+                           const CStreamRecordValue<T>& element, std::size_t minimum,
+                           std::size_t maximum, const CContext& c, CCallStackDebugContext& ctx) {
+    if (values.size() < minimum || values.size() > std::min(maximum, c.limits().m_maxCollection))
+        LO6RS_FAIL(ctx, CError("record sequence cardinality exceeds limit"));
+    for (const auto& value : values) {
+        const auto before = out.remaining();
+        const auto status = element.writeImpl(out, value, c, ctx);
+        if (status.encounteredError())
+            return status;
+        if (out.remaining() == before)
+            LO6RS_FAIL(ctx, CError("count-free record element emitted no bytes"));
+    }
+    return std::monostate{};
+}
+#if LO6RS_HAS_EXCEPTIONS
+template <class Container, class T>
+void read_extent_elements(CRecordInput& in, Container& values, const CStreamRecordValue<T>& element,
+                          std::size_t minimum, std::size_t maximum, const CContext& c) {
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(read_extent_elements_impl(in, values, element, minimum, maximum, c, ctx));
 }
 template <class Container, class T>
 void write_extent_elements(CRecordOutput& out, const Container& values,
                            const CStreamRecordValue<T>& element, std::size_t minimum,
                            std::size_t maximum, const CContext& c) {
-    if (values.size() < minimum || values.size() > std::min(maximum, c.limits().m_maxCollection))
-        throw CLegacyException("record sequence cardinality exceeds limit");
-    for (const auto& value : values) {
-        const auto before = out.remaining();
-        element.write(out, value, c);
-        if (out.remaining() == before)
-            throw CLegacyException("count-free record element emitted no bytes");
-    }
+    CCallStackDebugContext ctx;
+    (void)legacy_record_value(write_extent_elements_impl(out, values, element, minimum, maximum, c, ctx));
 }
+#endif
 } // namespace stream_detail
 /// Consecutive fixed array elements, with no count or additional framing.
 /// The exact cardinality is part of the type and of stable physical evidence.
@@ -401,25 +477,31 @@ CStreamRecordValue<std::array<T, N>> record_array(CStreamRecordValue<T> element)
     if (element.binaryDescription())
         description = CBinaryTypeLayout{
             "record-fixed-array", {std::to_string(N)}, {*element.binaryDescription()}};
-    return {[element](auto& in, std::array<T, N>& values, const CContext& c) {
+    return {[element](auto& in, std::array<T, N>& values, const CContext& c,
+                       CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
                 if (N > c.limits().m_maxCollection)
-                    throw CLegacyException("record array exceeds collection limit");
-                for (auto& value : values)
-                    element.read(in, value, c);
+                    LO6RS_FAIL(ctx, CError("record array exceeds collection limit"));
+                for (auto& value : values) {
+                    const auto status = element.readImpl(in, value, c, ctx);
+                    if (status.encounteredError())
+                        return status;
+                }
+                return std::monostate{};
             },
-            [element](auto& out, const std::array<T, N>& values, const CContext& c) {
-                stream_detail::write_record_sequence(out, values, N, element, c);
+            [element](auto& out, const std::array<T, N>& values, const CContext& c,
+                       CCallStackDebugContext& ctx) {
+                return stream_detail::write_record_sequence_impl(out, values, N, element, c, ctx);
             },
             std::move(description)};
 }
 /// A fixed-count sequence of any composed value, without an encoded count.
 template <class Container, class T>
 CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordValue<T> element) {
-    return {[count, element](auto& in, Container& values, const CContext& c) {
-                stream_detail::read_record_sequence(in, values, count, element, c);
+    return {[count, element](auto& in, Container& values, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::read_record_sequence_impl(in, values, count, element, c, ctx);
             },
-            [count, element](auto& out, const Container& values, const CContext& c) {
-                stream_detail::write_record_sequence(out, values, count, element, c);
+            [count, element](auto& out, const Container& values, const CContext& c, CCallStackDebugContext& ctx) {
+                return stream_detail::write_record_sequence_impl(out, values, count, element, c, ctx);
             }};
 }
 /// A count-free sequence occupying exactly the supplied byte extent, without
@@ -433,30 +515,31 @@ record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::s
     if (minimum > maximum)
         throw CLegacyException("invalid record sequence cardinality");
     return {
-        [extent, element, minimum, maximum](auto& in, Container& values, const CContext& c) {
+        [extent, element, minimum, maximum](auto& in, Container& values, const CContext& c, CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
             if (extent > std::min(in.remaining(), c.limits().m_maxGraphBytes))
-                throw CLegacyException("record sequence extent exceeds byte budget");
+                LO6RS_FAIL(ctx, CError("record sequence extent exceeds byte budget"));
             detail::CLimitedInput bound(in.m_stream.rdbuf(), extent);
             std::istream input(&bound);
             stream_detail::CRecordInput operation{input, bound};
             auto options = c;
             options.limits().m_maxGraphBytes = extent;
-            stream_detail::read_extent_elements(operation, values, element, minimum, maximum,
-                                                options);
+            return stream_detail::read_extent_elements_impl(operation, values, element, minimum, maximum, options, ctx);
         },
-        [extent, element, minimum, maximum](auto& out, const Container& values, const CContext& c) {
+        [extent, element, minimum, maximum](auto& out, const Container& values, const CContext& c, CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
             if (extent > std::min(out.remaining(), c.limits().m_maxGraphBytes))
-                throw CLegacyException("record sequence extent exceeds byte budget");
+                LO6RS_FAIL(ctx, CError("record sequence extent exceeds byte budget"));
             auto remaining = extent;
             detail::CLimitedOutput bound(out.m_stream.rdbuf(), remaining);
             std::ostream output(&bound);
             stream_detail::CRecordOutput operation{output, remaining};
             auto options = c;
             options.limits().m_maxGraphBytes = extent;
-            stream_detail::write_extent_elements(operation, values, element, minimum, maximum,
-                                                 options);
+            const auto status = stream_detail::write_extent_elements_impl(operation, values, element, minimum, maximum, options, ctx);
+            if (status.encounteredError())
+                return status;
             if (remaining)
-                throw CLegacyException("record sequence extent mismatch");
+                LO6RS_FAIL(ctx, CError("record sequence extent mismatch"));
+            return std::monostate{};
         }};
 }
 /// A sequence using an existing count or item-marker boundary codec.
@@ -477,32 +560,60 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
             description = CBinaryTypeLayout{
                 "record-counted-sequence", {encoding}, {*element.binaryDescription()}};
     }
-    return {[codec_ptr, element](auto& in, Container& values, const CContext& c) {
-                const auto count = codec_ptr->beginRead(in.m_stream, c);
-                if (count && *count > c.limits().m_maxCollection)
-                    throw CLegacyException("record collection exceeds limit");
+    using Status = stream_detail::RecordStatus;
+    return {[codec_ptr, element](auto& in, Container& values, const CContext& c,
+                                  CCallStackDebugContext& ctx) -> Status {
+                const auto count = codec_ptr->beginReadImpl(in.m_stream, c, ctx);
+                if (count.encounteredError())
+                    return Status::propagateFailure(count);
+                if (count.value() && *count.value() > c.limits().m_maxCollection)
+                    LO6RS_FAIL(ctx, CError("record collection exceeds limit"));
                 values.clear();
-                for (std::size_t i = 0; count ? i < *count : codec_ptr->hasItem(in.m_stream, c);
-                     ++i) {
+                for (std::size_t i = 0;; ++i) {
+                    if (count.value()) {
+                        if (i == *count.value())
+                            break;
+                    } else {
+                        const auto more = codec_ptr->hasItemImpl(in.m_stream, c, ctx);
+                        if (more.encounteredError())
+                            return Status::propagateFailure(more);
+                        if (!more.value())
+                            break;
+                    }
                     if (i >= c.limits().m_maxCollection)
-                        throw CLegacyException("record collection exceeds limit");
-                    codec_ptr->itemBeginRead(in.m_stream, c, i);
-                    stream_detail::read_record_element(in, values, element, c);
-                    codec_ptr->itemEndRead(in.m_stream, c);
+                        LO6RS_FAIL(ctx, CError("record collection exceeds limit"));
+                    const auto begin = codec_ptr->itemBeginReadImpl(in.m_stream, c, i, ctx);
+                    if (begin.encounteredError())
+                        return begin;
+                    const auto status = stream_detail::read_record_element_impl(in, values, element, c, ctx);
+                    if (status.encounteredError())
+                        return status;
+                    const auto end = codec_ptr->itemEndReadImpl(in.m_stream, c, ctx);
+                    if (end.encounteredError())
+                        return end;
                 }
-                codec_ptr->endRead(in.m_stream, c);
+                return codec_ptr->endReadImpl(in.m_stream, c, ctx);
             },
-            [codec_ptr, element](auto& out, const Container& values, const CContext& c) {
+            [codec_ptr, element](auto& out, const Container& values, const CContext& c,
+                                  CCallStackDebugContext& ctx) -> Status {
                 if (values.size() > c.limits().m_maxCollection)
-                    throw CLegacyException("record collection exceeds limit");
-                codec_ptr->beginWrite(out.m_stream, values.size(), c);
+                    LO6RS_FAIL(ctx, CError("record collection exceeds limit"));
+                const auto begin = codec_ptr->beginWriteImpl(out.m_stream, values.size(), c, ctx);
+                if (begin.encounteredError())
+                    return begin;
                 std::size_t index = 0;
                 for (const auto& value : values) {
-                    codec_ptr->itemBeginWrite(out.m_stream, c, index++);
-                    element.write(out, value, c);
-                    codec_ptr->itemEndWrite(out.m_stream, c);
+                    const auto item_begin = codec_ptr->itemBeginWriteImpl(out.m_stream, c, index++, ctx);
+                    if (item_begin.encounteredError())
+                        return item_begin;
+                    const auto status = element.writeImpl(out, value, c, ctx);
+                    if (status.encounteredError())
+                        return status;
+                    const auto end = codec_ptr->itemEndWriteImpl(out.m_stream, c, ctx);
+                    if (end.encounteredError())
+                        return end;
                 }
-                codec_ptr->endWrite(out.m_stream, c);
+                return codec_ptr->endWriteImpl(out.m_stream, c, ctx);
             },
             std::move(description)};
 }

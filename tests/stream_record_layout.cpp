@@ -1,4 +1,5 @@
 #include <lo6rs/stream/record_layout.hpp>
+#include <lo6rs/stream/bit_record_values.hpp>
 #include <lo6rs/stream/numeric.hpp>
 #include <lo6rs/stream/base64.hpp>
 #include <iostream>
@@ -773,6 +774,104 @@ void testExtentSequence() {
     rejects([&] { (void)no_progress.decode("x"); });
     rejects([&] { (void)no_progress.encode({{1}, 0}); });
 }
+void testResultOperations() {
+    using lo6rs::CCallStackDebugContext;
+    using Status = stream_detail::RecordStatus;
+    struct CFields {
+        std::uint8_t m_first{}, m_second{};
+    };
+    const auto failure = Status::failure(std::make_unique<CError>("original diagnostic"));
+    int later_reads = 0, later_writes = 0;
+    const CStreamRecordValue<std::uint8_t> bad{
+        [&](auto&, auto&, const CContext&, CCallStackDebugContext&) { return failure; },
+        [&](auto&, const auto&, const CContext&, CCallStackDebugContext&) { return failure; }};
+    const CStreamRecordValue<std::uint8_t> later{
+        [&](auto&, auto&, const CContext&, CCallStackDebugContext&) -> Status {
+            ++later_reads;
+            return std::monostate{};
+        },
+        [&](auto&, const auto&, const CContext&, CCallStackDebugContext&) -> Status {
+            ++later_writes;
+            return std::monostate{};
+        }};
+    auto test = [&](const CStreamRecordLayout<CFields>& layout) {
+        const auto read = layout.tryDecode("x");
+        const auto write = layout.tryEncode({});
+        check(read.getError() == failure.getError() && write.getError() == failure.getError(),
+              "record failure identity");
+        check(read.describeError().find("first") != std::string::npos &&
+                  write.describeError().find("first") != std::string::npos,
+              "record failure field evidence");
+        check(later_reads == 0 && later_writes == 0, "record stops at first failure");
+    };
+    CStreamRecordLayout<CFields> positional;
+    positional.value("first", &CFields::m_first, bad)
+        .suffix("later", &CFields::m_second, later);
+    test(positional);
+    struct CParent { CFields m_nested; };
+    CStreamRecordLayout<CParent> parent;
+    parent.value("nested", &CParent::m_nested, positional.asValue());
+    const auto nested = parent.tryDecode("x");
+    check(nested.getError() == failure.getError() &&
+              nested.describeError().find("nested") != std::string::npos &&
+              nested.describeError().find("first") != std::string::npos, "nested failure context");
+
+    CStreamRecordLayout<CFields> valid;
+    valid.integer("first", &CFields::m_first, little_endian_integer());
+    const auto encoded = valid.tryEncode({42, 0});
+    const auto decoded = valid.tryDecode("*");
+    check(encoded.hasValue() && encoded.value() == "*" && decoded.hasValue() &&
+              decoded.value().m_first == 42, "native record round-trip");
+    check(valid.tryDecode("").encounteredError() && valid.tryDecode("xx").encounteredError(),
+          "native record truncated/trailing");
+    std::istringstream prefix("AB");
+    const auto one = valid.tryReadPrefix(prefix);
+    check(one.hasValue() && one.value().m_first == 'A' && prefix.get() == 'B', "prefix budget");
+    CContext limited;
+    limited.limits().m_maxGraphBytes = 0;
+    check(valid.tryDecode("*", limited).encounteredError() &&
+              valid.tryEncode({42, 0}, limited).encounteredError(), "byte budget");
+    CStreamRecordLayout<CFields> seq;
+    seq.sequenceFields<CBinary>().value("first", &CFields::m_first, bad)
+        .value("second", &CFields::m_second, later);
+    const auto sequence = seq.tryDecode(std::string("\x02\0\0\0x", 5));
+    check(sequence.getError() == failure.getError() &&
+              seq.tryEncode({}).getError() == failure.getError(), "framed sequence failure");
+    check(later_reads == 0 && later_writes == 0, "sequence stops");
+    CStreamRecordLayout<CFields> text;
+    text.textDelimitedFields('[', ']', ';').value("first", &CFields::m_first, bad)
+        .value("second", &CFields::m_second, later);
+    check(text.tryDecode("[x]").getError() == failure.getError() &&
+              text.tryEncode({}).getError() == failure.getError(), "delimited failure");
+
+    constexpr auto order = StreamBitOrder::LEAST_SIGNIFICANT_FIRST;
+    constexpr auto padding = StreamPaddingBit::ZERO;
+    const auto group = record_bit_group<CFields>(order, padding,
+        bit_member("first bit", &CFields::m_first, bit_aligned_value(bad, padding)),
+        bit_member("later bit", &CFields::m_second, bit_aligned_value(later, padding)));
+    CStreamRecordLayout<CParent> packed;
+    packed.value("packed", &CParent::m_nested, group);
+    const auto packed_read = packed.tryDecode("x");
+    const auto packed_write = packed.tryEncode({});
+    check(packed_read.getError() == failure.getError() &&
+              packed_write.getError() == failure.getError(), "aligned bit failure identity");
+    check(packed_read.describeError().find("first bit") != std::string::npos &&
+              packed_write.describeError().find("at bit 0") != std::string::npos,
+          "bit failure context");
+    check(later_reads == 0 && later_writes == 0, "bit group stops");
+    CCallStackDebugContext ctx;
+    std::istringstream source("x");
+    CStreamBitReader reader(source, 8, order);
+    std::ostringstream target;
+    CStreamBitWriter writer(target, 8, order);
+    std::uint8_t ch{};
+    const auto aligned = bit_aligned_value(bad, padding);
+    check(aligned.readImpl(reader, ch, {}, ctx).getError() == failure.getError() &&
+              reader.alignToByte(padding) == StreamBitError::IO_FAILURE, "terminal reader");
+    check(aligned.writeImpl(writer, ch, {}, ctx).getError() == failure.getError() &&
+              writer.alignToByte(padding) == StreamBitError::IO_FAILURE, "terminal writer");
+    rejects([&] { (void)packed.decode("x"); });
+}
 void testInvalidComponents() {
     CStreamRecordLayout<CItem> layout;
     rejects([&] { (void)record_boolean({}); });
@@ -790,6 +889,7 @@ void testInvalidComponents() {
 int main() {
     try {
         testLayout();
+        testResultOperations();
         testInvalidComponents();
         testFraming();
         testDelimitedText();

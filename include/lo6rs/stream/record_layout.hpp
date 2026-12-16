@@ -17,13 +17,14 @@ namespace lo6rs::serialization {
 /// Extent/count arithmetic must be checked by the caller. Callbacks are trusted.
 /// prepare() and asValue() capture the current field list, not a mutable builder alias.
 template <class Record> class CStreamRecordLayout {
+    using Status = stream_detail::RecordStatus;
     struct CField {
         std::string m_name;
-        std::function<void(stream_detail::CRecordInput&, Record&, const CContext&,
-                           stream_detail::CRecordLocals&)>
+        std::function<Status(stream_detail::CRecordInput&, Record&, const CContext&,
+                           stream_detail::CRecordLocals&, CCallStackDebugContext&)>
             m_read;
-        std::function<void(stream_detail::CRecordOutput&, const Record&, const CContext&,
-                           stream_detail::CRecordLocals&)>
+        std::function<Status(stream_detail::CRecordOutput&, const Record&, const CContext&,
+                           stream_detail::CRecordLocals&, CCallStackDebugContext&)>
             m_write;
         const void* m_local_ptr = nullptr;
         bool m_bPhysical = true;
@@ -36,11 +37,11 @@ template <class Record> class CStreamRecordLayout {
     };
     std::optional<CTextDelimiters> m_textDelimiters;
     // Optional framing of the complete ordered list of physical steps.
-    void (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&, Record&,
-                            const CContext&, stream_detail::CRecordLocals&) = nullptr;
-    void (*m_pWriteSequence)(const CStreamRecordLayout&, stream_detail::CRecordOutput&,
+    Status (*m_pReadSequence)(const CStreamRecordLayout&, stream_detail::CRecordInput&, Record&,
+                            const CContext&, stream_detail::CRecordLocals&, CCallStackDebugContext&) = nullptr;
+    Status (*m_pWriteSequence)(const CStreamRecordLayout&, stream_detail::CRecordOutput&,
                              const Record&, const CContext&,
-                             stream_detail::CRecordLocals&) = nullptr;
+                             stream_detail::CRecordLocals&, CCallStackDebugContext&) = nullptr;
 
     bool hasLocal(const void* identity_ptr) const {
         return identity_ptr &&
@@ -59,154 +60,265 @@ template <class Record> class CStreamRecordLayout {
         static_assert(std::same_as<ConstResult, const T&> || std::same_as<ConstResult, T>,
                       "record write accessor must expose the same value without mutable storage");
     }
-    static void requireDepth(const CContext& c) {
+    static Status requireDepth(const CContext& c, CCallStackDebugContext& ctx) {
         if (!c.limits().m_maxDepth)
-            throw CLegacyException("serialization depth limit exceeded");
+            LO6RS_FAIL(ctx, CError("serialization depth limit exceeded"));
+        return std::monostate{};
     }
-    static void readField(const CField& field, stream_detail::CRecordInput& in, Record& record,
-                          const CContext& c, stream_detail::CRecordLocals& locals) {
-        try {
-            field.m_read(in, record, c, locals);
+    static Status readField(const CField& field, stream_detail::CRecordInput& in, Record& record,
+                            const CContext& c, stream_detail::CRecordLocals& locals,
+                            CCallStackDebugContext& ctx) {
+        const auto status = stream_detail::record_callback_impl(ctx, [&]() -> Status {
+            auto result = field.m_read(in, record, c, locals, ctx);
+            if (result.encounteredError())
+                return result;
             if (!in.m_stream)
-                throw CLegacyException("record read failed");
-        } catch (const CLegacyException& e) {
-            throw CLegacyException(field.m_name + ": " + e.what());
-        }
+                LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "record read failed"));
+            return std::monostate{};
+        });
+        if (status.encounteredError())
+            return Status::propagateFailure(status, {"read record field", {}, field.m_name});
+        return status;
     }
-    static void writeField(const CField& field, stream_detail::CRecordOutput& out,
-                           const Record& record, const CContext& c,
-                           stream_detail::CRecordLocals& locals) {
-        try {
-            field.m_write(out, record, c, locals);
+    static Status writeField(const CField& field, stream_detail::CRecordOutput& out,
+                             const Record& record, const CContext& c,
+                             stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) {
+        const auto status = stream_detail::record_callback_impl(ctx, [&]() -> Status {
+            auto result = field.m_write(out, record, c, locals, ctx);
+            if (result.encounteredError())
+                return result;
             if (!out.m_stream)
-                throw CLegacyException("record write failed");
-        } catch (const CLegacyException& e) {
-            throw CLegacyException(field.m_name + ": " + e.what());
-        }
+                LO6RS_FAIL(ctx, CError(ErrorCode::OUTPUT_FAILURE, "record write failed"));
+            return std::monostate{};
+        });
+        if (status.encounteredError())
+            return Status::propagateFailure(status, {"write record field", {}, field.m_name});
+        return status;
     }
     std::size_t physicalFieldCount() const {
         return static_cast<std::size_t>(std::count_if(
             m_fields.begin(), m_fields.end(), [](const auto& field) { return field.m_bPhysical; }));
     }
     template <class F>
-    static void readSequence(const CStreamRecordLayout& layout, stream_detail::CRecordInput& in,
-                             Record& record, const CContext& c,
-                             stream_detail::CRecordLocals& locals) {
-        const auto count = layout.physicalFieldCount();
-        if (count > c.limits().m_maxCollection)
-            throw CLegacyException("record sequence exceeds collection limit");
-        const auto child = c.sequenceElement();
-        auto sequence = detail::sequence_reader<F>(in.m_stream, count, c);
-        for (const auto& field : layout.m_fields) {
-            if (!field.m_bPhysical) {
-                readField(field, in, record, child, locals);
-                continue;
+    static Status readSequence(const CStreamRecordLayout& layout, stream_detail::CRecordInput& in,
+                               Record& record, const CContext& c,
+                               stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) {
+        return stream_detail::record_callback_impl(ctx, [&]() -> Status {
+            const auto count = layout.physicalFieldCount();
+            if (count > c.limits().m_maxCollection)
+                LO6RS_FAIL(ctx, CError("record sequence exceeds collection limit"));
+            const auto child = c.sequenceElementImpl(ctx);
+            if (child.encounteredError())
+                return Status::propagateFailure(child);
+            auto opened = [&]() -> CResult<detail::CSequenceReader> {
+                if constexpr (detail::NativeSequence<F>)
+                    return detail::sequence_reader_impl<F>(in.m_stream, count, c, ctx);
+                else
+                    return detail::sequence_reader<F>(in.m_stream, count, c);
+            }();
+            if (opened.encounteredError())
+                return Status::propagateFailure(opened);
+            auto sequence = ::lo6rs::detail::take_fresh_success(std::move(opened));
+            for (const auto& field : layout.m_fields) {
+                if (field.m_bPhysical) {
+                    const auto next = sequence.nextImpl(ctx);
+                    if (next.encounteredError())
+                        return Status::propagateFailure(next);
+                    if (!next.value())
+                        LO6RS_FAIL(ctx, CError("missing record sequence item"));
+                    const auto begin = sequence.beginItemImpl(ctx);
+                    if (begin.encounteredError())
+                        return begin;
+                }
+                const auto status = readField(field, in, record, child.value(), locals, ctx);
+                if (status.encounteredError())
+                    return status;
+                if (field.m_bPhysical) {
+                    const auto end = sequence.itemImpl(ctx);
+                    if (end.encounteredError())
+                        return end;
+                }
             }
-            if (!sequence.next())
-                throw CLegacyException("missing record sequence item");
-            sequence.beginItem();
-            readField(field, in, record, child, locals);
-            sequence.item();
-        }
-        sequence.finish();
+            return sequence.finishImpl(ctx);
+        });
     }
     template <class F>
-    static void writeSequence(const CStreamRecordLayout& layout, stream_detail::CRecordOutput& out,
-                              const Record& record, const CContext& c,
-                              stream_detail::CRecordLocals& locals) {
-        const auto count = layout.physicalFieldCount();
-        if (count > c.limits().m_maxCollection)
-            throw CLegacyException("record sequence exceeds collection limit");
-        const auto child = c.sequenceElement();
-        detail::sequence_begin<F>(out.m_stream, count, c);
-        std::size_t index = 0;
-        for (const auto& field : layout.m_fields) {
-            if (!field.m_bPhysical) {
-                writeField(field, out, record, child, locals);
-                continue;
+    static Status writeSequence(const CStreamRecordLayout& layout, stream_detail::CRecordOutput& out,
+                                const Record& record, const CContext& c,
+                                stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) {
+        return stream_detail::record_callback_impl(ctx, [&]() -> Status {
+            const auto count = layout.physicalFieldCount();
+            if (count > c.limits().m_maxCollection)
+                LO6RS_FAIL(ctx, CError("record sequence exceeds collection limit"));
+            const auto child = c.sequenceElementImpl(ctx);
+            if (child.encounteredError())
+                return Status::propagateFailure(child);
+            if constexpr (detail::NativeSequence<F>) {
+                const auto begin = detail::sequence_begin_impl<F>(out.m_stream, count, c, ctx);
+                if (begin.encounteredError())
+                    return begin;
+            } else
+                detail::sequence_begin<F>(out.m_stream, count, c);
+            std::size_t index = 0;
+            for (const auto& field : layout.m_fields) {
+                if (field.m_bPhysical) {
+                    if constexpr (detail::NativeSequence<F>) {
+                        const auto begin = detail::sequence_item_begin_impl<F>(out.m_stream, c, index++, ctx);
+                        if (begin.encounteredError())
+                            return begin;
+                    } else
+                        detail::sequence_item_begin<F>(out.m_stream, c, index++);
+                }
+                const auto status = writeField(field, out, record, child.value(), locals, ctx);
+                if (status.encounteredError())
+                    return status;
+                if (field.m_bPhysical) {
+                    if constexpr (detail::NativeSequence<F>) {
+                        const auto end = detail::sequence_item_end_impl<F>(out.m_stream, c, ctx);
+                        if (end.encounteredError())
+                            return end;
+                    } else
+                        detail::sequence_item_end<F>(out.m_stream, c);
+                }
             }
-            detail::sequence_item_begin<F>(out.m_stream, c, index++);
-            writeField(field, out, record, child, locals);
-            detail::sequence_item_end<F>(out.m_stream, c);
-        }
-        detail::sequence_end<F>(out.m_stream, c);
+            if constexpr (detail::NativeSequence<F>)
+                return detail::sequence_end_impl<F>(out.m_stream, c, ctx);
+            else {
+                detail::sequence_end<F>(out.m_stream, c);
+                return std::monostate{};
+            }
+        });
     }
-    void readDelimited(stream_detail::CRecordInput& in, Record& record, const CContext& c,
-                       stream_detail::CRecordLocals& locals) const {
+    Status readDelimited(stream_detail::CRecordInput& in, Record& record, const CContext& c,
+                         stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) const {
         if (c.hasRepresentationServices())
-            throw CLegacyException("delimited record requires native Text grammar");
+            LO6RS_FAIL(ctx, CError("delimited record requires native Text grammar"));
         if (physicalFieldCount() > c.limits().m_maxCollection)
-            throw CLegacyException("record exceeds collection limit");
+            LO6RS_FAIL(ctx, CError("record exceeds collection limit"));
         const auto syntax = *m_textDelimiters;
-        const auto child = c.sequenceElement();
+        const auto child = c.sequenceElementImpl(ctx);
+        if (child.encounteredError())
+            return Status::propagateFailure(child);
         detail::CTextTokenBoundary boundary(in.m_stream, syntax.m_close,
                                             syntax.m_separator == '-' ? 0 : syntax.m_separator);
-        detail::expect(in.m_stream, syntax.m_open);
-        bool first_bool = true;
-        for (const auto& field : m_fields) {
-            if (field.m_bPhysical && !std::exchange(first_bool, false))
-                detail::expect(in.m_stream, syntax.m_separator);
-            readField(field, in, record, child, locals);
-        }
-        detail::expect(in.m_stream, syntax.m_close);
-    }
-    void writeDelimited(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
-                        stream_detail::CRecordLocals& locals) const {
-        if (c.hasRepresentationServices())
-            throw CLegacyException("delimited record requires native Text grammar");
-        if (physicalFieldCount() > c.limits().m_maxCollection)
-            throw CLegacyException("record exceeds collection limit");
-        const auto syntax = *m_textDelimiters;
-        const auto child = c.sequenceElement();
-        detail::put(out.m_stream, syntax.m_open);
+        const auto open = detail::expect_delimiter_impl(in.m_stream, syntax.m_open, ctx);
+        if (open.encounteredError())
+            return open;
         bool first_bool = true;
         for (const auto& field : m_fields) {
             if (field.m_bPhysical && !std::exchange(first_bool, false)) {
-                if (syntax.m_separator != ',' && syntax.m_separator != ';')
-                    detail::put(out.m_stream, ' ');
-                detail::put(out.m_stream, syntax.m_separator);
-                detail::put(out.m_stream, ' ');
+                const auto separator = detail::expect_delimiter_impl(in.m_stream, syntax.m_separator, ctx);
+                if (separator.encounteredError())
+                    return separator;
             }
-            writeField(field, out, record, child, locals);
+            const auto status = readField(field, in, record, child.value(), locals, ctx);
+            if (status.encounteredError())
+                return status;
         }
-        detail::put(out.m_stream, syntax.m_close);
+        return detail::expect_delimiter_impl(in.m_stream, syntax.m_close, ctx);
     }
-    void readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c) const {
-        requireDepth(c);
+    Status writeDelimited(stream_detail::CRecordOutput& out, const Record& record, const CContext& c,
+                          stream_detail::CRecordLocals& locals, CCallStackDebugContext& ctx) const {
+        if (c.hasRepresentationServices())
+            LO6RS_FAIL(ctx, CError("delimited record requires native Text grammar"));
+        if (physicalFieldCount() > c.limits().m_maxCollection)
+            LO6RS_FAIL(ctx, CError("record exceeds collection limit"));
+        const auto syntax = *m_textDelimiters;
+        const auto child = c.sequenceElementImpl(ctx);
+        if (child.encounteredError())
+            return Status::propagateFailure(child);
+        const auto open = detail::write_byte_impl(out.m_stream, syntax.m_open, ctx);
+        if (open.encounteredError())
+            return open;
+        bool first_bool = true;
+        for (const auto& field : m_fields) {
+            if (field.m_bPhysical && !std::exchange(first_bool, false)) {
+                if (syntax.m_separator != ',' && syntax.m_separator != ';') {
+                    const auto space = detail::write_byte_impl(out.m_stream, ' ', ctx);
+                    if (space.encounteredError())
+                        return space;
+                }
+                const auto separator = detail::write_byte_impl(out.m_stream, syntax.m_separator, ctx);
+                if (separator.encounteredError())
+                    return separator;
+                const auto space = detail::write_byte_impl(out.m_stream, ' ', ctx);
+                if (space.encounteredError())
+                    return space;
+            }
+            const auto status = writeField(field, out, record, child.value(), locals, ctx);
+            if (status.encounteredError())
+                return status;
+        }
+        return detail::write_byte_impl(out.m_stream, syntax.m_close, ctx);
+    }
+    Status readFields(stream_detail::CRecordInput& in, Record& record, const CContext& c,
+                      CCallStackDebugContext& ctx) const {
+        const auto depth = requireDepth(c, ctx);
+        if (depth.encounteredError())
+            return depth;
         stream_detail::CRecordLocals locals;
-        if (m_textDelimiters)
-            readDelimited(in, record, c, locals);
-        else if (m_pReadSequence)
-            m_pReadSequence(*this, in, record, c, locals);
-        else
-            for (const auto& field : m_fields)
-                readField(field, in, record, c, locals);
-        for (const auto& suffix : m_suffixes)
-            readField(suffix, in, record, c, locals);
+        const auto main = [&]() -> Status {
+            if (m_textDelimiters)
+                return readDelimited(in, record, c, locals, ctx);
+            if (m_pReadSequence)
+                return m_pReadSequence(*this, in, record, c, locals, ctx);
+            for (const auto& field : m_fields) {
+                const auto status = readField(field, in, record, c, locals, ctx);
+                if (status.encounteredError())
+                    return status;
+            }
+            return std::monostate{};
+        }();
+        if (main.encounteredError())
+            return main;
+        for (const auto& suffix : m_suffixes) {
+            const auto status = readField(suffix, in, record, c, locals, ctx);
+            if (status.encounteredError())
+                return status;
+        }
+        return std::monostate{};
     }
-    void writeFields(stream_detail::CRecordOutput& out, const Record& record,
-                     const CContext& c) const {
-        requireDepth(c);
+    Status writeFields(stream_detail::CRecordOutput& out, const Record& record,
+                       const CContext& c, CCallStackDebugContext& ctx) const {
+        const auto depth = requireDepth(c, ctx);
+        if (depth.encounteredError())
+            return depth;
         stream_detail::CRecordLocals locals;
-        if (m_textDelimiters)
-            writeDelimited(out, record, c, locals);
-        else if (m_pWriteSequence)
-            m_pWriteSequence(*this, out, record, c, locals);
-        else
-            for (const auto& field : m_fields)
-                writeField(field, out, record, c, locals);
-        for (const auto& suffix : m_suffixes)
-            writeField(suffix, out, record, c, locals);
+        const auto main = [&]() -> Status {
+            if (m_textDelimiters)
+                return writeDelimited(out, record, c, locals, ctx);
+            if (m_pWriteSequence)
+                return m_pWriteSequence(*this, out, record, c, locals, ctx);
+            for (const auto& field : m_fields) {
+                const auto status = writeField(field, out, record, c, locals, ctx);
+                if (status.encounteredError())
+                    return status;
+            }
+            return std::monostate{};
+        }();
+        if (main.encounteredError())
+            return main;
+        for (const auto& suffix : m_suffixes) {
+            const auto status = writeField(suffix, out, record, c, locals, ctx);
+            if (status.encounteredError())
+                return status;
+        }
+        return std::monostate{};
     }
-    Record readBounded(std::istream& in, std::size_t limit, const CContext& c) const {
-        requireDepth(c);
+    CResult<Record> readBounded(std::istream& in, std::size_t limit, const CContext& c,
+                                CCallStackDebugContext& ctx) const {
+        const auto depth = requireDepth(c, ctx);
+        if (depth.encounteredError())
+            return CResult<Record>::propagateFailure(depth);
         if (!in)
-            throw CLegacyException("record source stream is not readable");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INPUT_FAILURE, "record source stream is not readable"));
         detail::CLimitedInput bounded(in.rdbuf(), limit);
         std::istream source(&bounded);
         stream_detail::CRecordInput operation{source, bounded};
         Record record{};
-        readFields(operation, record, c);
+        const auto status = readFields(operation, record, c, ctx);
+        if (status.encounteredError())
+            return CResult<Record>::propagateFailure(status);
         return record;
     }
 
@@ -267,11 +379,17 @@ public:
     /// Embed a snapshot as a nested record value. Nested records consume depth.
     CStreamRecordValue<Record> asValue() const {
         auto layout_ptr = prepare();
-        return {[layout_ptr](auto& in, Record& record, const CContext& c) {
-                    layout_ptr->readFields(in, record, c.nested());
+        return {[layout_ptr](auto& in, Record& record, const CContext& c, CCallStackDebugContext& ctx) -> Status {
+                    const auto child = c.nestedImpl(ctx);
+                    if (child.encounteredError())
+                        return Status::propagateFailure(child);
+                    return layout_ptr->readFields(in, record, child.value(), ctx);
                 },
-                [layout_ptr](auto& out, const Record& record, const CContext& c) {
-                    layout_ptr->writeFields(out, record, c.nested());
+                [layout_ptr](auto& out, const Record& record, const CContext& c, CCallStackDebugContext& ctx) -> Status {
+                    const auto child = c.nestedImpl(ctx);
+                    if (child.encounteredError())
+                        return Status::propagateFailure(child);
+                    return layout_ptr->writeFields(out, record, child.value(), ctx);
                 }};
     }
     /// Append a value after the complete primary record, outside its sequence
@@ -282,11 +400,11 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         m_suffixes.push_back({std::move(name),
-                              [access, codec](auto& in, auto& record, const auto& c, auto&) {
-                                  codec.read(in, std::invoke(access, record), c);
+                              [access, codec](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                                  return codec.readImpl(in, std::invoke(access, record), c, ctx);
                               },
-                              [access, codec](auto& out, const auto& record, const auto& c, auto&) {
-                                  codec.write(out, std::invoke(access, record), c);
+                              [access, codec](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                                  return codec.writeImpl(out, std::invoke(access, record), c, ctx);
                               }});
         return *this;
     }
@@ -296,11 +414,11 @@ public:
         requireAccess<Access>();
         static_assert(std::same_as<Value<Access>, T>);
         m_fields.push_back({std::move(name),
-                            [access, codec](auto& in, auto& record, const auto& c, auto&) {
-                                codec.read(in, std::invoke(access, record), c);
+                            [access, codec](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                                return codec.readImpl(in, std::invoke(access, record), c, ctx);
                             },
-                            [access, codec](auto& out, const auto& record, const auto& c, auto&) {
-                                codec.write(out, std::invoke(access, record), c);
+                            [access, codec](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                                return codec.writeImpl(out, std::invoke(access, record), c, ctx);
                             },
                             nullptr, true, codec.binaryDescription()});
         return *this;
@@ -315,15 +433,21 @@ public:
             throw CLegacyException("invalid or duplicate record local declaration");
         m_fields.push_back(
             {std::move(name),
-             [key, codec](auto& in, auto&, const auto& c, auto& locals) {
+             [key, codec](auto& in, auto&, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
                  T value{};
-                 codec.read(in, value, c);
+                 const auto status = codec.readImpl(in, value, c, ctx);
+                 if (status.encounteredError())
+                     return status;
                  locals.set(key, std::move(value));
+                 return std::monostate{};
              },
-             [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals) {
+             [key, codec, derive](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
                  T value = std::invoke(derive, record);
-                 codec.write(out, value, c);
+                 const auto status = codec.writeImpl(out, value, c, ctx);
+                 if (status.encounteredError())
+                     return status;
                  locals.set(key, std::move(value));
+                 return std::monostate{};
              },
              key.m_identity_ptr.get()});
         return *this;
@@ -340,15 +464,21 @@ public:
             throw CLegacyException("invalid or duplicate record local declaration");
         m_fields.push_back(
             {std::move(name),
-             [access, key, codec](auto& in, auto& record, const auto& c, auto& locals) {
+             [access, key, codec](auto& in, auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
                  auto& value = std::invoke(access, record);
-                 codec.read(in, value, c);
+                 const auto status = codec.readImpl(in, value, c, ctx);
+                 if (status.encounteredError())
+                     return status;
                  locals.set(key, value);
+                 return std::monostate{};
              },
-             [access, key, codec](auto& out, const auto& record, const auto& c, auto& locals) {
+             [access, key, codec](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
                  const auto& value = std::invoke(access, record);
-                 codec.write(out, value, c);
+                 const auto status = codec.writeImpl(out, value, c, ctx);
+                 if (status.encounteredError())
+                     return status;
                  locals.set(key, value);
+                 return std::monostate{};
              },
              key.m_identity_ptr.get(), true, codec.binaryDescription()});
         return *this;
@@ -380,11 +510,11 @@ public:
         };
         m_fields.push_back(
             {std::move(name),
-             [access, select](auto& in, auto& record, const auto& c, auto& locals) {
-                 select(locals).read(in, std::invoke(access, record), c);
+             [access, select](auto& in, auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+                 return select(locals).readImpl(in, std::invoke(access, record), c, ctx);
              },
-             [access, select](auto& out, const auto& record, const auto& c, auto& locals) {
-                 select(locals).write(out, std::invoke(access, record), c);
+             [access, select](auto& out, const auto& record, const auto& c, auto& locals, CCallStackDebugContext& ctx) -> Status {
+                 return select(locals).writeImpl(out, std::invoke(access, record), c, ctx);
              }});
         return *this;
     }
@@ -400,14 +530,17 @@ public:
                                   std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
         auto codec = record_integer<T>(std::move(codec_ptr));
         m_fields.push_back({std::move(name),
-                            [expected, codec](auto& in, auto&, const auto& c, auto&) {
+                            [expected, codec](auto& in, auto&, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
                                 T actual{};
-                                codec.read(in, actual, c);
+                                const auto status = codec.readImpl(in, actual, c, ctx);
+                                if (status.encounteredError())
+                                    return status;
                                 if (actual != expected)
-                                    throw CLegacyException("record constant mismatch");
+                                    LO6RS_FAIL(ctx, CError("record constant mismatch"));
+                                return std::monostate{};
                             },
-                            [expected, codec](auto& out, const auto&, const auto& c, auto&) {
-                                codec.write(out, expected, c);
+                            [expected, codec](auto& out, const auto&, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
+                                return codec.writeImpl(out, expected, c, ctx);
                             }});
         return *this;
     }
@@ -419,13 +552,13 @@ public:
             std::same_as<std::invoke_result_t<const Extent&, const Record&>, std::size_t>);
         m_fields.push_back(
             {std::move(name),
-             [access, extent](auto& in, auto& record, const auto& c, auto&) {
+             [access, extent](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
                  const auto size = std::invoke(extent, std::as_const(record));
-                 stream_detail::read_record_bytes(in, std::invoke(access, record), size, c);
+                 return stream_detail::read_record_bytes_impl(in, std::invoke(access, record), size, c, ctx);
              },
-             [access, extent](auto& out, const auto& record, const auto& c, auto&) {
+             [access, extent](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
                  const auto size = std::invoke(extent, record);
-                 stream_detail::write_record_bytes(out, std::invoke(access, record), size, c);
+                 return stream_detail::write_record_bytes_impl(out, std::invoke(access, record), size, c, ctx);
              }});
         return *this;
     }
@@ -443,15 +576,13 @@ public:
         static_assert(std::same_as<std::invoke_result_t<const Count&, const Record&>, std::size_t>);
         m_fields.push_back(
             {std::move(name),
-             [access, count, element](auto& in, auto& record, const auto& c, auto&) {
+             [access, count, element](auto& in, auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
                  const auto size = std::invoke(count, std::as_const(record));
-                 stream_detail::read_record_sequence(in, std::invoke(access, record), size, element,
-                                                     c);
+                 return stream_detail::read_record_sequence_impl(in, std::invoke(access, record), size, element, c, ctx);
              },
-             [access, count, element](auto& out, const auto& record, const auto& c, auto&) {
+             [access, count, element](auto& out, const auto& record, const auto& c, auto&, CCallStackDebugContext& ctx) -> Status {
                  const auto size = std::invoke(count, record);
-                 stream_detail::write_record_sequence(out, std::invoke(access, record), size,
-                                                      element, c);
+                 return stream_detail::write_record_sequence_impl(out, std::invoke(access, record), size, element, c, ctx);
              }});
         return *this;
     }
@@ -470,40 +601,48 @@ public:
     /// Validate a record at an explicit point in the layout, without consuming bytes.
     template <class Predicate> CStreamRecordLayout& check(std::string name, Predicate predicate) {
         m_fields.push_back({std::move(name),
-                            [predicate](auto&, auto& record, const auto&, auto&) {
+                            [predicate](auto&, auto& record, const auto&, auto&, CCallStackDebugContext& ctx) -> Status {
                                 if (!std::invoke(predicate, std::as_const(record)))
-                                    throw CLegacyException("record constraint failed");
+                                    LO6RS_FAIL(ctx, CError("record constraint failed"));
+                                return std::monostate{};
                             },
-                            [predicate](auto&, const auto& record, const auto&, auto&) {
+                            [predicate](auto&, const auto& record, const auto&, auto&, CCallStackDebugContext& ctx) -> Status {
                                 if (!std::invoke(predicate, record))
-                                    throw CLegacyException("record constraint failed");
+                                    LO6RS_FAIL(ctx, CError("record constraint failed"));
+                                return std::monostate{};
                             },
                             nullptr, false});
         return *this;
     }
     /// Read a single record from a consecutive stream; leave the next record untouched.
     /// A failed read consumes an unspecified prefix but does not publish partial storage.
-    Record readPrefix(std::istream& in, const CContext& c = {}) const {
-        return readBounded(in, c.limits().m_maxGraphBytes, c);
+    CResult<Record> tryReadPrefix(std::istream& in, const CContext& c = {}) const {
+        CCallStackDebugContext ctx;
+        return readBounded(in, c.limits().m_maxGraphBytes, c, ctx);
     }
     /// Read exactly one record from a complete byte buffer; reject trailing bytes.
-    Record decode(std::string_view data, const CContext& c = {}) const {
+    CResult<Record> tryDecode(std::string_view data, const CContext& c = {}) const {
+        CCallStackDebugContext ctx;
         if (data.size() > c.limits().m_maxGraphBytes)
-            throw CLegacyException("record input exceeds byte budget");
+            LO6RS_FAIL(ctx, CError("record input exceeds byte budget"));
         std::istringstream in{std::string(data)};
-        auto record = readBounded(in, data.size(), c);
+        auto record = readBounded(in, data.size(), c, ctx);
+        if (record.encounteredError())
+            return record;
         if (in.rdbuf()->sgetc() != std::char_traits<char>::eof())
-            throw CLegacyException("trailing record bytes");
+            LO6RS_FAIL(ctx, CError("trailing record bytes"));
         return record;
     }
     /// Encode into private bounded storage. No partial result is returned on failure.
-    std::string encode(const Record& record, const CContext& c = {}) const {
-        return encodeTextIndented(record, c, 0);
+    CResult<std::string> tryEncode(const Record& record, const CContext& c = {}) const {
+        return tryEncodeTextIndented(record, c, 0);
     }
-    /// A native Text caller may inherit presentation indentation without sharing
-    /// mutable stream-formatting state with the staged body.
-    std::string encodeTextIndented(const Record& record, const CContext& c, long text_depth) const {
-        requireDepth(c);
+    CResult<std::string> tryEncodeTextIndented(const Record& record, const CContext& c,
+                                               long text_depth) const {
+        CCallStackDebugContext ctx;
+        const auto depth = requireDepth(c, ctx);
+        if (depth.encounteredError())
+            return CResult<std::string>::propagateFailure(depth);
         std::stringbuf buffer;
         auto remaining = c.limits().m_maxGraphBytes;
         detail::CLimitedOutput bounded(&buffer, remaining);
@@ -511,8 +650,27 @@ public:
         out.iword(CText::depthSlot()) = text_depth;
         stream_detail::CRecordOutput operation{out, remaining};
         stream_detail::CRecordTreeWriteScope scope(c);
-        writeFields(operation, record, scope.options());
+        if (!scope.valid())
+            LO6RS_FAIL(ctx, CError("expired structural tree write scope"));
+        const auto status = writeFields(operation, record, scope.options(), ctx);
+        if (status.encounteredError())
+            return CResult<std::string>::propagateFailure(status);
         return std::move(buffer).str();
     }
+#if LO6RS_HAS_EXCEPTIONS
+    Record readPrefix(std::istream& in, const CContext& c = {}) const {
+        return stream_detail::legacy_record_value(tryReadPrefix(in, c));
+    }
+    Record decode(std::string_view data, const CContext& c = {}) const {
+        return stream_detail::legacy_record_value(tryDecode(data, c));
+    }
+    std::string encode(const Record& record, const CContext& c = {}) const {
+        return stream_detail::legacy_record_value(tryEncode(record, c));
+    }
+    /// Inherit presentation indentation without sharing mutable stream state.
+    std::string encodeTextIndented(const Record& record, const CContext& c, long text_depth) const {
+        return stream_detail::legacy_record_value(tryEncodeTextIndented(record, c, text_depth));
+    }
+#endif
 };
 } // namespace lo6rs::serialization

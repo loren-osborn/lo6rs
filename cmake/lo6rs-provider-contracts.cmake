@@ -366,7 +366,7 @@ if(lo6rs_testing)
     target_compile_options(lo6rs_registry_result_disabled_tests PRIVATE -fno-rtti -fno-exceptions)
   endif()
   # Result-native configured framing and planning, including actual compiler-disabled execution.
-  foreach(component continuation editor_command_syntax field section_plan string_factory framed_value base64 byte_transform array_transform checksum_field indented_field object_view bit_component bit_frame)
+  foreach(component continuation editor_command_syntax field section_plan string_factory framed_value base64 byte_transform array_transform checksum_field indented_field object_view bit_component bit_frame record_value)
     set(target lo6rs_${component}_result_tests)
     lo6rs_test(${target} tests/${component}_results.cpp)
     target_sources(${target} PRIVATE tests/memory/default.cpp)
