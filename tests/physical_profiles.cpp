@@ -104,6 +104,16 @@ void reader_knowledge() {
     CContext base_limits;
     base_limits.limits().m_maxString = 1;
     check(registry.tryPrepareBase(profile, base_limits).encounteredError(), "base string budget");
+    check(registry.tryConfigureProfile(profile).hasValue(), "valid configuration");
+    invalid = profile;
+    invalid.m_bindings = {{"unknown.slot", "custom.crc"}};
+    check(registry.tryConfigureProfile(invalid).encounteredError(), "unsupported slot");
+    invalid.m_bindings = {{"integer", "custom.crc"}};
+    check(registry.tryConfigureProfile(invalid).encounteredError(), "wrong component family");
+    invalid.m_bindings = {{"schema.digest.class", "missing"}};
+    check(registry.tryConfigureProfile(invalid).encounteredError(), "missing component");
+    invalid.m_bindings = {{"schema.digest.class", "custom.crc"}};
+    check(registry.tryConfigureProfile(invalid).hasValue(), "resolved digest");
     const auto embedded = registry.compile(profile).readerKnowledge();
     check(embedded.has_value(), "Binary knowledge contract absent");
     const auto supplied = embedded->analyze({});

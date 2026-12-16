@@ -163,99 +163,142 @@ private:
         (void)detail::legacy_result_value(checkRecordImpl(record, ctx));
     }
     // Both executable profile families use the same string and integer layer.
-    bool bindValue(CStreamValueConfiguration& values, const CPhysicalBinding& binding) const {
+    template <class Interface>
+    CResult<std::monostate> bindComponent(std::shared_ptr<const Interface>& destination,
+                                         std::string_view id) const {
+        auto component = tryResolve<Interface>(id);
+        if (component.encounteredError())
+            return CResult<std::monostate>::propagateFailure(component);
+        destination = component.value();
+        return std::monostate{};
+    }
+    CResult<bool> bindValueImpl(CStreamValueConfiguration& values,
+                                const CPhysicalBinding& binding, CCallStackDebugContext& ctx) const {
         const auto& slot = binding.m_slot;
         if (slot == "integer") {
-            values.m_pIntegers = resolve<CStreamIntegerCodec>(binding.m_component);
+            if (auto status = bindComponent(values.m_pIntegers, binding.m_component); status.encounteredError())
+                return CResult<bool>::propagateFailure(status);
         } else if (slot == "floating.bits") {
-            values.m_pFloatingBits = resolve<CStreamIntegerCodec>(binding.m_component);
+            if (auto status = bindComponent(values.m_pFloatingBits, binding.m_component); status.encounteredError())
+                return CResult<bool>::propagateFailure(status);
         } else if (slot == "boolean") {
-            values.m_pBooleans = resolve<CStreamBooleanCodec>(binding.m_component);
+            if (auto status = bindComponent(values.m_pBooleans, binding.m_component); status.encounteredError())
+                return CResult<bool>::propagateFailure(status);
         } else if (slot == "string") {
-            values.m_pStrings = resolve<CStreamStringCodec>(binding.m_component);
+            if (auto status = bindComponent(values.m_pStrings, binding.m_component); status.encounteredError())
+                return CResult<bool>::propagateFailure(status);
         } else {
             constexpr std::array<std::string_view, 5> roles{
                 "string.value", "string.class", "string.schema", "string.enum", "string.resource"};
             const auto found = std::find(roles.begin(), roles.end(), slot);
             if (found == roles.end())
                 return false;
-            values.bindString(static_cast<StreamStringRole>(found - roles.begin()),
-                              resolve<CStreamStringCodec>(binding.m_component));
+            auto component = tryResolve<CStreamStringCodec>(binding.m_component);
+            if (component.encounteredError())
+                return CResult<bool>::propagateFailure(component);
+            auto status = values.bindStringImpl(static_cast<StreamStringRole>(found - roles.begin()),
+                                                component.value(), ctx);
+            if (status.encounteredError())
+                return CResult<bool>::propagateFailure(status);
         }
         return true;
     }
-    void bindStream(CStreamConfiguration& config, const CPhysicalBinding& binding) const {
-        if (bindValue(config.m_values, binding))
-            return;
+    CResult<std::monostate> bindStreamImpl(CStreamConfiguration& config,
+                                           const CPhysicalBinding& binding, CCallStackDebugContext& ctx) const {
+        auto value = bindValueImpl(config.m_values, binding, ctx);
+        if (value.encounteredError())
+            return CResult<std::monostate>::propagateFailure(value);
+        if (value.value())
+            return std::monostate{};
         if (binding.m_slot == "collection")
-            config.m_pCollections = resolve<CStreamCollectionCodec>(binding.m_component);
+            return bindComponent(config.m_pCollections, binding.m_component);
         else if (binding.m_slot == "graph")
-            config.m_pGraphEnvelope = resolve<CStreamGraphEnvelopeCodec>(binding.m_component);
-        else if (binding.m_slot == "text.syntax")
-            config.m_textSyntax = *resolve<CTextSyntax>(binding.m_component);
-        else
-            throw CLegacyException("unsupported stream binding: " + binding.m_slot);
+            return bindComponent(config.m_pGraphEnvelope, binding.m_component);
+        else if (binding.m_slot == "text.syntax") {
+            auto syntax = tryResolve<CTextSyntax>(binding.m_component);
+            if (syntax.encounteredError())
+                return CResult<std::monostate>::propagateFailure(syntax);
+            config.m_textSyntax = *syntax.value();
+            return std::monostate{};
+        }
+        LO6RS_FAIL(ctx, CError("unsupported stream binding: " + binding.m_slot));
     }
-    void bindBinary(CBinaryConfiguration& config, const CPhysicalBinding& binding) const {
+    CResult<std::monostate> bindBinaryImpl(CBinaryConfiguration& config,
+                                           const CPhysicalBinding& binding, CCallStackDebugContext& ctx) const {
         // Make an explicit value configuration only if a value slot is set.
         // A default declaration must retain the original revision-1 plan.
         if (binding.m_slot == "integer" || binding.m_slot == "floating.bits" ||
             binding.m_slot == "boolean" || binding.m_slot == "string" ||
             binding.m_slot.starts_with("string.")) {
             if (!config.m_valueComponents) {
-                auto values = binary_detail::value_configuration(config);
+                auto prepared = binary_detail::value_configuration_impl(config, ctx);
+                if (prepared.encounteredError())
+                    return CResult<std::monostate>::propagateFailure(prepared);
+                auto values = ::lo6rs::detail::take_fresh_success(std::move(prepared));
                 // All four built-in base profiles inherit the default string
                 // for every role. Preserve that relationship on replacement.
                 values.m_roles.fill(nullptr);
                 config.m_valueComponents = std::move(values);
             }
-            if (bindValue(*config.m_valueComponents, binding))
-                return;
+            auto value = bindValueImpl(*config.m_valueComponents, binding, ctx);
+            if (value.encounteredError())
+                return CResult<std::monostate>::propagateFailure(value);
+            if (value.value())
+                return std::monostate{};
         }
         if (binding.m_slot == "index")
-            config.m_pIndexComponent = resolve<CStreamIndexCodec>(binding.m_component);
+            return bindComponent(config.m_pIndexComponent, binding.m_component);
         else if (binding.m_slot == "count")
-            config.m_pCountComponent = resolve<CStreamIndexCodec>(binding.m_component);
+            return bindComponent(config.m_pCountComponent, binding.m_component);
         else if (binding.m_slot == "field")
-            config.m_pFieldComponent = resolve<CStreamFieldCodec>(binding.m_component);
+            return bindComponent(config.m_pFieldComponent, binding.m_component);
         else if (binding.m_slot == "collection")
-            config.m_pCollectionComponent = resolve<CStreamCollectionCodec>(binding.m_component);
+            return bindComponent(config.m_pCollectionComponent, binding.m_component);
         else if (binding.m_slot == "graph")
-            config.m_pGraphEnvelope = resolve<CStreamGraphEnvelopeCodec>(binding.m_component);
+            return bindComponent(config.m_pGraphEnvelope, binding.m_component);
         else if (binding.m_slot == "header")
-            config.m_pHeaderComponent = resolve<CStreamBinaryHeaderCodec>(binding.m_component);
+            return bindComponent(config.m_pHeaderComponent, binding.m_component);
         else if (binding.m_slot == "dictionary.string.entry")
-            config.m_pStringEntryComponent = resolve<CStreamStringCodec>(binding.m_component);
+            return bindComponent(config.m_pStringEntryComponent, binding.m_component);
         else if (binding.m_slot == "dictionary.string.count")
-            config.m_pStringCountComponent = resolve<CStreamIndexCodec>(binding.m_component);
+            return bindComponent(config.m_pStringCountComponent, binding.m_component);
         else if (binding.m_slot == "dictionary.class.string")
-            config.m_pClassStringComponent = resolve<CStreamStringCodec>(binding.m_component);
+            return bindComponent(config.m_pClassStringComponent, binding.m_component);
         else if (binding.m_slot == "dictionary.class.index")
-            config.m_pClassIndexComponent = resolve<CStreamIndexCodec>(binding.m_component);
+            return bindComponent(config.m_pClassIndexComponent, binding.m_component);
         else if (binding.m_slot == "dictionary.string.source") {
-            auto source_ptr = resolve<CExternalStringDictionaryProvider>(binding.m_component);
+            auto source = tryResolve<CExternalStringDictionaryProvider>(binding.m_component);
+            if (source.encounteredError())
+                return CResult<std::monostate>::propagateFailure(source);
+            auto source_ptr = source.value();
             if (!*source_ptr)
-                throw CLegacyException("empty external string dictionary provider");
+                LO6RS_FAIL(ctx, CError("empty external string dictionary provider"));
             config.m_externalStrings = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
         } else if (binding.m_slot == "dictionary.class.source") {
-            auto source_ptr = resolve<CExternalClassDictionaryProvider>(binding.m_component);
+            auto source = tryResolve<CExternalClassDictionaryProvider>(binding.m_component);
+            if (source.encounteredError())
+                return CResult<std::monostate>::propagateFailure(source);
+            auto source_ptr = source.value();
             if (!*source_ptr)
-                throw CLegacyException("empty external class dictionary provider");
+                LO6RS_FAIL(ctx, CError("empty external class dictionary provider"));
             config.m_externalClasses = [source_ptr](const CContext& c) { return (*source_ptr)(c); };
         } else if (binding.m_slot == "dictionary.string.digest")
-            config.m_pStringDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
+            return bindComponent(config.m_pStringDictionaryDigest, binding.m_component);
         else if (binding.m_slot == "schema.digest.dictionary")
-            config.m_pClassDictionaryDigest = resolve<CStreamDigest>(binding.m_component);
+            return bindComponent(config.m_pClassDictionaryDigest, binding.m_component);
         else if (binding.m_slot == "schema.digest.dynamic")
-            config.m_pDynamicVocabularyDigest = resolve<CStreamDigest>(binding.m_component);
+            return bindComponent(config.m_pDynamicVocabularyDigest, binding.m_component);
         else if (binding.m_slot == "schema.digest.class") {
-            config.m_pClassDescriptionDigest = resolve<CStreamDigest>(binding.m_component);
+            auto status = bindComponent(config.m_pClassDescriptionDigest, binding.m_component);
+            if (status.encounteredError())
+                return status;
             if (config.m_schemas != BinarySchemaSource::EMBEDDED &&
                 std::find(config.m_sections.begin(), config.m_sections.end(),
                           BinarySection::CLASSES) == config.m_sections.end())
                 config.m_sections.insert(config.m_sections.begin(), BinarySection::CLASSES);
         } else
-            throw CLegacyException("unsupported binary binding: " + binding.m_slot);
+            LO6RS_FAIL(ctx, CError("unsupported binary binding: " + binding.m_slot));
+        return std::monostate{};
     }
 
 public:
@@ -592,27 +635,38 @@ public:
                 LO6RS_FAIL(ctx, CError("physical profile string limit exceeded"));
         return config;
     }
-    /// Resolve the declaration, then reuse the existing executable compiler.
-    /// No mutable registry state is retained by the returned format.
-    CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
-                                       const CContext& limits = {}) const {
-        auto config = detail::legacy_result_value(tryPrepareBase(profile, limits));
+    /// Resolve all slots and immutable layout choices without invoking the
+    /// executable document compiler or external dictionary providers.
+    [[nodiscard]] CResult<CDocumentConfiguration>
+    tryConfigureProfile(const CPhysicalProfile& profile, const CContext& limits = {}) const {
+        using Result = CResult<CDocumentConfiguration>;
+        CCallStackDebugContext ctx;
+        auto prepared = tryPrepareBase(profile, limits);
+        if (prepared.encounteredError())
+            return prepared;
+        auto config = ::lo6rs::detail::take_fresh_success(std::move(prepared));
         auto* binary_ptr = std::get_if<CBinaryConfiguration>(&config.m_profile);
         bool explicit_layout_bool = false;
         for (const auto& binding : profile.m_bindings) {
             if (binding.m_slot == "binary.layout") {
                 explicit_layout_bool = true;
-                resolve<CBinaryLayoutPolicy>(binding.m_component)->apply(*binary_ptr);
+                auto layout = tryResolve<CBinaryLayoutPolicy>(binding.m_component);
+                if (layout.encounteredError())
+                    return Result::propagateFailure(layout);
+                layout.value()->apply(*binary_ptr);
             }
         }
         if (profile.m_binaryRevision || !profile.m_extraSections.empty() ||
             !profile.m_sectionOrder.empty()) {
             if (!binary_ptr || binary_ptr->m_magic.empty())
-                throw CLegacyException("section settings require sectioned Binary");
+                LO6RS_FAIL(ctx, CError("section settings require sectioned Binary"));
             if (profile.m_binaryRevision)
                 binary_ptr->m_revision = profile.m_binaryRevision;
             for (const auto& id : profile.m_extraSections) {
-                binary_ptr->m_extraSections.push_back(resolve<CStreamSectionComponent>(id));
+                auto section = tryResolve<CStreamSectionComponent>(id);
+                if (section.encounteredError())
+                    return Result::propagateFailure(section);
+                binary_ptr->m_extraSections.push_back(section.value());
             }
             for (const auto& name : profile.m_sectionOrder) {
                 binary_ptr->m_sectionOrder.push_back(name);
@@ -620,16 +674,22 @@ public:
         }
         if (binary_ptr && explicit_layout_bool && !binary_ptr->m_magic.empty() &&
             binary_ptr->m_revision <= 1)
-            throw CLegacyException("explicit Binary layout requires a distinct sectioned revision");
+            LO6RS_FAIL(ctx, CError("explicit Binary layout requires a distinct sectioned revision"));
         for (const auto& binding : profile.m_bindings) {
             if (binding.m_slot == "binary.layout")
                 continue;
-            if (binary_ptr)
-                bindBinary(*binary_ptr, binding);
-            else
-                bindStream(std::get<CStreamConfiguration>(config.m_profile), binding);
+            auto status = binary_ptr ? bindBinaryImpl(*binary_ptr, binding, ctx)
+                                     : bindStreamImpl(std::get<CStreamConfiguration>(config.m_profile),
+                                                      binding, ctx);
+            if (status.encounteredError())
+                return Result::propagateFailure(status);
         }
-        return CPreparedSerializationPlan(std::move(config));
+        return config;
+    }
+    /// Compile an already validated component configuration.
+    CPreparedSerializationPlan compile(const CPhysicalProfile& profile,
+                                       const CContext& limits = {}) const {
+        return CPreparedSerializationPlan(detail::legacy_result_value(tryConfigureProfile(profile, limits)));
     }
 private:
     struct CDefinitionNode {
