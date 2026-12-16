@@ -1,5 +1,10 @@
 # Development direction and requirements traceability
 
+**December 16 stability-first planning:** start with the [prioritized stability
+and feature checklist](stability-and-feature-roadmap.md). It separates broken
+existing contracts and CI qualification from remaining features, records each
+item's origin, and preserves the original requirements.
+
 **December 14 owner addendum:** [design migration decisions](design-migration/decisions.md)
 record root/transactional layered compatibility mappers and configurable named
 stream block dispatch (decode with automatic execution or decode then explicitly
