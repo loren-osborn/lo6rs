@@ -1,4 +1,4 @@
-#include <lo6rs/stream/record_value.hpp>
+#include <lo6rs/stream/record_values.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <source_location>
@@ -18,7 +18,34 @@ void check(bool condition, std::source_location loc = std::source_location::curr
 }
 int main() {
     CContext c;
+    check(tryRecordInteger<int>(nullptr).encounteredError());
+    check(tryRecordBoolean(nullptr).encounteredError());
+    check(tryRecordString<>(nullptr).encounteredError());
+    const auto byte = tryRecordInteger<std::uint8_t>(little_endian_integer());
+    check(byte.hasValue());
+    check(tryRecordFramed(byte.value(), nullptr, 8).encounteredError());
+    using Bytes = std::vector<std::uint8_t>;
+    check(tryRecordSequence<Bytes>(nullptr, byte.value()).encounteredError());
+    check(tryRecordExtentSequence<Bytes>(2, byte.value(), 3, 2).encounteredError());
+    check(tryRecordExtentSequence<Bytes>(2, byte.value(), 2, 2).hasValue());
+    const auto boolean = tryCreateIntegerBoolean(little_endian_integer(), 1, 0, 1);
+    check(boolean.hasValue() && tryRecordBoolean(boolean.value()).hasValue());
+    check(tryRecordString<>(quoted_string()).hasValue());
+    const auto frame = tryLengthFramedField(little_endian_index32());
+    check(frame.hasValue() && tryRecordFramed(byte.value(), frame.value(), 8).hasValue());
+    const auto count = tryCountedCollection(little_endian_index32());
+    check(count.hasValue() && tryRecordSequence<Bytes>(count.value(), byte.value()).hasValue());
     CCallStackDebugContext ctx;
+    {
+        std::istringstream data("a");
+        lo6rs::serialization::detail::CLimitedInput limit(data.rdbuf(), 1);
+        std::istream stream(&limit);
+        stream_detail::CRecordInput operation{stream, limit};
+        std::uint8_t decoded{};
+        check(byte.value().readImpl(operation, decoded, c, ctx).hasValue() && decoded == 'a');
+        check(byte.value().readImpl(operation, decoded, c, ctx).encounteredError());
+        check(decoded == 'a');
+    }
     std::istringstream input("x");
     lo6rs::serialization::detail::CLimitedInput bound(input.rdbuf(), 1);
     std::istream source(&bound);

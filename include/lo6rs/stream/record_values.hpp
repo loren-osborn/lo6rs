@@ -56,13 +56,23 @@ public:
         return m_options;
     }
 };
-template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
+template <class Codec>
+RecordStatus validate_record_codec(const std::shared_ptr<const Codec>& codec_ptr,
+                                   CCallStackDebugContext& ctx) {
     if (!codec_ptr)
-        throw CLegacyException("missing record codec");
-    require_stream_boundary(codec_ptr->boundaryContract(),
-                            StreamBoundaryContext::CONSECUTIVE_VALUES);
-    require_stream_representation(codec_ptr->representation(), StreamDocumentKind::BINARY);
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "missing record codec"));
+    const auto boundary = require_boundary_impl(codec_ptr->boundaryContract(),
+                                                 StreamBoundaryContext::CONSECUTIVE_VALUES, ctx);
+    if (boundary.encounteredError())
+        return boundary;
+    return require_representation_impl(codec_ptr->representation(), StreamDocumentKind::BINARY, ctx);
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class Codec> void require_record_codec(const std::shared_ptr<const Codec>& codec_ptr) {
+    CCallStackDebugContext ctx;
+    (void)detail::legacy_result_value(validate_record_codec(codec_ptr, ctx));
+}
+#endif
 template <std::integral T> constexpr CStreamIntegerShape record_integer_shape() {
     static_assert(!std::same_as<T, bool> &&
                   (sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4 || sizeof(T) == 8));
@@ -110,12 +120,19 @@ void write_record_bytes(CRecordOutput& out, const String& value, std::size_t siz
 /// Frame callbacks must enforce their own staging limits and consume exactly
 /// one payload. No automatic stable Binary description is inferred.
 template <class T>
-CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
+CResult<CStreamRecordValue<T>> tryRecordFramed(CStreamRecordValue<T> inner,
                                     std::shared_ptr<const CStreamFieldCodec> frame_ptr,
                                     std::size_t maximum_decoded_bytes) {
-    stream_detail::require_payload_frame(frame_ptr);
-    require_stream_representation(frame_ptr->representation(), StreamDocumentKind::BINARY);
-    return {
+    CCallStackDebugContext ctx;
+    using Result = CResult<CStreamRecordValue<T>>;
+    const auto frame = stream_detail::require_payload_frame_impl(frame_ptr, ctx);
+    if (frame.encounteredError())
+        return Result::propagateFailure(frame);
+    const auto valid = stream_detail::require_representation_impl(
+        frame_ptr->representation(), StreamDocumentKind::BINARY, ctx);
+    if (valid.encounteredError())
+        return Result::propagateFailure(valid);
+    return CStreamRecordValue<T>{
         [inner, frame_ptr, maximum_decoded_bytes](auto& in, T& value, const CContext& c,
             CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
             auto nested = c.nestedImpl(ctx);
@@ -163,13 +180,25 @@ CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
                 }, ctx);
         }};
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class T>
+CStreamRecordValue<T> record_framed(CStreamRecordValue<T> inner,
+                                    std::shared_ptr<const CStreamFieldCodec> frame_ptr,
+                                    std::size_t maximum_decoded_bytes) {
+    return detail::legacy_result_value(
+        tryRecordFramed<T>(std::move(inner), std::move(frame_ptr), maximum_decoded_bytes));
+}
+#endif
 
 /// Bind an integral semantic value to a consecutive physical integer codec.
 template <std::integral T>
-CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
-    stream_detail::require_record_codec(codec_ptr);
+CResult<CStreamRecordValue<T>> tryRecordInteger(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+    CCallStackDebugContext ctx;
+    const auto valid = stream_detail::validate_record_codec(codec_ptr, ctx);
+    if (valid.encounteredError())
+        return CResult<CStreamRecordValue<T>>::propagateFailure(valid);
     constexpr auto shape = stream_detail::record_integer_shape<T>();
-    return {[codec_ptr, shape](auto& in, T& value, const auto&, CCallStackDebugContext& ctx)
+    return CStreamRecordValue<T>{[codec_ptr, shape](auto& in, T& value, const auto&, CCallStackDebugContext& ctx)
                 -> stream_detail::RecordStatus {
                 const auto bits = codec_ptr->readImpl(in.m_stream, shape, ctx);
                 if (bits.encounteredError())
@@ -185,6 +214,13 @@ CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> 
                                             shape, ctx);
             }};
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <std::integral T>
+CStreamRecordValue<T> record_integer(std::shared_ptr<const CStreamIntegerCodec> codec_ptr) {
+    return detail::legacy_result_value(
+        tryRecordInteger<T>(std::move(codec_ptr)));
+}
+#endif
 /// Use a native scalar codec within an explicitly selected grammar.
 /// Text scalars require a separator supplied by the enclosing layout.
 /// Unlike record_integer(), this adapter does not promise self-delimitation.
@@ -232,10 +268,13 @@ CStreamRecordValue<T> record_scalar() {
     }
 }
 /// An independent Boolean representation (also usable as an optional-value marker).
-inline CStreamRecordValue<bool>
-record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
-    stream_detail::require_record_codec(codec_ptr);
-    return {
+inline CResult<CStreamRecordValue<bool>>
+tryRecordBoolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
+    CCallStackDebugContext ctx;
+    const auto valid = stream_detail::validate_record_codec(codec_ptr, ctx);
+    if (valid.encounteredError())
+        return CResult<CStreamRecordValue<bool>>::propagateFailure(valid);
+    return CStreamRecordValue<bool>{
         [codec_ptr](auto& in, bool& value, const auto&, CCallStackDebugContext& ctx)
             -> stream_detail::RecordStatus {
             const auto result = codec_ptr->readImpl(in.m_stream, ctx);
@@ -248,15 +287,25 @@ record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
             return codec_ptr->writeImpl(out.m_stream, value, ctx);
         }};
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline CStreamRecordValue<bool>
+record_boolean(std::shared_ptr<const CStreamBooleanCodec> codec_ptr) {
+    return detail::legacy_result_value(
+        tryRecordBoolean(std::move(codec_ptr)));
+}
+#endif
 /// A string representation independent of document pools and external sections.
 /// Assignment preserves the destination string's allocator.
 template <class String = std::string>
-CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCodec> codec_ptr) {
-    stream_detail::require_record_codec(codec_ptr);
+CResult<CStreamRecordValue<String>> tryRecordString(std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+    CCallStackDebugContext ctx;
+    const auto valid = stream_detail::validate_record_codec(codec_ptr, ctx);
+    if (valid.encounteredError())
+        return CResult<CStreamRecordValue<String>>::propagateFailure(valid);
     if (codec_ptr->poolRequirement() != StreamPoolRequirement::NONE ||
         !codec_ptr->sectionDependencies().empty())
-        throw CLegacyException("record string requires an independent codec");
-    return {[codec_ptr](auto& in, String& value, const CContext& c, CCallStackDebugContext& ctx)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "record string requires an independent codec"));
+    return CStreamRecordValue<String>{[codec_ptr](auto& in, String& value, const CContext& c, CCallStackDebugContext& ctx)
                 -> stream_detail::RecordStatus {
                 auto options = c;
                 options.limits().m_maxGraphBytes = in.remaining();
@@ -277,6 +326,13 @@ CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCode
                 return codec_ptr->writeImpl(out.m_stream, std::string_view(value), options, {}, ctx);
             }};
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class String = std::string>
+CStreamRecordValue<String> record_string(std::shared_ptr<const CStreamStringCodec> codec_ptr) {
+    return detail::legacy_result_value(
+        tryRecordString<String>(std::move(codec_ptr)));
+}
+#endif
 /// Unprefixed bytes with a fixed physical extent; no independent length field.
 template <class String = std::string> CStreamRecordValue<String> record_bytes(std::size_t size) {
     return {[size](auto& in, String& value, const CContext& c, CCallStackDebugContext& ctx) {
@@ -509,12 +565,13 @@ CStreamRecordValue<Container> record_sequence(std::size_t count, CStreamRecordVa
 /// byte. A partial final element is an error, not an end-of-sequence marker.
 /// The application may select the extent from a preceding typed local.
 template <class Container, class T>
-CStreamRecordValue<Container>
-record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
+CResult<CStreamRecordValue<Container>>
+tryRecordExtentSequence(std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
                        std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+    CCallStackDebugContext ctx;
     if (minimum > maximum)
-        throw CLegacyException("invalid record sequence cardinality");
-    return {
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_STREAM_CONFIGURATION, "invalid record sequence cardinality"));
+    return CStreamRecordValue<Container>{
         [extent, element, minimum, maximum](auto& in, Container& values, const CContext& c, CCallStackDebugContext& ctx) -> stream_detail::RecordStatus {
             if (extent > std::min(in.remaining(), c.limits().m_maxGraphBytes))
                 LO6RS_FAIL(ctx, CError("record sequence extent exceeds byte budget"));
@@ -542,13 +599,25 @@ record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::s
             return std::monostate{};
         }};
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class Container, class T>
+CStreamRecordValue<Container>
+record_extent_sequence(std::size_t extent, CStreamRecordValue<T> element, std::size_t minimum = 0,
+                       std::size_t maximum = std::numeric_limits<std::size_t>::max()) {
+    return detail::legacy_result_value(
+        tryRecordExtentSequence<Container>(extent, std::move(element), minimum, maximum));
+}
+#endif
 /// A sequence using an existing count or item-marker boundary codec.
 /// The structural element representation remains independent of that boundary.
 template <class Container, class T>
-CStreamRecordValue<Container>
-record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
+CResult<CStreamRecordValue<Container>>
+tryRecordSequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
                 CStreamRecordValue<T> element) {
-    stream_detail::require_record_codec(codec_ptr);
+    CCallStackDebugContext ctx;
+    const auto valid = stream_detail::validate_record_codec(codec_ptr, ctx);
+    if (valid.encounteredError())
+        return CResult<CStreamRecordValue<Container>>::propagateFailure(valid);
     static_assert(std::same_as<typename Container::value_type, T>);
     std::optional<CBinaryTypeLayout> description;
     if (const auto count = codec_ptr->countCodec()) {
@@ -561,7 +630,7 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
                 "record-counted-sequence", {encoding}, {*element.binaryDescription()}};
     }
     using Status = stream_detail::RecordStatus;
-    return {[codec_ptr, element](auto& in, Container& values, const CContext& c,
+    return CStreamRecordValue<Container>{[codec_ptr, element](auto& in, Container& values, const CContext& c,
                                   CCallStackDebugContext& ctx) -> Status {
                 const auto count = codec_ptr->beginReadImpl(in.m_stream, c, ctx);
                 if (count.encounteredError())
@@ -617,4 +686,13 @@ record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
             },
             std::move(description)};
 }
+#if LO6RS_HAS_EXCEPTIONS
+template <class Container, class T>
+CStreamRecordValue<Container>
+record_sequence(std::shared_ptr<const CStreamCollectionCodec> codec_ptr,
+                CStreamRecordValue<T> element) {
+    return detail::legacy_result_value(
+        tryRecordSequence<Container>(std::move(codec_ptr), std::move(element)));
+}
+#endif
 } // namespace lo6rs::serialization
