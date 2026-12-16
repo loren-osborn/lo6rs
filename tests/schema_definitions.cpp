@@ -48,6 +48,21 @@ LO6RS_PROPERTY_NAMED(m_embedded, "embedded", "Embedded", object_type<CBase>());
 LO6RS_END_CLASS()
 
 void native_layout_envelope() {
+    CSchemaDocument sample;
+    CContext limits;
+    limits.limits().m_maxCollection = 1;
+    limits.limits().m_maxGraphBytes = 3;
+    sample.m_classes.emplace_back().m_programmatic = "abc";
+    check(tryValidateSchemaLimits(sample, limits).hasValue(), "exact byte budget");
+    auto& field = sample.m_classes.front().m_properties.emplace_back();
+    field.m_type.m_arguments.emplace_back(std::string("x"));
+    check(tryValidateSchemaLimits(sample, limits).encounteredError(), "argument string budget");
+    limits.limits().m_maxGraphBytes = 4;
+    check(tryValidateSchemaLimits(sample, limits).hasValue(), "exact argument budget");
+    field.m_type.m_arguments.emplace_back(1.0);
+    check(tryValidateSchemaLimits(sample, limits).encounteredError(), "argument count");
+    sample.m_classes.emplace_back();
+    check(tryValidateSchemaLimits(sample, limits).encounteredError(), "class count");
     const auto integer = tryNumericArgument<int>(std::uint64_t{3});
     check(integer.hasValue() && integer.value() == 3, "integer");
     check(tryNumericArgument<unsigned char>(std::uint64_t{256}).encounteredError(), "overflow");

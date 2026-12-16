@@ -54,6 +54,35 @@ inline CResult<std::monostate> validate_retained_fields_impl(
     }
     return std::monostate{};
 }
+inline CResult<std::monostate> validate_field_budget_impl(
+    const memory::Vector<CBoundField>& fields, const CGenericData* generic_ptr,
+    bool dynamic_section_bool, const CFormat& f, const CContext& c, CCallStackDebugContext& ctx) {
+    // Validate the exact number of emitted fields before touching the stream.
+    // Unknown placeholders intentionally omit declared fields absent from the
+    // original document; ordinary objects always emit their selected schema.
+    std::size_t field_count = 0;
+    auto count_field = [&](std::string_view name) -> CResult<std::monostate> {
+        if (field_count >= c.limits().m_maxCollection)
+            LO6RS_FAIL(ctx, CError("object field limit exceeded"));
+        ++field_count;
+        if (f.m_pNextField && name.size() > c.limits().m_maxString)
+            LO6RS_FAIL(ctx, CError("field name limit exceeded"));
+        return std::monostate{};
+    };
+    for (auto& field : fields)
+        if (!generic_ptr || !generic_ptr->m_unknownClassName ||
+            std::find(generic_ptr->m_order.begin(), generic_ptr->m_order.end(), field.m_name) !=
+                generic_ptr->m_order.end())
+            if (auto valid = count_field(field.m_name); valid.encounteredError())
+                return valid;
+    if (generic_ptr)
+        for (auto& p : generic_ptr->m_properties)
+            if (auto valid = count_field(p.m_key); valid.encounteredError())
+                return valid;
+    if (dynamic_section_bool)
+        return count_field(DYNAMIC_SECTION_NAME);
+    return std::monostate{};
+}
 } // namespace detail
 
 /// Emit an object body; reference identities and outer framing belong to its caller.
@@ -140,27 +169,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         });
     if (generic_ptr && generic_ptr->m_unknownClassName && generic_ptr->m_schema != schema)
         throw CLegacyException("unknown object cannot change its original schema");
-    // Validate the exact number of emitted fields before touching the stream.
-    // Unknown placeholders intentionally omit declared fields absent from the
-    // original document; ordinary objects always emit their selected schema.
-    std::size_t field_count = 0;
-    auto count_field = [&](std::string_view name) {
-        if (field_count >= c.limits().m_maxCollection)
-            throw CLegacyException("object field limit exceeded");
-        ++field_count;
-        if (f.m_pNextField && name.size() > c.limits().m_maxString)
-            throw CLegacyException("field name limit exceeded");
-    };
-    for (auto& field : fields)
-        if (!generic_ptr || !generic_ptr->m_unknownClassName ||
-            std::find(generic_ptr->m_order.begin(), generic_ptr->m_order.end(), field.m_name) !=
-                generic_ptr->m_order.end())
-            count_field(field.m_name);
-    if (generic_ptr)
-        for (auto& p : generic_ptr->m_properties)
-            count_field(p.m_key);
-    if (dynamic_section_bool)
-        count_field(DYNAMIC_SECTION_NAME);
+    (void)detail::legacy_result_value(detail::validate_field_budget_impl(
+        fields, generic_ptr, dynamic_section_bool, f, c, write_context));
     const auto* layout_ptr = generic_ptr && generic_ptr->m_format == f.m_id &&
                                      generic_ptr->m_schema == schema && generic_ptr->m_layout &&
                                      f.m_pFieldLayout

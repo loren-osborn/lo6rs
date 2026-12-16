@@ -56,6 +56,13 @@ void dictionarySectionResults() {
     check(seeded.classes().size() == 2 && seeded.classes()[1].m_parent == 0);
 
     CColor object;
+    check(seeded.classIndexImpl(object.GetClassInfo(), c, ctx).encounteredError());
+    CContext field_budget;
+    field_budget.limits().m_maxCollection = 0;
+    check(serialization::detail::validate_field_budget_impl(
+              {}, nullptr, true, format<CWire>(), field_budget, ctx).encounteredError());
+    check(serialization::detail::validate_field_budget_impl(
+              {}, nullptr, false, format<CWire>(), field_budget, ctx).hasValue());
     check(serialization::detail::validate_object_write_impl(object, format<CWire>(), c, ctx).hasValue());
     CContext shallow;
     shallow.limits().m_maxDepth = 0;

@@ -35,6 +35,44 @@ struct CSchemaDocument final : CObject {
     std::vector<CSchemaClass> m_classes;
     LO6RS_DECLARE_CLASS_NO_BRIDGES(CSchemaDocument, CObject);
 };
+/// Validate aggregate budgets before constructing any runtime classes or invoking codecs.
+[[nodiscard]] inline CResult<std::monostate>
+tryValidateSchemaLimits(const CSchemaDocument& document, const serialization::CContext& options) {
+    CCallStackDebugContext ctx;
+    const auto& limits = options.limits();
+    if (document.m_classes.size() > limits.m_maxCollection)
+        LO6RS_FAIL(ctx, CError("schema class limit exceeded"));
+    auto properties = limits.m_maxCollection;
+    auto arguments = limits.m_maxCollection;
+    auto bytes = limits.m_maxGraphBytes;
+    auto consume = [&](std::string_view value) {
+        if (value.size() > limits.m_maxString || value.size() > bytes)
+            return false;
+        bytes -= value.size();
+        return true;
+    };
+    for (const auto& declaration : document.m_classes) {
+        if (!consume(declaration.m_programmatic) || !consume(declaration.m_human) ||
+            !consume(declaration.m_parent))
+            LO6RS_FAIL(ctx, CError("schema string limit exceeded"));
+        if (declaration.m_properties.size() > properties)
+            LO6RS_FAIL(ctx, CError("schema property limit exceeded"));
+        properties -= declaration.m_properties.size();
+        for (const auto& property : declaration.m_properties) {
+            if (!consume(property.m_programmatic) || !consume(property.m_human) ||
+                !consume(property.m_type.m_kind))
+                LO6RS_FAIL(ctx, CError("schema string limit exceeded"));
+            if (property.m_type.m_arguments.size() > arguments)
+                LO6RS_FAIL(ctx, CError("schema argument limit exceeded"));
+            arguments -= property.m_type.m_arguments.size();
+            for (const auto& arg : property.m_type.m_arguments)
+                if (auto text_ptr = std::get_if<std::string>(&arg); text_ptr && !consume(*text_ptr))
+                    LO6RS_FAIL(ctx, CError("schema string limit exceeded"));
+        }
+    }
+    return std::monostate{};
+}
+
 namespace detail {
 template <class T, class Configure>
 const CClassInfo& record_class(CNormalClassInfo*& info_ptr,
@@ -455,8 +493,7 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
     // Use the outer asset read if present; a private class inventory below
     // prevents a caught batch failure from leaking into that transaction.
     (void)CSchemaDocument::GetStaticClassInfo();
-    if (document.m_classes.size() > options.limits().m_maxCollection)
-        throw CLegacyException("schema class limit exceeded");
+    (void)serialization::detail::legacy_result_value(tryValidateSchemaLimits(document, options));
     for (std::size_t i = 0; i < bases.size(); ++i) {
         const auto& base = bases[i];
         if (!base.m_pClass || !base.m_factory || !base.m_pClass->nativeDefinition() ||
@@ -480,21 +517,8 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         std::size_t m_depth;
     };
     std::map<std::string, CInstalled, std::less<>> installed;
-    std::size_t property_count = 0, argument_count = 0;
-    std::size_t remaining_string_bytes = active.limits().m_maxGraphBytes;
-    auto check_string = [&](std::string_view value) {
-        if (value.size() > active.limits().m_maxString || value.size() > remaining_string_bytes)
-            throw CLegacyException("schema string limit exceeded");
-        remaining_string_bytes -= value.size();
-    };
     for (const auto& declaration : document.m_classes) {
         detail::check_clean(declaration);
-        check_string(declaration.m_programmatic);
-        check_string(declaration.m_human);
-        check_string(declaration.m_parent);
-        if (declaration.m_properties.size() > active.limits().m_maxCollection - property_count)
-            throw CLegacyException("schema property limit exceeded");
-        property_count += declaration.m_properties.size();
         CInstalled parent{};
         if (declaration.m_bParentLocal) {
             auto it = installed.find(declaration.m_parent);
@@ -514,16 +538,6 @@ inline void install_runtime_schema_impl(const CSchemaDocument& document,
         detail::check_class_name(name);
         auto cls_ptr = std::make_unique<CRuntimeDefinedClass>(std::move(name), parent.m_pClass);
         for (const auto& property : declaration.m_properties) {
-            check_string(property.m_programmatic);
-            check_string(property.m_human);
-            check_string(property.m_type.m_kind);
-            if (property.m_type.m_arguments.size() >
-                active.limits().m_maxCollection - argument_count)
-                throw CLegacyException("schema argument limit exceeded");
-            argument_count += property.m_type.m_arguments.size();
-            for (const auto& arg : property.m_type.m_arguments)
-                if (auto text_ptr = std::get_if<std::string>(&arg))
-                    check_string(*text_ptr);
             codecs.addProperty(*cls_ptr, property);
         }
         const CClassInfo* existing_ptr = nullptr;

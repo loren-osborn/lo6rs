@@ -426,6 +426,13 @@ void boolean_profiles() {
     declaration.m_definitions = {boolean_ptr};
     declaration.m_profile.m_bindings = {{"boolean", boolean_ptr->m_id}};
     declaration.m_profile.m_base = "lo6rs.wire.v1";
+    check(registry.tryValidateDefinitions(declaration).hasValue(), "valid definitions");
+    boolean_ptr->m_integer = "missing";
+    check(registry.tryValidateDefinitions(declaration).encounteredError(), "missing dependency");
+    boolean_ptr->m_integer = boolean_ptr->m_id;
+    check(registry.tryValidateDefinitions(declaration).encounteredError(), "self dependency");
+    boolean_ptr->m_integer = "lo6rs.integer.zigzag.v1";
+    check(registry.tryValidateDefinitions(declaration).hasValue(), "retry after failure");
     auto direct = CStreamConfiguration::native(StreamGrammar::WIRE);
     direct.m_values.m_pBooleans = integer_boolean(zigzag_integer(), 1, 7, 9);
     const auto prepared = registry.compile(declaration);

@@ -354,6 +354,35 @@ public:
         }
         return nullptr;
     }
+    /// Resolve the complete selected ancestry before caching a native field plan.
+    CResult<std::size_t> classIndexImpl(const CClassInfo& cls, const CContext& c,
+                                        CCallStackDebugContext& ctx) const {
+        using Result = CResult<std::size_t>;
+        const auto selected = detail::graph_class_name_impl(cls, c, ctx);
+        if (selected.encounteredError())
+            return Result::propagateFailure(selected);
+        const std::string name(selected.value()->m_programmatic);
+        const auto found = m_classIds.find(name);
+        if (!found || *found >= m_classes.size())
+            LO6RS_FAIL(ctx, CError("missing binary class definition: " + name));
+        auto id = *found;
+        auto current_ptr = cls.parent();
+        while (m_classes[id].m_parent && current_ptr) {
+            const auto parent = *m_classes[id].m_parent;
+            if (parent >= id)
+                LO6RS_FAIL(ctx, CError("invalid binary class parent"));
+            const auto expected = detail::graph_class_name_impl(*current_ptr, c, ctx);
+            if (expected.encounteredError())
+                return Result::propagateFailure(expected);
+            if (m_classes[parent].m_name != std::string_view(expected.value()->m_programmatic))
+                LO6RS_FAIL(ctx, CError("binary class parent mismatch"));
+            id = parent;
+            current_ptr = current_ptr->parent();
+        }
+        if (m_classes[id].m_parent || current_ptr)
+            LO6RS_FAIL(ctx, CError("binary class inheritance mismatch"));
+        return *found;
+    }
     /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* readOrder(const CClassInfo& cls, const CContext& c,
                                                  const CRecoveryProvenance* recovery_ptr,
@@ -366,22 +395,9 @@ public:
         }
         if (auto i = m_plans.find(CClassReference(&cls)); i != m_plans.end())
             return &i->second;
-        auto name = class_name(cls, c);
-        auto found = m_classIds.find(name);
-        if (!found)
-            throw CLegacyException("missing binary class definition: " + name);
-        auto id = *found;
-        // Compare inheritance before accepting an otherwise matching flat layout.
-        auto parent = m_classes[id].m_parent;
-        auto current_ptr = cls.parent();
-        while (parent && current_ptr) {
-            if (m_classes[*parent].m_name != class_name(*current_ptr, c))
-                throw CLegacyException("binary class parent mismatch");
-            parent = m_classes[*parent].m_parent;
-            current_ptr = current_ptr->parent();
-        }
-        if (parent || current_ptr)
-            throw CLegacyException("binary class inheritance mismatch");
+        CCallStackDebugContext lookup_context;
+        const auto id = detail::legacy_result_value(classIndexImpl(cls, c, lookup_context));
+        const auto& name = m_classes[id].m_name;
         memory::Vector<const CBinaryPropertyLayout*> stored;
         flatten(id, stored, c, c.limits().m_maxDepth);
         auto native = detail::fields(cls, c);

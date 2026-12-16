@@ -109,9 +109,6 @@ private:
             LO6RS_FAIL(ctx, CError("invalid physical component identity"));
         return std::monostate{};
     }
-    static void validateId(std::string_view id) {
-        (void)detail::legacy_result_value(tryValidateId(id));
-    }
     template <class Interface>
     CResult<std::monostate> tryInsert(std::string id, std::shared_ptr<const Interface> component_ptr) {
         if (auto valid = tryValidateId(id); valid.encounteredError())
@@ -599,65 +596,71 @@ public:
         }
         return CPreparedSerializationPlan(std::move(config));
     }
-    /** Prepare a profile with local parameterized components. Preparation uses
-     * a private registry copy; neither success nor failure changes the host
-     * registry or any previously prepared plan. Only explicitly supported
-     * definition classes may construct executable components.
-     */
-    CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
-                                       const CContext& limits = {}) const {
-        checkRecord(declaration);
+private:
+    struct CDefinitionNode {
+        const CPhysicalComponentDefinition* m_pDefinition;
+        const CDefinitionFactory* m_pFactory;
+        std::vector<std::string> m_dependencies;
+        std::vector<std::size_t> m_dependents;
+        std::size_t m_pending = 0;
+        std::size_t m_depth = 1;
+    };
+    struct CDefinitionPlan {
+        std::vector<CDefinitionNode> m_nodes;
+        std::vector<std::size_t> m_order;
+    };
+    CResult<CDefinitionPlan> planDefinitions(const CParameterizedPhysicalProfile& declaration,
+                                              const CContext& limits) const {
+        using Result = CResult<CDefinitionPlan>;
+        CCallStackDebugContext ctx;
+        if (declaration.genericData() || !declaration.dynamicProperties().empty())
+            LO6RS_FAIL(ctx, CError("physical profile records cannot contain supplemental fields"));
         if (declaration.m_version != 1)
-            throw CLegacyException("unsupported parameterized physical profile version");
+            LO6RS_FAIL(ctx, CError("unsupported parameterized physical profile version"));
         if (declaration.m_definitions.size() > limits.limits().m_maxCollection)
-            throw CLegacyException("physical component definition collection limit exceeded");
+            LO6RS_FAIL(ctx, CError("physical component definition collection limit exceeded"));
         // Validate all identities before resolving references. The graph is
         // processed iteratively so a malformed chain cannot recurse on the stack.
-        struct CNode {
-            const CPhysicalComponentDefinition* m_pDefinition;
-            const CDefinitionFactory* m_pFactory;
-            std::vector<std::string> m_dependencies;
-            std::vector<std::size_t> m_dependents;
-            std::size_t m_pending = 0;
-            std::size_t m_depth = 1;
-        };
-        std::vector<CNode> nodes;
+        CDefinitionPlan plan;
+        auto& nodes = plan.m_nodes;
         memory::Map<std::string, std::size_t> identities;
         nodes.reserve(declaration.m_definitions.size());
         for (const auto& definition_ptr : declaration.m_definitions) {
             if (!definition_ptr)
-                throw CLegacyException("null physical component definition");
-            checkRecord(*definition_ptr);
+                LO6RS_FAIL(ctx, CError("null physical component definition"));
+            if (definition_ptr->genericData() || !definition_ptr->dynamicProperties().empty())
+                LO6RS_FAIL(ctx, CError("physical profile records cannot contain supplemental fields"));
             const auto& id = definition_ptr->m_id;
             if (id.size() > limits.limits().m_maxString)
-                throw CLegacyException("physical component definition identity limit exceeded");
-            validateId(id);
+                LO6RS_FAIL(ctx, CError("physical component definition identity limit exceeded"));
+            if (auto valid = tryValidateId(id); valid.encounteredError())
+                return Result::propagateFailure(valid);
             if (id.starts_with("lo6rs.") || m_components.contains(id) ||
                 !identities.emplace(id, nodes.size()).second)
-                throw CLegacyException(
-                    "reserved or duplicate physical component definition identity");
+                LO6RS_FAIL(ctx, CError("reserved or duplicate physical component definition identity"));
             const auto factory = m_definitionFactories.find(&definition_ptr->GetClassInfo());
             if (factory == m_definitionFactories.end())
-                throw CLegacyException("unsupported physical component definition class");
+                LO6RS_FAIL(ctx, CError("unsupported physical component definition class"));
             nodes.push_back({definition_ptr.get(), &factory->second, {}, {}});
         }
-        std::vector<std::size_t> ready;
+        auto& ready = plan.m_order;
         ready.reserve(nodes.size());
         for (std::size_t i = 0; i < nodes.size(); ++i) {
             auto& node = nodes[i];
             node.m_dependencies = node.m_pFactory->m_dependencies(*node.m_pDefinition);
             if (node.m_dependencies.size() > limits.limits().m_maxCollection)
-                throw CLegacyException("physical component dependency collection limit exceeded");
+                LO6RS_FAIL(ctx, CError("physical component dependency collection limit exceeded"));
             for (const auto& id : node.m_dependencies) {
                 if (id.size() > limits.limits().m_maxString)
-                    throw CLegacyException("physical component dependency identity limit exceeded");
-                validateId(id);
+                    LO6RS_FAIL(ctx, CError("physical component dependency identity limit exceeded"));
+                if (auto valid = tryValidateId(id); valid.encounteredError())
+                    return Result::propagateFailure(valid);
                 const auto found = identities.find(id);
                 if (found != identities.end()) {
                     nodes[found->second].m_dependents.push_back(i);
                     ++node.m_pending;
                 } else if (!m_components.contains(id)) {
-                    throw CLegacyException("unknown physical component dependency: " + id);
+                    LO6RS_FAIL(ctx, CError("unknown physical component dependency: " + id));
                 }
             }
             if (!node.m_pending)
@@ -667,7 +670,7 @@ public:
         for (std::size_t i = 0; i < ready.size(); ++i) {
             const auto& node = nodes[ready[i]];
             if (node.m_depth > limits.limits().m_maxDepth)
-                throw CLegacyException("physical component dependency depth limit exceeded");
+                LO6RS_FAIL(ctx, CError("physical component dependency depth limit exceeded"));
             for (const auto dependent : node.m_dependents) {
                 auto& child = nodes[dependent];
                 child.m_depth = std::max(child.m_depth, node.m_depth + 1);
@@ -676,7 +679,31 @@ public:
             }
         }
         if (ready.size() != nodes.size())
-            throw CLegacyException("cyclic physical component dependencies");
+            LO6RS_FAIL(ctx, CError("cyclic physical component dependencies"));
+        return plan;
+    }
+
+public:
+    /// Check dependency order and limits without constructing or publishing components.
+    /// Dependency enumerators are trusted callbacks and may still raise application errors.
+    [[nodiscard]] CResult<std::monostate>
+    tryValidateDefinitions(const CParameterizedPhysicalProfile& declaration,
+                           const CContext& limits = {}) const {
+        const auto plan = planDefinitions(declaration, limits);
+        if (plan.encounteredError())
+            return CResult<std::monostate>::propagateFailure(plan);
+        return std::monostate{};
+    }
+    /** Prepare a profile with local parameterized components. Preparation uses
+     * a private registry copy; neither success nor failure changes the host
+     * registry or any previously prepared plan. Only explicitly supported
+     * definition classes may construct executable components.
+     */
+    CPreparedSerializationPlan compile(const CParameterizedPhysicalProfile& declaration,
+                                       const CContext& limits = {}) const {
+        const auto plan = detail::legacy_result_value(planDefinitions(declaration, limits));
+        const auto& nodes = plan.m_nodes;
+        const auto& ready = plan.m_order;
         auto local = *this;
         for (const auto i : ready) {
             const auto& node = nodes[i];
