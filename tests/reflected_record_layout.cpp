@@ -143,7 +143,18 @@ void direct() {
     check(CReflectedRecordLayout(CCoordinates::GetStaticClassInfo())
               .tryValidateBindings().encounteredError());
     CClassInfo local({"Local", "Local"}, nullptr);
+    check(local.tryMarkRuntimeExtensible("absent", RuntimeOverride::REQUIRED).encounteredError());
+    check(local.tryAddPropertyMetadata("absent", "key", memory::any(1)).encounteredError());
+    check(!local.findMetadata("key"));
+    check(serialization::detail::tryRetainSerializationClass(local).encounteredError());
+    CContext operation_limits;
+    operation_limits.limits().m_maxCollection = 0;
+    check(layout().tryValidateOperation(operation_limits).encounteredError());
+    check(layout().tryValidateOperation(CContext{}).hasValue());
+    check(serialization::detail::tryRetainSerializationClass(CCoordinates::GetStaticClassInfo()).hasValue());
     local.addProperty({"x", "X"}, &CCoordinates::m_x, integer_type<std::int32_t>());
+    check(local.tryAddPropertyMetadata("x", "key", memory::any(1)).hasValue());
+    check(local.tryAddPropertyMetadata("x", "key", memory::any(2)).encounteredError());
     check(local.trySetPropertyFieldType("x", string_type()).encounteredError());
     check(local.trySetPropertyFieldType("x", integer_type<std::int32_t>()).hasValue());
     check(local.trySetPropertyFieldType("x", integer_type<std::int32_t>()).encounteredError());

@@ -56,15 +56,21 @@ concept RecordInlineAllocator =
 
 // Published native/global descriptors are permanent; contextual definitions
 // must be retained by every prepared binding that borrows their properties.
-inline CClassReference retain_serialization_class(const CClassInfo& cls) {
+[[nodiscard]] inline CResult<CClassReference> tryRetainSerializationClass(const CClassInfo& cls) {
+    CCallStackDebugContext ctx;
     if (!cls.isPublished() || cls.inspectionOnly() || cls.recoveryOnly())
-        throw CLegacyException("serialization layout requires an authoritative published class");
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "serialization layout requires an authoritative published class"));
     auto owner_ptr = cls.contextOwner();
     const auto& registered = class_registry();
     if (!owner_ptr && std::find(registered.begin(), registered.end(), &cls) == registered.end())
-        throw CLegacyException("serialization layout requires an owned class definition");
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "serialization layout requires an owned class definition"));
     return CClassReference(&cls);
 }
+#if LO6RS_HAS_EXCEPTIONS
+inline CClassReference retain_serialization_class(const CClassInfo& cls) {
+    return legacy_result_value(tryRetainSerializationClass(cls));
+}
+#endif
 // Fixed arrays do not propagate allocators to their elements. Construct the
 // staging elements with the same provider as an ordinary reflected value.
 template <class T> struct CRecordInitial {
@@ -789,6 +795,26 @@ public:
         return std::monostate{};
     }
 
+    /// Validate direct-operation configuration and budgets before starting I/O.
+    [[nodiscard]] CResult<std::monostate> tryValidateOperation(const CContext& c) const {
+        CCallStackDebugContext ctx;
+        if (detail::context_execution(c).m_pBinaryInlineBodies ||
+            detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
+            c.hasIdentityBindings() || detail::context_execution(c).m_observeObjectLayout ||
+            detail::context_execution(c).m_pBinaryDocument ||
+            detail::context_execution(c).m_pStreamValues ||
+            detail::context_execution(c).m_pStreamCollections ||
+            detail::context_execution(c).m_pStreamGraphEnvelope ||
+            detail::context_execution(c).m_pStreamTextSyntax)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record requires a standalone direct operation"));
+        if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record depth or field limit exceeded"));
+        for (const auto& group : m_arrayBindings)
+            if (group.m_bound.size() > c.limits().m_maxCollection)
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "reflected record array exceeds collection limit"));
+        return std::monostate{};
+    }
+
 private:
     void requireComplete() const {
         (void)detail::legacy_result_value(tryValidateBindings());
@@ -803,20 +829,7 @@ private:
                 .requireSupported(object);
         else
             metadataCoverage().requireSupported(object);
-        if (detail::context_execution(c).m_pBinaryInlineBodies ||
-            detail::context_execution(c).m_pTextClassBodies || c.hasTraversalServices() ||
-            c.hasIdentityBindings() || detail::context_execution(c).m_observeObjectLayout ||
-            detail::context_execution(c).m_pBinaryDocument ||
-            detail::context_execution(c).m_pStreamValues ||
-            detail::context_execution(c).m_pStreamCollections ||
-            detail::context_execution(c).m_pStreamGraphEnvelope ||
-            detail::context_execution(c).m_pStreamTextSyntax)
-            throw CLegacyException("reflected record requires a standalone direct operation");
-        if (!c.limits().m_maxDepth || m_properties.size() > c.limits().m_maxCollection)
-            throw CLegacyException("reflected record depth or field limit exceeded");
-        for (const auto& group : m_arrayBindings)
-            if (group.m_bound.size() > c.limits().m_maxCollection)
-                throw CLegacyException("reflected record array exceeds collection limit");
+        (void)detail::legacy_result_value(tryValidateOperation(c));
         checkInline(object, c, false);
     }
     // The caller owns transaction setup and the total byte-budget checks.

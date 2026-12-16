@@ -271,18 +271,27 @@ public:
         requireUnpublished();
         append_metadata(m_metadata, key, std::move(value), m_name.m_programmatic);
     }
-    void addPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
-        requireUnpublished();
-        for (auto& p : m_properties) {
-            if (p.name().m_programmatic == property) {
-                append_metadata(p.m_metadata, key, std::move(value),
-                                std::string(m_name.m_programmatic) + "::" + std::string(property));
-                return;
-            }
-        }
-        throw std::invalid_argument(std::string(m_name.m_programmatic) + "::" +
-                                    std::string(property) + " metadata: no declared property");
+    /// Attach metadata to an own property before publication.
+    [[nodiscard]] CResult<std::monostate>
+    tryAddPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
+        for (auto& p : m_properties)
+            if (p.name().m_programmatic == property)
+                return detail::append_metadata_impl(
+                    p.m_metadata, key, std::move(value),
+                    std::string(m_name.m_programmatic) + "::" + std::string(property), ctx);
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_METADATA_DEFINITION,
+                               std::string(m_name.m_programmatic) + "::" +
+                                   std::string(property) + " metadata: no declared property"));
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void addPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
+        requirePropertyBinding(tryAddPropertyMetadata(property, key, std::move(value)));
+    }
+#endif
     const CName& name() const noexcept {
         return m_name;
     }
@@ -506,35 +515,44 @@ public:
 #endif
     // Method descriptor addresses are stable once published; runtime bindings
     // refer to these exact descriptors rather than duplicating their signatures.
-    void markRuntimeExtensible(std::string_view name, RuntimeOverride policy) {
-        requireUnpublished();
+    [[nodiscard]] CResult<std::monostate>
+    tryMarkRuntimeExtensible(std::string_view name, RuntimeOverride policy) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
         if (policy != RuntimeOverride::REQUIRED && policy != RuntimeOverride::FALLBACK_ALLOWED)
-            throw std::invalid_argument("invalid RuntimeOverride policy");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "invalid RuntimeOverride policy"));
         if (methodOverloads(name).size() > 1)
-            throw std::invalid_argument("runtime override requires a unique method name");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime override requires a unique method name"));
         for (auto& m : m_methods) {
             if (m.name().m_programmatic != name)
                 continue;
             if (m.returnPassing() != Passing::VALUE)
-                throw std::invalid_argument("runtime methods require value results");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime methods require value results"));
             for (const auto& p : m.parameters())
                 if (p.m_passing != Passing::VALUE ||
                     (p.m_pType && p.m_pType->kind() == TypeKind::VOID_TYPE) ||
                     (!p.m_pType && !p.m_pNativeValue->m_pCopyBoxed))
-                    throw std::invalid_argument("runtime methods require value parameters");
+                    LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "runtime methods require value parameters"));
             if (!m.semanticReturnType() && !m.nativeResult().m_pCopyBoxed)
-                throw std::invalid_argument("native runtime result must be copyable or void");
+                LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_RUNTIME_DEFINITION, "native runtime result must be copyable or void"));
             m.m_bRuntimeExtensible = true;
             m.m_bRuntimeImplementationRequired = policy == RuntimeOverride::REQUIRED;
-            return;
+            return std::monostate{};
         }
-        throw std::out_of_range("no own method to mark runtime extensible");
+        LO6RS_FAIL(ctx, CError(ErrorCode::UNKNOWN_METHOD, "no own method to mark runtime extensible"));
+    }
+#if LO6RS_HAS_EXCEPTIONS
+    void markRuntimeExtensible(std::string_view name, RuntimeOverride policy) {
+        requirePropertyBinding(tryMarkRuntimeExtensible(name, policy));
     }
     // Preserve the original direct-registration API for existing consumers.
     void markRuntimeExtensible(std::string_view name, bool required_bool = false) {
         markRuntimeExtensible(name, required_bool ? RuntimeOverride::REQUIRED
                                                   : RuntimeOverride::FALLBACK_ALLOWED);
     }
+#endif
     template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
         requireUnpublished();
         addMethodDescriptor(CMethod::create(std::move(n), fn, std::move(d)...));
@@ -720,7 +738,8 @@ public:
 private:
     static void requirePropertyBinding(const CResult<std::monostate>& result) {
         if (const auto* error_ptr = result.getError()) {
-            if (error_ptr->code() == ErrorCode::UNKNOWN_PROPERTY)
+            if (error_ptr->code() == ErrorCode::UNKNOWN_PROPERTY ||
+                error_ptr->code() == ErrorCode::UNKNOWN_METHOD)
                 throw std::out_of_range(error_ptr->what());
             if (error_ptr->code() == ErrorCode::UNSUPPORTED_PROPERTY_OPERATION)
                 throw std::logic_error(error_ptr->what());
