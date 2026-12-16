@@ -92,38 +92,59 @@ template <class T, std::size_t N> struct CRecordInitial<std::array<T, N>> {
 // Parallel properties are ordinary semantic vectors, while the physical slot
 // count includes holes. Conversion is private to the staged record operation.
 template <class T>
-CNamedRecordSlots<std::shared_ptr<T>>
-pack_named_shared_slots(const std::vector<std::string>& names,
-                        const std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
+CResult<CNamedRecordSlots<std::shared_ptr<T>>>
+pack_named_shared_slots_impl(const std::vector<std::string>& names,
+                        const std::vector<std::shared_ptr<T>>& objects, const CContext& c,
+                             CCallStackDebugContext& ctx) {
     if (names.size() != objects.size() || objects.size() > c.limits().m_maxCollection)
-        throw CLegacyException("named owning slot extent mismatch or limit exceeded");
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot extent mismatch or limit exceeded"));
     CNamedRecordSlots<std::shared_ptr<T>> slots;
     slots.reserve(objects.size());
     for (std::size_t i = 0; i < objects.size(); ++i) {
         if (names[i].size() > c.limits().m_maxString)
-            throw CLegacyException("named owning slot name exceeds limit");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot name exceeds limit"));
         if (objects[i])
             slots.emplace_back(CNamedRecordItem<std::shared_ptr<T>>{names[i], objects[i]});
         else if (names[i].empty())
             slots.emplace_back(std::nullopt);
         else
-            throw CLegacyException("absent named owning slot has a name");
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "absent named owning slot has a name"));
     }
     return slots;
+}
+template <class T>
+CResult<std::monostate> unpack_named_shared_slots_impl(CNamedRecordSlots<std::shared_ptr<T>>& slots,
+                               std::vector<std::string>& names,
+                               std::vector<std::shared_ptr<T>>& objects, const CContext& c,
+                                    CCallStackDebugContext& ctx) {
+    if (slots.size() > c.limits().m_maxCollection)
+        LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "named owning slot count exceeds limit"));
+    for (const auto& slot : slots)
+        if (slot && (!slot->m_value || slot->m_name.size() > c.limits().m_maxString))
+            LO6RS_FAIL(ctx, CError(ErrorCode::INVALID_DOCUMENT_CONSTRUCTION, "present named owning slot has an invalid name or null body"));
+    // Validate the complete sequence before moving any body or modifying outputs.
+    for (auto& slot : slots) {
+        names.push_back(slot ? std::move(slot->m_name) : std::string{});
+        objects.push_back(slot ? std::move(slot->m_value) : nullptr);
+    }
+    return std::monostate{};
+}
+#if LO6RS_HAS_EXCEPTIONS
+template <class T>
+CNamedRecordSlots<std::shared_ptr<T>>
+pack_named_shared_slots(const std::vector<std::string>& names,
+                        const std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
+    CCallStackDebugContext ctx;
+    return legacy_result_value(pack_named_shared_slots_impl(names, objects, c, ctx));
 }
 template <class T>
 void unpack_named_shared_slots(CNamedRecordSlots<std::shared_ptr<T>>& slots,
                                std::vector<std::string>& names,
                                std::vector<std::shared_ptr<T>>& objects, const CContext& c) {
-    if (slots.size() > c.limits().m_maxCollection)
-        throw CLegacyException("named owning slot count exceeds limit");
-    for (auto& slot : slots) {
-        if (slot && (!slot->m_value || slot->m_name.size() > c.limits().m_maxString))
-            throw CLegacyException("present named owning slot has an invalid name or null body");
-        names.push_back(slot ? std::move(slot->m_name) : std::string{});
-        objects.push_back(slot ? std::move(slot->m_value) : nullptr);
-    }
+    CCallStackDebugContext ctx;
+    (void)legacy_result_value(unpack_named_shared_slots_impl(slots, names, objects, c, ctx));
 }
+#endif
 } // namespace detail
 
 /// Ordered structural layout for one exact reflected class. Build the physical

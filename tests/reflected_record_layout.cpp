@@ -160,6 +160,32 @@ void direct() {
     check(local.trySetPropertyFieldType("x", integer_type<std::int32_t>()).encounteredError());
     check(local.trySetPropertyInteractionType("missing", string_type()).encounteredError());
     check(local.trySetPropertyInteractionType("x", integer_type<std::int32_t>()).hasValue());
+    check(local.tryAddMetadata("class-key", memory::any(4)).hasValue());
+    check(local.tryAddMetadata("class-key", memory::any(5)).encounteredError());
+    check(local.tryMarkInspectionOnly().encounteredError() && !local.inspectionOnly());
+    CClassInfo inspection({"Inspect", "Inspect"}, nullptr);
+    check(inspection.tryMarkInspectionOnly().hasValue() && inspection.inspectionOnly());
+    CCallStackDebugContext slot_context;
+    const auto point = std::make_shared<CCoordinates>();
+    std::vector<std::shared_ptr<CCoordinates>> objects{point, nullptr};
+    std::vector<std::string> names{"point", ""};
+    auto packed = serialization::detail::pack_named_shared_slots_impl(names, objects, CContext{}, slot_context);
+    check(packed.hasValue() && packed.value().size() == 2);
+    check(serialization::detail::pack_named_shared_slots_impl(
+        std::vector<std::string>{"point"}, objects, CContext{}, slot_context).encounteredError());
+    check(serialization::detail::pack_named_shared_slots_impl(
+        std::vector<std::string>{"point", "hole"}, objects, CContext{}, slot_context).encounteredError());
+    auto slots = lo6rs::detail::take_fresh_success(std::move(packed));
+    slots[1] = CNamedRecordItem<std::shared_ptr<CCoordinates>>{"invalid", nullptr};
+    std::vector<std::string> out_names;
+    std::vector<std::shared_ptr<CCoordinates>> out_objects;
+    check(serialization::detail::unpack_named_shared_slots_impl(
+        slots, out_names, out_objects, CContext{}, slot_context).encounteredError());
+    check(out_names.empty() && out_objects.empty() && slots[0]->m_value == point);
+    slots[1].reset();
+    check(serialization::detail::unpack_named_shared_slots_impl(
+        slots, out_names, out_objects, CContext{}, slot_context).hasValue());
+    check(out_names == names && out_objects == objects);
     auto builder = layout();
     auto plan_ptr = builder.prepare();
     CCoordinates source, target;

@@ -232,16 +232,27 @@ public:
     const CClassInfo& GetClassInfo() const override {
         return GetStaticClassInfo();
     }
-    void markInspectionOnly() {
-        requireUnpublished();
+    /// Switch to inspection-only before publication if no writable bindings exist.
+    [[nodiscard]] CResult<std::monostate> tryMarkInspectionOnly() {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
         if (m_factory ||
             std::any_of(m_properties.begin(), m_properties.end(),
                         [](const auto& property) { return !property.readOnly(); }) ||
             std::any_of(m_methods.begin(), m_methods.end(),
                         [](const auto& method) { return !method.isConst(); }))
-            throw std::logic_error("inspection-only class cannot have writable bindings");
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "inspection-only class cannot have writable bindings"));
         m_bInspectionOnly = true;
+        return std::monostate{};
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void markInspectionOnly() {
+        requirePropertyBinding(tryMarkInspectionOnly());
+    }
+#endif
     bool inspectionOnly() const noexcept {
         return m_bInspectionOnly;
     }
@@ -267,10 +278,20 @@ public:
     const CMetadataValue& metadata(std::string_view key) const {
         return require_metadata_value(m_metadata, key);
     }
-    void addMetadata(std::string_view key, memory::any value) {
-        requireUnpublished();
-        append_metadata(m_metadata, key, std::move(value), m_name.m_programmatic);
+    /// Append a unique metadata key without relying on a throwing constructor.
+    [[nodiscard]] CResult<std::monostate> tryAddMetadata(std::string_view key, memory::any value) {
+        CCallStackDebugContext ctx;
+        if (m_bPublished)
+            LO6RS_FAIL(ctx, CError(ErrorCode::UNSUPPORTED_PROPERTY_OPERATION,
+                                   "class definition already published"));
+        return detail::append_metadata_impl(m_metadata, key, std::move(value),
+                                            m_name.m_programmatic, ctx);
     }
+#if LO6RS_HAS_EXCEPTIONS
+    void addMetadata(std::string_view key, memory::any value) {
+        requirePropertyBinding(tryAddMetadata(key, std::move(value)));
+    }
+#endif
     /// Attach metadata to an own property before publication.
     [[nodiscard]] CResult<std::monostate>
     tryAddPropertyMetadata(std::string_view property, std::string_view key, memory::any value) {
