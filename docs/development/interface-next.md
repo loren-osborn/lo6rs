@@ -100,7 +100,7 @@ migration/qualification rationale, not an accidental type-name side effect.
 not be forced into one artificial interface. Review common naming for borrowed
 addresses versus owned snapshots and replacement/structural edit capabilities.
 `CVirtualList::editable()` describes replacement, not insertion/erasure;
-`CVirtualMap::editable()` currently covers `set`, `erase` and `rename`. A
+map edits are required on mutable `CVirtualMap` and unavailable on const views. A
 read-only resource view is not an unloaded resource's retaining handle. Keep
 those contracts explicit. Continue into the property editor's semantic versus
 interaction descriptor and the engine-neutral scripting/native invocation

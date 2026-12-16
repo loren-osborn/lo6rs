@@ -71,7 +71,7 @@ public:
         m_pStorage->visitMappedValues(&checked(ptr).m_values, visit);
     }
     AssociativeEntries capEntries(const memory::any& value) const {
-        return checked(&memory::any_cast<const Map&>(value)).entries();
+        return checked(&memory::any_cast<const Map&>(value)).entriesUntyped();
     }
     memory::any capComposeEntries(const AssociativeEntries& entries) const {
         return wrap(m_pStorage->composeEntries(entries));
@@ -79,18 +79,18 @@ public:
     memory::any capMapSet(const memory::any& current, const memory::any& key,
                           const memory::any& value) const {
         auto map = copy(current);
-        map.set(key, value);
+        map.setUntyped(key, value);
         return map;
     }
     memory::any capMapErase(const memory::any& current, const memory::any& key) const {
         auto map = copy(current);
-        map.erase(key);
+        map.eraseUntyped(key);
         return map;
     }
     memory::any capMapRename(const memory::any& current, const memory::any& old_key,
                              const memory::any& new_key) const {
         auto map = copy(current);
-        map.rename(old_key, new_key);
+        map.renameUntyped(old_key, new_key);
         return map;
     }
     void write(std::ostream& out, const void* ptr, const serialization::CFormat& format,

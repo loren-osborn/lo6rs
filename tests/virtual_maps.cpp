@@ -36,33 +36,48 @@ template <class Action> void reject(Action action) {
     }
     throw std::runtime_error("invalid map operation accepted");
 }
+template <class Map> concept AcceptsStringKey = requires(Map& map) {
+    map.set(std::string("x"), 1);
+};
+static_assert(!AcceptsStringKey<CMap<int, int>>);
+static_assert(std::is_abstract_v<CVirtualMap>);
 void map_access() {
     auto key_ptr = integer_type<int>(1, 9);
     auto mapped_ptr = integer_type<int>(0, 10);
     CMap<int, int> map(key_ptr, mapped_ptr, {{3, 5}, {1, 5}});
     CVirtualMap& view = map;
-    check(view.size() == 2 && view.orderedKeys() && view.editable());
+    check(map.contains(1) && map.get(1) == 5);
+    check(map.trySet(2, 7).hasValue() && map.get(2) == 7);
+    check(map.trySet(2, 11).encounteredError() && map.get(2) == 7);
+    check(map.trySet(0, 1).encounteredError() && map.size() == 3);
+    check(map.tryRename(2, 1).encounteredError() && map.get(2) == 7);
+    check(map.tryRename(2, 4).hasValue() && map.get(4) == 7);
+    check(map.tryErase(4).hasValue() && map.tryErase(4).encounteredError());
+    check(map.tryRename(4, 5).encounteredError());
+    reject([&] { view.setUntyped(3, std::string("wrong")); });
+    check(map.get(3) == 5);
+    check(view.size() == 2 && view.orderedKeys());
     check(view.keyType().equals(*key_ptr) && view.mappedType().equals(*mapped_ptr));
-    auto entries = view.entries();
+    auto entries = view.entriesUntyped();
     check(entries.size() == 2 && memory::any_cast<int>(entries.front().first) == 1);
-    check(view.contains(3) && !view.contains(2));
-    check(memory::any_cast<int>(view.copyMapped(3)) == 5);
-    view.set(3, 6);
-    view.set(2, 4);
+    check(view.containsUntyped(3) && !view.containsUntyped(2));
+    check(memory::any_cast<int>(view.getUntyped(3)) == 5);
+    view.setUntyped(3, 6);
+    view.setUntyped(2, 4);
     check(map.at(3) == 6 && map.at(2) == 4 && map.size() == 3);
-    reject([&] { view.set(0, 1); });
-    reject([&] { view.set(3, 11); });
-    reject([&] { view.set(std::string("3"), 1); });
-    reject([&] { view.rename(3, 2); });
-    reject([&] { view.rename(9, 8); });
-    reject([&] { view.erase(9); });
-    reject([&] { (void)view.copyMapped(9); });
+    reject([&] { view.setUntyped(0, 1); });
+    reject([&] { view.setUntyped(3, 11); });
+    reject([&] { view.setUntyped(std::string("3"), 1); });
+    reject([&] { view.renameUntyped(3, 2); });
+    reject([&] { view.renameUntyped(9, 8); });
+    reject([&] { view.eraseUntyped(9); });
+    reject([&] { (void)view.getUntyped(9); });
     check(map.size() == 3 && map.at(3) == 6);
-    view.rename(3, 3);
-    view.rename(3, 8);
-    check(!view.contains(3) && map.at(8) == 6);
-    view.erase(2);
-    check(map.size() == 2 && !view.contains(2));
+    view.renameUntyped(3, 3);
+    view.renameUntyped(3, 8);
+    check(!view.containsUntyped(3) && map.at(8) == 6);
+    view.eraseUntyped(2);
+    check(map.size() == 2 && !view.containsUntyped(2));
     auto copy = map;
     copy.set(8, 7);
     check(map.at(8) == 6 && copy.at(8) == 7);
@@ -158,7 +173,9 @@ void graph_and_metadata() {
         std::stringstream bytes;
         write_graph(bytes, source, *format_ptr);
         auto graph = read_graph(bytes, *format_ptr);
-        const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
+        const auto* target_ptr = object_cast<const CMapGraphHolder>(&graph.root());
+        check(target_ptr != nullptr);
+        const auto& target = *target_ptr;
         check(target.m_references.at(1) == target.m_references.at(2));
         check(*target.m_references.at(1) == *shared_ptr);
         check(target.m_references.at(1)->dynamicProperty("Label").m_value.get<std::string>() ==
@@ -175,7 +192,9 @@ void graph_and_metadata() {
         std::stringstream bytes;
         registry.lookup(mode)->writeGraph(bytes, source);
         auto graph = registry.lookup(mode)->readGraph(bytes);
-        const auto& target = dynamic_cast<const CMapGraphHolder&>(graph.root());
+        const auto* target_ptr = object_cast<const CMapGraphHolder>(&graph.root());
+        check(target_ptr != nullptr);
+        const auto& target = *target_ptr;
         check(target.m_references.at(1) == target.m_references.at(2));
         check(target.m_embedded.at(7).dynamicProperty("Label").m_value.get<std::string>() ==
               "embedded");

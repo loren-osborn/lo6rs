@@ -136,9 +136,21 @@ portable key restrictions as `map_type()` (integers, enums and supported
 strings), with the default ascending comparator. Native unordered maps remain
 supported through their existing descriptor.
 
-`entries()` returns boxed key/value snapshots in key order; `mappedAddress()`
-borrows a value until the next mutation. `set`, `erase` and `rename` validate
-and stage a native replacement before publication. Duplicate rename targets,
+Use `CMap<K,V>::get` to borrow a const value. Use `trySet`, `tryErase` and
+`tryRename` for checked edits. Each validates typed arguments, stages a
+replacement with the same allocator and publishes only on success. Descriptors
+without result support return an unsupported-operation error. The legacy
+`set`, `erase` and `rename` methods also accept typed arguments.
+
+Use `const CVirtualMap&` for read-only access across runtime types. The abstract
+interface now requires every concrete implementation to provide edits. The
+former `editable()` query and throwing defaults have been removed. Dynamic
+callers use `containsUntyped`, `getUntyped` (formerly `copyMapped`),
+`mappedAddressUntyped`, `entriesUntyped`, `setUntyped`, `eraseUntyped` and
+`renameUntyped`. Entries and get return owned snapshots. Borrowed references
+and addresses expire on mutation.
+
+Duplicate rename targets,
 unknown keys on erase/rename, invalid keys and invalid mapped values reject.
 `set` explicitly replaces an existing mapped value. Native mutable `at()`
 can bypass descriptor validation; the property descriptor checks all entries
@@ -167,18 +179,13 @@ LO6RS_END_CLASS()
 
 int main() {
     CScores source;
-    CVirtualMap& map = source.m_scores;
+    auto& map = source.m_scores;
     map.set(2, 8);
     map.set(4, 8); // duplicate values are fine; keys are unique
     map.rename(4, 5);
-    assert(map.size() == 2 && memory::any_cast<int>(map.copyMapped(5)) == 8);
-    bool rejected = false;
-    try {
-        map.rename(5, 2);
-    } catch (const std::exception&) {
-        rejected = true;
-    }
-    assert(rejected && map.contains(5));
+    assert(map.size() == 2 && map.get(5) == 8);
+    const auto result = map.tryRename(5, 2);
+    assert(result.encounteredError() && map.contains(5));
     std::stringstream bytes;
     write_object(bytes, source, format<CWire>());
     CScores restored;

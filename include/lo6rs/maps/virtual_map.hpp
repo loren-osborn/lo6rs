@@ -14,24 +14,15 @@ public:
     virtual const CType& mappedType() const noexcept = 0;
     virtual std::size_t size() const noexcept = 0;
     virtual bool orderedKeys() const noexcept = 0;
-    virtual bool contains(const memory::any& key) const = 0;
-    virtual const void* mappedAddress(const memory::any& key) const = 0;
-    virtual AssociativeEntries entries() const = 0;
-    memory::any copyMapped(const memory::any& key) const {
-        return mappedType().copyValue(mappedAddress(key));
+    virtual bool containsUntyped(const memory::any& key) const = 0;
+    virtual const void* mappedAddressUntyped(const memory::any& key) const = 0;
+    virtual AssociativeEntries entriesUntyped() const = 0;
+    memory::any getUntyped(const memory::any& key) const {
+        return mappedType().copyValue(mappedAddressUntyped(key));
     }
-    virtual bool editable() const noexcept {
-        return false;
-    }
-    /// Insert or replace a mapped value, preserving key uniqueness.
-    virtual void set(const memory::any&, const memory::any&) {
-        throw std::logic_error("read-only map");
-    }
-    virtual void erase(const memory::any&) {
-        throw std::logic_error("read-only map");
-    }
-    virtual void rename(const memory::any&, const memory::any&) {
-        throw std::logic_error("read-only map");
-    }
+    /// All concrete implementations supply edits. Use const CVirtualMap& for inspection.
+    virtual void setUntyped(const memory::any& key, const memory::any& value) = 0;
+    virtual void eraseUntyped(const memory::any& key) = 0;
+    virtual void renameUntyped(const memory::any& old_key, const memory::any& new_key) = 0;
 };
 } // namespace lo6rs
